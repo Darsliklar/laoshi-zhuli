@@ -20,7 +20,7 @@ uz:{
   'p.allGroups':'Barcha guruhlar', 'p.month':'Oy', 'p.prev':'Oldingi oy', 'p.next':'Keyingi oy', 'p.onlyUnpaid':"Faqat to'lamaganlar",
   'p.st.paid':"To'lagan", 'p.st.part':'Qisman', 'p.st.none':"To'lamagan", 'p.st.free':'Ozod',
   'p.fee':"Oylik to'lov", 'p.feeSave':'Saqlash', 'p.feeHint':"Shu oy va keyingi oylar uchun. O'tgan oylardagi narx o'zgarmaydi.",
-  'p.feeSaved':"Oylik to'lov saqlandi", 'p.noFee':"Avval guruhning oylik to'lov miqdorini kiriting.",
+  'p.feeSaved':"Oylik to'lov saqlandi", 'p.feePh':"Miqdorni yozing, masalan 400 000", 'p.feeAsk':"{group} guruhining oylik to'lovi qancha? (so'm)", 'p.feeEmpty':"Oylik to'lov maydoni bo'sh — miqdorni yozib, keyin Saqlash ni bosing.", 'p.noFee':"Avval guruhning oylik to'lov miqdorini kiriting.",
   'p.amount':'Miqdor', 'p.date':"To'lov sanasi", 'p.note':'Izoh', 'p.notePh':"Masalan: naqd, karta, ikki oyga oldindan, chegirma sababi…",
   'p.sum':"so'm", 'p.collected':'Tushgan', 'p.expected':'Kutilgan', 'p.debt':'Qarz', 'p.paidN':'{n} / {total}',
   'p.markPaid':"To'ladi", 'p.edit':'Tahrirlash', 'p.addNote':"Izoh qo'shish", 'p.clear':"Yozuvni o'chirish",
@@ -37,7 +37,7 @@ ru:{
   'p.allGroups':'Все группы', 'p.month':'Месяц', 'p.prev':'Предыдущий месяц', 'p.next':'Следующий месяц', 'p.onlyUnpaid':'Только неоплатившие',
   'p.st.paid':'Оплатил', 'p.st.part':'Частично', 'p.st.none':'Не оплатил', 'p.st.free':'Освобождён',
   'p.fee':'Ежемесячная плата', 'p.feeSave':'Сохранить', 'p.feeHint':'Для этого и следующих месяцев. Сумма прошлых месяцев не меняется.',
-  'p.feeSaved':'Ежемесячная плата сохранена', 'p.noFee':'Сначала укажите ежемесячную плату группы.',
+  'p.feeSaved':'Ежемесячная плата сохранена', 'p.feePh':"Введите сумму, например 400 000", 'p.feeAsk':"Какая ежемесячная плата в группе {group}? (сум)", 'p.feeEmpty':"Поле пустое — введите сумму и нажмите «Сохранить».", 'p.noFee':'Сначала укажите ежемесячную плату группы.',
   'p.amount':'Сумма', 'p.date':'Дата оплаты', 'p.note':'Примечание', 'p.notePh':'Например: наличные, карта, за два месяца вперёд, причина скидки…',
   'p.sum':'сум', 'p.collected':'Получено', 'p.expected':'Ожидается', 'p.debt':'Долг', 'p.paidN':'{n} / {total}',
   'p.markPaid':'Оплатил', 'p.edit':'Изменить', 'p.addNote':'Добавить примечание', 'p.clear':'Удалить запись',
@@ -54,7 +54,7 @@ en:{
   'p.allGroups':'All groups', 'p.month':'Month', 'p.prev':'Previous month', 'p.next':'Next month', 'p.onlyUnpaid':'Unpaid only',
   'p.st.paid':'Paid', 'p.st.part':'Partial', 'p.st.none':'Unpaid', 'p.st.free':'Exempt',
   'p.fee':'Monthly fee', 'p.feeSave':'Save', 'p.feeHint':'For this and later months. Past months keep their fee.',
-  'p.feeSaved':'Monthly fee saved', 'p.noFee':"Enter the group's monthly fee first.",
+  'p.feeSaved':'Monthly fee saved', 'p.feePh':"Type the amount, e.g. 400 000", 'p.feeAsk':"What is {group}'s monthly fee? (UZS)", 'p.feeEmpty':"The fee field is empty — type the amount, then press Save.", 'p.noFee':"Enter the group's monthly fee first.",
   'p.amount':'Amount', 'p.date':'Payment date', 'p.note':'Note', 'p.notePh':'e.g. cash, card, paid two months ahead, reason for discount…',
   'p.sum':'UZS', 'p.collected':'Collected', 'p.expected':'Expected', 'p.debt':'Owed', 'p.paidN':'{n} / {total}',
   'p.markPaid':'Paid', 'p.edit':'Edit', 'p.addNote':'Add note', 'p.clear':'Delete record',
@@ -71,7 +71,7 @@ zh:{
   'p.allGroups':'全部班级', 'p.month':'月份', 'p.prev':'上个月', 'p.next':'下个月', 'p.onlyUnpaid':'只看未缴',
   'p.st.paid':'已缴', 'p.st.part':'部分缴', 'p.st.none':'未缴', 'p.st.free':'免缴',
   'p.fee':'月学费', 'p.feeSave':'保存', 'p.feeHint':'适用于本月及以后各月，以往月份的金额不变。',
-  'p.feeSaved':'月学费已保存', 'p.noFee':'请先填写该班级的月学费。',
+  'p.feeSaved':'月学费已保存', 'p.feePh':"请输入金额，例如 400 000", 'p.feeAsk':"{group} 的月学费是多少？（苏姆）", 'p.feeEmpty':"月学费为空——请先输入金额再点保存。", 'p.noFee':'请先填写该班级的月学费。',
   'p.amount':'金额', 'p.date':'缴费日期', 'p.note':'备注', 'p.notePh':'例如：现金、刷卡、预缴两个月、优惠原因……',
   'p.sum':'苏姆', 'p.collected':'已收', 'p.expected':'应收', 'p.debt':'欠费', 'p.paidN':'{n} / {total}',
   'p.markPaid':'已缴', 'p.edit':'编辑', 'p.addNote':'添加备注', 'p.clear':'删除记录',
@@ -197,7 +197,7 @@ function renderGroup(body, gid){
         ${statBox(tt.part, t('p.st.part'), tt.part ? P_FG.part : '')}${statBox(tt.none, t('p.st.none'), tt.none ? P_FG.none : '')}
         ${statBox(money(tt.collected), t('p.collected'))}${statBox(money(tt.debt), t('p.debt'), tt.debt ? P_FG.none : '')}</div>
       <div class="row" style="align-items:flex-end;max-width:560px">
-        <div><label>${t('p.fee')} (${t('p.sum')})</label><input id="p-fee" inputmode="numeric" value="${keep != null ? esc(keep) : (m.fee || '')}" placeholder="400000"></div>
+        <div><label>${t('p.fee')} (${t('p.sum')})</label><input id="p-fee" inputmode="numeric" value="${keep != null ? esc(keep) : (m.fee || '')}" placeholder="${esc(t('p.feePh'))}" style="${m.fee ? '' : 'border-color:#BE3A2B'}"></div>
         <div style="flex:0 0 auto"><button class="btn-p" onclick="ATT.pay.saveFee()">${t('p.feeSave')}</button></div></div>
       <p class="muted" style="font-size:12.5px;margin:6px 0 0">${t('p.feeHint')}</p>
       ${!m.fee ? `<div class="note blue mt">${t('p.noFee')}</div>` : ''}
@@ -239,14 +239,33 @@ function save(sid, patch){
       e => { CI.toast(CI.errMsg(e), 'err'); throw e; });
 }
 PS.saveFee = () => {
-  const v = num($('#p-fee').value); if(v == null) return CI.toast(t('p.noFee'), 'err');
+  const v = num($('#p-fee').value); if(!v){ $('#p-fee').focus(); return CI.toast(t('p.feeEmpty'), 'err'); }
   const up = { ['payCfg/groups/' + PS.gid]: v, ['payments/' + PS.month + '/' + PS.gid + '/_fee']: v };
   CI.db.ref().update(up).then(() => { CI.toast(t('p.feeSaved'), 'ok'); CI.log('pay.fee', { targetName: G.groups[PS.gid].name, groupId: PS.gid, note: PS.month + ' · ' + v }); },
     e => CI.toast(CI.errMsg(e), 'err'));
 };
-PS.quick = sid => {
-  const fee = feeOf(PS.gid); if(!fee) return CI.toast(t('p.noFee'), 'err');
-  save(sid, { st: 'paid', amt: fee, date: CI.dayKey() }).then(() => CI.toast(t('p.saved'), 'ok'), () => {});
+/* Boshqa guruhlarda eng ko'p ishlatilgan narx — yangi guruh uchun taklif */
+function suggestFee(){
+  const c = {}; Object.values(((PS.cfg || {}).groups) || {}).forEach(v => { if(+v > 0) c[v] = (c[v] || 0) + 1; });
+  const best = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return best ? +best[0] : '';
+}
+/* Guruh narxi yo'q bo'lsa — bir marta so'raymiz va saqlaymiz */
+async function ensureFee(){
+  const fee = feeOf(PS.gid); if(fee) return fee;
+  const v = await CI.prompt('💰 ' + esc(t('p.feeAsk', {group: G.groups[PS.gid].name})), String(suggestFee()), { hint: t('p.feeHint') });
+  if(v == null) return 0;
+  const n = num(v); if(!n){ CI.toast(t('p.noFee'), 'err'); return 0; }
+  await CI.db.ref().update({ ['payCfg/groups/' + PS.gid]: n, ['payments/' + PS.month + '/' + PS.gid + '/_fee']: n })
+    .then(() => { if(PS.data){ PS.data[PS.gid] = Object.assign({}, PS.data[PS.gid], { _fee: n }); } CI.log('pay.fee', { targetName: G.groups[PS.gid].name, groupId: PS.gid, note: PS.month + ' · ' + n }); });
+  return n;
+}
+let quickBusy = false;
+PS.quick = async sid => {
+  if(quickBusy) return; quickBusy = true;
+  try{
+    const fee = await ensureFee(); if(!fee) return;
+    await save(sid, { st: 'paid', amt: fee, date: CI.dayKey() }); CI.toast(t('p.saved'), 'ok');
+  }catch(e){} finally{ quickBusy = false; }
 };
 PS.note = async sid => {
   const r = rowOf(sid); if(!r) return;
