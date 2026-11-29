@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="uz" data-page="verify" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Sertifikatni tekshirish</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { display: flex; justify-content: center; padding: 32px 16px; }
+    .v-wrap { width: 100%; max-width: 620px; display: flex; flex-direction: column; gap: 16px; }
+    .v-head { display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+    .v-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+    .v-form { display: flex; gap: 8px; margin-top: 12px; }
+    .v-form .inp { font-size: 16px; min-height: 46px; font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; }
+    .v-form .btn { min-height: 46px; padding: 0 22px; }
+    .v-card { border-radius: var(--radius); padding: 18px; border: 2px solid; }
+    .v-card.ok { border-color: var(--ok); background: var(--ok-soft); }
+    .v-card.bad { border-color: var(--bad); background: var(--bad-soft); }
+    .v-badge { font-size: 22px; font-weight: 800; letter-spacing: .04em; margin-bottom: 10px; }
+    .v-card.ok .v-badge { color: var(--ok); } .v-card.bad .v-badge { color: var(--bad); }
+    .v-card table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 8px; overflow: hidden; }
+    .v-card th, .v-card td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .v-card tr:last-child th, .v-card tr:last-child td { border-bottom: 0; }
+    .v-card th { width: 42%; color: var(--text-3); font-weight: 600; }
+    .st-ok { color: var(--ok); font-weight: 800; } .st-bad { color: var(--bad); font-weight: 800; }
+    #pickwrap { margin-top: 10px; }
+    @media (max-width: 480px) { .v-form { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <main class="v-wrap">
+    <div class="v-head">
+      <div class="v-brand"><img src="assets/logo.svg" alt="" width="32" height="32"><span id="vtitle" data-v="title">Sertifikatni tekshirish</span></div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button>
+      </div>
+    </div>
+    <section class="card">
+      <h1 class="card-title" data-v="title">Sertifikatni tekshirish</h1>
+      <p class="muted" data-v="lead"></p>
+      <form id="vform" class="v-form" autocomplete="off">
+        <label for="vid" class="sr-only" data-v="certificate_id"></label>
+        <input id="vid" class="inp" type="text" maxlength="120" spellcheck="false" autocapitalize="characters">
+        <button type="submit" class="btn primary" data-v="check">Tekshirish</button>
+      </form>
+      <p id="dbinfo" class="hint" aria-live="polite"></p>
+      <div id="pickwrap" hidden>
+        <label class="btn" for="pick"><span data-v="pick"></span></label>
+        <input id="pick" type="file" accept=".json,application/json" class="sr-only">
+      </div>
+    </section>
+    <div id="result" aria-live="polite"></div>
+    <p class="hint center"><span data-v="privacy"></span> · <a href="index.html" data-v="back"></a></p>
+  </main>
+  <script src="js/verification.js"></script>
+</body>
+</html>
