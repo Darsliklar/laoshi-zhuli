@@ -11,7 +11,7 @@
 
   const DEFAULT_SETTINGS = {
     lang: 'uz', theme: 'system', defaultPage: 'A4-landscape', quality: 'standard',
-    filename: '{{certificate_id}}_{{name}}', idFormat: '{{PREFIX}}-{{YEAR}}-{{NUMBER}}', dateFormat: 'dd.mm.yyyy',
+    filename: '{{certificate_id}}_{{name}}', idFormat: '{{PREFIX}}-{{YEAR}}-{{NUMBER}}', dateFormat: 'dd.mm.yyyy', certLang: 'uz',
   };
 
   const app = {
@@ -35,7 +35,7 @@
     return { preset, orientation };
   }
   function newProject() {
-    const tpl = CG.tpl.buildTemplate('classic', app.settings.lang);
+    const tpl = CG.tpl.buildTemplate('classic');
     const page = defaultPage();
     if (page.preset !== 'A4' || page.orientation !== 'landscape') CG.tpl.resizePage(tpl, page);
     return {
@@ -318,7 +318,7 @@
     pr.name = t('demo_project');
     pr.data = demoData();
     pr.mapping = CG.data.detectMapping(pr.data.columns);
-    pr.template = CG.tpl.buildTemplate('chinese', app.settings.lang);
+    pr.template = CG.tpl.buildTemplate('chinese');
     setProject(pr);
     U.toast(t('demo_loaded'), 'success');
     app.go('preview');
@@ -566,9 +566,22 @@
       const tp = build();
       CG.tpl.thumbnail(pr, tp, vars, 240).then((cv) => thumb.appendChild(cv)).catch(() => {});
     };
-    CG.tpl.TEMPLATES.forEach((d) => addCard(d.id, t('tpl_' + d.id), () => CG.tpl.buildTemplate(d.id, app.settings.lang)));
+    CG.tpl.TEMPLATES.forEach((d) => addCard(d.id, t('tpl_' + d.id), () => CG.tpl.buildTemplate(d.id)));
     addCard('blank', t('tpl_blank'), () => { const x = CG.tpl.newTemplate(defaultPage()); return x; });
-    const modeB = card([h2('mode_b_title'), p('mode_b_desc'), gallery]);
+    const langSel = select(CG.tpl.CERT_LANGS, CG.tpl.certLang(), (v) => { app.settings.certLang = v; saveSettings(); renderPage(); });
+    const isBuiltIn = CG.tpl.TEMPLATES.some((d) => d.id === pr.template.templateId);
+    const applyBtn = isBuiltIn && pr.template.lang !== CG.tpl.certLang() ? U.btn({ icon: 'template', label: 'cert_lang_apply', onClick: () => {
+      if (!confirm(t('confirm_replace_design'))) return;
+      pr.template = CG.tpl.buildTemplate(pr.template.templateId);
+      CG.designer.reset();
+      app.changed('template');
+      U.toast(t('settings_saved'), 'success', 1500);
+      renderPage();
+    } }) : null;
+    const langRow = el('div', { class: 'row gap-s wrap', style: 'align-items:center;margin-bottom:12px' }, [
+      el('label', { class: 'small', text: t('cert_lang') }), langSel, applyBtn,
+    ]);
+    const modeB = card([h2('mode_b_title'), p('mode_b_desc'), langRow, el('p', { class: 'hint', text: t('cert_lang_hint') }), gallery]);
     const current = card([
       h2('current_design'),
       el('div', { class: 'row gap-s wrap' }, [

@@ -107,16 +107,49 @@
     uz: { certificate: 'SERTIFIKAT', completion: 'KURSNI TUGATGANLIGI HAQIDA', presented: 'Ushbu sertifikat', forCompleting: 'quyidagi kursni muvaffaqiyatli tamomlagani uchun berildi',
       level: 'Daraja', date: 'Sana', director: 'Direktor', no: 'Sertifikat №', achievement: 'Yutuq sertifikati', participation: 'ISHTIROKCHI SERTIFIKATI',
       participated: 'konferensiyada faol ishtirok etgani uchun', training: 'O‘QUV SERTIFIKATI', hours: 'soat', appreciation: 'MINNATDORCHILIK',
-      recognition: 'qo‘shgan hissasi va sidqidildan mehnati uchun minnatdorchilik bildiriladi', teacher: 'O‘qituvchi', score: 'Ball' },
+      recognition: 'qo‘shgan hissasi va sidqidildan mehnati uchun minnatdorchilik bildiriladi', teacher: 'O‘qituvchi', score: 'Ball', hsk: 'HSK DARAJASI SERTIFIKATI' },
+    'uz-cyrl': { certificate: 'СЕРТИФИКАТ', completion: 'КУРСНИ ТУГАТГАНЛИГИ ҲАҚИДА', presented: 'Ушбу сертификат', forCompleting: 'қуйидаги курсни муваффақиятли тамомлагани учун берилди',
+      level: 'Даража', date: 'Сана', director: 'Директор', no: 'Сертификат №', achievement: 'Ютуқ сертификати', participation: 'ИШТИРОКЧИ СЕРТИФИКАТИ',
+      participated: 'конференцияда фаол иштирок этгани учун', training: 'ЎҚУВ СЕРТИФИКАТИ', hours: 'соат', appreciation: 'МИННАТДОРЧИЛИК',
+      recognition: 'қўшган ҳиссаси ва сидқидилдан меҳнати учун миннатдорчилик билдирилади', teacher: 'Ўқитувчи', score: 'Балл', hsk: 'HSK ДАРАЖАСИ СЕРТИФИКАТИ' },
     ru: { certificate: 'СЕРТИФИКАТ', completion: 'ОБ ОКОНЧАНИИ КУРСА', presented: 'Настоящий сертификат вручается', forCompleting: 'за успешное окончание курса',
       level: 'Уровень', date: 'Дата', director: 'Директор', no: 'Сертификат №', achievement: 'Сертификат достижения', participation: 'СЕРТИФИКАТ УЧАСТНИКА',
       participated: 'за активное участие в конференции', training: 'СЕРТИФИКАТ ОБ ОБУЧЕНИИ', hours: 'часов', appreciation: 'БЛАГОДАРНОСТЬ',
-      recognition: 'в знак признательности за вклад и добросовестный труд', teacher: 'Преподаватель', score: 'Балл' },
+      recognition: 'в знак признательности за вклад и добросовестный труд', teacher: 'Преподаватель', score: 'Балл', hsk: 'СЕРТИФИКАТ УРОВНЯ HSK' },
     en: { certificate: 'CERTIFICATE', completion: 'OF COMPLETION', presented: 'This certificate is proudly presented to', forCompleting: 'for successfully completing',
       level: 'Level', date: 'Date', director: 'Director', no: 'Certificate No', achievement: 'Certificate of Achievement', participation: 'CERTIFICATE OF PARTICIPATION',
       participated: 'for active participation in the conference', training: 'TRAINING CERTIFICATE', hours: 'hours', appreciation: 'CERTIFICATE OF APPRECIATION',
-      recognition: 'in recognition of outstanding contribution and dedication', teacher: 'Teacher', score: 'Score' },
+      recognition: 'in recognition of outstanding contribution and dedication', teacher: 'Teacher', score: 'Score', hsk: 'HSK LEVEL CERTIFICATE' },
+    zh: { certificate: '证书', completion: '结业证书', presented: '兹证明', forCompleting: '已顺利完成以下课程的学习，特发此证',
+      level: '等级', date: '日期', director: '院长', no: '证书编号', achievement: '荣誉证书', participation: '参会证书',
+      participated: '积极参加本次会议，特发此证', training: '培训证书', hours: '学时', appreciation: '感谢状',
+      recognition: '衷心感谢您的辛勤付出与卓越贡献', teacher: '教师', score: '成绩', hsk: 'HSK 等级证书' },
   };
+
+  /* Certificate languages (independent of the interface language). "a+b" = bilingual. */
+  const CERT_LANGS = [
+    ['uz', 'O‘zbekcha (lotin)'], ['uz-cyrl', 'Ўзбекча (кирилл)'], ['ru', 'Русский'], ['en', 'English'], ['zh', '中文'],
+    ['uz+en', 'O‘zbekcha + English'], ['uz+ru', 'O‘zbekcha + Русский'], ['uz+zh', 'O‘zbekcha + 中文'],
+    ['zh+en', '中文 + English'], ['ru+en', 'Русский + English'], ['zh+uz', '中文 + O‘zbekcha'],
+  ];
+  const TITLE_KEYS = ['certificate', 'completion', 'achievement', 'participation', 'training', 'appreciation', 'hsk'];
+  const SENTENCE_KEYS = ['presented', 'forCompleting', 'participated', 'recognition'];
+  function labelsFor(code) {
+    code = code || 'uz';
+    const [a, b] = String(code).split('+');
+    const A = LABELS[a] || LABELS.uz;
+    if (!b || !LABELS[b]) return A;
+    const B = LABELS[b];
+    const out = {};
+    Object.keys(A).forEach((k) => {
+      if (A[k] === B[k]) out[k] = A[k];
+      else if (TITLE_KEYS.includes(k)) out[k] = A[k] + ' · ' + B[k];
+      else if (SENTENCE_KEYS.includes(k)) out[k] = A[k] + '\n' + B[k];
+      else out[k] = A[k] + ' / ' + B[k];
+    });
+    return out;
+  }
+  function certLang() { return (CG.app && CG.app.settings && CG.app.settings.certLang) || 'uz'; }
 
   // helpers for template building (A4 landscape coordinates unless noted)
   const T = (o) => ({ ...TEXT_DEFAULTS, id: U.uid(), ...o });
@@ -206,7 +239,7 @@
           R({ x: 42, y: 42, w: W - 84, h: H - 84, stroke: '#d4a017', strokeWidth: 3 }),
           IMG({ role: 'logo', x: 80, y: 70, w: 100, h: 80 }),
           T({ x: 261, y: 80, w: 600, h: 80, text: '结业证书', fontFamily: 'Noto Sans SC', fontSize: 62, bold: true, color: '#b91c1c', letterSpacing: 18 }),
-          T({ x: 211, y: 165, w: 700, h: 36, text: 'CERTIFICATE · ' + l.certificate, fontFamily: 'Noto Serif', fontSize: 20, color: '#92400e', letterSpacing: 4 }),
+          T({ x: 211, y: 165, w: 700, h: 36, text: /[A-Za-z]/.test(l.certificate) && !/CERTIFICATE/.test(l.certificate) ? 'CERTIFICATE · ' + l.certificate : l.certificate, fontFamily: 'Noto Serif', fontSize: 20, color: '#92400e', letterSpacing: 4 }),
           T({ x: 211, y: 240, w: 700, h: 32, text: l.presented, fontFamily: 'Noto Serif', fontSize: 19, italic: true, color: '#57534e' }),
           T({ x: 161, y: 278, w: 800, h: 86, text: '{{name}}', fontFamily: 'Playfair Display', fontSize: 60, bold: true, color: '#7f1d1d' }),
           L({ x: 336, y: 366, w: 450, stroke: '#d4a017', strokeWidth: 2 }),
@@ -215,7 +248,7 @@
           T({ x: 311, y: 472, w: 500, h: 40, text: '{{level}}', fontFamily: 'Noto Sans', fontSize: 26, bold: true, color: '#b91c1c' }),
           T({ x: 120, y: 600, w: 260, h: 28, text: '{{date}}', fontFamily: 'Noto Sans', fontSize: 18, color: '#1c1917' }),
           L({ x: 120, y: 626, w: 260, stroke: '#a8a29e', strokeWidth: 1 }),
-          T({ x: 120, y: 636, w: 260, h: 26, text: '日期 · ' + l.date, fontFamily: 'Noto Sans SC', fontSize: 14, color: '#78716c' }),
+          T({ x: 120, y: 636, w: 260, h: 26, text: l.date.includes('日期') ? l.date : '日期 · ' + l.date, fontFamily: 'Noto Sans SC', fontSize: 14, color: '#78716c' }),
           IMG({ role: 'stamp', x: 480, y: 545, w: 130, h: 130 }),
           L({ x: 640, y: 626, w: 220, stroke: '#a8a29e', strokeWidth: 1 }),
           T({ x: 640, y: 636, w: 220, h: 26, text: '老师 · {{teacher}}', fontFamily: 'Noto Sans SC', fontSize: 14, color: '#78716c' }),
@@ -291,13 +324,248 @@
         ] };
       },
     },
+
+    {
+      id: 'royal', name: 'Royal', build(l) {
+        const gold = '#c9a227', wine = '#7f1d1d';
+        const D = (x, y, s, c) => R({ x, y, w: s, h: s, rotation: 45, fill: c || gold, stroke: 'transparent', strokeWidth: 0 });
+        return { bgColor: '#fdf8f0', elements: [
+          R({ x: 18, y: 18, w: W - 36, h: H - 36, stroke: wine, strokeWidth: 14 }),
+          R({ x: 44, y: 44, w: W - 88, h: H - 88, stroke: gold, strokeWidth: 2 }),
+          D(26, 26, 36), D(W - 62, 26, 36), D(26, H - 62, 36), D(W - 62, H - 62, 36),
+          IMG({ role: 'logo', x: W / 2 - 45, y: 62, w: 90, h: 70 }),
+          T({ x: 161, y: 140, w: 800, h: 80, text: l.certificate, fontFamily: 'Playfair Display', fontSize: 64, bold: true, color: wine, letterSpacing: 8 }),
+          L({ x: 371, y: 228, w: 160, stroke: gold, strokeWidth: 1.5 }), D(551, 226, 16), L({ x: 591, y: 228, w: 160, stroke: gold, strokeWidth: 1.5 }),
+          T({ x: 211, y: 248, w: 700, h: 30, text: l.completion, fontFamily: 'Noto Serif', fontSize: 18, color: '#9a7b1c', letterSpacing: 4 }),
+          T({ x: 211, y: 292, w: 700, h: 34, text: l.presented, fontFamily: 'Noto Serif', fontSize: 19, italic: true, color: '#57534e' }),
+          T({ x: 161, y: 330, w: 800, h: 96, text: '{{name}}', fontFamily: 'Great Vibes', fontSize: 74, color: wine }),
+          L({ x: 311, y: 428, w: 500, stroke: gold, strokeWidth: 1.5 }),
+          T({ x: 186, y: 444, w: 750, h: 34, text: l.forCompleting, fontFamily: 'Noto Serif', fontSize: 18, color: '#57534e' }),
+          T({ x: 186, y: 480, w: 750, h: 44, text: '{{course}}', fontFamily: 'Noto Serif', fontSize: 28, bold: true, color: '#1c1917' }),
+          T({ x: 311, y: 526, w: 500, h: 30, text: l.level + ': {{level}}', fontFamily: 'Noto Serif', fontSize: 18, color: wine }),
+          T({ x: 110, y: 616, w: 250, h: 28, text: '{{date}}', fontFamily: 'Noto Serif', fontSize: 18, color: '#1c1917' }),
+          L({ x: 110, y: 644, w: 250, stroke: '#78716c', strokeWidth: 1 }),
+          T({ x: 110, y: 654, w: 250, h: 24, text: l.date, fontFamily: 'Noto Serif', fontSize: 14, color: '#78716c' }),
+          IMG({ role: 'stamp', x: 420, y: 565, w: 120, h: 120 }),
+          IMG({ role: 'signature', x: 610, y: 590, w: 200, h: 54 }),
+          L({ x: 590, y: 644, w: 240, stroke: '#78716c', strokeWidth: 1 }),
+          T({ x: 590, y: 654, w: 240, h: 24, text: l.director, fontFamily: 'Noto Serif', fontSize: 14, color: '#78716c' }),
+          Q({ x: 925, y: 575, w: 100, h: 100, color: wine }),
+          T({ x: 885, y: 678, w: 180, h: 20, text: '{{certificate_id}}', fontFamily: 'Noto Sans', fontSize: 12, color: '#57534e' }),
+        ] };
+      },
+    },
+    {
+      id: 'confucius', name: 'Chinese red', build(l) {
+        const red = '#b91c1c', gold = '#d4a017';
+        const C = (x, y, s) => R({ x, y, w: s, h: s, radius: s / 2, fill: 'transparent', stroke: gold, strokeWidth: 3 });
+        return { bgColor: red, elements: [
+          R({ x: 36, y: 36, w: W - 72, h: H - 72, fill: '#fffbeb', stroke: gold, strokeWidth: 4, radius: 6 }),
+          R({ x: 52, y: 52, w: W - 104, h: H - 104, stroke: '#f3d27a', strokeWidth: 1.5, radius: 4 }),
+          C(64, 64, 46), C(78, 78, 18), C(W - 110, 64, 46), C(W - 96, 78, 18),
+          C(64, H - 110, 46), C(78, H - 96, 18), C(W - 110, H - 110, 46), C(W - 96, H - 96, 18),
+          IMG({ role: 'logo', x: 130, y: 80, w: 100, h: 80 }),
+          R({ x: 900, y: 80, w: 104, h: 104, radius: 14, fill: red, stroke: gold, strokeWidth: 3 }),
+          T({ x: 906, y: 104, w: 92, h: 56, text: '{{level}}', fontFamily: 'Noto Sans', fontSize: 26, bold: true, color: '#ffffff' }),
+          T({ x: 261, y: 96, w: 600, h: 80, text: l.certificate, fontFamily: 'Noto Serif', fontSize: 60, bold: true, color: red, letterSpacing: 10 }),
+          T({ x: 261, y: 178, w: 600, h: 32, text: '{{organization}}', fontFamily: 'Noto Serif', fontSize: 18, color: '#92400e' }),
+          L({ x: 381, y: 222, w: 360, stroke: gold, strokeWidth: 2 }),
+          T({ x: 211, y: 252, w: 700, h: 34, text: l.presented, fontFamily: 'Noto Serif', fontSize: 19, color: '#57534e' }),
+          T({ x: 161, y: 292, w: 800, h: 84, text: '{{name}}', fontFamily: 'Noto Serif', fontSize: 56, bold: true, color: '#991b1b' }),
+          L({ x: 336, y: 380, w: 450, stroke: gold, strokeWidth: 2 }),
+          T({ x: 186, y: 398, w: 750, h: 34, text: l.forCompleting, fontFamily: 'Noto Serif', fontSize: 18, color: '#57534e' }),
+          T({ x: 186, y: 436, w: 750, h: 46, text: '{{course}}', fontFamily: 'Noto Serif', fontSize: 30, bold: true, color: '#1c1917' }),
+          T({ x: 130, y: 600, w: 250, h: 28, text: '{{date}}', fontFamily: 'Noto Sans', fontSize: 18, color: '#1c1917' }),
+          L({ x: 130, y: 628, w: 250, stroke: '#a8a29e', strokeWidth: 1 }),
+          T({ x: 130, y: 638, w: 250, h: 24, text: l.date, fontFamily: 'Noto Sans', fontSize: 14, color: '#78716c' }),
+          IMG({ role: 'stamp', x: 470, y: 548, w: 130, h: 130 }),
+          T({ x: 640, y: 600, w: 230, h: 28, text: '{{teacher}}', fontFamily: 'Noto Sans', fontSize: 18, color: '#1c1917' }),
+          L({ x: 640, y: 628, w: 230, stroke: '#a8a29e', strokeWidth: 1 }),
+          T({ x: 640, y: 638, w: 230, h: 24, text: l.teacher, fontFamily: 'Noto Sans', fontSize: 14, color: '#78716c' }),
+          Q({ x: 920, y: 560, w: 100, h: 100, color: '#7f1d1d' }),
+          T({ x: 880, y: 664, w: 180, h: 20, text: '{{certificate_id}}', fontFamily: 'Noto Sans', fontSize: 12, color: '#57534e' }),
+        ] };
+      },
+    },
+    {
+      id: 'uzbek', name: 'Uzbek ornament', build(l) {
+        const lapis = '#1e3a8a', tq = '#0891b2', sun = '#f59e0b';
+        const Star = (cx, cy, s) => [
+          R({ x: cx - s / 2, y: cy - s / 2, w: s, h: s, fill: tq, stroke: 'transparent', strokeWidth: 0 }),
+          R({ x: cx - s / 2, y: cy - s / 2, w: s, h: s, rotation: 45, fill: tq, stroke: 'transparent', strokeWidth: 0 }),
+          R({ x: cx - s * 0.3, y: cy - s * 0.3, w: s * 0.6, h: s * 0.6, radius: s * 0.3, fill: sun, stroke: '#ffffff', strokeWidth: 2 }),
+        ];
+        return { bgColor: lapis, elements: [
+          R({ x: 30, y: 30, w: W - 60, h: H - 60, fill: '#ffffff', stroke: 'transparent', strokeWidth: 0 }),
+          R({ x: 48, y: 48, w: W - 96, h: H - 96, stroke: tq, strokeWidth: 3 }),
+          R({ x: 56, y: 56, w: W - 112, h: H - 112, stroke: sun, strokeWidth: 1 }),
+          ...Star(48, 48, 40), ...Star(W - 48, 48, 40), ...Star(48, H - 48, 40), ...Star(W - 48, H - 48, 40),
+          ...Star(W / 2, 48, 30), ...Star(W / 2, H - 48, 30),
+          IMG({ role: 'logo', x: 90, y: 86, w: 100, h: 80 }),
+          IMG({ role: 'logo', x: W - 190, y: 86, w: 100, h: 80 }),
+          T({ x: 211, y: 96, w: 700, h: 76, text: l.certificate, fontFamily: 'Lora', fontSize: 58, bold: true, color: lapis, letterSpacing: 6 }),
+          T({ x: 211, y: 176, w: 700, h: 32, text: '{{organization}}', fontFamily: 'Lora', fontSize: 19, color: tq }),
+          T({ x: 211, y: 246, w: 700, h: 34, text: l.presented, fontFamily: 'Noto Serif', fontSize: 19, italic: true, color: '#475569' }),
+          T({ x: 161, y: 284, w: 800, h: 88, text: '{{name}}', fontFamily: 'Lora', fontSize: 56, bold: true, italic: true, color: '#0e7490' }),
+          L({ x: 361, y: 378, w: 400, stroke: sun, strokeWidth: 2 }),
+          T({ x: 186, y: 396, w: 750, h: 34, text: l.forCompleting, fontFamily: 'Noto Serif', fontSize: 18, color: '#475569' }),
+          T({ x: 186, y: 434, w: 750, h: 44, text: '{{course}}', fontFamily: 'Lora', fontSize: 28, bold: true, color: lapis }),
+          T({ x: 311, y: 482, w: 500, h: 30, text: l.level + ': {{level}}', fontFamily: 'Noto Serif', fontSize: 18, color: '#334155' }),
+          T({ x: 110, y: 606, w: 250, h: 28, text: '{{date}}', fontFamily: 'Noto Serif', fontSize: 18, color: '#0f172a' }),
+          L({ x: 110, y: 634, w: 250, stroke: '#94a3b8', strokeWidth: 1 }),
+          T({ x: 110, y: 644, w: 250, h: 24, text: l.date, fontFamily: 'Noto Sans', fontSize: 14, color: '#64748b' }),
+          IMG({ role: 'stamp', x: 450, y: 556, w: 120, h: 120 }),
+          IMG({ role: 'signature', x: 620, y: 580, w: 190, h: 54 }),
+          L({ x: 600, y: 634, w: 230, stroke: '#94a3b8', strokeWidth: 1 }),
+          T({ x: 600, y: 644, w: 230, h: 24, text: l.director, fontFamily: 'Noto Sans', fontSize: 14, color: '#64748b' }),
+          Q({ x: 905, y: 565, w: 100, h: 100, color: lapis }),
+          T({ x: 865, y: 668, w: 180, h: 20, text: '{{certificate_id}}', fontFamily: 'Noto Sans', fontSize: 12, color: '#475569' }),
+        ] };
+      },
+    },
+    {
+      id: 'minimal', name: 'Minimal', build(l) {
+        return { bgColor: '#ffffff', elements: [
+          R({ x: 100, y: 96, w: 14, h: 14, fill: '#ef4444', stroke: 'transparent', strokeWidth: 0, locked: false }),
+          T({ x: 128, y: 88, w: 600, h: 30, text: l.certificate, fontFamily: 'Montserrat', fontSize: 16, bold: true, color: '#111827', align: 'left', letterSpacing: 8, uppercase: true }),
+          IMG({ role: 'logo', x: W - 220, y: 70, w: 120, h: 70 }),
+          T({ x: 100, y: 200, w: 900, h: 30, text: l.presented, fontFamily: 'Montserrat', fontSize: 18, color: '#6b7280', align: 'left' }),
+          T({ x: 96, y: 236, w: 930, h: 110, text: '{{name}}', fontFamily: 'Playfair Display', fontSize: 76, bold: true, color: '#111827', align: 'left' }),
+          T({ x: 100, y: 370, w: 900, h: 30, text: l.forCompleting, fontFamily: 'Montserrat', fontSize: 18, color: '#6b7280', align: 'left' }),
+          T({ x: 100, y: 404, w: 900, h: 44, text: '{{course}}', fontFamily: 'Montserrat', fontSize: 30, bold: true, color: '#111827', align: 'left' }),
+          L({ x: 100, y: 560, w: W - 200, stroke: '#111827', strokeWidth: 1 }),
+          T({ x: 100, y: 586, w: 220, h: 22, text: l.date, fontFamily: 'Montserrat', fontSize: 12, color: '#9ca3af', align: 'left', letterSpacing: 2, uppercase: true }),
+          T({ x: 100, y: 610, w: 220, h: 30, text: '{{date}}', fontFamily: 'Montserrat', fontSize: 18, bold: true, color: '#111827', align: 'left' }),
+          T({ x: 340, y: 586, w: 220, h: 22, text: l.level, fontFamily: 'Montserrat', fontSize: 12, color: '#9ca3af', align: 'left', letterSpacing: 2, uppercase: true }),
+          T({ x: 340, y: 610, w: 220, h: 30, text: '{{level}}', fontFamily: 'Montserrat', fontSize: 18, bold: true, color: '#111827', align: 'left' }),
+          T({ x: 580, y: 586, w: 260, h: 22, text: l.no, fontFamily: 'Montserrat', fontSize: 12, color: '#9ca3af', align: 'left', letterSpacing: 2, uppercase: true }),
+          T({ x: 580, y: 610, w: 260, h: 30, text: '{{certificate_id}}', fontFamily: 'Montserrat', fontSize: 18, bold: true, color: '#111827', align: 'left' }),
+          Q({ x: W - 200, y: 586, w: 100, h: 100, color: '#111827' }),
+        ] };
+      },
+    },
+    {
+      id: 'hsk', name: 'HSK result', build(l) {
+        const navy = '#0c4a6e', amber = '#fbbf24';
+        return { bgColor: '#f0f9ff', elements: [
+          R({ x: 0, y: 0, w: 360, h: H, fill: navy, stroke: 'transparent', strokeWidth: 0 }),
+          R({ x: 360, y: 0, w: 10, h: H, fill: amber, stroke: 'transparent', strokeWidth: 0 }),
+          IMG({ role: 'logo', x: 120, y: 50, w: 120, h: 90 }),
+          T({ x: 40, y: 176, w: 280, h: 30, text: l.level, fontFamily: 'Montserrat', fontSize: 18, color: '#bae6fd', letterSpacing: 3, uppercase: true }),
+          R({ x: 80, y: 214, w: 200, h: 200, radius: 100, fill: amber, stroke: '#ffffff', strokeWidth: 6 }),
+          T({ x: 92, y: 274, w: 176, h: 80, text: '{{level}}', fontFamily: 'Montserrat', fontSize: 44, bold: true, color: navy }),
+          T({ x: 40, y: 450, w: 280, h: 30, text: l.score, fontFamily: 'Montserrat', fontSize: 18, color: '#bae6fd', letterSpacing: 3, uppercase: true }),
+          T({ x: 40, y: 484, w: 280, h: 70, text: '{{score}}', fontFamily: 'Montserrat', fontSize: 54, bold: true, color: '#ffffff' }),
+          Q({ x: 130, y: 600, w: 100, h: 100, color: navy }),
+          T({ x: 60, y: 706, w: 240, h: 20, text: '{{certificate_id}}', fontFamily: 'Noto Sans', fontSize: 12, color: '#bae6fd' }),
+          T({ x: 420, y: 80, w: 650, h: 60, text: l.hsk, fontFamily: 'Montserrat', fontSize: 36, bold: true, color: navy, align: 'left', letterSpacing: 2 }),
+          T({ x: 420, y: 142, w: 650, h: 32, text: '{{organization}}', fontFamily: 'Montserrat', fontSize: 18, color: '#0369a1', align: 'left' }),
+          T({ x: 420, y: 236, w: 650, h: 32, text: l.presented, fontFamily: 'Noto Sans', fontSize: 18, color: '#475569', align: 'left' }),
+          T({ x: 420, y: 272, w: 650, h: 84, text: '{{name}}', fontFamily: 'Montserrat', fontSize: 50, bold: true, color: '#0f172a', align: 'left' }),
+          R({ x: 422, y: 362, w: 110, h: 6, fill: amber, stroke: 'transparent', strokeWidth: 0, locked: false }),
+          T({ x: 420, y: 388, w: 650, h: 34, text: l.forCompleting, fontFamily: 'Noto Sans', fontSize: 18, color: '#475569', align: 'left' }),
+          T({ x: 420, y: 426, w: 650, h: 44, text: '{{course}}', fontFamily: 'Montserrat', fontSize: 28, bold: true, color: navy, align: 'left' }),
+          T({ x: 420, y: 610, w: 230, h: 28, text: '{{date}}', fontFamily: 'Noto Sans', fontSize: 18, color: '#0f172a', align: 'left' }),
+          L({ x: 420, y: 640, w: 230, stroke: '#94a3b8', strokeWidth: 1 }),
+          T({ x: 420, y: 648, w: 230, h: 24, text: l.date, fontFamily: 'Noto Sans', fontSize: 14, color: '#64748b', align: 'left' }),
+          T({ x: 690, y: 610, w: 230, h: 28, text: '{{teacher}}', fontFamily: 'Noto Sans', fontSize: 18, color: '#0f172a', align: 'left' }),
+          L({ x: 690, y: 640, w: 230, stroke: '#94a3b8', strokeWidth: 1 }),
+          T({ x: 690, y: 648, w: 230, h: 24, text: l.teacher, fontFamily: 'Noto Sans', fontSize: 14, color: '#64748b', align: 'left' }),
+          IMG({ role: 'stamp', x: 950, y: 570, w: 120, h: 120 }),
+        ] };
+      },
+    },
+    {
+      id: 'kids', name: 'Kids', build(l) {
+        const B = (x, y, s, c, o) => R({ x, y, w: s, h: s, radius: s / 2, fill: c, stroke: 'transparent', strokeWidth: 0, opacity: o || 0.9 });
+        return { bgColor: '#fffbeb', elements: [
+          B(-70, -70, 220, '#f472b6'), B(W - 170, -50, 230, '#60a5fa'), B(-50, H - 170, 220, '#34d399'), B(W - 190, H - 190, 250, '#fbbf24'),
+          B(180, 40, 26, '#a78bfa'), B(W - 260, 150, 20, '#f472b6'), B(150, H - 120, 22, '#60a5fa'), B(W - 330, H - 70, 28, '#34d399'), B(W / 2 + 300, 60, 16, '#fb923c'),
+          R({ x: 60, y: 60, w: W - 120, h: H - 120, fill: '#ffffff', stroke: '#f59e0b', strokeWidth: 5, radius: 36, opacity: 0.96 }),
+          IMG({ role: 'logo', x: W / 2 - 50, y: 84, w: 100, h: 70 }),
+          T({ x: 161, y: 160, w: 800, h: 76, text: l.certificate, fontFamily: 'Montserrat', fontSize: 58, bold: true, color: '#7c3aed', letterSpacing: 4 }),
+          T({ x: 211, y: 250, w: 700, h: 32, text: l.presented, fontFamily: 'Montserrat', fontSize: 19, color: '#6b7280' }),
+          T({ x: 161, y: 288, w: 800, h: 84, text: '{{name}}', fontFamily: 'Montserrat', fontSize: 52, bold: true, color: '#ea580c' }),
+          T({ x: 186, y: 384, w: 750, h: 34, text: l.forCompleting, fontFamily: 'Montserrat', fontSize: 18, color: '#6b7280' }),
+          T({ x: 186, y: 422, w: 750, h: 44, text: '{{course}}', fontFamily: 'Montserrat', fontSize: 28, bold: true, color: '#0e7490' }),
+          T({ x: 311, y: 470, w: 500, h: 30, text: l.level + ': {{level}}', fontFamily: 'Montserrat', fontSize: 18, color: '#7c3aed' }),
+          T({ x: 140, y: 592, w: 240, h: 28, text: '{{date}}', fontFamily: 'Montserrat', fontSize: 18, bold: true, color: '#1f2937' }),
+          T({ x: 140, y: 622, w: 240, h: 24, text: l.date, fontFamily: 'Montserrat', fontSize: 14, color: '#9ca3af' }),
+          T({ x: 440, y: 592, w: 240, h: 28, text: '{{teacher}}', fontFamily: 'Montserrat', fontSize: 18, bold: true, color: '#1f2937' }),
+          T({ x: 440, y: 622, w: 240, h: 24, text: l.teacher, fontFamily: 'Montserrat', fontSize: 14, color: '#9ca3af' }),
+          Q({ x: 830, y: 560, w: 100, h: 100, color: '#7c3aed' }),
+          T({ x: 790, y: 664, w: 180, h: 20, text: '{{certificate_id}}', fontFamily: 'Noto Sans', fontSize: 12, color: '#6b7280' }),
+        ] };
+      },
+    },
+    {
+      id: 'vertical', name: 'Portrait diploma', portrait: true, build(l) {
+        const PW = 793.7, PH = 1122.52, green = '#14532d', gold = '#c9a227';
+        return { bgColor: '#fffdf7', elements: [
+          R({ x: 20, y: 20, w: PW - 40, h: PH - 40, stroke: green, strokeWidth: 10 }),
+          R({ x: 42, y: 42, w: PW - 84, h: PH - 84, stroke: gold, strokeWidth: 2 }),
+          R({ x: 30, y: 30, w: 26, h: 26, rotation: 45, fill: gold, stroke: 'transparent', strokeWidth: 0 }),
+          R({ x: PW - 56, y: 30, w: 26, h: 26, rotation: 45, fill: gold, stroke: 'transparent', strokeWidth: 0 }),
+          R({ x: 30, y: PH - 56, w: 26, h: 26, rotation: 45, fill: gold, stroke: 'transparent', strokeWidth: 0 }),
+          R({ x: PW - 56, y: PH - 56, w: 26, h: 26, rotation: 45, fill: gold, stroke: 'transparent', strokeWidth: 0 }),
+          IMG({ role: 'logo', x: PW / 2 - 55, y: 80, w: 110, h: 90 }),
+          T({ x: 97, y: 186, w: 600, h: 34, text: '{{organization}}', fontFamily: 'Noto Serif', fontSize: 19, bold: true, color: green }),
+          T({ x: 72, y: 250, w: 650, h: 84, text: l.certificate, fontFamily: 'Playfair Display', fontSize: 64, bold: true, color: green, letterSpacing: 6 }),
+          T({ x: 97, y: 336, w: 600, h: 30, text: l.completion, fontFamily: 'Noto Serif', fontSize: 17, color: '#9a7b1c', letterSpacing: 3 }),
+          T({ x: 97, y: 420, w: 600, h: 34, text: l.presented, fontFamily: 'Noto Serif', fontSize: 19, italic: true, color: '#57534e' }),
+          T({ x: 72, y: 460, w: 650, h: 92, text: '{{name}}', fontFamily: 'Great Vibes', fontSize: 66, color: green }),
+          L({ x: 172, y: 556, w: 450, stroke: gold, strokeWidth: 1.5 }),
+          T({ x: 97, y: 576, w: 600, h: 54, text: l.forCompleting, fontFamily: 'Noto Serif', fontSize: 18, color: '#57534e' }),
+          T({ x: 72, y: 632, w: 650, h: 46, text: '{{course}}', fontFamily: 'Noto Serif', fontSize: 28, bold: true, color: '#1c1917' }),
+          T({ x: 147, y: 682, w: 500, h: 30, text: l.level + ': {{level}}', fontFamily: 'Noto Serif', fontSize: 18, color: green }),
+          IMG({ role: 'stamp', x: PW / 2 - 65, y: 760, w: 130, h: 130 }),
+          T({ x: 90, y: 870, w: 220, h: 28, text: '{{date}}', fontFamily: 'Noto Serif', fontSize: 17, color: '#1c1917' }),
+          L({ x: 90, y: 898, w: 220, stroke: '#78716c', strokeWidth: 1 }),
+          T({ x: 90, y: 906, w: 220, h: 24, text: l.date, fontFamily: 'Noto Serif', fontSize: 14, color: '#78716c' }),
+          IMG({ role: 'signature', x: PW - 300, y: 846, w: 200, h: 50 }),
+          L({ x: PW - 310, y: 898, w: 220, stroke: '#78716c', strokeWidth: 1 }),
+          T({ x: PW - 310, y: 906, w: 220, h: 24, text: l.director, fontFamily: 'Noto Serif', fontSize: 14, color: '#78716c' }),
+          Q({ x: PW / 2 - 50, y: 948, w: 100, h: 100, color: green }),
+          T({ x: PW / 2 - 100, y: 1050, w: 200, h: 20, text: '{{certificate_id}}', fontFamily: 'Noto Sans', fontSize: 12, color: '#57534e' }),
+        ] };
+      },
+    },
+    {
+      id: 'goldblack', name: 'Black & gold', build(l) {
+        const gold = '#d4af37';
+        const corner = (x, y, dx, dy) => [
+          R({ x: dx > 0 ? x : x - 80, y, w: 80, h: 3, fill: gold, stroke: 'transparent', strokeWidth: 0 }),
+          R({ x, y: dy > 0 ? y : y - 80, w: 3, h: 80, fill: gold, stroke: 'transparent', strokeWidth: 0 }),
+        ];
+        return { bgColor: '#111111', elements: [
+          R({ x: 30, y: 30, w: W - 60, h: H - 60, stroke: gold, strokeWidth: 2 }),
+          ...corner(46, 46, 1, 1), ...corner(W - 49, 46, -1, 1), ...corner(46, H - 49, 1, -1), ...corner(W - 49, H - 49, -1, -1),
+          IMG({ role: 'logo', x: W / 2 - 45, y: 64, w: 90, h: 70 }),
+          T({ x: 161, y: 146, w: 800, h: 76, text: l.certificate, fontFamily: 'Playfair Display', fontSize: 60, bold: true, color: gold, letterSpacing: 10 }),
+          T({ x: 211, y: 226, w: 700, h: 30, text: l.completion, fontFamily: 'Montserrat', fontSize: 16, color: '#e5e7eb', letterSpacing: 6 }),
+          T({ x: 211, y: 284, w: 700, h: 32, text: l.presented, fontFamily: 'Noto Serif', fontSize: 18, italic: true, color: '#a3a3a3' }),
+          T({ x: 161, y: 320, w: 800, h: 100, text: '{{name}}', fontFamily: 'Great Vibes', fontSize: 80, color: '#ffffff' }),
+          L({ x: 361, y: 424, w: 400, stroke: gold, strokeWidth: 1.5 }),
+          T({ x: 186, y: 442, w: 750, h: 34, text: l.forCompleting, fontFamily: 'Noto Serif', fontSize: 18, color: '#a3a3a3' }),
+          T({ x: 186, y: 478, w: 750, h: 44, text: '{{course}}', fontFamily: 'Montserrat', fontSize: 28, bold: true, color: gold }),
+          T({ x: 311, y: 524, w: 500, h: 30, text: l.level + ': {{level}}', fontFamily: 'Montserrat', fontSize: 17, color: '#e5e7eb' }),
+          T({ x: 120, y: 610, w: 240, h: 28, text: '{{date}}', fontFamily: 'Montserrat', fontSize: 17, color: '#ffffff' }),
+          L({ x: 120, y: 638, w: 240, stroke: gold, strokeWidth: 1 }),
+          T({ x: 120, y: 646, w: 240, h: 24, text: l.date, fontFamily: 'Montserrat', fontSize: 13, color: '#a3a3a3', letterSpacing: 2, uppercase: true }),
+          IMG({ role: 'signature', x: 470, y: 584, w: 180, h: 54 }),
+          L({ x: 440, y: 638, w: 240, stroke: gold, strokeWidth: 1 }),
+          T({ x: 440, y: 646, w: 240, h: 24, text: l.director, fontFamily: 'Montserrat', fontSize: 13, color: '#a3a3a3', letterSpacing: 2, uppercase: true }),
+          Q({ x: 905, y: 570, w: 100, h: 100, color: '#111111', bg: '#f5e7b2' }),
+          T({ x: 865, y: 674, w: 180, h: 20, text: '{{certificate_id}}', fontFamily: 'Montserrat', fontSize: 12, color: gold }),
+        ] };
+      },
+    },
   ];
 
   /** Default variable elements placed on top of an uploaded image (Mode A). Positions in % of page. */
   function imageModeElements(page) {
     const P = pageSizePx(page);
-    const lang = (CG.app && CG.app.settings.lang) || 'uz';
-    const l = LABELS[lang] || LABELS.en;
+    const l = labelsFor(certLang());
     const s = P.w / W; // scale fonts for non-A4 sizes
     return [
       T({ x: P.w * 0.15, y: P.h * 0.40, w: P.w * 0.7, h: 90 * s, text: '{{name}}', fontFamily: 'Playfair Display', fontSize: 56 * s, bold: true, color: '#1f2937' }),
@@ -311,8 +579,15 @@
   function buildTemplate(id, lang) {
     const def = TEMPLATES.find((t) => t.id === id);
     if (!def) return newTemplate();
-    const b = def.build(LABELS[lang] || LABELS.en);
-    return { page: { preset: 'A4', orientation: 'landscape' }, bgColor: b.bgColor, background: null, elements: b.elements, templateId: id };
+    const code = lang && (LABELS[lang.split('+')[0]]) ? lang : certLang();
+    const b = def.build(labelsFor(code));
+    if (code.includes('+')) {
+      // bilingual sentences are two lines: give those boxes more height (grow evenly up and down)
+      b.elements.forEach((e) => {
+        if (e.type === 'text' && e.text.includes('\n')) { const g = e.h * 0.7; e.h += g; e.y -= g / 2; }
+      });
+    }
+    return { page: { preset: 'A4', orientation: def.portrait ? 'portrait' : 'landscape' }, bgColor: b.bgColor, background: null, elements: b.elements, templateId: id, lang: code };
   }
 
   /** Scale all elements when the page size changes (bulk "change certificate size") */
@@ -559,7 +834,7 @@
 
   CG.tpl = {
     FONTS, fontCss, ensureFonts, PAGE_PRESETS, pageSizeMm, pageSizePx, TEXT_DEFAULTS, newElement, newTemplate,
-    TEMPLATES, LABELS, buildTemplate, imageModeElements, resizePage, prepare, render, thumbnail, loadImageCached,
+    TEMPLATES, LABELS, CERT_LANGS, labelsFor, certLang, buildTemplate, imageModeElements, resizePage, prepare, render, thumbnail, loadImageCached,
     getImage, pruneImages, resolveText, A4L: { w: W, h: H },
   };
 })();
