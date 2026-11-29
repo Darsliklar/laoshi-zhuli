@@ -950,7 +950,89 @@
         } }),
         el('a', { class: 'btn', href: 'verify.html', target: '_blank', rel: 'noopener' }, [U.icon('shield'), el('span', { text: t('open_verify_page') })]),
       ]),
-      el('h4', { text: t('verify_howto') }), steps,
+      buildPublishBox(prot),
+      el('details', {}, [el('summary', { text: t('verify_howto') }), steps]),
+    ]);
+  }
+
+  /* Publish to the site (GitHub) + revoke */
+  function buildPublishBox(prot) {
+    const pr = app.project;
+    const box = el('div', { class: 'publish-box mt' });
+    box.appendChild(el('h3', { text: t('gh_publish_title') }));
+    if (!CG.publish.ready()) {
+      box.append(
+        el('div', { class: 'alert info' }, [U.icon('info'), el('span', { text: t('gh_not_configured') })]),
+        U.btn({ icon: 'settings', label: 'gh_open_settings', onClick: () => app.go('settings') }),
+      );
+      return box;
+    }
+    const status = el('p', { class: 'hint', 'aria-live': 'polite' });
+    const busy = (b, msg) => { box.querySelectorAll('button').forEach((x) => { x.disabled = b; }); if (msg !== undefined) status.textContent = msg; };
+    const pubBtn = U.btn({ icon: 'upload', label: 'gh_publish', cls: 'primary', disabled: !pr.data.rows.length, onClick: async () => {
+      try {
+        const v = app.validation().summary;
+        if (v.duplicateIds || v.emptyIds) { U.toast(t('issue_duplicate_id_n', { n: v.duplicateIds }), 'error'); return; }
+        const add = await CG.verify.buildJson(pr, { protected: prot.checked, title: pr.name });
+        if (!confirm(t('gh_publish_confirm', { n: add.count }))) return;
+        busy(true, t('gh_publishing'));
+        const res = await CG.publish.publish(add, app.settings.siteTitle || '');
+        busy(false, t('gh_published', { n: res.added, total: res.total }));
+        U.toast(t('gh_published', { n: res.added, total: res.total }), 'success', 6000);
+      } catch (e) { busy(false, ''); U.toast(U.errorMessage(e), 'error', 6000); }
+    } });
+    const idInp = el('input', { class: 'inp', type: 'text', placeholder: 'CERT-2026-0001', spellcheck: false, style: 'max-width:260px;text-transform:uppercase' });
+    const doRevoke = (on) => async () => {
+      const id = idInp.value.trim();
+      if (!id) { idInp.focus(); return; }
+      if (!confirm(t(on ? 'gh_revoke_confirm' : 'gh_restore_confirm', { id }))) return;
+      try {
+        busy(true, t('gh_publishing'));
+        await CG.publish.revoke(id, on);
+        busy(false, t(on ? 'gh_revoked' : 'gh_restored', { id }));
+        U.toast(t(on ? 'gh_revoked' : 'gh_restored', { id }), 'success', 6000);
+      } catch (e) { busy(false, ''); U.toast(U.errorMessage(e), 'error', 6000); }
+    };
+    box.append(
+      p('gh_publish_desc'),
+      el('div', { class: 'row gap-s wrap' }, [pubBtn]),
+      status,
+      el('h4', { text: t('gh_revoke_title') }),
+      p('gh_revoke_desc', 'hint'),
+      el('div', { class: 'row gap-s wrap' }, [idInp,
+        U.btn({ icon: 'trash', label: 'gh_revoke', cls: 'danger-ghost', onClick: doRevoke(true) }),
+        U.btn({ icon: 'refresh', label: 'gh_restore', onClick: doRevoke(false) })]),
+    );
+    return box;
+  }
+
+  function buildGithubSettings() {
+    const c = CG.publish.config();
+    const inp = (v, extra) => el('input', { class: 'inp', value: v || '', spellcheck: false, autocomplete: 'off', ...(extra || {}) });
+    const owner = inp(c.owner), repo = inp(c.repo), branch = inp(c.branch), path = inp(c.path);
+    const token = inp(c.token, { type: 'password', placeholder: 'github_pat_…' });
+    const title = inp(app.settings.siteTitle || '', { placeholder: 'Samarqand davlat chet tillari instituti qoshidagi Konfutsiy instituti' });
+    const status = el('p', { class: 'hint', 'aria-live': 'polite' });
+    const save = () => {
+      CG.publish.saveConfig({ owner: owner.value.trim(), repo: repo.value.trim(), branch: branch.value.trim() || 'main', path: path.value.trim().replace(/^\/+/, ''), token: token.value.trim() });
+      app.settings.siteTitle = title.value.trim(); saveSettings();
+    };
+    const steps = el('ol', { class: 'howto' }, ['gh_step1', 'gh_step2', 'gh_step3', 'gh_step4', 'gh_step5'].map((k) => el('li', { text: t(k) })));
+    return card([
+      h2('gh_settings_title'), p('gh_settings_desc'),
+      el('details', {}, [el('summary', { text: t('gh_howto') }), steps,
+        el('a', { class: 'btn', href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, [U.icon('plus'), el('span', { text: t('gh_create_token') })])]),
+      el('div', { class: 'grid2 mt' }, [field('gh_token', token, 'gh_token_hint'), field('gh_site_title', title, 'gh_site_title_hint'),
+        field('gh_owner', owner), field('gh_repo', repo), field('gh_branch', branch), field('gh_path', path)]),
+      el('div', { class: 'row gap-s wrap' }, [
+        U.btn({ icon: 'check', label: 'gh_save', cls: 'primary', onClick: () => { save(); U.toast(t('settings_saved'), 'success', 1500); } }),
+        U.btn({ icon: 'shield', label: 'gh_test', onClick: async () => {
+          save(); status.textContent = t('gh_testing');
+          try { const name = await CG.publish.test(); status.textContent = t('gh_test_ok', { repo: name }); U.toast(t('gh_test_ok', { repo: name }), 'success', 5000); }
+          catch (e) { status.textContent = U.errorMessage(e); U.toast(U.errorMessage(e), 'error', 6000); }
+        } }),
+      ]),
+      status,
     ]);
   }
 
@@ -1006,7 +1088,7 @@
       ]),
     ]);
     const about = card([h2('about'), p('about_text'), el('ul', { class: 'libs' }, ['SheetJS (xlsx) 0.18.5 — Apache-2.0', 'jsPDF 2.5.2 — MIT', 'JSZip 3 — MIT', 'qrcode-generator — MIT', 'Noto Sans / Noto Serif / Noto Sans SC, Montserrat, Playfair Display, Lora, Great Vibes, Marck Script — SIL OFL 1.1'].map((x) => el('li', { text: x })))]);
-    host.append(general, defaults, data, about);
+    host.append(general, defaults, buildGithubSettings(), data, about);
   }
 
   function exportProject() {

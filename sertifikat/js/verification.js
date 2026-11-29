@@ -82,24 +82,76 @@
     } catch (e) { return null; }
   }
 
-  CG.verify = { buildJson, lookup, FORMAT, RECORD_FIELDS };
+  /** Key under which a certificate is stored / revoked in this json */
+  async function keyFor(json, id) { return json && json.protected ? lookupKey(id) : norm(id); }
+
+  function isRevoked(json, key) { return !!(json && Array.isArray(json.revoked) && json.revoked.includes(key)); }
+
+  async function encryptRecord(id, rec) {
+    const key = await aesKey(id);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(rec))));
+    const blob = new Uint8Array(iv.length + ct.length);
+    blob.set(iv); blob.set(ct, iv.length);
+    return toB64(blob);
+  }
+
+  /** Convert an unprotected json into a protected one (records + revoked list) */
+  async function protectJson(json) {
+    if (!json || json.protected) return json;
+    const out = { ...json, protected: true, records: {}, revoked: [] };
+    for (const [id, rec] of Object.entries(json.records || {})) out.records[await lookupKey(id)] = await encryptRecord(id, rec);
+    for (const id of json.revoked || []) out.revoked.push(await lookupKey(id));
+    return out;
+  }
+
+  /** Merge `add` into `base`: existing certificates are kept, same IDs are replaced by the new version. */
+  async function merge(base, add, title) {
+    if (!base || base.format !== FORMAT || !base.records) base = null;
+    if (!base) return { ...add, title: title || add.title, revoked: add.revoked || [], count: Object.keys(add.records).length };
+    if (base.protected !== add.protected) {
+      if (!hasCrypto()) throw new CG.UserError('err_crypto');
+      if (!base.protected) base = await protectJson(base);
+      if (!add.protected) add = await protectJson(add);
+    }
+    const records = { ...base.records, ...add.records };
+    const revoked = Array.from(new Set([...(base.revoked || []), ...(add.revoked || [])]));
+    return { format: FORMAT, protected: base.protected, title: title || base.title || add.title || '', generated: new Date().toISOString(),
+      count: Object.keys(records).length, records, revoked };
+  }
+
+  function emptyJson(title) { return { format: FORMAT, protected: true, title: title || '', generated: new Date().toISOString(), count: 0, records: {}, revoked: [] }; }
+
+  /** Mark / unmark a certificate as revoked. Returns {json, found} */
+  async function setRevoked(json, id, revoked) {
+    json = json && json.format === FORMAT ? { ...json } : emptyJson();
+    const key = await keyFor(json, id);
+    const found = !!json.records[key];
+    const list = new Set(json.revoked || []);
+    if (revoked) list.add(key); else list.delete(key);
+    json.revoked = Array.from(list);
+    json.generated = new Date().toISOString();
+    return { json, found };
+  }
+
+  CG.verify = { buildJson, lookup, merge, setRevoked, keyFor, isRevoked, emptyJson, toB64, fromB64, FORMAT, RECORD_FIELDS };
 
   /* ================= verify.html page ================= */
   const TXT = {
     uz: { title: 'Sertifikatni tekshirish', lead: 'Sertifikat raqamini kiriting yoki QR kodni skanerlang.', ph: 'Masalan: CERT-2026-0015', check: 'Tekshirish',
-      valid: 'HAQIQIY', notfound: 'TOPILMADI', notfoundText: 'Bunday raqamli sertifikat ro‘yxatda yo‘q. Raqamni tekshirib qayta kiriting.',
+      revoked: 'BEKOR QILINGAN', revokedText: 'Bu sertifikat beruvchi tashkilot tomonidan bekor qilingan va endi amal qilmaydi.', valid: 'HAQIQIY', notfound: 'TOPILMADI', notfoundText: 'Bunday raqamli sertifikat ro‘yxatda yo‘q. Raqamni tekshirib qayta kiriting.',
       certificate_id: 'Sertifikat raqami', name: 'Ishtirokchi', course: 'Kurs', level: 'Daraja', date: 'Sana', organization: 'Tashkilot',
       teacher: 'O‘qituvchi', score: 'Ball', duration: 'Davomiyligi', status: 'Holati', loading: 'Ma’lumotlar bazasi yuklanmoqda…',
       noDb: 'certificates.json fayli topilmadi. Uni verify.html bilan bir papkaga joylang yoki quyida faylni tanlang.', pick: 'certificates.json faylini tanlash',
       badDb: 'certificates.json fayli noto‘g‘ri formatda.', loaded: 'Bazada {n} ta sertifikat', back: '← Generatorga qaytish', privacy: 'Tekshiruv to‘liq brauzeringizda bajariladi.' },
     ru: { title: 'Проверка сертификата', lead: 'Введите номер сертификата или отсканируйте QR-код.', ph: 'Например: CERT-2026-0015', check: 'Проверить',
-      valid: 'ДЕЙСТВИТЕЛЕН', notfound: 'НЕ НАЙДЕН', notfoundText: 'Сертификат с таким номером не найден. Проверьте номер и попробуйте снова.',
+      revoked: 'АННУЛИРОВАН', revokedText: 'Этот сертификат аннулирован выдавшей организацией и больше не действителен.', valid: 'ДЕЙСТВИТЕЛЕН', notfound: 'НЕ НАЙДЕН', notfoundText: 'Сертификат с таким номером не найден. Проверьте номер и попробуйте снова.',
       certificate_id: 'Номер сертификата', name: 'Участник', course: 'Курс', level: 'Уровень', date: 'Дата', organization: 'Организация',
       teacher: 'Преподаватель', score: 'Балл', duration: 'Продолжительность', status: 'Статус', loading: 'Загрузка базы…',
       noDb: 'Файл certificates.json не найден. Разместите его рядом с verify.html или выберите файл ниже.', pick: 'Выбрать certificates.json',
       badDb: 'Неверный формат certificates.json.', loaded: 'В базе {n} сертификатов', back: '← К генератору', privacy: 'Проверка выполняется полностью в вашем браузере.' },
     en: { title: 'Certificate verification', lead: 'Enter the certificate number or scan the QR code.', ph: 'e.g. CERT-2026-0015', check: 'Verify',
-      valid: 'VALID', notfound: 'NOT FOUND', notfoundText: 'No certificate with this number was found. Check the number and try again.',
+      revoked: 'REVOKED', revokedText: 'This certificate has been revoked by the issuing organization and is no longer valid.', valid: 'VALID', notfound: 'NOT FOUND', notfoundText: 'No certificate with this number was found. Check the number and try again.',
       certificate_id: 'Certificate ID', name: 'Participant', course: 'Course', level: 'Level', date: 'Date', organization: 'Organization',
       teacher: 'Teacher', score: 'Score', duration: 'Duration', status: 'Status', loading: 'Loading database…',
       noDb: 'certificates.json was not found. Place it next to verify.html or choose the file below.', pick: 'Choose certificates.json',
@@ -142,18 +194,20 @@
       const box = $('#result');
       box.innerHTML = '';
       if (!id || !db) return;
-      let rec = null;
-      try { rec = await lookup(db, id); } catch (e) { rec = null; }
+      let rec = null, rev = false;
+      try { rec = await lookup(db, id); rev = isRevoked(db, await keyFor(db, id)); } catch (e) { rec = null; }
+      const ok = rec && !rev;
       const card = document.createElement('div');
-      card.className = 'v-card ' + (rec ? 'ok' : 'bad');
+      card.className = 'v-card ' + (ok ? 'ok' : 'bad');
       const badge = document.createElement('div');
       badge.className = 'v-badge';
-      badge.textContent = rec ? '✓ ' + t('valid') : '✕ ' + t('notfound');
+      badge.textContent = ok ? '✓ ' + t('valid') : '✕ ' + t(rec ? 'revoked' : 'notfound');
       card.appendChild(badge);
       if (rec) {
+        if (rev) { const pr = document.createElement('p'); pr.textContent = t('revokedText'); card.appendChild(pr); }
         const table = document.createElement('table');
         RECORD_FIELDS.forEach((f) => { if (rec[f]) table.appendChild(row(t(f), rec[f])); });
-        table.appendChild(row(t('status'), t('valid'), 'st-ok'));
+        table.appendChild(row(t('status'), t(rev ? 'revoked' : 'valid'), rev ? 'st-bad' : 'st-ok'));
         card.appendChild(table);
       } else {
         const p = document.createElement('p');
