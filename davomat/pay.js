@@ -29,7 +29,7 @@ uz:{
   'p.removed':"(guruhdan chiqqan)", 'p.students':"O'quvchilar", 'p.noStudents':"Bu guruhda o'quvchi yo'q.",
   'p.allPaid':"Bu oyda hamma to'lagan 🎉", 'p.export':'Excel', 'p.summary':'Umumiy',
   'p.autoSt':"Holat miqdorga qarab avtomatik tanlanadi; kerak bo'lsa o'zingiz o'zgartiring.",
-  'p.who':"{name} kiritgan, {time}", 'p.open':'Ochish',
+  'p.who':"{name} kiritgan, {time}", 'p.open':'Ochish', 'p.slow':"Internet sekin ishlayapti yoki Firebase javob bermayapti. Sahifani yangilang (⌘R).",
   'log.pay.set':"To'lov belgilandi", 'log.pay.fee':"Oylik to'lov o'zgartirildi", 'log.pay.clear':"To'lov yozuvi o'chirildi"
 },
 ru:{
@@ -46,7 +46,7 @@ ru:{
   'p.removed':'(выбыл из группы)', 'p.students':'Учеников', 'p.noStudents':'В этой группе нет учеников.',
   'p.allPaid':'В этом месяце оплатили все 🎉', 'p.export':'Excel', 'p.summary':'Общий',
   'p.autoSt':'Статус выбирается автоматически по сумме; при необходимости измените его.',
-  'p.who':'внёс(ла) {name}, {time}', 'p.open':'Открыть',
+  'p.who':'внёс(ла) {name}, {time}', 'p.open':'Открыть', 'p.slow':"Интернет работает медленно или Firebase не отвечает. Обновите страницу (⌘R).",
   'log.pay.set':'Отмечена оплата', 'log.pay.fee':'Изменена ежемесячная плата', 'log.pay.clear':'Удалена запись об оплате'
 },
 en:{
@@ -63,7 +63,7 @@ en:{
   'p.removed':'(left the group)', 'p.students':'Students', 'p.noStudents':'No students in this group.',
   'p.allPaid':'Everyone has paid this month 🎉', 'p.export':'Excel', 'p.summary':'Overview',
   'p.autoSt':'The status follows the amount automatically; change it if needed.',
-  'p.who':'entered by {name}, {time}', 'p.open':'Open',
+  'p.who':'entered by {name}, {time}', 'p.open':'Open', 'p.slow':"The connection is slow or Firebase is not answering. Reload the page (⌘R).",
   'log.pay.set':'Payment marked', 'log.pay.fee':'Monthly fee changed', 'log.pay.clear':'Payment record deleted'
 },
 zh:{
@@ -80,12 +80,18 @@ zh:{
   'p.removed':'（已离班）', 'p.students':'学生', 'p.noStudents':'该班级没有学生。',
   'p.allPaid':'本月全部已缴 🎉', 'p.export':'Excel', 'p.summary':'总览',
   'p.autoSt':'状态会根据金额自动选择，必要时可手动修改。',
-  'p.who':'{name} 录入，{time}', 'p.open':'打开',
+  'p.who':'{name} 录入，{time}', 'p.open':'打开', 'p.slow':"网络较慢或 Firebase 没有响应，请刷新页面（⌘R）。",
   'log.pay.set':'记录缴费', 'log.pay.fee':'修改月学费', 'log.pay.clear':'删除缴费记录'
 }
 });
 
-const PS = A.pay = { gid: CI.ls.get('pay.gid') || '', month: CI.dayKey().slice(0,7), onlyUnpaid: false, data: null, cfg: null };
+const PS = A.pay = { gid: CI.ls.get('pay.gid') || '', month: CI.dayKey().slice(0,7), onlyUnpaid: false, cfg: null,
+  cache: {},        // oy → ma'lumot (ko'rilgan oylar xotirada qoladi: qayta ochilganda darhol chiqadi)
+  live: {},         // oy → tinglanayotgan ref (bo'lim ochiq turganda)
+  stuCb: new Set()  // qaysi guruh o'quvchilariga obuna bo'lindi (callback ko'payib ketmasin)
+};
+/* PS.data — joriy oyning ma'lumoti (yuklanmagan bo'lsa null) */
+Object.defineProperty(PS, 'data', { get(){ return PS.cache[PS.month] === undefined ? null : PS.cache[PS.month]; }, set(v){ PS.cache[PS.month] = v; } });
 const money = n => (Math.round(+n || 0)).toLocaleString('ru-RU').replace(/,/g, ' ') + ' ' + t('p.sum');
 const num = v => { const x = parseFloat(String(v == null ? '' : v).replace(/[\s ]/g, '').replace(',', '.')); return isFinite(x) && x >= 0 ? Math.round(x) : null; };
 const shiftMonth = (m, d) => { const [y, mo] = m.split('-').map(Number); const x = new Date(y, mo - 1 + d, 1); return x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0'); };
@@ -131,14 +137,29 @@ A.drawPay = () => {
       <div style="flex:0 0 auto"><button class="btn-ghost" onclick="ATT.pay.export()">⬇ ${t('p.export')}</button></div>
     </div><p class="muted" style="margin:8px 0 0;font-size:12.5px">🔒 ${t('p.adminOnly')}</p></div>
     <div id="p-body"><p class="muted">${t('c.loading')}</p></div>`);
-  const mRef = CI.db.ref('payments/' + PS.month), cRef = CI.db.ref('payCfg');
-  const month = PS.month;
-  mRef.on('value', s => { if(PS.month !== month) return; PS.data = s.val() || {}; render(); }, e => fail(e));
+  // A.detach() hamma obunani o'chirdi — qaytadan ulaymiz (keshdagi ma'lumot darhol ko'rsatiladi)
+  PS.live = {};
+  const cRef = CI.db.ref('payCfg');
   cRef.on('value', s => { PS.cfg = s.val() || {}; render(); }, e => fail(e));
-  A.refs.push(mRef, cRef);
-  if(PS.gid && G.groups[PS.gid]) G.listenStudents(PS.gid, () => { if(A.view === 'pay') render(); });
-  else loadAllStudents();
+  A.refs.push(cRef);
+  openMonth();
 };
+/* Joriy oyni tinglash + qo'shni oylarni oldindan yuklash (← → darhol ishlashi uchun) */
+function watch(m){
+  if(PS.live[m]) return;
+  const ref = CI.db.ref('payments/' + m); PS.live[m] = ref; A.refs.push(ref);
+  ref.on('value', s => { PS.cache[m] = s.val() || {}; if(m === PS.month) render(); }, e => { if(m === PS.month) fail(e); });
+}
+let slowTimer = 0;
+function openMonth(){
+  watch(PS.month); watch(shiftMonth(PS.month, -1)); watch(shiftMonth(PS.month, 1));
+  if(PS.gid && G.groups[PS.gid]){
+    if(!PS.stuCb.has(PS.gid)){ PS.stuCb.add(PS.gid); G.listenStudents(PS.gid, () => { if(A.view === 'pay') render(); }); }
+  } else loadAllStudents();
+  render();
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => { const b = $('#p-body'); if(b && b.dataset.loading) b.insertAdjacentHTML('beforeend', `<p class="muted" style="font-size:12.5px">${t('p.slow')}</p>`); }, 8000);
+}
 function fail(e){ const b = $('#p-body'); if(b) b.innerHTML = `<div class="note red">${CI.errMsg(e)}</div>`; }
 let loadingAll = false;
 function loadAllStudents(){
@@ -146,14 +167,23 @@ function loadAllStudents(){
   Promise.all(G.mine(false).map(([gid]) => G.students[gid] ? null : G.loadStudents(gid).catch(() => {})))
     .then(() => { loadingAll = false; if(A.view === 'pay') render(); });
 }
-PS.setM = v => { if(/^\d{4}-\d\d$/.test(v)){ PS.month = v; PS.data = null; A.drawPay(); } };
+/* Oy yoki guruh almashganda butun sahifani qayta qurmaymiz — faqat jadval yangilanadi */
+PS.setM = v => {
+  if(!/^\d{4}-\d\d$/.test(v)) return;
+  PS.month = v; const el = $('#p-m'); if(el){ el.textContent = monthName(v); el.dataset.m = v; }
+  openMonth();
+};
 PS.month_ = d => PS.setM(shiftMonth(PS.month, d));
-PS.setG = v => { PS.gid = v; CI.ls.set('pay.gid', v); A.drawPay(); };
+PS.setG = v => { PS.gid = v; CI.ls.set('pay.gid', v); const sel = $('#p-g'); if(sel && sel.value !== v) sel.value = v; openMonth(); };
 PS.setOnly = v => { PS.onlyUnpaid = v; render(); };
 
 function render(){
   const body = $('#p-body'); if(!body || A.view !== 'pay') return;
-  if(PS.data == null || PS.cfg == null || !G.loaded){ body.innerHTML = `<p class="muted">${t('c.loading')}</p>`; return; }
+  if(PS.data == null || PS.cfg == null || !G.loaded){
+    if(!body.dataset.loading){ body.dataset.loading = '1'; body.innerHTML = `<p class="muted">${t('c.loading')}</p>`; }
+    return;
+  }
+  delete body.dataset.loading;
   const mine = G.mine(false);
   if(!mine.length){ body.innerHTML = `<div class="card"><div class="empty"><span class="ico">👥</span>${t('a.noGroups')}</div></div>`; return; }
   if(!PS.gid || !G.groups[PS.gid]) return renderAll(body, mine);
@@ -186,7 +216,7 @@ function renderAll(body, mine){
 }
 
 function renderGroup(body, gid){
-  if(!G.students[gid]){ body.innerHTML = `<p class="muted">${t('c.loading')}</p>`; return; }
+  if(!G.students[gid]){ if(!body.dataset.loading){ body.dataset.loading = '1'; body.innerHTML = `<p class="muted">${t('c.loading')}</p>`; } return; }
   const g = G.groups[gid]; const m = model(gid); const tt = m.tot;
   const rows = PS.onlyUnpaid ? m.rows.filter(r => r.st === 'none' || r.st === 'part') : m.rows;
   const keep = $('#p-fee') && document.activeElement === $('#p-fee') ? $('#p-fee').value : null;
