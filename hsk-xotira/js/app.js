@@ -1857,23 +1857,66 @@
   }
 
   /* ---- O'qituvchi paneli (#teacher) ---- */
-  const TP = { get pin() { try { return sessionStorage.getItem('hskm_tpin') || ''; } catch (e) { return ''; } }, set pin(x) { try { x ? sessionStorage.setItem('hskm_tpin', x) : sessionStorage.removeItem('hskm_tpin'); } catch (e) {} }, name: '' };
+  const TP = { get pin() { try { return localStorage.getItem('hskm_tsess') || sessionStorage.getItem('hskm_tpin') || ''; } catch (e) { return ''; } }, set pin(x) { try { localStorage.removeItem('hskm_tsess'); sessionStorage.removeItem('hskm_tpin'); if (x) (x.length === 64 ? localStorage : sessionStorage).setItem(x.length === 64 ? 'hskm_tsess' : 'hskm_tpin', x); } catch (e) {} }, name: '' };
+  /* Laoshi Zhuli (Firebase) bilan bir xil login: ../config.js va ../shared/vendor/firebase-*.js */
+  async function fbAuth() {
+    await loadScript('../config.js'); await loadScript('../shared/vendor/firebase-app-compat.js'); await loadScript('../shared/vendor/firebase-auth-compat.js');
+    const cfg = window.CI_CONFIG && window.CI_CONFIG.firebase; if (!cfg || !window.firebase) throw new Error('Laoshi Zhuli sozlamalari topilmadi');
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    return firebase.auth();
+  }
+  async function fbSession(user) {
+    const idToken = await user.getIdToken(true);
+    await loadScript('js/vendor/supabase.js');
+    if (!sbClient) sbClient = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    const { data, error } = await sbClient.functions.invoke('teacher-auth', { body: { idToken } });
+    if (error) { let m = ''; try { m = (await error.context.json()).error; } catch (e) {} throw new Error(m === 'not_teacher' ? "Bu akkaunt Laoshi Zhuli'da o'qituvchi sifatida ro'yxatdan o'tmagan" : m === 'inactive' ? 'Akkauntingiz admin tomonidan to\'xtatilgan' : 'Kirib bo\'lmadi: ' + (m || error.message)); }
+    TP.pin = data.token; TP.name = data.name; return data;
+  }
+  const FB_ERR = (e) => { const c = String(e && (e.code || e.message) || ''); return /wrong-password|user-not-found|invalid-credential|invalid-login/.test(c) ? "Email yoki parol noto'g'ri" : /too-many/.test(c) ? "Juda ko'p urinish, birozdan so'ng qayta urining" : /network/.test(c) ? "Internet bilan muammo" : /invalid-email/.test(c) ? 'Email noto\'g\'ri' : (e.message || c); };
   const HW_KINDS = ['memory', 'speed', 'tone', 'write', 'build', 'speak', 'dict', 'chain', 'fill', 'order', 'family', 'chengyu'];
   async function vTeacher(v, code) {
     if (!TP.pin) {
-      v.innerHTML = '<div class="card-ui" style="max-width:440px;margin:24px auto;text-align:center"><div style="font-size:46px">👩‍🏫</div><h2 style="margin:6px 0">O\'qituvchi paneli</h2><p class="small muted">Guruhlar, o\'quvchilar natijalari va uyga vazifalar. PIN bilan kiring.</p>' +
-        '<input class="input" id="tPin" type="password" autocomplete="current-password" placeholder="PIN" style="margin:12px 0;text-align:center;font-size:20px;letter-spacing:.1em"><button class="btn primary lg" id="tIn" style="width:100%">Kirish</button><p class="small muted" style="margin-top:12px"><a href="#home">← Ilovaga qaytish</a></p></div>';
-      const pi = $('#tPin', v), go2 = $('#tIn', v);
+      v.innerHTML = '<div class="card-ui" style="max-width:440px;margin:24px auto;text-align:center"><div style="font-size:46px">👩‍🏫</div><h2 style="margin:6px 0">O\'qituvchi paneli</h2><p class="small muted">Laoshi Zhuli\'dagi email va parolingiz bilan kiring.</p>' +
+        '<div id="tAuto" class="small muted" style="margin:8px 0">⏳ Laoshi Zhuli sessiyasi tekshirilmoqda…</div>' +
+        '<form id="tForm" class="hidden" autocomplete="on" style="text-align:left"><label class="field">Email<input class="input" id="tEmail" type="email" autocomplete="username"></label><label class="field">Parol<input class="input" id="tPass" type="password" autocomplete="current-password"></label>' +
+        '<button class="btn primary lg" id="tIn" type="submit" style="width:100%;margin-top:10px">Kirish</button><div class="row" style="justify-content:space-between;margin-top:10px"><a href="#" id="tForgot" class="small">Parolni unutdingizmi?</a><a href="#" id="tPinA" class="small muted">PIN bilan kirish</a></div></form>' +
+        '<div id="tPinBox" class="hidden" style="margin-top:10px"><input class="input" id="tPin" type="password" autocomplete="off" placeholder="PIN (zaxira kirish)" style="text-align:center"><button class="btn lg" id="tPinGo" style="width:100%;margin-top:8px">PIN bilan kirish</button></div>' +
+        '<p class="small muted" style="margin-top:12px"><a href="#home">← Ilovaga qaytish</a></p></div>';
+      const form = $('#tForm', v), auto = $('#tAuto', v);
+      let auth;
+      try { auth = await fbAuth(); } catch (e) { auto.textContent = '⚠️ ' + e.message + ' — PIN bilan kiring'; $('#tPinBox', v).classList.remove('hidden'); }
+      const showForm = () => { auto.classList.add('hidden'); form.classList.remove('hidden'); };
+      if (auth) {
+        const un = auth.onAuthStateChanged(async (u) => {
+          un();
+          if (route().name !== 'teacher') return;
+          if (!u) return showForm();
+          auto.textContent = '✅ ' + (u.email || '') + ' — kirilmoqda…';
+          try { await fbSession(u); render(); } catch (e) { auto.textContent = '⚠️ ' + e.message; showForm(); }
+        });
+        form.onsubmit = async (ev) => {
+          ev.preventDefault();
+          const em = $('#tEmail', v).value.trim(), pw = $('#tPass', v).value, b = $('#tIn', v);
+          if (!em || !pw) return toast('Email va parolni kiriting', 'warn');
+          b.disabled = true;
+          try { const cr = await auth.signInWithEmailAndPassword(em, pw); await fbSession(cr.user); render(); }
+          catch (e) { toast(e.code ? FB_ERR(e) : e.message, 'bad'); b.disabled = false; }
+        };
+        $('#tForgot', v).onclick = async (ev) => { ev.preventDefault(); const em = $('#tEmail', v).value.trim(); if (!em) return toast('Avval emailni yozing', 'warn'); try { await auth.sendPasswordResetEmail(em); toast('Parolni tiklash havolasi emailingizga yuborildi', 'ok'); } catch (e) { toast(FB_ERR(e), 'bad'); } };
+      }
+      $('#tPinA', v).onclick = (ev) => { ev.preventDefault(); $('#tPinBox', v).classList.toggle('hidden'); };
+      const pi = $('#tPin', v), go2 = $('#tPinGo', v);
       const tryIn = async () => { const pin = pi.value.trim(); if (!pin) return; go2.disabled = true; try { const r = await sbRpc('t_login', { p_pin: pin }); if (r && r.error) throw new Error(r.error === 'bad_pin' ? "PIN noto'g'ri" : "Juda ko'p urinish — 10 daqiqadan so'ng qayta urining"); TP.pin = pin; TP.name = r.name; render(); } catch (e) { toast(e.message, 'bad'); go2.disabled = false; } };
-      go2.onclick = tryIn; pi.onkeydown = (e) => { if (e.key === 'Enter') tryIn(); }; setTimeout(() => pi.focus(), 50);
+      go2.onclick = tryIn; pi.onkeydown = (e) => { if (e.key === 'Enter') tryIn(); };
       return;
     }
     v.innerHTML = '<div class="empty">⏳ Yuklanmoqda…</div>';
     try {
-      if (!TP.name) { const r = await sbRpc('t_login', { p_pin: TP.pin }); if (r && r.error) throw new Error("PIN noto'g'ri"); TP.name = r.name; }
+      if (!TP.name) { const r = await sbRpc('t_login', { p_pin: TP.pin }); if (r && r.error) throw new Error(r.error === 'expired' ? "Sessiya tugadi — qayta kiring" : "PIN noto'g'ri"); TP.name = r.name; }
       if (code) await drawTGroup(v, code); else await drawTGroups(v);
     } catch (e) {
-      if (/PIN|ko'p urinish/.test(e.message)) { TP.pin = ''; toast(e.message, 'bad'); render(); return; }
+      if (/PIN|ko'p urinish|Sessiya/.test(e.message)) { TP.pin = ''; toast(e.message, 'bad'); render(); return; }
       v.innerHTML = '<div class="empty">❌ ' + esc(e.message) + '<br><button class="btn" onclick="location.reload()" style="margin-top:12px">Qayta urinish</button></div>';
     }
   }
@@ -1884,12 +1927,12 @@
       '<div class="vlist">' + (gs.length ? gs.map((g) => '<div class="vrow" data-g="' + g.code + '" style="cursor:pointer"><div class="avatar">' + g.level + '</div><div class="m"><div class="u">' + esc(g.name) + ' <span class="badge gray">' + g.code + '</span></div><div class="e">HSK ' + g.level + ' · ' + g.students + ' o\'quvchi · 7 kunda faol: ' + g.active7 + '</div></div><div class="acts"><button>' + IC.play + '</button></div></div>').join('') : '<div class="empty">Hali guruh yo\'q — pastda yarating</div>') + '</div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>➕ Yangi guruh</h3><div class="row" style="margin-top:10px"><input class="input" id="ngName" placeholder="Masalan: HSK 1 — seshanba 16:00" style="flex:1;min-width:180px"><select class="input" id="ngLv" style="width:auto">' + LEVELS.map((L) => '<option value="' + L + '">HSK ' + L + '</option>').join('') + '</select><button class="btn primary" id="ngGo">Yaratish</button></div></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>📨 Telegram xabarnomalari</h3><div id="tgBox" style="margin-top:8px"><span class="small muted">Yuklanmoqda…</span></div></div>' +
-      '<div class="card-ui" style="margin-top:14px"><h3>🔐 PIN ni almashtirish</h3><div class="row" style="margin-top:10px"><input class="input" id="npPin" type="password" autocomplete="new-password" placeholder="Yangi PIN (kamida 6 belgi)" style="flex:1"><button class="btn" id="npGo">Saqlash</button></div><p class="small muted" style="margin:8px 0 0">PIN faqat shu brauzer oynasida eslab qolinadi; oyna yopilsa qayta kiritasiz.</p></div>';
+      (TP.pin.length !== 64 ? '<div class="card-ui" style="margin-top:14px"><h3>🔐 PIN ni almashtirish</h3><div class="row" style="margin-top:10px"><input class="input" id="npPin" type="password" autocomplete="new-password" placeholder="Yangi PIN (kamida 6 belgi)" style="flex:1"><button class="btn" id="npGo">Saqlash</button></div><p class="small muted" style="margin:8px 0 0">PIN — zaxira kirish. Odatda Laoshi Zhuli login-paroli bilan kiring.</p></div>' : '<p class="small muted" style="margin-top:12px">🔐 Laoshi Zhuli akkaunti bilan kirilgan. Parolni Laoshi Zhuli\'da almashtirasiz.</p>');
     $$('[data-g]', v).forEach((r) => (r.onclick = () => go('teacher', r.dataset.g)));
     tgCard($('#tgBox', v));
-    $('#tOut', v).onclick = () => { TP.pin = ''; TP.name = ''; render(); };
+    $('#tOut', v).onclick = async () => { const tk = TP.pin; TP.pin = ''; TP.name = ''; if (tk.length === 64) { sbRpc('t_logout', { p_pin: tk }).catch(() => {}); try { (await fbAuth()).signOut(); } catch (e) {} } render(); };
     $('#ngGo', v).onclick = async () => { const n = $('#ngName', v).value.trim(); if (!n) return toast('Guruh nomini yozing', 'warn'); try { const r = await sbRpc('t_create_group', { p_pin: TP.pin, p_name: n, p_level: +$('#ngLv', v).value }); toast('Guruh yaratildi: ' + r.code, 'ok'); go('teacher', r.code); } catch (e) { toast(e.message, 'bad'); } };
-    $('#npGo', v).onclick = async () => { const np = $('#npPin', v).value; try { await sbRpc('t_change_pin', { p_pin: TP.pin, p_new: np }); TP.pin = np; toast('PIN almashtirildi', 'ok'); $('#npPin', v).value = ''; } catch (e) { toast(e.message, 'bad'); } };
+    const npg = $('#npGo', v); if (npg) npg.onclick = async () => { const np = $('#npPin', v).value; try { await sbRpc('t_change_pin', { p_pin: TP.pin, p_new: np }); TP.pin = np; toast('PIN almashtirildi', 'ok'); $('#npPin', v).value = ''; } catch (e) { toast(e.message, 'bad'); } };
   }
   async function drawTGroup(v, code) {
     const [gs, st] = await Promise.all([sbRpc('t_groups', { p_pin: TP.pin }), sbRpc('t_group_stats', { p_pin: TP.pin, p_code: code })]);
