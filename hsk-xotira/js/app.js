@@ -353,7 +353,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v);
     window.scrollTo(0, 0);
   }
@@ -370,7 +370,7 @@
     v.innerHTML =
       '<section class="hero me-hero">' +
       '<div class="me-top"><button class="avatar big" id="hAv" title="Profil">' + esc(p ? p.avatar : '🐼') + '</button>' +
-      '<div class="me-name"><span>' + hello + ',</span><b>' + esc(p ? p.name : 'O\'quvchi') + '</b><div class="me-badges"><span class="pill">🔥 ' + st + ' kun</span><span class="pill">⭐ ' + L.l + '-daraja</span><span class="pill">📚 ' + learnedCount() + ' so\'z</span></div></div>' +
+      '<div class="me-name"><span>' + hello + ',</span><b>' + esc(p ? p.name : 'O\'quvchi') + '</b><div class="me-badges"><span class="pill">🔥 ' + st + ' kun</span><span class="pill">⭐ ' + L.l + '-daraja</span><span class="pill">📚 ' + learnedCount() + ' so\'z</span>' + ((ST.giftLog || []).length ? '<span class="pill gift-pill' + (giftNew() ? ' new' : '') + '" data-q="gifts">🎁 ' + (giftNew() ? giftNew() + ' yangi' : ST.giftLog.length) + '</span>' : '') + '</div></div>' +
       '<div class="goal-ring" title="Bugungi maqsad">' + ring(td.pairs / g, 92, 9, Math.min(999, td.pairs) + '/' + g) + '<span>bugun</span></div></div>' +
       '<div class="xpbar"><div class="xpbar-t"><span>XP ' + ST.xp + '</span><span>' + L.cur + ' / ' + L.need + ' → ' + (L.l + 1) + '-daraja</span></div><div class="xpbar-b"><i style="width:' + L.pct + '%"></i></div></div>' +
       '<div class="row" style="margin-top:16px"><button class="btn lg hero-btn" id="hGo">' + IC.play + ' Davom ettirish · HSK ' + target + '</button>' + '<button class="btn lg hero-btn2" id="hOn">👥 Onlayn</button>' + (mist ? '<button class="btn lg hero-btn2" id="hMis">' + IC.target + ' ' + mist + '</button>' : '') + '</div>' +
@@ -511,7 +511,7 @@
       '</div><p class="small muted" style="margin:8px 0 0">Chiziq — kunlik maqsad (' + goal() + ' juft). Yashil ustun — maqsad bajarilgan kun.</p></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>So\'nggi 12 hafta</h3><div class="heat">' + heat.join('') + '</div></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>Darajalar bo\'yicha</h3>' + LEVELS.filter((x) => levelWords(x).length).map((x) => { const ws = levelWords(x), n = ws.filter((w) => ST.learned[w.id]).length, pc = Math.round((n / ws.length) * 100); return '<div class="lvrow"><b>HSK ' + x + '</b><div class="bar"><i style="width:' + pc + '%"></i></div><span class="small muted">' + n + '/' + ws.length + '</span>' + (pc >= 90 ? '<button class="btn sm primary" data-cert="' + x + '">🎓</button>' : '') + '</div>'; }).join('') + '<p class="small muted" style="margin:8px 0 0">🎓 Darajadagi so\'zlarning 90% ini o\'rgansangiz — QR kodli sertifikat olasiz.</p></div>' +
-      groupCardHTML() + backupCardHTML() + badgesHTML() +
+      groupCardHTML() + backupCardHTML() + '<div class="install gift-link" style="margin-top:14px;cursor:pointer" data-q="gifts"><div class="ic">🎁</div><div><b>Mening sovg\'alarim</b><div class="small muted">' + ((ST.giftLog || []).length ? ST.giftLog.length + ' ta sovg\'a · ' + (ST.badges || []).length + ' ta nishon' + (giftNew() ? ' · <b>' + giftNew() + ' yangi</b>' : '') : 'Ustozlardan kelgan sovg\'alar va nishonlar shu yerda') + '</div></div><button class="btn sm">Ochish</button></div>' +
       '<div class="section-title"><h2>Yutuqlar</h2><span class="muted small">' + Object.keys(ST.ach).length + ' / ' + ACH.length + '</span></div>' +
       '<div class="ach">' + ACH.map(([id, ic, name, desc]) => '<div class="a' + (ST.ach[id] ? ' on' : '') + '" title="' + esc(desc) + '"><div class="ai">' + ic + '</div><b>' + esc(name) + '</b><span>' + esc(desc) + '</span></div>').join('') + '</div>' +
       (isStudentAuth() ? accountCardHTML() : '<div class="section-title"><h2>O\'quvchilar</h2><button class="btn sm primary" id="pNew">' + IC.plus + ' Yangi</button></div>' +
@@ -519,6 +519,7 @@
       '<div class="row" style="margin-top:12px"><button class="btn" id="pIm">' + IC.up + ' Natijalarni import qilish</button><input type="file" id="pImF" accept=".json,application/json" class="hidden"></div>' +
       '<p class="small muted">Eksport — o\'quvchining natijalarini faylga saqlaydi. Shu faylni boshqa qurilmada import qilib, davom ettirish mumkin.</p>');
     bindGroupCard(v); bindBackupCard(v); bindAccount(v);
+    $$('[data-q="gifts"]', v).forEach((c) => (c.onclick = () => go('gifts')));
     if (isStudentAuth()) { $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); }; $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert))); return; }
     $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert)));
     $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); };
@@ -2313,7 +2314,7 @@
   const sShuffle = (arr, rnd) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* ---- Doggy holati ---- */
-  function dogState() { if (!ST.dog || typeof ST.dog !== 'object') ST.dog = { bones: 0, items: {}, wear: [] }; ST.dog.items = ST.dog.items || {}; ST.dog.wear = ST.dog.wear || []; return ST.dog; }
+  function dogState() { if (!ST.dog || typeof ST.dog !== 'object') ST.dog = { bones: 0, items: {}, wear: [] }; ST.dog.items = ST.dog.items || {}; ST.dog.wear = ST.dog.wear || []; if (!ST.dog.w2) { const seen = {}; ST.dog.wear = ST.dog.wear.slice().reverse().filter((w) => { const c = slotOf(w); if (!c || seen[c]) return false; seen[c] = 1; return true; }).reverse(); ST.dog.w2 = 1; } return ST.dog; }
   function addBones(n, why) { const d = dogState(); d.bones = (d.bones || 0) + n; saveST(); if (why) setTimeout(() => toast('🦴 +' + n + ' · ' + why, 'ok'), 350); }
   const activeDays = () => Object.keys(ST.days || {}).filter((k) => (ST.days[k].pairs || 0) + (ST.days[k].games || 0) > 0).length;
   const DOG_STAGES = [[0, 'Kuchukcha', 0.82], [7, "O'smir Doggy", 0.92], [30, 'Katta Doggy', 1], [100, 'Chempion Doggy', 1.06]];
@@ -2388,14 +2389,15 @@
     DI('cape_hero', 'Qahramon plashi', 95, 'back', '<g stroke="#1c1a33" stroke-width="2"><path d="M38 84Q18 100 22 117H98Q102 100 82 84Z" fill="#5b4ff0"/><path d="M30 112l4-6 4 6M82 112l4-6 4 6" stroke="#f5b301" fill="none"/></g>'),
     DI('wings', 'Farishta qanotlari', 110, 'back', '<g fill="#eaf4ff" stroke="#1c1a33" stroke-width="2"><path d="M40 90q-24-16-34-2q7 4 4 9q9 2 9 9q11 0 21-7z"/><path d="M80 90q24-16 34-2q-7 4-4 9q-9 2-9 9q-11 0-21-7z"/></g>'),
     DI('dragon_wings', 'Ajdar qanotlari 龙', 140, 'back', '<g fill="#52b788" stroke="#1c1a33" stroke-width="2"><path d="M40 88L8 70l6 12-8 2 10 6-6 6 30-4z"/><path d="M80 88l32-18-6 12 8 2-10 6 6 6-30-4z"/></g>'),
-    DI('boots', 'Qizil etik', 35, 'feet', '<g fill="#d62828" stroke="#1c1a33" stroke-width="2"><path d="M41 103h14v7q0 3-3 3H40q-3 0-2-4z"/><path d="M65 103h14v6q1 4-2 4H65q-3 0-3-3z"/></g>'),
-    DI('sneakers', 'Krossovka', 40, 'feet', '<g stroke="#1c1a33" stroke-width="2"><path d="M40 104h15v6q0 3-3 3H39q-3 0-2-4z" fill="#2f7cf6"/><path d="M65 104h15v5q1 4-2 4H65q-3 0-3-3z" fill="#2f7cf6"/><path d="M38 111h16M66 111h13" stroke="#fff" fill="none"/></g>'),
-    DI('slippers', 'Uy shippagi', 25, 'feet', '<g fill="#ffb3c8" stroke="#1c1a33" stroke-width="2"><ellipse cx="47" cy="109" rx="9" ry="4.5"/><ellipse cx="73" cy="109" rx="9" ry="4.5"/><circle cx="47" cy="106" r="2.5" fill="#fff"/><circle cx="73" cy="106" r="2.5" fill="#fff"/></g>'),
+    DI('boots', 'Qizil etik', 35, 'feet', '<g fill="#d62828" stroke="#1c1a33" stroke-width="2"><path d="M43 103h14v7q0 3.5-3.5 3.5H42q-3 0-2-4z"/><path d="M63 103h14v6.5q1 4-2.5 4H63q-3 0-3-3z"/><path d="M43 106h14M63 106h14" stroke="#fff" stroke-width="1.4" fill="none"/></g>'),
+    DI('sneakers', 'Krossovka', 40, 'feet', '<g stroke="#1c1a33" stroke-width="2"><path d="M42 105h15v5q0 3.5-3.5 3.5H42q-3 0-2-4z" fill="#2f7cf6"/><path d="M63 105h15v4.5q1 4-2.5 4H63q-3 0-3-3z" fill="#2f7cf6"/><path d="M41 111.5h15M64 111.5h14" stroke="#fff" fill="none"/></g>'),
+    DI('slippers', 'Uy shippagi', 25, 'feet', '<g fill="#ffb3c8" stroke="#1c1a33" stroke-width="2"><ellipse cx="50" cy="109.5" rx="8.5" ry="4.6"/><ellipse cx="70" cy="109.5" rx="8.5" ry="4.6"/><circle cx="50" cy="106.5" r="2.4" fill="#fff"/><circle cx="70" cy="106.5" r="2.4" fill="#fff"/></g>'),
     DI('bg_sea', 'Dengiz bo\'yi', 60, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#bfe6ff"/><circle cx="98" cy="20" r="9" fill="#ffd166"/><path d="M0 74q15-6 30 0t30 0 30 0 30 0V96H0z" fill="#4fa3e0"/><path d="M0 96H120V104Q120 120 104 120H16Q0 120 0 104Z" fill="#f4d7a1"/></g>'),
     DI('bg_snow', 'Qorli qish', 60, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#e6f0ff"/><g fill="#fff"><circle cx="14" cy="18" r="2.4"/><circle cx="34" cy="40" r="2"/><circle cx="100" cy="14" r="2.6"/><circle cx="108" cy="50" r="2"/><circle cx="10" cy="62" r="2.2"/><circle cx="84" cy="30" r="1.8"/></g><path d="M0 98q30-8 60 0t60 0V104Q120 120 104 120H16Q0 120 0 104Z" fill="#fff"/></g>'),
     DI('bg_space', 'Koinot', 120, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#14123a"/><circle cx="96" cy="24" r="10" fill="#f4a261"/><ellipse cx="96" cy="24" rx="16" ry="3.5" fill="none" stroke="#ffd166" stroke-width="2"/><circle cx="18" cy="30" r="6" fill="#52b788"/><g fill="#fff"><circle cx="40" cy="12" r="1.2"/><circle cx="66" cy="8" r="1.4"/><circle cx="8" cy="80" r="1.2"/><circle cx="112" cy="70" r="1.4"/><circle cx="30" cy="54" r="1"/></g></g>'),
   ];
-  const slotOf = (id) => (DOG_ITEMS.find((x) => x.id === id) || {}).slot;
+  /* Har bo'limdan (shlyapa, yuz, bo'yin, ...) bittadan buyum kiyiladi — ustma-ust tushmasin */
+  const slotOf = (id) => (DOG_ITEMS.find((x) => x.id === id) || {}).cat;
   const dogWearList = (wear) => (wear || []).map((id) => DOG_ITEMS.find((x) => x.id === id)).filter(Boolean);
   const dogWearSVG = (wear) => dogWearList(wear).filter((x) => x.slot !== 'bg' && x.slot !== 'toy' && x.slot !== 'fur' && x.slot !== 'back').map((x) => x.svg).join('');
   const dogBackSVG = (wear) => dogWearList(wear).filter((x) => x.slot === 'back').map((x) => x.svg).join('');
@@ -2488,7 +2490,7 @@
         const btn = has ? '<button class="btn sm ' + (on ? 'primary' : '') + '" data-wear="' + x.id + '">' + (on ? 'Kiyilgan ✓' : 'Kiyish') + '</button>' : x.notif ? '<button class="btn sm primary" data-notif="1">🔔 Yoqish</button>' : x.gift ? '<span class="small muted">🔒 ustozdan</span>' : '<button class="btn sm" data-buy="' + x.id + '"' + ((d.bones || 0) < x.price ? ' disabled' : '') + '>🦴 ' + x.price + '</button>';
         return '<div class="shop-it r-' + r[0] + (on ? ' on' : '') + (dogTry === x.id ? ' try' : '') + (x.gift && !has ? ' locked' : '') + '" data-try="' + x.id + '"><span class="rar">' + r[1] + '</span>' + doggy('happy', 74, [x.id]) + '<b>' + esc(x.name) + '</b>' + btn + '</div>';
       }).join('') + '</div>' +
-      '<p class="small muted" style="margin-top:8px">Buyumni bosing — Doggy\'da kiyib ko\'rasiz. 🎁 belgilisini faqat ustozingiz sovg\'a qila oladi.</p>' + badgesHTML();
+      '<p class="small muted" style="margin-top:8px">Buyumni bosing — Doggy\'da kiyib ko\'rasiz. 🎁 belgilisini faqat ustozingiz sovg\'a qila oladi.</p>' + badgesHTML() + '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="dgGifts">🎁 Mening sovg\'alarim</button></div>';
     const x0 = $('#dgTryX', v); if (x0) x0.onclick = () => { dogTry = null; render(); };
     $('#dgName', v).onclick = () => {
       const m = modal('<h2>🐶 Kuchukchangizga ism qo\'ying</h2><input class="input" id="dnIn" maxlength="16" value="' + esc(d.name || '') + '" placeholder="Masalan: Xiaogou, Bobik, 旺财" autofocus><div class="chips" style="margin-top:8px">' + ['小狗 Xiaogou', '旺财 Wangcai', '豆豆 Doudou', 'Bobik', 'Laylo'].map((n) => '<button class="chip">' + esc(n) + '</button>').join('') + '</div><div class="actions"><button class="btn" data-a="c">Bekor</button><button class="btn primary" data-a="ok">Saqlash</button></div>');
@@ -2519,6 +2521,7 @@
     }));
     $$('[data-tab]', v).forEach((b) => (b.onclick = () => { dogTab = b.dataset.tab; dogTry = null; render(); }));
     $$('[data-notif]', v).forEach((b) => (b.onclick = enableNotif));
+    $('#dgGifts', v).onclick = () => go('gifts');
     $$('[data-try]', v).forEach((c) => (c.onclick = (e) => { if (e.target.closest('button')) return; dogTry = dogTry === c.dataset.try ? null : c.dataset.try; render(); }));
     $$('[data-buy]', v).forEach((b) => (b.onclick = () => { const it = DOG_ITEMS.find((x) => x.id === b.dataset.buy); if (!it || it.gift || (d.bones || 0) < it.price) return; d.bones -= it.price; d.items[it.id] = 1; dogPut(d, it.id); dogTry = null; saveST(); scheduleBackup(); toast('🎁 ' + it.name + ' Doggy\'ga kiyildi!', 'ok'); render(); }));
     $$('[data-wear]', v).forEach((b) => (b.onclick = () => { const id = b.dataset.wear, i = d.wear.indexOf(id); if (i >= 0) d.wear.splice(i, 1); else dogPut(d, id); dogTry = null; saveST(); render(); }));
@@ -3416,18 +3419,19 @@
   }
   function applyGift(g) {
     const d = dogState(), out = [];
-    let kind = g.kind, amount = g.amount, item = g.item;
+    let kind = g.kind, amount = g.amount, item = g.item, dup = 0;
     if (kind === 'box') { const r = giftRoll(g); if (r.item) { kind = 'item'; item = r.item; } else { kind = 'bones'; amount = r.bones; } }
     if (kind === 'bones' && amount > 0) { d.bones = (d.bones || 0) + amount; out.push('<div class="reward"><span class="ri">🦴</span><b>+' + amount + '</b><small>suyak</small></div>'); }
     if (kind === 'xp' && amount > 0) { addActivity({ xp: amount }); out.push('<div class="reward xp"><span class="ri">⭐</span><b>+' + amount + '</b><small>XP ball</small></div>'); }
     if (kind === 'item' && item) {
       const it = DOG_ITEMS.find((x) => x.id === item);
       if (it) {
-        if (d.items[it.id]) { const back = Math.max(10, Math.round((it.price || 80) / 2)); d.bones = (d.bones || 0) + back; out.push('<div class="reward item">' + doggy('happy', 70, [it.id]) + '<b>' + esc(it.name) + '</b><small>bor edi → 🦴 +' + back + '</small></div>'); }
+        if (d.items[it.id]) { const back = Math.max(10, Math.round((it.price || 80) / 2)); dup = back; d.bones = (d.bones || 0) + back; out.push('<div class="reward item">' + doggy('happy', 70, [it.id]) + '<b>' + esc(it.name) + '</b><small>bor edi → 🦴 +' + back + '</small></div>'); }
         else { d.items[it.id] = 1; d.wear = d.wear.filter((w) => slotOf(w) !== it.slot); d.wear.push(it.id); out.push('<div class="reward item">' + doggy('happy', 70, [it.id]) + '<b>' + esc(it.name) + '</b><small>' + (it.gift ? '🎁 noyob sovg\'a' : 'yangi buyum') + '</small></div>'); }
       }
     }
     if (g.badge) { ST.badges = ST.badges || []; if (!ST.badges.some((b) => b.gid === g.id)) ST.badges.push({ gid: g.id, t: g.badge, from: g.from_name || '', at: g.created_at || new Date().toISOString() }); const bt = String(g.badge).trim(), bi = /^[^\p{L}\p{N}]+/u.exec(bt); out.push('<div class="reward badge-r"><span class="ri">' + esc(bi ? bi[0].trim() : '🏅') + '</span><b>' + esc(bi ? bt.slice(bi[0].length) : bt) + '</b><small>yangi nishon</small></div>'); }
+    logGift({ id: g.id, at: g.created_at || new Date().toISOString(), got: Date.now(), from: g.from_name || '', kind: g.kind === 'badge' ? 'badge' : kind, amount, item: kind === 'item' ? item : null, dup, badge: g.badge || null, msg: g.msg || null, all: !!g.all_group, box: g.kind === 'box' });
     ST.giftsDone = ST.giftsDone || {}; ST.giftsDone[g.id] = Date.now();
     saveST();
     return '<div class="rewards">' + (out.join('') || '<div class="reward"><span class="ri">🎉</span></div>') + '</div>';
@@ -3576,6 +3580,40 @@
     return '<div class="install notif-card"><div class="ic">🔔</div><div><b>Eslatmani yoqing — Doggy\'ga sovg\'a!</b><div class="small muted">Har kuni mashq vaqtida eslatadi. Yoqsangiz: Oltin qo\'ng\'iroqcha + Pochtachi kaptar 🎁</div></div><button class="btn primary sm" id="nfGo">Yoqish</button><button class="icon-btn ghost" id="nfX" aria-label="Yopish">✕</button></div>';
   }
 
+
+  /* ---- 🎁 Mening sovg'alarim ---- */
+  function logGift(e) { ST.giftLog = ST.giftLog || []; if (ST.giftLog.some((x) => x.id === e.id)) return; ST.giftLog.push(e); if (ST.giftLog.length > 150) ST.giftLog = ST.giftLog.slice(-150); }
+  const giftNew = () => (ST.giftLog || []).filter((x) => (x.got || 0) > (ST.giftSeen || 0)).length;
+  function giftLineHTML(x) {
+    const it = x.item && DOG_ITEMS.find((y) => y.id === x.item);
+    const what = [];
+    if (x.kind === 'bones') what.push('🦴 <b>+' + x.amount + '</b> suyak');
+    if (x.kind === 'xp') what.push('⭐ <b>+' + x.amount + '</b> XP');
+    if (x.kind === 'item') what.push('👕 <b>' + esc(it ? it.name : x.item) + '</b>' + (x.dup ? ' <span class="muted">(bor edi → 🦴 +' + x.dup + ')</span>' : ''));
+    if (x.badge) what.push((/^[\p{L}\p{N}]/u.test(x.badge) ? '🏅 ' : '') + '<b>' + esc(x.badge) + '</b>');
+    return '<div class="gl-row"><div class="gl-ic">' + (it ? doggy('happy', 54, [it.id]) : '<span>' + (x.badge && x.kind === 'badge' ? '🏅' : GIFT_IC[x.kind] || '🎁') + '</span>') + '</div><div class="gl-m"><div class="gl-what">' + (x.box ? '📦 Sirli qutidan: ' : '') + (what.join(' · ') || '🎁') + '</div>' +
+      (x.msg ? '<div class="gl-msg">“' + esc(x.msg) + '”</div>' : '') +
+      '<div class="gl-from">' + (x.all ? '👥 guruhga · ' : '') + '👩‍🏫 ' + esc(x.from || 'Ustoz') + ' · ' + new Date(x.at || x.got).toLocaleDateString() + '</div></div>' + ((x.got || 0) > (ST.giftSeen || 0) ? '<span class="gl-new">yangi</span>' : '') + '</div>';
+  }
+  function vGifts(v) {
+    if (!P.active) { go('home'); return; }
+    const L = (ST.giftLog || []).slice().sort((a, b) => (b.got || 0) - (a.got || 0));
+    const sum = (k) => L.filter((x) => x.kind === k).reduce((a, x) => a + (x.amount || 0), 0);
+    const nItems = L.filter((x) => x.kind === 'item').length, nBadges = (ST.badges || []).length;
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="gfBack">' + IC.back + '</button><div class="title"><b>🎁 Mening sovg\'alarim</b><span>ustozlardan va bonuslar</span></div><button class="icon-btn" id="gfRe" title="Yangilash">' + IC.refresh + '</button></div>' +
+      '<div class="gl-sum"><div><b>🦴 ' + sum('bones') + '</b><span>suyak</span></div><div><b>⭐ ' + sum('xp') + '</b><span>XP</span></div><div><b>👕 ' + nItems + '</b><span>buyum</span></div><div><b>🏅 ' + nBadges + '</b><span>nishon</span></div></div>' +
+      (notifSupported() ? '<div class="install notif-card" style="margin-top:12px"><div class="ic">🔔</div><div><b>Eslatma bonusi: ' + (notifOn() ? '✅ faol' : '⛔ o\'chiq') + '</b><div class="small muted">' + (notifOn() ? 'Oltin qo\'ng\'iroqcha va Pochtachi kaptar sizda. Eslatmani o\'chirsangiz — olib qo\'yiladi.' : 'Eslatmani yoqsangiz Doggy\'ga Oltin qo\'ng\'iroqcha va Pochtachi kaptar beriladi.') + '</div></div>' + (notifOn() ? '' : '<button class="btn primary sm" data-notif="1">Yoqish</button>') + '</div>' : '') +
+      badgesHTML() +
+      '<div class="section-title"><h2>Tarix</h2><span class="muted small">' + L.length + ' ta sovg\'a</span></div>' +
+      (L.length ? '<div class="card-ui gl-list">' + L.map(giftLineHTML).join('') + '</div>' : '<div class="empty">🎁 Hali sovg\'a yo\'q.<br><span class="small">Har kuni mashq qiling, uyga vazifani bajaring — ustozingiz sovg\'a yuborishi mumkin. Haftaning eng faol 3 o\'quvchisi ham taqdirlanadi! 🏆</span></div>') +
+      '<div class="row" style="margin-top:14px;justify-content:center"><button class="btn" id="gfDog">🐶 Doggy\'ni kiyintirish</button></div>';
+    $('#gfBack', v).onclick = () => history.length > 1 ? history.back() : go('profile');
+    $('#gfRe', v).onclick = () => { giftAt = 0; checkGifts(true).then(() => render()); };
+    $('#gfDog', v).onclick = () => go('dog');
+    $$('[data-notif]', v).forEach((b) => (b.onclick = enableNotif));
+    if (L.length) { ST.giftSeen = Date.now(); saveST(); }
+  }
+
   /* ================= Ishga tushirish ================= */
   async function boot() {
     applyTheme(); updateNet();
@@ -3592,6 +3630,6 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkGifts(false); zRecheck(); notifReward(false); } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleReminder(); });
   }
-  window.HSKApp = { ensureDaily, dailyEvent, dogState, chItems, familyItems, chengyuItems, backupNow, b64e, duelClick, report, flushOut, sbRpc, dueIds, segSent, chainItems, drillItems, joinGroup, get ST() { return ST; }, get ON() { return ON; }, onlineJoin, hostStart, quizSend, get words() { return words; }, get G() { return G; }, get D() { return D; }, startDrill, toneSyllables, decomp, drillNext, startGame, selectPool, parseTXT, parseJSON, applyImport, flip };
+  window.HSKApp = { doggy, DOG_ITEMS, ensureDaily, dailyEvent, dogState, chItems, familyItems, chengyuItems, backupNow, b64e, duelClick, report, flushOut, sbRpc, dueIds, segSent, chainItems, drillItems, joinGroup, get ST() { return ST; }, get ON() { return ON; }, onlineJoin, hostStart, quizSend, get words() { return words; }, get G() { return G; }, get D() { return D; }, startDrill, toneSyllables, decomp, drillNext, startGame, selectPool, parseTXT, parseJSON, applyImport, flip };
   boot();
 })();

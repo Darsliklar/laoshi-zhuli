@@ -15,6 +15,9 @@
 - Kuchukchaga ism qo'yish (✏️), uni siylash (🦴 suyakcha, 🥟 chuchvara, 🥮 baozi, 🍖 go'sht) — ❤️ mehr oshadi, Doggy xitoycha gapiradi (好吃！ va h.k.). Mehr 100 ga yetsa kuniga bir marta +20 XP. Mehr har kuni biroz kamayadi.
 - Doggy'ni bossangiz — o'rgangan so'zlaringizdan birini ovozi bilan aytadi.
 
+## 🎁 Mening sovg'alarim
+Bosh sahifadagi «🎁» belgisi (yangi sovg'a bo'lsa qizil), Profil yoki Doggy sahifasidan ochiladi: jami suyak/XP/buyum/nishon, eslatma bonusi holati, nishonlar va har bir sovg'aning tarixi (kimdan, qachon, xabari). Doggy'da har bo'limdan (shlyapa, yuz, bo'yin, o'yinchoq, plash, oyoq kiyim, fon, rang) faqat bittadan buyum kiyiladi — yangisi kiyilsa, shu bo'limdagi eskisi yechiladi.
+
 ## 🔔 Eslatmani yoqqanga rag'bat
 O'quvchi kunlik eslatmani yoqsa (bildirishnomaga ruxsat bilan) Doggy'ga ikkita bonus buyum beriladi: **Oltin qo'ng'iroqcha** va **Pochtachi kaptar**. Eslatmani o'chirsa yoki brauzerda ruxsatni olib tashlasa — ilova keyingi ochilishda ularni olib qo'yadi; qayta yoqsa qaytadi. Bu buyumlarni sotib olib yoki sirli qutidan olib bo'lmaydi. iPhone'da bildirishnoma faqat ilova bosh ekranga o'rnatilganda ishlaydi.
 

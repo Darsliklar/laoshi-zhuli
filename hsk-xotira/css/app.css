@@ -773,3 +773,19 @@ body[data-route="login"] #nav{display:none}
 .badge-big{color:#4a3200}
 .bdg b{color:#4a3200}
 .bdg span{color:#8a6a1f!important}
+/* 🎁 Mening sovg'alarim */
+.gl-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.gl-sum>div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.gl-sum b{font-size:18px}.gl-sum span{font-size:12px;color:var(--muted)}
+.gl-list{padding:4px 12px}
+.gl-row{position:relative;display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.gl-row:last-child{border-bottom:0}
+.gl-ic{flex:0 0 54px;height:54px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--primary-soft);font-size:28px;overflow:hidden}
+.gl-m{flex:1;min-width:0}
+.gl-what{font-size:15px;line-height:1.4}
+.gl-msg{margin-top:4px;font-size:14px;font-style:italic;color:var(--text);opacity:.85}
+.gl-from{margin-top:4px;font-size:12px;color:var(--muted)}
+.gl-new{position:absolute;right:0;top:12px;font-size:10px;font-weight:800;color:#fff;background:#ef476f;padding:2px 7px;border-radius:99px}
+.gift-pill{cursor:pointer}
+.gift-pill.new{background:#ef476f!important;color:#fff!important;animation:gwob 2.4s ease-in-out infinite}
+.gl-row .gl-m{padding-right:44px}
