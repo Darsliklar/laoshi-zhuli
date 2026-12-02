@@ -842,3 +842,10 @@ body[data-route="login"] #nav{display:none}
 .pcal i.today{outline:2px solid var(--primary)}
 body.parent-mode #nav,body.parent-mode #lz-home{display:none}
 .parent{max-width:720px;margin:0 auto}
+/* Uy sahifasi: katta ekranda yonma-yon, xona balandligi cheklangan */
+.house-wrap{display:grid;gap:14px}
+.house-wrap .room{max-height:56vh;width:auto;max-width:100%;margin:0 auto}
+.shop-jump{display:none}
+@media (max-width:899px){.shop-jump{display:inline-flex}}
+@media (min-width:900px){.house-wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.house-wrap .room-card{position:sticky;top:12px}.house-shop{max-height:calc(100vh - 160px);overflow:auto;padding-right:4px}}
+@media (min-width:900px){.house-shop{padding-bottom:90px}}
