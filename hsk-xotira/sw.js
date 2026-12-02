@@ -1,6 +1,6 @@
 /* HSK Xotira O'yini — Service Worker: ilova qobig'i va lug'atni oflayn keshlash,
    Google/Youdao talaffuz fayllarini birinchi eshitilganda saqlab qo'yish. */
-const VERSION = 'hskm-v1.3.1';
+const VERSION = 'hskm-v1.3.2';
 const SHELL = VERSION + '-shell', AUDIO = 'hskm-audio-v1';
 const FILES = ['./', './index.html', './css/app.css', './js/data.js', './js/db.js', './js/audio.js', './js/app.js', './js/chars.js', './js/strokes-1.js', './js/strokes-2.js', './js/vendor/hanzi-writer.min.js', './js/vendor/supabase.js', './js/vendor/qrcode.js',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
@@ -31,9 +31,22 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.origin !== location.origin) return;
-  // Ilova fayllari: keshdan tez, fonda yangilash (stale-while-revalidate)
+  // Ilova fayllari: avval tarmoq (yangilanish darhol ko'rinadi), 4 soniyada javob bo'lmasa yoki internet yo'q bo'lsa — kesh
   e.respondWith(caches.open(SHELL).then(async (c) => {
     const hit = await c.match(req, { ignoreSearch: true });
+    const net = fetch(req).then((res) => { if (res && res.ok) c.put(req, res.clone()).catch(() => {}); return res; });
+    try {
+      const res = await (hit ? Promise.race([net, new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 4000))]) : net);
+      if (res && res.ok) return res;
+      if (hit) return hit;
+      return res;
+    } catch (err) {
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+      if (req.mode === 'navigate') return (await c.match('./index.html')) || Response.error();
+      return Response.error();
+    }
+  }));
+});
     const net = fetch(req).then((res) => { if (res && res.ok) c.put(req, res.clone()).catch(() => {}); return res; }).catch(() => null);
     if (hit) { e.waitUntil(net); return hit; }
     const res = await net;
