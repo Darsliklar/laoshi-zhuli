@@ -54,6 +54,19 @@ Natijalarni faylga eksport qilib, boshqa qurilmada import qilsa bo'ladi.
 - **🧩 Iyeroglif yig'ish:** iyeroglifni ikki bo'lagidan yig'ish. Bo'laklar va kalitning (部首) o'zbekcha ma'nosi ko'rsatiladi.
 - **🎵 Ohangni topish:** so'z eshittiriladi, har bir bo'g'inning ohangini (1–4 yoki yengil) tanlash kerak. Sekin tinglash ham bor.
 - **✍️ Yozish:** iyeroglifni to'g'ri tartibda chizish. Kontur va namunani ko'rsatish mumkin, xato qilinganda maslahat chiqadi.
+- **🎤 Talaffuz:** so'zni xitoycha aytasiz, telefon nutqni taniydi (Chrome, internet kerak). Iyeroglif aniq tanilsa — a'lo; tovushlar to'g'ri, lekin ohang boshqa bo'lsa — "ohangga e'tibor bering". 3 ta urinish. Nutqni tanimaydigan brauzerda (masalan, iPhone Safari) namunani tinglab, o'zingiz baholaysiz.
+- **🎧 Diktant:** so'z eshittiriladi, uni pinyinda (nǐ hǎo yoki ni3 hao3) yoki iyeroglifda yozasiz. Ohangsiz yozilsa ham qabul qilinadi, lekin eslatiladi.
+- **🔗 So'z zanjiri:** har keyingi so'z oldingi so'zning oxirgi iyeroglifi bilan boshlanadi (学生 → 生日 → 日本…). O'zbekcha ma'nosiga qarab to'g'risini tanlaysiz.
+- **✏️ Gapni to'ldirish:** misol gapdagi bo'sh joyga mos so'zni qo'yasiz (tarjima va ovoz bor).
+- **🧱 Gap tuzish:** aralashtirilgan bo'laklardan to'g'ri xitoycha gap tuzasiz.
+
+Misol gaplar: HSK 1–2 uchun @xiaogou_hsk kanal postlaridagi misollar, qolgan HSK 1–3 so'zlari uchun yangi yozilgan gaplar (jami ~1000 so'z). HSK 4–6 so'zlarining hammasiga o'zbekcha tarjima qo'shildi.
+
+## 📅 Bugungi takrorlash (Leitner)
+To'g'ri topilgan so'z keyingi qutiga o'tadi va 1, 2, 4, 7, 15 kundan keyin qayta so'raladi; xato qilingani ertaga qaytadi. Bosh sahifada "Bugungi takrorlash: N ta so'z" kartasi chiqadi — bosing, iyeroglifga qarab ma'nosini tanlang.
+
+## 🐶 Doggy
+Kanal maskoti Doggy natija oynasida kayfiyatingizga qarab (zo'r / yaxshi / xafa) chiqadi. HSK 1–2 so'zlarining ~480 tasida kanal postidagi Doggy rasmi kartochka orqasida va mashqlarda ko'rinadi (rasmlar bir marta ko'rilgach, internetsiz ham ochiladi).
 
 Har bir mashqdagi xatolar "Takrorlash" bo'limiga tushadi va XP hamda kunlik maqsadga qo'shiladi.
 
@@ -84,6 +97,7 @@ Bosh sahifa → "👥 Onlayn". Barcha telefonlarda internet bo'lishi kerak.
   - Ekranning yuqorisida jonli reyting turadi.
   - Birinchi tugatgan g'olib bo'ladi, oxirida shohsupa chiqadi.
   - Vaqt chegarasi 90 soniya (12 juftda 150 soniya). Xona egasi "Yana raund" tugmasini bosib, keyingi raundni boshlaydi.
+- **⚔️ Duel** (2–6 o'yinchi): hammaga bitta umumiy maydon. Navbat bilan ikkitadan karta ochiladi; juft topsangiz — ball va yana yurasiz. Kim navbatda ekani yuqorida ko'rinadi. Navbatdagi o'yinchi chiqib ketsa, navbat keyingisiga o'tadi.
 - **🎓 Sinf viktorinasi:** o'qituvchi xona ochadi va savollarni proyektorda ko'rsatadi. O'quvchilar telefonda 4 ta rangli tugmadan javobni tanlaydi.
   - Savol turlari aralash keladi: iyeroglif → ma'no, ma'no → iyeroglif, ovoz → iyeroglif.
   - Tez va to'g'ri javob ko'proq ball beradi (500–1000).
@@ -91,3 +105,17 @@ Bosh sahifa → "👥 Onlayn". Barcha telefonlarda internet bo'lishi kerak.
 
 Server — Supabase loyihasi **hsk-xotira** (bepul tarif: bir vaqtda 200 tagacha ulanish).
 Bepul loyiha uzoq vaqt ishlatilmasa, Supabase uni to'xtatib qo'yishi mumkin. Shunda supabase.com → hsk-xotira → "Restore" tugmasini bosing.
+
+## 👩‍🏫 O'qituvchi paneli
+Sozlamalar → "O'qituvchi paneli" yoki manzilga `#teacher` qo'shing. PIN bilan kiriladi (birinchi kirishdan keyin panelning pastida PIN ni almashtiring).
+
+- **Guruh yaratish:** nom va HSK darajasi → guruh kodi (masalan **G1AB2C**) va QR chiqadi. O'quvchi QR ni skanerlaydi yoki ilovada Profil → Guruh ga kodni kiritadi.
+- **Natijalar:** o'quvchi guruhga qo'shilgach, har bir o'yin/mashq natijasi (aniqlik, so'zlar soni, xato qilingan so'zlar, vaqt) avtomatik yuboriladi. Internet bo'lmasa, natija telefonda saqlanib turadi va internet paydo bo'lganda yuboriladi.
+- **Panelda:** o'quvchilar jadvali (7 kunlik XP, mashqlar, aniqlik, oxirgi faollik), 3 kundan beri mashq qilmaganlar ro'yxati, 14 kunlik faollik grafigi, guruhning eng ko'p xato qilgan 30 so'zi ("Shular bilan o'yin" — proyektorda jamoaviy o'yin). O'quvchini bossangiz — uning so'nggi mashqlari va xato so'zlari.
+- **Uyga vazifa:** "Yangi vazifa" → daraja, darslar, topshiriqlar (xotira, tezkor, ohang, yozish, talaffuz, diktant, zanjir, gap to'ldirish/tuzish…), muddat. Vazifa havolasi va QR chiqadi — Telegram guruhga tashlang. Panelda kim to'liq bajargani ko'rinadi (👁).
+
+## 🏆 Haftalik reyting va 🎓 sertifikat
+- Guruhdagi o'quvchilar Profil sahifasida so'nggi 7 kunlik XP bo'yicha reytingni ko'radi.
+- Darajadagi so'zlarning kamida 90% i o'rganilganda Profil → "Darajalar bo'yicha" qatorida 🎓 tugmasi chiqadi. Sertifikatda ism, daraja, natija, sana, raqam (masalan HX1-AB12CD) va QR bor; QR yoki `#cert/RAQAM` havolasi orqali sertifikat bazadan tekshiriladi. "Chop etish / PDF" bilan A4 ga chiqariladi.
+
+Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan faqat profil ismi va avatari olinadi.

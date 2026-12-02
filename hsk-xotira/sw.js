@@ -1,8 +1,8 @@
 /* HSK Xotira O'yini — Service Worker: ilova qobig'i va lug'atni oflayn keshlash,
    Google/Youdao talaffuz fayllarini birinchi eshitilganda saqlab qo'yish. */
-const VERSION = 'hskm-v1.3.4';
-const SHELL = VERSION + '-shell', AUDIO = 'hskm-audio-v1';
-const FILES = ['./', './index.html', './css/app.css', './js/data.js', './js/db.js', './js/audio.js', './js/app.js', './js/chars.js', './js/strokes-1.js', './js/strokes-2.js', './js/vendor/hanzi-writer.min.js', './js/vendor/supabase.js', './js/vendor/qrcode.js',
+const VERSION = 'hskm-v1.4.0';
+const SHELL = VERSION + '-shell', AUDIO = 'hskm-audio-v1', IMG = 'hskm-img-v1';
+const FILES = ['./', './index.html', './css/app.css', './js/data.js', './js/db.js', './js/audio.js', './js/app.js', './js/chars.js', './js/examples.js', './js/strokes-1.js', './js/strokes-2.js', './js/vendor/hanzi-writer.min.js', './js/vendor/supabase.js', './js/vendor/qrcode.js',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 const AUDIO_HOSTS = ['translate.google.com', 'dict.youdao.com'];
 
@@ -10,7 +10,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== SHELL && k !== AUDIO && k !== 'hskm-meta').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== SHELL && k !== AUDIO && k !== IMG && k !== 'hskm-meta').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
@@ -31,6 +31,11 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.origin !== location.origin) return;
+  if (url.pathname.indexOf('/img/doggy/') >= 0) {
+    // Doggy rasmlari: birinchi ko'rilganda saqlanadi, keyin keshdan
+    e.respondWith(caches.open(IMG).then(async (c) => { const hit = await c.match(req); if (hit) return hit; try { const res = await fetch(req); if (res && res.ok) c.put(req, res.clone()).catch(() => {}); return res; } catch (err) { return Response.error(); } }));
+    return;
+  }
   // Ilova fayllari: avval tarmoq (yangilanish darhol ko'rinadi), 4 soniyada javob bo'lmasa yoki internet yo'q bo'lsa — kesh
   e.respondWith(caches.open(SHELL).then(async (c) => {
     const hit = await c.match(req, { ignoreSearch: true });
