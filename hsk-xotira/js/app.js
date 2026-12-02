@@ -2078,20 +2078,22 @@
     const eyes = mood === 'sad' ? '<path d="M44 52q4-3 8 0M68 52q4-3 8 0" /><circle cx="48" cy="57" r="2.6" fill="#1c1a33"/><circle cx="72" cy="57" r="2.6" fill="#1c1a33"/>'
       : mood === 'wow' ? '<circle cx="48" cy="55" r="4.4" fill="#1c1a33"/><circle cx="72" cy="55" r="4.4" fill="#1c1a33"/><circle cx="49.5" cy="53.5" r="1.3" fill="#fff"/><circle cx="73.5" cy="53.5" r="1.3" fill="#fff"/>'
         : '<path d="M43 57q5-6 10 0M67 57q5-6 10 0"/>';
-    const mouth = mood === 'sad' ? '<path d="M53 74q7-5 14 0"/>' : mood === 'wow' ? '<ellipse cx="60" cy="74" rx="4" ry="5" fill="#d62828" stroke="#1c1a33"/>' : '<path d="M52 69q4 4 8 0q4 4 8 0"/><path d="M57 71q3 9 6 0" fill="#e85d5d"/>';
-    const paw = mood === 'wave' ? '<path d="M92 66q10-14 4-24q-4-6-9 0q-3 4 0 12" fill="#fff"/><path d="M88 46l1-4M92 44l2-4M96 46l3-3"/>' : mood === 'cheer' ? '<path d="M24 70q-12-10-8-24q2-5 7-2q3 2 1 10" fill="#fff"/><path d="M96 70q12-10 8-24q-2-5-7-2q-3 2-1 10" fill="#fff"/>' : '';
+    const mouth = mood === 'sad' ? '<path d="M60 66.5v3M54 73.5q6-4.5 12 0"/>' : mood === 'wow' ? '<path d="M60 66.5v2"/><ellipse cx="60" cy="72.5" rx="3.6" ry="4.4" fill="#d62828" stroke="#1c1a33"/>' : '<path d="M60 66.5v2.5M53 69q3.5 3.5 7 0q3.5 3.5 7 0"/><path d="M57 71q3 8 6 0" fill="#ff8fa3"/>';
+    const paw = mood === 'wave' ? '<path d="M82 89q12-6 15-29q1-7 6-6q5 1 4 8q-2 19-16 31z" fill="#fff"/><path d="M99.5 57l1-2.5M103.5 57.5l1.5-2" fill="none" stroke-width="1.4"/>' : mood === 'cheer' ? '<path d="M24 70q-12-10-8-24q2-5 7-2q3 2 1 10" fill="#fff"/><path d="M96 70q12-10 8-24q-2-5-7-2q-3 2-1 10" fill="#fff"/>' : '';
     const fur = dogFur(wear);
     const tear = mood === 'sad' ? '<path d="M76 61q-3 6 0 7q3-1 0-7z" fill="#5aa9e6" stroke="none"/>' : '';
     const extra = mood === 'cheer' ? '<g fill="#d62828" stroke="none"><circle cx="14" cy="22" r="2.4"/><circle cx="106" cy="18" r="2.4"/><path d="M100 30l4 4M22 34l-4 4" stroke="#d62828" stroke-width="2.4"/></g>' : '';
-    return '<svg class="doggy" width="' + size + '" height="' + size + '" viewBox="0 0 120 120" role="img" aria-label="Doggy" fill="' + fur + '" stroke="#1c1a33" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + dogBgSVG(wear) + dogBackSVG(wear) + extra +
-      '<path d="M96 96q20-6 14-24q-4-10-12-2q-4 6 2 10" />' +
-      '<path d="M36 110q-6-28 24-30q30 2 24 30z"/>' +
-      '<path d="M48 110v-8M72 110v-8" fill="none"/>' + paw.replace(/#fff/g, fur) + dogToySVG(wear) +
-      '<path d="M30 40l2-24q14 6 18 16M90 40l-2-24q-14 6-18 16"/><path d="M34 26l1-6 6 6M86 26l-1-6-6 6" fill="#d62828" stroke="none"/>' +
-      '<path d="M26 58q0-28 34-28q34 0 34 28q0 24-34 24q-34 0-34-24z"/>' +
+    return '<svg class="doggy" width="' + size + '" height="' + size + '" viewBox="0 0 120 120" role="img" aria-label="Doggy" fill="' + fur + '" stroke="#1c1a33" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' + dogBgSVG(wear) + dogBackSVG(wear) + extra +
+      '<path d="M78 109c5 2 16 2 22-3c7-6 8-16 3-21c-4-4-11-2-11 4c4-2 8 0 7 4c-1 6-9 9-18 7z"/>' +
+      '<path d="M38 112c-7-14-3-28 10-33h24c13 5 17 19 10 33z"/>' +
+      '<path d="M38 111c-5-2-7-9-2-13M82 111c5-2 7-9 2-13" fill="none"/><path d="M50 81l3 5 3-4 4 5 4-5 3 4 3-5" fill="none" stroke-width="1.8"/>' +
+      '<path d="M51 93v12M69 93v12" fill="none" stroke-width="2"/><ellipse cx="50" cy="109" rx="6.5" ry="4.2"/><ellipse cx="70" cy="109" rx="6.5" ry="4.2"/><path d="M48 107.5v2.5M52 107.5v2.5M68 107.5v2.5M72 107.5v2.5" fill="none" stroke-width="1.4"/>' + paw.replace(/#fff/g, fur) + dogToySVG(wear) +
+      '<path d="M31 50c-4-14-2-26 6-33c7 4 13 11 16 19z"/><path d="M89 50c4-14 2-26-6-33c-7 4-13 11-16 19z"/>' +
+      '<path d="M36 42c-2-8-1-15 2-19c4 3 8 8 10 13z" fill="#ffc2c7" stroke="none"/><path d="M84 42c2-8 1-15-2-19c-4 3-8 8-10 13z" fill="#ffc2c7" stroke="none"/>' +
+      '<path d="M60 30c-20 0-32 11-33 26c-1 4-4 6-3 9c2-1 3 0 3 2c-1 3 1 5 4 5c0 4 4 7 8 6c5 5 13 7 21 7s16-2 21-7c4 1 8-2 8-6c3 0 5-2 4-5c0-2 1-3 3-2c1-3-2-5-3-9c-1-15-13-26-33-26z"/>' +
       '<g fill="none">' + eyes + '</g>' + tear +
-      '<ellipse cx="38" cy="66" rx="6" ry="3.6" fill="#ef6f6f" stroke="none" opacity=".85"/><ellipse cx="82" cy="66" rx="6" ry="3.6" fill="#ef6f6f" stroke="none" opacity=".85"/>' +
-      '<path d="M57 64q3-2 6 0l-3 3z" fill="#1c1a33"/><g fill="none">' + mouth + '</g>' + dogWearSVG(wear) + '</svg>';
+      '<ellipse cx="39" cy="65" rx="5.6" ry="3.4" fill="#ff8a95" stroke="none" opacity=".8"/><ellipse cx="81" cy="65" rx="5.6" ry="3.4" fill="#ff8a95" stroke="none" opacity=".8"/>' +
+      '<ellipse cx="60" cy="63.4" rx="4.6" ry="3.2" fill="#1c1a33"/><ellipse cx="58.4" cy="62.5" rx="1.4" ry=".8" fill="#fff" stroke="none"/><g fill="none">' + mouth + '</g>' + dogWearSVG(wear) + '</svg>';
   }
   const dogMood = (acc) => (acc >= 90 ? 'cheer' : acc >= 60 ? 'happy' : 'sad');
   const DOG_LINES = { cheer: ['Zo\'r! 太棒了！', 'Ajoyib natija! 真厉害！', 'Siz chempionsiz! 加油！'], happy: ['Yaxshi! Yana bir oz mashq qilamiz 💪', 'Davom eting! 很好！', 'Barakalla! 不错！'], sad: ['Hechqisi yo\'q, qayta urinamiz 🐾', 'Xatolar — o\'rganish yo\'li. 别放弃！', 'Yana bir bor — albatta chiqadi!'] };
@@ -3416,32 +3418,32 @@
     const d = dogState(), out = [];
     let kind = g.kind, amount = g.amount, item = g.item;
     if (kind === 'box') { const r = giftRoll(g); if (r.item) { kind = 'item'; item = r.item; } else { kind = 'bones'; amount = r.bones; } }
-    if (kind === 'bones' && amount > 0) { d.bones = (d.bones || 0) + amount; out.push('<div class="gift-got">🦴 <b>+' + amount + '</b> suyak</div>'); }
-    if (kind === 'xp' && amount > 0) { addActivity({ xp: amount }); out.push('<div class="gift-got">⭐ <b>+' + amount + '</b> XP</div>'); }
+    if (kind === 'bones' && amount > 0) { d.bones = (d.bones || 0) + amount; out.push('<div class="reward"><span class="ri">🦴</span><b>+' + amount + '</b><small>suyak</small></div>'); }
+    if (kind === 'xp' && amount > 0) { addActivity({ xp: amount }); out.push('<div class="reward xp"><span class="ri">⭐</span><b>+' + amount + '</b><small>XP ball</small></div>'); }
     if (kind === 'item' && item) {
       const it = DOG_ITEMS.find((x) => x.id === item);
       if (it) {
-        if (d.items[it.id]) { const back = Math.max(10, Math.round((it.price || 80) / 2)); d.bones = (d.bones || 0) + back; out.push('<div class="gift-got">' + doggy('cheer', 110, [it.id]) + '<div><b>' + esc(it.name) + '</b> allaqachon bor edi → 🦴 +' + back + '</div></div>'); }
-        else { d.items[it.id] = 1; d.wear = d.wear.filter((w) => slotOf(w) !== it.slot); d.wear.push(it.id); out.push('<div class="gift-got">' + doggy('cheer', 120) + '<div>Doggy\'ga yangi buyum: <b>' + esc(it.name) + '</b>' + (it.gift ? ' <span class="badge">faqat sovg\'a</span>' : '') + '</div></div>'); }
+        if (d.items[it.id]) { const back = Math.max(10, Math.round((it.price || 80) / 2)); d.bones = (d.bones || 0) + back; out.push('<div class="reward item">' + doggy('happy', 70, [it.id]) + '<b>' + esc(it.name) + '</b><small>bor edi → 🦴 +' + back + '</small></div>'); }
+        else { d.items[it.id] = 1; d.wear = d.wear.filter((w) => slotOf(w) !== it.slot); d.wear.push(it.id); out.push('<div class="reward item">' + doggy('happy', 70, [it.id]) + '<b>' + esc(it.name) + '</b><small>' + (it.gift ? '🎁 noyob sovg\'a' : 'yangi buyum') + '</small></div>'); }
       }
     }
-    if (g.badge) { ST.badges = ST.badges || []; if (!ST.badges.some((b) => b.gid === g.id)) ST.badges.push({ gid: g.id, t: g.badge, from: g.from_name || '', at: g.created_at || new Date().toISOString() }); out.push('<div class="gift-got"><span class="badge-big">' + esc(g.badge) + '</span><div class="small muted">yangi nishon</div></div>'); }
+    if (g.badge) { ST.badges = ST.badges || []; if (!ST.badges.some((b) => b.gid === g.id)) ST.badges.push({ gid: g.id, t: g.badge, from: g.from_name || '', at: g.created_at || new Date().toISOString() }); const bt = String(g.badge).trim(), bi = /^[^\p{L}\p{N}]+/u.exec(bt); out.push('<div class="reward badge-r"><span class="ri">' + esc(bi ? bi[0].trim() : '🏅') + '</span><b>' + esc(bi ? bt.slice(bi[0].length) : bt) + '</b><small>yangi nishon</small></div>'); }
     ST.giftsDone = ST.giftsDone || {}; ST.giftsDone[g.id] = Date.now();
     saveST();
-    return out.join('') || '<div class="gift-got">🎉</div>';
+    return '<div class="rewards">' + (out.join('') || '<div class="reward"><span class="ri">🎉</span></div>') + '</div>';
   }
   function openGift(g, p) {
     return new Promise((resolve) => {
       const from = g.from_name ? esc(g.from_name) : 'Ustozingiz';
-      const m = modal('<div class="gift-modal"><div class="gift-box" id="gfBox">🎁</div><h2>' + from + ' sizga sovg\'a yubordi!</h2>' + (g.all_group ? '<div class="small muted">butun guruhga</div>' : '') +
-        (g.msg ? '<div class="gift-msg">💬 ' + esc(g.msg) + '</div>' : '') + '<div id="gfIn"></div><div class="actions" style="justify-content:center"><button class="btn primary lg" data-a="open">Ochish ' + (GIFT_IC[g.kind] || '🎁') + '</button></div></div>', { sticky: true, onClose: () => resolve() });
+      const m = modal('<div class="gift-modal"><div class="gm-top"><div class="gift-box" id="gfBox">🎁</div></div><div class="gm-kick">' + (g.all_group ? '👥 Butun guruhga sovg\'a' : '🎁 Sizga sovg\'a keldi') + '</div><h2>' + from + '</h2>' +
+        (g.msg ? '<div class="gift-msg"><span>“</span>' + esc(g.msg) + '</div>' : '') + '<div id="gfIn"></div><div class="actions" style="justify-content:center"><button class="btn primary lg" data-a="open">Ochish ' + (GIFT_IC[g.kind] || '🎁') + '</button></div></div>', { sticky: true, onClose: () => resolve() });
       const btn = m.el.querySelector('[data-a="open"]');
       btn.onclick = () => {
         if (btn.dataset.done) { m.close(); render(); return; }
         const box = $('#gfBox', m.el); box.classList.add('open');
         setTimeout(() => {
           $('#gfIn', m.el).innerHTML = applyGift(g);
-          box.textContent = '🎉'; burst(m.el, ['🎉', '✨', '🦴', '⭐', '🎊']);
+          box.innerHTML = doggy('cheer', 120); box.classList.add('dog'); burst(m.el, ['🎉', '✨', '🦴', '⭐', '🎊']);
           btn.dataset.done = 1; btn.textContent = 'Rahmat! 谢谢老师！';
           sbRpc('claim_gift', { p_sid: sidOf(p), p_id: g.id }).catch(() => {});
           scheduleBackup();
