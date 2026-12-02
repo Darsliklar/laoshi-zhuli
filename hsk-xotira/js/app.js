@@ -1179,7 +1179,7 @@
   const QCOLORS = ['#e2465a', '#2f7cf6', '#d98a07', '#14a06e'];
   const QSHAPES = ['▲', '◆', '●', '■'];
   let ON = null, sbClient = null;
-  const myPid = () => { if (useLocalNet()) { let x = sessionStorage.getItem('hskm_tpid'); if (!x) { x = 't' + Math.random().toString(36).slice(2, 8); sessionStorage.setItem('hskm_tpid', x); } return x; } const k = 'hskm_pid_' + (P.active || 'x'); let id = LS.get(k, null); if (!id) { id = Math.random().toString(36).slice(2, 10); LS.set(k, id); } return id; };
+  const myPid = () => { let x = null; try { x = sessionStorage.getItem('hskm_tpid'); if (!x) { x = (useLocalNet() ? 't' : 'p') + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('hskm_tpid', x); } } catch (e) { x = x || 'p' + Math.random().toString(36).slice(2, 10); } return x; };
   const useLocalNet = () => /[?&]net=local/.test(location.search);
 
   async function openChannel(code, meta, h) {
