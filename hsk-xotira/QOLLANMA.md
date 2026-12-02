@@ -125,7 +125,7 @@ Server — Supabase loyihasi **hsk-xotira** (bepul tarif: bir vaqtda 200 tagacha
 Bepul loyiha uzoq vaqt ishlatilmasa, Supabase uni to'xtatib qo'yishi mumkin. Shunda supabase.com → hsk-xotira → "Restore" tugmasini bosing.
 
 ## 👩‍🏫 O'qituvchi paneli
-Sozlamalar → "O'qituvchi paneli" yoki manzilga `#teacher` qo'shing. **Laoshi Zhuli'dagi email va parol bilan** kiriladi — Laoshi Zhuli'ga shu brauzerda kirgan bo'lsangiz, panel o'zi ochiladi. Faqat Laoshi Zhuli'da ro'yxatdan o'tgan (admin qo'shgan, faol) o'qituvchilar kira oladi; har bir o'qituvchi o'z guruhlarini ko'radi. Sessiya 30 kun saqlanadi. PIN — zaxira kirish yo'li.
+Sozlamalar → "O'qituvchi paneli" yoki manzilga `#teacher` qo'shing. **Laoshi Zhuli'dagi email va parol bilan** kiriladi — Laoshi Zhuli'ga shu brauzerda kirgan bo'lsangiz, panel o'zi ochiladi. Faqat Laoshi Zhuli'da ro'yxatdan o'tgan (admin qo'shgan, faol) o'qituvchilar kira oladi; har bir o'qituvchi o'z guruhlarini ko'radi. Sessiya 30 kun saqlanadi. Laoshi Zhuli'dagi **admin** barcha o'qituvchilarning guruhlarini ko'radi va boshqaradi; o'qituvchi qo'shish, to'xtatish va parollar Laoshi Zhuli admin panelida.
 
 - **Guruh yaratish:** nom va HSK darajasi → guruh kodi (masalan **G1AB2C**) va QR chiqadi. O'quvchi QR ni skanerlaydi yoki ilovada Profil → Guruh ga kodni kiritadi.
 - **Natijalar:** o'quvchi guruhga qo'shilgach, har bir o'yin/mashq natijasi (aniqlik, so'zlar soni, xato qilingan so'zlar, vaqt) avtomatik yuboriladi. Internet bo'lmasa, natija telefonda saqlanib turadi va internet paydo bo'lganda yuboriladi.

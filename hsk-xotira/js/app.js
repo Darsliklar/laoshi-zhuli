@@ -1688,7 +1688,7 @@
 
 
   /* ================= Bulut: guruh, natijalar navbati, o'qituvchi paneli, uyga vazifa, reyting, sertifikat ================= */
-  const RPC_ERR = { no_group: "Bunday guruh topilmadi — kodni tekshiring", no_student: "Avval guruhga qo'shiling", not_eligible: "Sertifikat uchun darajadagi so'zlarning kamida 90% i o'rganilgan bo'lishi kerak", pin_short: "Yangi PIN kamida 6 belgi bo'lsin", no_access: "Bu guruhga ruxsat yo'q", bad_tasks: "Kamida 1 ta (ko'pi bilan 10 ta) topshiriq tanlang", bad_sid: "Profil identifikatori xato" };
+  const RPC_ERR = { bad_session: 'Sessiya tugadi — qayta kiring', no_group: "Bunday guruh topilmadi — kodni tekshiring", no_student: "Avval guruhga qo'shiling", not_eligible: "Sertifikat uchun darajadagi so'zlarning kamida 90% i o'rganilgan bo'lishi kerak", no_access: "Bu guruhga ruxsat yo'q", bad_tasks: "Kamida 1 ta (ko'pi bilan 10 ta) topshiriq tanlang", bad_sid: "Profil identifikatori xato" };
   async function sbRpc(fn, args) {
     if (navigator.onLine === false) throw Object.assign(new Error("Internet yo'q"), { raw: 'offline' });
     await loadScript('js/vendor/supabase.js');
@@ -1697,7 +1697,7 @@
     if (error) {
       const raw = String(error.message || error.code || 'xato');
       const k = Object.keys(RPC_ERR).find((x) => raw.indexOf(x) >= 0);
-      let msg = k ? RPC_ERR[k] : /bad_pin|pin|auth/i.test(raw) ? "PIN noto'g'ri" : /too_many|throttl|limit/i.test(raw) ? "Juda ko'p urinish — 10 daqiqadan so'ng qayta urining" : /fetch|network|Failed/i.test(raw) ? 'Serverga ulanib bo\'lmadi' : raw;
+      let msg = k ? RPC_ERR[k] : /bad_pin|bad_session/i.test(raw) ? 'Sessiya tugadi — qayta kiring' : /too_many|throttl|limit/i.test(raw) ? "Juda ko'p urinish — 10 daqiqadan so'ng qayta urining" : /fetch|network|Failed/i.test(raw) ? 'Serverga ulanib bo\'lmadi' : raw;
       throw Object.assign(new Error(msg), { raw });
     }
     return data;
@@ -1857,7 +1857,7 @@
   }
 
   /* ---- O'qituvchi paneli (#teacher) ---- */
-  const TP = { get pin() { try { return localStorage.getItem('hskm_tsess') || sessionStorage.getItem('hskm_tpin') || ''; } catch (e) { return ''; } }, set pin(x) { try { localStorage.removeItem('hskm_tsess'); sessionStorage.removeItem('hskm_tpin'); if (x) (x.length === 64 ? localStorage : sessionStorage).setItem(x.length === 64 ? 'hskm_tsess' : 'hskm_tpin', x); } catch (e) {} }, name: '' };
+  const TP = { get pin() { try { return localStorage.getItem('hskm_tsess') || ''; } catch (e) { return ''; } }, set pin(x) { try { sessionStorage.removeItem('hskm_tpin'); x ? localStorage.setItem('hskm_tsess', x) : localStorage.removeItem('hskm_tsess'); } catch (e) {} }, name: '', role: '' };
   /* Laoshi Zhuli (Firebase) bilan bir xil login: ../config.js va ../shared/vendor/firebase-*.js */
   async function fbAuth() {
     await loadScript('../config.js'); await loadScript('../shared/vendor/firebase-app-compat.js'); await loadScript('../shared/vendor/firebase-auth-compat.js');
@@ -1871,7 +1871,7 @@
     if (!sbClient) sbClient = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
     const { data, error } = await sbClient.functions.invoke('teacher-auth', { body: { idToken } });
     if (error) { let m = ''; try { m = (await error.context.json()).error; } catch (e) {} throw new Error(m === 'not_teacher' ? "Bu akkaunt Laoshi Zhuli'da o'qituvchi sifatida ro'yxatdan o'tmagan" : m === 'inactive' ? 'Akkauntingiz admin tomonidan to\'xtatilgan' : 'Kirib bo\'lmadi: ' + (m || error.message)); }
-    TP.pin = data.token; TP.name = data.name; return data;
+    TP.pin = data.token; TP.name = data.name; TP.role = data.role || ''; return data;
   }
   const FB_ERR = (e) => { const c = String(e && (e.code || e.message) || ''); return /wrong-password|user-not-found|invalid-credential|invalid-login/.test(c) ? "Email yoki parol noto'g'ri" : /too-many/.test(c) ? "Juda ko'p urinish, birozdan so'ng qayta urining" : /network/.test(c) ? "Internet bilan muammo" : /invalid-email/.test(c) ? 'Email noto\'g\'ri' : (e.message || c); };
   const HW_KINDS = ['memory', 'speed', 'tone', 'write', 'build', 'speak', 'dict', 'chain', 'fill', 'order', 'family', 'chengyu'];
@@ -1880,12 +1880,11 @@
       v.innerHTML = '<div class="card-ui" style="max-width:440px;margin:24px auto;text-align:center"><div style="font-size:46px">👩‍🏫</div><h2 style="margin:6px 0">O\'qituvchi paneli</h2><p class="small muted">Laoshi Zhuli\'dagi email va parolingiz bilan kiring.</p>' +
         '<div id="tAuto" class="small muted" style="margin:8px 0">⏳ Laoshi Zhuli sessiyasi tekshirilmoqda…</div>' +
         '<form id="tForm" class="hidden" autocomplete="on" style="text-align:left"><label class="field">Email<input class="input" id="tEmail" type="email" autocomplete="username"></label><label class="field">Parol<input class="input" id="tPass" type="password" autocomplete="current-password"></label>' +
-        '<button class="btn primary lg" id="tIn" type="submit" style="width:100%;margin-top:10px">Kirish</button><div class="row" style="justify-content:space-between;margin-top:10px"><a href="#" id="tForgot" class="small">Parolni unutdingizmi?</a><a href="#" id="tPinA" class="small muted">PIN bilan kirish</a></div></form>' +
-        '<div id="tPinBox" class="hidden" style="margin-top:10px"><input class="input" id="tPin" type="password" autocomplete="off" placeholder="PIN (zaxira kirish)" style="text-align:center"><button class="btn lg" id="tPinGo" style="width:100%;margin-top:8px">PIN bilan kirish</button></div>' +
+        '<button class="btn primary lg" id="tIn" type="submit" style="width:100%;margin-top:10px">Kirish</button><div class="row" style="justify-content:space-between;margin-top:10px"><a href="#" id="tForgot" class="small">Parolni unutdingizmi?</a><a href="../laoshi/" class="small muted">Laoshi Zhuli →</a></div></form>' +
         '<p class="small muted" style="margin-top:12px"><a href="#home">← Ilovaga qaytish</a></p></div>';
       const form = $('#tForm', v), auto = $('#tAuto', v);
       let auth;
-      try { auth = await fbAuth(); } catch (e) { auto.textContent = '⚠️ ' + e.message + ' — PIN bilan kiring'; $('#tPinBox', v).classList.remove('hidden'); }
+      try { auth = await fbAuth(); } catch (e) { auto.textContent = '⚠️ ' + e.message + '. Panel faqat internet orqali, laoshi-zhuli saytida ochiladi.'; }
       const showForm = () => { auto.classList.add('hidden'); form.classList.remove('hidden'); };
       if (auth) {
         const un = auth.onAuthStateChanged(async (u) => {
@@ -1905,34 +1904,29 @@
         };
         $('#tForgot', v).onclick = async (ev) => { ev.preventDefault(); const em = $('#tEmail', v).value.trim(); if (!em) return toast('Avval emailni yozing', 'warn'); try { await auth.sendPasswordResetEmail(em); toast('Parolni tiklash havolasi emailingizga yuborildi', 'ok'); } catch (e) { toast(FB_ERR(e), 'bad'); } };
       }
-      $('#tPinA', v).onclick = (ev) => { ev.preventDefault(); $('#tPinBox', v).classList.toggle('hidden'); };
-      const pi = $('#tPin', v), go2 = $('#tPinGo', v);
-      const tryIn = async () => { const pin = pi.value.trim(); if (!pin) return; go2.disabled = true; try { const r = await sbRpc('t_login', { p_pin: pin }); if (r && r.error) throw new Error(r.error === 'bad_pin' ? "PIN noto'g'ri" : "Juda ko'p urinish — 10 daqiqadan so'ng qayta urining"); TP.pin = pin; TP.name = r.name; render(); } catch (e) { toast(e.message, 'bad'); go2.disabled = false; } };
-      go2.onclick = tryIn; pi.onkeydown = (e) => { if (e.key === 'Enter') tryIn(); };
       return;
     }
     v.innerHTML = '<div class="empty">⏳ Yuklanmoqda…</div>';
     try {
-      if (!TP.name) { const r = await sbRpc('t_login', { p_pin: TP.pin }); if (r && r.error) throw new Error(r.error === 'expired' ? "Sessiya tugadi — qayta kiring" : "PIN noto'g'ri"); TP.name = r.name; }
+      if (!TP.name) { const r = await sbRpc('t_login', { p_pin: TP.pin }); if (r && r.error) throw new Error("Sessiya tugadi — qayta kiring"); TP.name = r.name; TP.role = r.role || ''; }
       if (code) await drawTGroup(v, code); else await drawTGroups(v);
     } catch (e) {
-      if (/PIN|ko'p urinish|Sessiya/.test(e.message)) { TP.pin = ''; toast(e.message, 'bad'); render(); return; }
+      if (/Sessiya/.test(e.message)) { TP.pin = ''; toast(e.message, 'bad'); render(); return; }
       v.innerHTML = '<div class="empty">❌ ' + esc(e.message) + '<br><button class="btn" onclick="location.reload()" style="margin-top:12px">Qayta urinish</button></div>';
     }
   }
   async function drawTGroups(v) {
     const gs = await sbRpc('t_groups', { p_pin: TP.pin });
     if (route().name !== 'teacher') return;
-    v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>👩‍🏫 ' + esc(TP.name) + '</h2><button class="btn sm ghost" id="tOut">Chiqish</button></div>' +
-      '<div class="vlist">' + (gs.length ? gs.map((g) => '<div class="vrow" data-g="' + g.code + '" style="cursor:pointer"><div class="avatar">' + g.level + '</div><div class="m"><div class="u">' + esc(g.name) + ' <span class="badge gray">' + g.code + '</span></div><div class="e">HSK ' + g.level + ' · ' + g.students + ' o\'quvchi · 7 kunda faol: ' + g.active7 + '</div></div><div class="acts"><button>' + IC.play + '</button></div></div>').join('') : '<div class="empty">Hali guruh yo\'q — pastda yarating</div>') + '</div>' +
+    v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>👩‍🏫 ' + esc(TP.name) + (TP.role === 'admin' ? ' <span class="badge">👑 admin</span>' : '') + '</h2><button class="btn sm ghost" id="tOut">Chiqish</button></div>' +
+      '<div class="vlist">' + (gs.length ? gs.map((g) => '<div class="vrow" data-g="' + g.code + '" style="cursor:pointer"><div class="avatar">' + g.level + '</div><div class="m"><div class="u">' + esc(g.name) + ' <span class="badge gray">' + g.code + '</span>' + (g.mine === false ? ' <span class="badge">' + esc(g.teacher || '') + '</span>' : '') + '</div><div class="e">HSK ' + g.level + ' · ' + g.students + ' o\'quvchi · 7 kunda faol: ' + g.active7 + '</div></div><div class="acts"><button>' + IC.play + '</button></div></div>').join('') : '<div class="empty">Hali guruh yo\'q — pastda yarating</div>') + '</div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>➕ Yangi guruh</h3><div class="row" style="margin-top:10px"><input class="input" id="ngName" placeholder="Masalan: HSK 1 — seshanba 16:00" style="flex:1;min-width:180px"><select class="input" id="ngLv" style="width:auto">' + LEVELS.map((L) => '<option value="' + L + '">HSK ' + L + '</option>').join('') + '</select><button class="btn primary" id="ngGo">Yaratish</button></div></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>📨 Telegram xabarnomalari</h3><div id="tgBox" style="margin-top:8px"><span class="small muted">Yuklanmoqda…</span></div></div>' +
-      (TP.pin.length !== 64 ? '<div class="card-ui" style="margin-top:14px"><h3>🔐 PIN ni almashtirish</h3><div class="row" style="margin-top:10px"><input class="input" id="npPin" type="password" autocomplete="new-password" placeholder="Yangi PIN (kamida 6 belgi)" style="flex:1"><button class="btn" id="npGo">Saqlash</button></div><p class="small muted" style="margin:8px 0 0">PIN — zaxira kirish. Odatda Laoshi Zhuli login-paroli bilan kiring.</p></div>' : '<p class="small muted" style="margin-top:12px">🔐 Laoshi Zhuli akkaunti bilan kirilgan. Parolni Laoshi Zhuli\'da almashtirasiz.</p>');
+      '<p class="small muted" style="margin-top:12px">🔐 Laoshi Zhuli akkaunti bilan kirilgan' + (TP.role === 'admin' ? ' — admin sifatida barcha o\'qituvchilarning guruhlarini ko\'rasiz' : '') + '. Parol, o\'qituvchi qo\'shish va huquqlar Laoshi Zhuli\'da boshqariladi.</p>';
     $$('[data-g]', v).forEach((r) => (r.onclick = () => go('teacher', r.dataset.g)));
     tgCard($('#tgBox', v));
-    $('#tOut', v).onclick = async () => { const tk = TP.pin; TP.pin = ''; TP.name = ''; if (tk.length === 64) { sbRpc('t_logout', { p_pin: tk }).catch(() => {}); try { (await fbAuth()).signOut(); } catch (e) {} } render(); };
+    $('#tOut', v).onclick = async () => { const tk = TP.pin; TP.pin = ''; TP.name = ''; TP.role = ''; sbRpc('t_logout', { p_pin: tk }).catch(() => {}); try { (await fbAuth()).signOut(); } catch (e) {} render(); };
     $('#ngGo', v).onclick = async () => { const n = $('#ngName', v).value.trim(); if (!n) return toast('Guruh nomini yozing', 'warn'); try { const r = await sbRpc('t_create_group', { p_pin: TP.pin, p_name: n, p_level: +$('#ngLv', v).value }); toast('Guruh yaratildi: ' + r.code, 'ok'); go('teacher', r.code); } catch (e) { toast(e.message, 'bad'); } };
-    const npg = $('#npGo', v); if (npg) npg.onclick = async () => { const np = $('#npPin', v).value; try { await sbRpc('t_change_pin', { p_pin: TP.pin, p_new: np }); TP.pin = np; toast('PIN almashtirildi', 'ok'); $('#npPin', v).value = ''; } catch (e) { toast(e.message, 'bad'); } };
   }
   async function drawTGroup(v, code) {
     const [gs, st] = await Promise.all([sbRpc('t_groups', { p_pin: TP.pin }), sbRpc('t_group_stats', { p_pin: TP.pin, p_code: code })]);
@@ -3056,7 +3050,7 @@
       '<label class="field" style="margin-top:8px">Vaqt<input type="time" class="input" id="remT" style="max-width:160px"></label>' +
       '<p class="small" id="remS" style="margin:10px 0 0"></p></div>' +
       '<div class="card-ui"><h3>✈️ Telegram kanal</h3><p class="small muted" style="margin:8px 0 12px">Har kuni yangi HSK so\'zlari, misollar va kechki viktorina.</p><a class="btn primary" href="' + TG_URL + '" target="_blank" rel="noopener">@xiaogou_hsk kanaliga o\'tish</a></div>' +
-      '<div class="card-ui"><h3>👩‍🏫 O\'qituvchi paneli</h3><p class="small muted" style="margin:8px 0 12px">Guruhlar, o\'quvchilar natijalari, eng ko\'p xato qilingan so\'zlar va uyga vazifalar (PIN bilan).</p><a class="btn" href="#teacher">Panelni ochish</a></div>' +
+      '<div class="card-ui"><h3>👩‍🏫 O\'qituvchi paneli</h3><p class="small muted" style="margin:8px 0 12px">Guruhlar, o\'quvchilar natijalari, eng ko\'p xato qilingan so\'zlar va uyga vazifalar. Laoshi Zhuli login-paroli bilan kiriladi.</p><a class="btn" href="#teacher">Panelni ochish</a></div>' +
       '<div class="card-ui"><h3>Lug\'at ma\'lumotlari</h3><p class="small muted" style="margin:8px 0 12px">TXT/JSON import va eksport, so\'z bazasini tiklash.</p><button class="btn" id="goData">' + IC.up + ' Ma\'lumotlar bo\'limi</button></div>' +
       '<div class="card-ui"><h3>Statistika (' + esc(me() ? me().name : '') + ')</h3><p class="small muted" style="margin:8px 0 12px">' + ST.games + ' ta o\'yin, ' + Object.keys(ST.learned).length + ' ta o\'rganilgan juft, ' + Object.keys(ST.best).length + ' ta rekord, ' + mistakeIds().length + ' ta xato so\'z.</p>' +
       '<div class="row"><button class="btn danger" id="stClr">Statistikani tozalash</button></div>' +
