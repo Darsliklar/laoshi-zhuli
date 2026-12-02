@@ -1,5 +1,21 @@
 # HSK Xotira O'yini — qo'llanma
 
+## 🔐 Kirish (v1.7)
+- **O'quvchi** — Laoshi Zhuli'dagi shaxsiy 6 belgili kodi bilan kiradi (test va davomatdagi kod). Kod serverda tekshiriladi, o'quvchi o'z Zhuli guruhiga avtomatik tushadi, ismi Zhuli'dan olinadi. Bu qurilmada eski profil bo'lsa, natijalarini hisobga ulash taklif qilinadi; yangi telefonda bulutli zaxira avtomatik tiklanadi.
+- **O'qituvchi** — Laoshi Zhuli email/paroli bilan. Har kirishda Zhuli guruhlari HSK Xotira'ga sinxronlanadi (hamkor o'qituvchilar ham ko'radi, admin — hammasini).
+- Kod o'zgartirilsa yoki o'quvchi o'chirilsa, ilova keyingi tekshiruvda (kuniga 1 marta) qayta kirishni so'raydi. Chiqish: Sozlamalar yoki Profil → 🔐 Hisob → Chiqish.
+
+## 🎁 Sovg'alar va 🏅 nishonlar
+- O'qituvchi panelida guruh → o'quvchi qatoridagi 🎁, yoki «Butun guruhga», yoki «🏆 Haftaning top-3» (🦴100/60/30 + nishon).
+- Turlari: 🦴 suyak (10–500), ⭐ XP (reytingga qo'shiladi), 👕 Doggy buyumi (shu jumladan faqat sovg'a orqali beriladigan: Dafna gulchambari, Laoshi yulduzi, Chempion kubogi, Oltin nur foni, Oltin jun), 📦 sirli quti, 🏅 nishon + xabar.
+- O'quvchi ilovani ochganda sovg'a qutisi chiqadi; nishonlar profilda va haftalik reytingda ko'rinadi.
+
+## 🛍 Doggy do'koni (v1.7)
+45 ta buyum: shlyapalar, yuz (ko'zoynaklar), bo'yin, o'yinchoqlar, fonlar, jun rangi. Buyumni bosib kiyib ko'rish mumkin. 🎁 Sirli quti (🦴35) — tasodifiy, ba'zan noyob/afsonaviy buyum.
+
+## 🎤 Talaffuz o'yini qayerda
+Bosh sahifa → HSK darajasini tanlang → mashqlar ro'yxatida **🎤 Talaffuz**. Chrome'da mikrofon orqali tekshiriladi (internet kerak); iPhone Safari'da o'zini baholash rejimi. O'qituvchi uni uyga vazifaga ham qo'sha oladi.
+
 ## Ishga tushirish
 **Kompyuterda (hozircha):** papkani oching va `index.html` faylini Chrome, Edge yoki Safari'da oching.
 O'yin, lug'at, takrorlash, import/eksport va saqlash internetsiz ishlaydi.
