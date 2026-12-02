@@ -3612,7 +3612,22 @@
 
   /* ---- 🎁 Mening sovg'alarim ---- */
   function logGift(e) { ST.giftLog = ST.giftLog || []; if (ST.giftLog.some((x) => x.id === e.id)) return; ST.giftLog.push(e); if (ST.giftLog.length > 150) ST.giftLog = ST.giftLog.slice(-150); }
-  const giftNew = () => (ST.giftLog || []).filter((x) => (x.got || 0) > (ST.giftSeen || 0)).length;
+  const giftNew = () => (ST.giftLog || []).filter((x) => !x.old && (x.got || 0) > (ST.giftSeen || 0)).length;
+  /* Shu bo'lim chiqmasdan oldin ochilgan sovg'alarni serverdan olib, tarixga qo'shish */
+  let ghBusy = false;
+  async function giftBackfill() {
+    const p = me(); if (ghBusy || !p || !p.group || navigator.onLine === false) return 0;
+    ghBusy = true; let n = 0;
+    try {
+      const rows = await sbRpc('my_gift_history', { p_sid: sidOf(p) });
+      const have = new Set((ST.giftLog || []).map((x) => String(x.id)));
+      (rows || []).forEach((g) => { if (g.badge) { ST.badges = ST.badges || []; if (!ST.badges.some((b) => String(b.gid) === String(g.id))) { ST.badges.push({ gid: g.id, t: g.badge, from: g.from_name || '', at: g.created_at }); n++; } } if (have.has(String(g.id))) return; logGift({ id: g.id, at: g.created_at, got: Date.parse(g.claimed_at) || Date.parse(g.created_at), from: g.from_name || '', kind: g.kind, amount: g.amount || 0, item: g.kind === 'item' ? g.item : null, badge: g.badge || null, msg: g.msg || null, all: !!g.all_group, box: g.kind === 'box', old: true }); n++; });
+      (ST.badges || []).forEach((b) => { if (typeof b.gid === 'number' || /^\d+$/.test(String(b.gid))) return; if ((ST.giftLog || []).some((x) => x.id === b.gid)) return; logGift({ id: b.gid, at: b.at, got: Date.parse(b.at) || 0, from: b.from || '', kind: 'badge', amount: 0, badge: b.t, old: true }); n++; });
+      if (n) saveST();
+    } catch (e) { console.warn('gift history', e.message); }
+    finally { ghBusy = false; }
+    return n;
+  }
   function giftLineHTML(x) {
     const it = x.item && DOG_ITEMS.find((y) => y.id === x.item);
     const what = [];
@@ -3620,9 +3635,9 @@
     if (x.kind === 'xp') what.push('⭐ <b>+' + x.amount + '</b> XP');
     if (x.kind === 'item') what.push('👕 <b>' + esc(it ? it.name : x.item) + '</b>' + (x.dup ? ' <span class="muted">(bor edi → 🦴 +' + x.dup + ')</span>' : ''));
     if (x.badge) what.push((/^[\p{L}\p{N}]/u.test(x.badge) ? '🏅 ' : '') + '<b>' + esc(x.badge) + '</b>');
-    return '<div class="gl-row"><div class="gl-ic">' + (it ? doggy('happy', 54, [it.id]) : '<span>' + (x.badge && x.kind === 'badge' ? '🏅' : GIFT_IC[x.kind] || '🎁') + '</span>') + '</div><div class="gl-m"><div class="gl-what">' + (x.box ? '📦 Sirli qutidan: ' : '') + (what.join(' · ') || '🎁') + '</div>' +
+    return '<div class="gl-row"><div class="gl-ic">' + (it ? doggy('happy', 54, [it.id]) : '<span>' + (x.badge && x.kind === 'badge' ? '🏅' : GIFT_IC[x.kind] || '🎁') + '</span>') + '</div><div class="gl-m"><div class="gl-what">' + (x.box ? '📦 Sirli quti' + (what.length ? ': ' : '') : '') + (what.join(' · ') || (x.box ? '' : '🎁')) + '</div>' +
       (x.msg ? '<div class="gl-msg">“' + esc(x.msg) + '”</div>' : '') +
-      '<div class="gl-from">' + (x.all ? '👥 guruhga · ' : '') + '👩‍🏫 ' + esc(x.from || 'Ustoz') + ' · ' + new Date(x.at || x.got).toLocaleDateString() + '</div></div>' + ((x.got || 0) > (ST.giftSeen || 0) ? '<span class="gl-new">yangi</span>' : '') + '</div>';
+      '<div class="gl-from">' + (x.all ? '👥 guruhga · ' : '') + '👩‍🏫 ' + esc(x.from || 'Ustoz') + ' · ' + new Date(x.at || x.got).toLocaleDateString() + '</div></div>' + (!x.old && (x.got || 0) > (ST.giftSeen || 0) ? '<span class="gl-new">yangi</span>' : '') + '</div>';
   }
   function vGifts(v) {
     if (!P.active) { go('home'); return; }
@@ -3641,6 +3656,7 @@
     $('#gfDog', v).onclick = () => go('dog');
     $$('[data-notif]', v).forEach((b) => (b.onclick = enableNotif));
     if (L.length) { ST.giftSeen = Date.now(); saveST(); }
+    if (!vGifts.bf) { vGifts.bf = 1; giftBackfill().then((n) => { if (n && route().name === 'gifts') render(); setTimeout(() => (vGifts.bf = 0), 3000); }); }
   }
 
 
