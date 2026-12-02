@@ -15,6 +15,17 @@
 - Kuchukchaga ism qo'yish (✏️), uni siylash (🦴 suyakcha, 🥟 chuchvara, 🥮 baozi, 🍖 go'sht) — ❤️ mehr oshadi, Doggy xitoycha gapiradi (好吃！ va h.k.). Mehr 100 ga yetsa kuniga bir marta +20 XP. Mehr har kuni biroz kamayadi.
 - Doggy'ni bossangiz — o'rgangan so'zlaringizdan birini ovozi bilan aytadi.
 
+## 🆕 v1.8
+- **🏠 Doggy'ning uyi** (Doggy → Uy): 15 ta buyum (窗户 deraza, 床 to'shak, 书架 javon, 福 yozuvi, 灯笼 fonar…). Har birini bosganda xitoychasi ovozi bilan aytiladi. «🎯 Topib ber» o'yini: Doggy so'zni aytadi, o'quvchi rasmdan topadi (kuniga 5 marta 🦴2).
+- **👥 Guruhdoshlar Doggy'lari** (Doggy → Guruhdoshlar): guruhdagilarning kuchukchalari va uylari; har biriga kuniga bitta ❤️. Har ❤️ egasiga 🦴1.
+- **🧊 Seriya himoyasi**: 🦴40, haftasiga bitta, ko'pi bilan 2 ta. O'tkazib yuborilgan kun seriyani uzmaydi.
+- **🎉 Bayramlar**: Yangi yil (15-dek – 10-yanv), Bahor bayrami 春节, Navro'z, Ajdar qayig'i, Mustaqillik kuni, Oy bayrami, Ustozlar kuni. Bayramda har kuni 🧧 sovg'a (suyak yoki bayram buyumi), 3 kun olsa — bayram nishoni; do'konda «⏳ Bayram» buyumlari faqat bayramda sotiladi. Har chorshanba — kunlik vazifalar uchun suyak ×2.
+- **📊 Haftalik hisobot Telegramga**: har yakshanba 20:00 da har guruh bo'yicha (faollar, top-3, mashq qilmaganlar, kirmaganlar, ko'p xato qilingan so'zlar). Panel → Telegram: yoqish/o'chirish va «Hisobotni hozir olish».
+- **🤖 Avtomatik rag'bat** (guruh sahifasi): uyga vazifani muddatida 100% bajarganga, 7 kun ketma-ket mashqqa, haftalik XP chegarasiga va har yakshanba top-3 ga — sovg'a o'zi boradi.
+- **👪 Ota-ona havolasi**: o'qituvchi (o'quvchi oynasi → «👪 Ota-ona») yoki o'quvchi o'zi (Profil → «Ota-onamga ko'rsatish») ulashadi. Kirishsiz ochiladi: 4 haftalik faollik, vazifalar, nishonlar, takrorlash kerak so'zlar.
+- **🧠 Darsdagi viktorina**: o'qituvchi sifatida kirgan bo'lsangiz, yakuniy natijada «🎁 Suyak berish» — 1-o'rin 🦴30 + nishon, 2-o'rin 20, 3-o'rin 15, qolganlar 5.
+- **🎤 Talaffuz chempionati**: har hafta guruh darajasidagi misol gap. O'quvchi bosh sahifadan ovozini yozib yuboradi (8 s). O'qituvchi guruh sahifasida tinglaydi va 🏆 g'olibni tanlaydi (nishon + 🦴50). Ibora hali hech kim yubormagan bo'lsa o'zgartiriladi.
+
 ## 🎁 Mening sovg'alarim
 Bosh sahifadagi «🎁» belgisi (yangi sovg'a bo'lsa qizil), Profil yoki Doggy sahifasidan ochiladi: jami suyak/XP/buyum/nishon, eslatma bonusi holati, nishonlar va har bir sovg'aning tarixi (kimdan, qachon, xabari). Doggy'da har bo'limdan (shlyapa, yuz, bo'yin, o'yinchoq, plash, oyoq kiyim, fon, rang) faqat bittadan buyum kiyiladi — yangisi kiyilsa, shu bo'limdagi eskisi yechiladi.
 

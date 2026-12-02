@@ -152,8 +152,9 @@
   const goal = () => (me() ? me().goal : 30);
   function streak() {
     let n = 0; const d = new Date();
-    if (!(ST.days[dayKey(d)] && ST.days[dayKey(d)].pairs > 0)) d.setDate(d.getDate() - 1);
-    while (ST.days[dayKey(d)] && ST.days[dayKey(d)].pairs > 0) { n++; d.setDate(d.getDate() - 1); }
+    const act = (k) => ST.days[k] && ST.days[k].pairs > 0, fr = (k) => ST.frozen && ST.frozen[k];
+    if (!act(dayKey(d))) d.setDate(d.getDate() - 1);
+    while (act(dayKey(d)) || fr(dayKey(d))) { if (act(dayKey(d))) n++; d.setDate(d.getDate() - 1); }
     return n;
   }
   const lvlInfo = (xp) => { xp = xp || 0; const l = Math.floor(Math.sqrt(xp / 50)) + 1; const a = 50 * (l - 1) * (l - 1), b = 50 * l * l; return { l, cur: xp - a, need: b - a, pct: Math.round(((xp - a) / (b - a)) * 100) }; };
@@ -342,7 +343,8 @@
       lastRoute = 'login'; document.body.dataset.route = 'login'; document.body.classList.remove('in-game');
       const app0 = $('#app'); app0.innerHTML = ''; const v0 = document.createElement('div'); v0.className = 'view'; app0.appendChild(v0); vLogin(v0); window.scrollTo(0, 0); return;
     }
-    if (!P.active && r.name !== 'teacher' && r.name !== 'cert') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
+    document.body.classList.toggle('parent-mode', r.name === 'parent');
+    if (!P.active && r.name !== 'teacher' && r.name !== 'cert' && r.name !== 'parent') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
     if (lastRoute && lastRoute !== r.name) openModals.slice().forEach((m) => { try { m.close(); } catch (e) {} });
     lastRoute = r.name; document.body.dataset.route = r.name;
     if (r.name !== 'game' && G && !G.done) stopTimer();
@@ -353,7 +355,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v);
     window.scrollTo(0, 0);
   }
@@ -378,7 +380,7 @@
       (remDue() ? '<div class="install remind"><div class="ic">🔔</div><div><b>Bugun hali mashq qilmadingiz</b><div class="small muted">5 daqiqa ajrating — ' + goal() + ' juftlik maqsad sizni kutmoqda' + (st ? ', 🔥 ' + st + ' kunlik seriyani uzmang' : '') + '</div></div><button class="btn primary sm" id="remGo">Boshlash</button></div>' : '') +
       (due ? '<div class="install due"><div class="ic">📅</div><div><b>Bugungi takrorlash: ' + due + ' ta so\'z</b><div class="small muted">Unutishdan oldin takrorlang — Leitner usuli (1, 2, 4, 7, 15 kun)</div></div><button class="btn primary sm" id="dueGo">Boshlash</button></div>' : '') +
       (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
-      dailyCardHTML() + notifBannerHTML() +
+      eventBannerHTML() + dailyCardHTML() + voiceCardHTML() + notifBannerHTML() +
       (!ST.games && !ST.xp && !(p && p.backup) ? '<div class="install"><div class="ic">📱</div><div><b>Telefon almashtirdingizmi?</b><div class="small muted">Eski natijalaringizni tiklash kodi bilan qaytaring</div></div><button class="btn sm" id="hRestore">Tiklash</button></div>' : '') +
       installBanner() +
       '<div class="section-title"><h2>HSK darajasini tanlang</h2></div>' +
@@ -430,6 +432,8 @@
     const hg = $('#hGrpGo', v); if (hg) { hg.onclick = () => go('profile'); sbRpc('group_homework', { p_code: p.group.code }).then((hws) => { const open = hws.filter((h) => { const d = hwDone(h.code); return h.tasks.some((t, i) => !d[i]) && (!h.due || h.due >= dayKey()); }); const t = $('#hGrpT'); if (t && open.length) { t.innerHTML = '📝 <b>' + open.length + ' ta uyga vazifa</b> kutmoqda'; hg.className = 'btn primary sm'; hg.textContent = 'Vazifa'; hg.onclick = () => go('hw', open[0].code); } }).catch(() => {}); }
     bindInstall(v);
     const nb = $('#nfGo', v); if (nb) nb.onclick = enableNotif;
+    const eg = $('#evGo', v); if (eg) eg.onclick = openEnvelope;
+    loadVoiceCard(v);
     const nx = $('#nfX', v); if (nx) nx.onclick = () => { LS.set('hskm_nonotif', dayKey()); render(); };
     checkGifts(false);
   }
@@ -511,7 +515,7 @@
       '</div><p class="small muted" style="margin:8px 0 0">Chiziq — kunlik maqsad (' + goal() + ' juft). Yashil ustun — maqsad bajarilgan kun.</p></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>So\'nggi 12 hafta</h3><div class="heat">' + heat.join('') + '</div></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>Darajalar bo\'yicha</h3>' + LEVELS.filter((x) => levelWords(x).length).map((x) => { const ws = levelWords(x), n = ws.filter((w) => ST.learned[w.id]).length, pc = Math.round((n / ws.length) * 100); return '<div class="lvrow"><b>HSK ' + x + '</b><div class="bar"><i style="width:' + pc + '%"></i></div><span class="small muted">' + n + '/' + ws.length + '</span>' + (pc >= 90 ? '<button class="btn sm primary" data-cert="' + x + '">🎓</button>' : '') + '</div>'; }).join('') + '<p class="small muted" style="margin:8px 0 0">🎓 Darajadagi so\'zlarning 90% ini o\'rgansangiz — QR kodli sertifikat olasiz.</p></div>' +
-      groupCardHTML() + backupCardHTML() + '<div class="install gift-link" style="margin-top:14px;cursor:pointer" data-q="gifts"><div class="ic">🎁</div><div><b>Mening sovg\'alarim</b><div class="small muted">' + ((ST.giftLog || []).length ? ST.giftLog.length + ' ta sovg\'a · ' + (ST.badges || []).length + ' ta nishon' + (giftNew() ? ' · <b>' + giftNew() + ' yangi</b>' : '') : 'Ustozlardan kelgan sovg\'alar va nishonlar shu yerda') + '</div></div><button class="btn sm">Ochish</button></div>' +
+      groupCardHTML() + backupCardHTML() + '<div class="install gift-link" style="margin-top:14px;cursor:pointer" data-q="gifts"><div class="ic">🎁</div><div><b>Mening sovg\'alarim</b><div class="small muted">' + ((ST.giftLog || []).length ? ST.giftLog.length + ' ta sovg\'a · ' + (ST.badges || []).length + ' ta nishon' + (giftNew() ? ' · <b>' + giftNew() + ' yangi</b>' : '') : 'Ustozlardan kelgan sovg\'alar va nishonlar shu yerda') + '</div></div><button class="btn sm">Ochish</button></div>' + (p.group ? '<div class="install" style="margin-top:10px"><div class="ic">👪</div><div><b>Ota-onamga ko\'rsatish</b><div class="small muted">Qancha mashq qilganingiz, vazifalar va nishonlar — havola orqali</div></div><button class="btn sm" id="pParent">Ulashish</button></div>' : '') +
       '<div class="section-title"><h2>Yutuqlar</h2><span class="muted small">' + Object.keys(ST.ach).length + ' / ' + ACH.length + '</span></div>' +
       '<div class="ach">' + ACH.map(([id, ic, name, desc]) => '<div class="a' + (ST.ach[id] ? ' on' : '') + '" title="' + esc(desc) + '"><div class="ai">' + ic + '</div><b>' + esc(name) + '</b><span>' + esc(desc) + '</span></div>').join('') + '</div>' +
       (isStudentAuth() ? accountCardHTML() : '<div class="section-title"><h2>O\'quvchilar</h2><button class="btn sm primary" id="pNew">' + IC.plus + ' Yangi</button></div>' +
@@ -520,6 +524,7 @@
       '<p class="small muted">Eksport — o\'quvchining natijalarini faylga saqlaydi. Shu faylni boshqa qurilmada import qilib, davom ettirish mumkin.</p>');
     bindGroupCard(v); bindBackupCard(v); bindAccount(v);
     $$('[data-q="gifts"]', v).forEach((c) => (c.onclick = () => go('gifts')));
+    const pp = $('#pParent', v); if (pp) pp.onclick = () => shareParent(() => sbRpc('parent_link_self', { p_sid: sidOf(p) }), p.name);
     if (isStudentAuth()) { $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); }; $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert))); return; }
     $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert)));
     $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); };
@@ -1287,7 +1292,7 @@
     return { send: (p) => ch.send({ type: 'broadcast', event: 'm', payload: p }), track: (m) => ch.track(m), leave: () => { try { ch.untrack(); sbClient.removeChannel(ch); } catch (e) {} } };
   }
 
-  function onMeta(extra) { let p = me() || { name: 'O\'quvchi', avatar: '🐼' }; const tn = useLocalNet() && (location.search.match(/[?&]name=([^&]+)/) || [])[1]; if (tn) p = { name: decodeURIComponent(tn), avatar: '🧪' }; return Object.assign({ pid: myPid(), name: p.name, avatar: p.avatar, host: ON && ON.role === 'host', joined: (ON && ON.joined) || Date.now() }, extra || {}); }
+  function onMeta(extra) { let p = me() || { name: 'O\'quvchi', avatar: '🐼' }; const tn = useLocalNet() && (location.search.match(/[?&]name=([^&]+)/) || [])[1]; if (tn) p = { name: decodeURIComponent(tn), avatar: '🧪' }; return Object.assign({ pid: myPid(), name: p.name, avatar: p.avatar, sid: me() && me().group ? me().sid : null, host: ON && ON.role === 'host', joined: (ON && ON.joined) || Date.now() }, extra || {}); }
   async function onlineJoin(code, role, setup) {
     if (ON) onlineLeave(true);
     ON = { code, role, mode: setup ? setup.mode : null, setup: setup || null, phase: 'connecting', people: [], board: {}, joined: Date.now(), quiz: null, round: 0 };
@@ -1340,6 +1345,7 @@
       case 'ans': if (isHost()) quizAnswer(m); break;
       case 'rev': if (!isHost()) quizReveal(m); break;
       case 'final': if (!isHost()) quizFinal(m); break;
+      case 'gifted': if (!isHost()) setTimeout(() => checkGifts(true), 1200); break;
     }
   }
 
@@ -1440,7 +1446,7 @@
   }
   function quizBoard() {
     const Q = ON.quiz;
-    return Object.entries(Q.score).map(([pid, s]) => { const p = ON.people.find((x) => x.pid === pid) || s.who || { name: '…', avatar: '👤' }; return { pid, name: p.name, avatar: p.avatar, pts: s.pts, ok: s.ok }; }).sort((a, b) => b.pts - a.pts);
+    return Object.entries(Q.score).map(([pid, s]) => { const p = ON.people.find((x) => x.pid === pid) || s.who || { name: '…', avatar: '👤' }; return { pid, name: p.name, avatar: p.avatar, sid: p.sid || null, pts: s.pts, ok: s.ok }; }).sort((a, b) => b.pts - a.pts);
   }
   function quizClose() {
     const Q = ON.quiz; if (!Q || ON.phase !== 'q') return;
@@ -1652,9 +1658,10 @@
         '<div class="podium">' + [1, 0, 2].map((i) => r[i] ? '<div class="pd p' + (i + 1) + '"><span class="pa">' + esc(r[i].avatar) + '</span><b>' + esc(r[i].name) + '</b><small>' + r[i].pts + '</small><div class="pb">' + (i + 1) + '</div></div>' : '<div></div>').join('') + '</div>' +
         (myI >= 0 ? '<div class="verdict ok">Siz ' + (myI + 1) + '-o\'rindasiz · ' + r[myI].pts + ' ball · ' + r[myI].ok + ' ta to\'g\'ri</div>' : '') +
         '<div class="card-ui rank">' + r.map((b, i) => '<div class="rk' + (b.pid === myPid() ? ' me' : '') + '"><span>' + (i + 1) + '</span><span class="pa">' + esc(b.avatar) + '</span><b>' + esc(b.name) + '</b><em>' + b.pts + ' · ' + b.ok + '✓</em></div>').join('') + '</div>' +
-        (isHost() ? '<div class="row" style="margin-top:14px"><button class="btn primary lg" id="qAgain" style="flex:1">' + IC.refresh + ' Yangi viktorina</button></div>' : '') + tgLine();
+        (isHost() ? '<div class="row" style="margin-top:14px"><button class="btn primary lg" id="qAgain" style="flex:1">' + IC.refresh + ' Yangi viktorina</button>' + (TP.pin ? '<button class="btn lg" id="qGift">🎁 Suyak berish</button>' : '') + '</div>' : '') + tgLine();
       bindX();
       const qa = $('#qAgain', el); if (qa) qa.onclick = () => { ON.phase = 'lobby'; ON.quiz = null; hostAnnounce(); hostStart(); };
+      const qg = $('#qGift', el); if (qg) qg.onclick = () => quizReward(r);
       return;
     }
   }
@@ -1966,6 +1973,8 @@
       '<div class="section-title"><h3>O\'quvchilar</h3><span class="small muted">bosing — batafsil</span></div>' +
       '<div class="card-ui ttable-wrap"><table class="ttable"><thead><tr><th></th><th>Ism</th><th>7 kun XP</th><th>Mashq</th><th>Aniqlik</th><th>Oxirgi</th><th></th></tr></thead><tbody>' +
       (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + (s.joined === false ? '<span class="small muted">📵 kirmagan</span>' : relTime(s.last_result)) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
+      '<div class="section-title"><h3>🎤 Talaffuz chempionati <span class="small muted">(shu hafta)</span></h3></div><div class="card-ui" id="tgVoice"><span class="small muted">Yuklanmoqda…</span></div>' +
+      '<div class="section-title"><h3>🤖 Avtomatik rag\'bat</h3></div><div class="card-ui" id="tgRules"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🎁 Sovg\'alar va nishonlar</h3></div><div class="card-ui"><div class="row" style="margin-bottom:10px"><button class="btn primary sm" id="tgGiftAll">🎁 Butun guruhga</button><button class="btn sm" id="tgGiftTop">🏆 Haftaning top-3 ni taqdirlash</button></div><div id="tgGifts"><span class="small muted">Yuklanmoqda…</span></div></div>' +
       '<div class="section-title"><h3>❗ Eng ko\'p xato qilingan so\'zlar <span class="small muted">(30 kun)</span></h3>' + (st.missed.length >= 2 ? '<button class="btn sm" id="tgPlay">' + IC.play + ' Shular bilan o\'yin</button>' : '') + '</div>' +
       '<div class="card-ui">' + (st.missed.length ? '<div class="miss-chips">' + st.missed.map((m) => { const w = words.find((x) => x.hanzi === m.hanzi); return '<span class="mchip" title="' + esc(w ? w.pinyin + ' — ' + (w.uz || w.en) : '') + '"><b class="han">' + esc(m.hanzi) + '</b>' + (w ? '<small>' + esc(w.uz || w.en).slice(0, 24) + '</small>' : '') + '<em>' + m.n + '</em></span>'; }).join('') + '</div>' : '<p class="small muted">Hali ma\'lumot yo\'q</p>') + '</div>' +
@@ -1979,7 +1988,7 @@
     const tp = $('#tgPlay', v); if (tp) tp.onclick = () => { const ids = []; st.missed.forEach((m) => { const w = words.find((x) => x.hanzi === m.hanzi); if (w) ids.push(w.id); }); startGame({ ids, level: null, lessons: [], types: { w: true, n: true, g: true }, mode: 'meaning', size: ids.length >= 12 ? 'hard' : ids.length >= 8 ? 'medium' : 'easy', teams: true, mistakesOnly: false, label: 'Guruh xatolari' }); };
     $$('[data-s]', v).forEach((r) => (r.onclick = (e) => { if (e.target.closest('[data-gift]')) return; tStudent(st.students.find((s) => s.id === r.dataset.s), code); }));
     const gEl = $('#tgGifts', v), gRef = () => drawTGifts(gEl, code, nSt);
-    gRef();
+    gRef(); drawTContest($('#tgVoice', v), g); drawTRules($('#tgRules', v), code);
     $$('[data-gift]', v).forEach((b) => (b.onclick = () => giftForm(st.students.find((s) => s.id === b.dataset.gift), code, gRef)));
     $('#tgGiftAll', v).onclick = () => giftForm(null, code, gRef);
     $('#tgGiftTop', v).onclick = async () => {
@@ -1997,8 +2006,9 @@
     $('#tgDel', v).onclick = async () => { if (!(await confirmBox('Guruhni o\'chirish', '«' + g.name + '» guruhi, uning vazifalari va natijalari o\'chiriladi. Bu amalni qaytarib bo\'lmaydi.', 'O\'chirish', true))) return; try { await sbRpc('t_delete_group', { p_pin: TP.pin, p_code: code }); go('teacher'); } catch (e) { toast(e.message, 'bad'); } };
   }
   async function tStudent(s, code) {
-    const m = modal('<h2>' + esc((s.avatar || '') + ' ' + s.name) + '</h2><div class="small muted">Oxirgi faollik: ' + relTime(s.last_result) + ' · jami ' + s.games + ' mashq · ' + s.pairs + ' so\'z</div><div class="small" id="sdBk" style="margin-top:6px"></div><div id="sdBody" style="margin-top:12px"><div class="empty">⏳</div></div><div class="actions"><button class="btn danger" data-a="rm">Guruhdan chiqarish</button><button class="btn" data-a="gift">🎁 Sovg\'a</button><button class="btn primary" data-a="ok">Yopish</button></div>');
+    const m = modal('<h2>' + esc((s.avatar || '') + ' ' + s.name) + '</h2><div class="small muted">Oxirgi faollik: ' + relTime(s.last_result) + ' · jami ' + s.games + ' mashq · ' + s.pairs + ' so\'z</div><div class="small" id="sdBk" style="margin-top:6px"></div><div id="sdBody" style="margin-top:12px"><div class="empty">⏳</div></div><div class="actions"><button class="btn danger" data-a="rm">Guruhdan chiqarish</button><button class="btn" data-a="gift">🎁 Sovg\'a</button><button class="btn" data-a="par">👪 Ota-ona</button><button class="btn primary" data-a="ok">Yopish</button></div>');
     m.el.querySelector('[data-a="ok"]').onclick = () => m.close();
+    m.el.querySelector('[data-a="par"]').onclick = () => shareParent(() => sbRpc('t_parent_link', { p_pin: TP.pin, p_sid: s.id }), s.name);
     m.el.querySelector('[data-a="gift"]').onclick = () => { m.close(); giftForm(s, code, () => drawTGifts($('#tgGifts'), code, 0)); };
     m.el.querySelector('[data-a="rm"]').onclick = async () => { if (!(await confirmBox('Guruhdan chiqarish', s.name + ' guruhdan chiqariladi.', 'Chiqarish', true))) return; try { await sbRpc('t_remove_student', { p_pin: TP.pin, p_sid: s.id }); m.close(); render(); } catch (e) { toast(e.message, 'bad'); } };
     sbRpc('t_student_backup', { p_pin: TP.pin, p_sid: s.id }).then((b) => { const el = $('#sdBk', m.el); if (el) el.innerHTML = b ? '☁️ Zaxira (tiklash) kodi: <b>' + fmtCode(b.code) + '</b> · ' + relTime(b.at) : '☁️ Zaxira hali yo\'q'; }).catch(() => {});
@@ -2376,6 +2386,20 @@
     DI('fur_gold', 'Oltin rang', 0, 'fur', '', { fur: '#ffe58a', gift: 1 }),
     DI('nbell', 'Oltin qo\'ng\'iroqcha', 0, 'neck', '<g stroke="#1c1a33" stroke-width="2"><path d="M38 80q22 9 44 0" fill="none" stroke="#2f7cf6" stroke-width="3.6"/><path d="M52 97q0-12 8-12t8 12z" fill="#f5b301"/><rect x="50" y="96" width="20" height="3.4" rx="1.7" fill="#f5b301"/><circle cx="60" cy="101.5" r="2.2" fill="#1c1a33"/><path d="M56 90q1.5-2.5 4-2.5" stroke="#fff" fill="none"/></g>', { notif: 1 }),
     DI('pigeon', 'Pochtachi kaptar', 0, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M3 22q4-10 14-8q6 1 8 6l5-1-4 4q-2 8-12 8q-8 0-11-9z" fill="#fff"/><path d="M9 18q4-6 10-2" fill="none"/><circle cx="21" cy="17" r="1.2" fill="#1c1a33"/><rect x="7" y="27" width="13" height="8" rx="1" fill="#ffd166"/><path d="M7 27l6.5 5 6.5-5" fill="none"/></g>', { notif: 1 }),
+    DI('ev_tree', 'Yangi yil archasi', 45, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M16 84l-11 15h6l-8 11h26l-8-11h6z" fill="#2f9e5b"/><rect x="13" y="110" width="6" height="6" fill="#8d5a3b"/><path d="M16 79l1.5 3 3 .4-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.4z" fill="#f5b301"/><g stroke="none"><circle cx="12" cy="96" r="1.8" fill="#ef476f"/><circle cx="20" cy="101" r="1.8" fill="#2f7cf6"/><circle cx="10" cy="106" r="1.8" fill="#f5b301"/><circle cx="22" cy="107" r="1.8" fill="#ef476f"/></g></g>', { ev: 'newyear' }),
+    DI('ev_nyscarf', 'Qishki yo\'l-yo\'l sharf', 40, 'neck', '<g stroke="#1c1a33" stroke-width="2"><path d="M36 80q24 11 48 0l1 7q-25 11-50 0z" fill="#fff"/><path d="M42 83l2 7M52 86l1 7M62 87v7M72 86l-1 7M80 83l-2 6" stroke="#d62828" stroke-width="3"/><path d="M70 88l3 15 7-2-3-14" fill="#d62828"/></g>', { ev: 'newyear' }),
+    DI('bg_fireworks', 'Bayram mushaklari', 60, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#1b1d4a"/><g stroke-width="2" stroke-linecap="round"><g stroke="#ffd166"><path d="M24 22v-8M24 30v8M16 26h-8M32 26h8M18 20l-5-5M30 32l5 5M30 20l5-5M18 32l-5 5"/></g><g stroke="#ef476f"><path d="M96 34v-7M96 41v7M89 38h-7M103 38h7M91 33l-4-4M101 43l4 4M101 33l4-4M91 43l-4 4"/></g></g><g fill="#fff"><circle cx="60" cy="12" r="1.3"/><circle cx="8" cy="60" r="1.2"/><circle cx="112" cy="70" r="1.3"/></g></g>', { ev: 'newyear' }),
+    DI('ev_hongbao', 'Qizil konvert 红包', 40, 'toy', '<g stroke="#1c1a33" stroke-width="2"><rect x="5" y="92" width="22" height="26" rx="2" fill="#d62828"/><path d="M5 98l11 7 11-7" fill="none" stroke="#f5b301"/><circle cx="16" cy="105" r="4" fill="#f5b301"/><text x="16" y="116" font-size="7" text-anchor="middle" fill="#f5b301" stroke="none" font-weight="900">福</text></g>', { ev: 'spring' }),
+    DI('ev_tang', 'Tang libosi 唐装', 70, 'neck', '<g stroke="#1c1a33" stroke-width="2"><path d="M40 82q20 10 40 0l4 12q-24 10-48 0z" fill="#d62828"/><g fill="#f5b301" stroke-width="1.2"><circle cx="60" cy="90" r="2.2"/><circle cx="60" cy="97" r="2.2"/><path d="M54 90h-4M66 90h4M54 97h-4M66 97h4" stroke="#f5b301" stroke-width="1.6"/></g></g>', { ev: 'spring' }),
+    DI('bg_lanterns', 'Fonarlar kechasi', 70, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#3a0d12"/><path d="M0 14q60 14 120 0" stroke="#8d5a3b" stroke-width="2" fill="none"/><g fill="#d62828"><ellipse cx="18" cy="26" rx="8" ry="7"/><ellipse cx="46" cy="32" rx="8" ry="7"/><ellipse cx="74" cy="32" rx="8" ry="7"/><ellipse cx="102" cy="26" rx="8" ry="7"/></g><g fill="#f5b301"><rect x="15" y="32" width="6" height="2"/><rect x="43" y="38" width="6" height="2"/><rect x="71" y="38" width="6" height="2"/><rect x="99" y="32" width="6" height="2"/></g></g>', { ev: 'spring' }),
+    DI('ev_tulip', 'Lola', 25, 'flower', '<g stroke="#1c1a33" stroke-width="1.6"><path d="M86 30v-6" stroke="#3e8e2f" stroke-width="2.4"/><path d="M80 18q0 8 6 8t6-8l-3 3-3-5-3 5z" fill="#ef476f"/></g>', { ev: 'navruz' }),
+    DI('ev_sumalak', 'Sumalak qozoni', 45, 'toy', '<g stroke="#1c1a33" stroke-width="2"><path d="M3 100h26l-3 14H6z" fill="#5c4033"/><ellipse cx="16" cy="100" rx="13" ry="4" fill="#7a4a24"/><path d="M8 96q4-6 8 0t8 0" fill="none" stroke="#9aa0a6" stroke-width="1.4"/><path d="M26 92l6-8" stroke="#8d5a3b" stroke-width="3"/></g>', { ev: 'navruz' }),
+    DI('bg_spring', 'Bahor bog\'i', 60, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#e9f8ff"/><path d="M0 92q30-10 60 0t60 0V104Q120 120 104 120H16Q0 120 0 104Z" fill="#9bd77a"/><g fill="#ef476f"><circle cx="12" cy="94" r="3"/><circle cx="26" cy="98" r="3"/><circle cx="96" cy="96" r="3"/><circle cx="108" cy="92" r="3"/></g><circle cx="100" cy="20" r="9" fill="#ffd166"/></g>', { ev: 'navruz' }),
+    DI('ev_zongzi', 'Zongzi 粽子', 35, 'toy', '<g stroke="#1c1a33" stroke-width="2"><path d="M16 94l12 22H4z" fill="#6ab04c"/><path d="M10 105h12M8 110h16" stroke="#f5deb3" stroke-width="2"/></g>', { ev: 'dragon' }),
+    DI('ev_flag', 'O\'zbekiston bayroqchasi', 40, 'toy', '<g stroke="#1c1a33" stroke-width="1.6"><path d="M6 118V84" stroke-width="2.2"/><rect x="6" y="84" width="24" height="16" fill="#fff"/><rect x="6" y="84" width="24" height="5" fill="#1eb4e6"/><rect x="6" y="95" width="24" height="5" fill="#1eb53a"/><path d="M6 89h24M6 95h24" stroke="#d62828" stroke-width=".9"/><circle cx="10.5" cy="86.5" r="1.6" fill="#fff" stroke="none"/></g>', { ev: 'indep' }),
+    DI('ev_mooncake', 'Oy pirogi 月饼', 35, 'toy', '<g stroke="#1c1a33" stroke-width="2"><circle cx="16" cy="106" r="11" fill="#d9a05b"/><circle cx="16" cy="106" r="6.5" fill="none" stroke="#a36a2b"/><text x="16" y="109" font-size="7" text-anchor="middle" fill="#7a4a24" stroke="none" font-weight="900">月</text></g>', { ev: 'moon' }),
+    DI('bg_fullmoon', 'To\'lin oy kechasi', 60, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#1f2a5a"/><circle cx="92" cy="28" r="16" fill="#fff4c2"/><g fill="#fff"><circle cx="20" cy="18" r="1.3"/><circle cx="40" cy="40" r="1"/><circle cx="12" cy="70" r="1.2"/></g></g>', { ev: 'moon' }),
+    DI('ev_flowers', 'Ustozga guldasta 花束', 40, 'toy', '<g stroke="#1c1a33" stroke-width="1.6"><path d="M10 116l6-20 6 20z" fill="#ffd6a5"/><g><circle cx="12" cy="92" r="4" fill="#ef476f"/><circle cx="20" cy="92" r="4" fill="#ffb3c8"/><circle cx="16" cy="86" r="4" fill="#f5b301"/></g></g>', { ev: 'teacher' }),
     DI('fur_mint', 'Yalpiz rang', 60, 'fur', '', { fur: '#d4f5e4' }),
     DI('fur_lemon', 'Limon rang', 60, 'fur', '', { fur: '#fff4b0' }),
     DI('panda_hat', 'Pandacha qalpoq', 65, 'hat', '<g stroke="#1c1a33" stroke-width="2"><circle cx="41" cy="19" r="7" fill="#1c1a33"/><circle cx="79" cy="19" r="7" fill="#1c1a33"/><path d="M37 35Q37 11 60 11Q83 11 83 35Z" fill="#fff"/><path d="M37 31h46" fill="none"/></g>'),
@@ -2428,8 +2452,8 @@
     dtBusy = true;
     try {
       const D0 = ensureDaily(); let changed = false;
-      D0.list.forEach((t) => { if (!t.done && dtProgress(t) >= t.n) { t.done = true; changed = true; addBones(5, 'Vazifa bajarildi: ' + dtText(t).replace(/^\S+\s/, '')); } });
-      if (!D0.bonus && D0.list.every((t) => t.done)) { D0.bonus = true; changed = true; addBones(10, "Bugungi 3 vazifa bajarildi!"); addActivity({ xp: 30 }); setTimeout(() => toast('🎉 Kunlik vazifalar tugadi: +30 XP', 'ok'), 900); }
+      D0.list.forEach((t) => { if (!t.done && dtProgress(t) >= t.n) { t.done = true; changed = true; addBones(isWed() ? 10 : 5, 'Vazifa bajarildi: ' + dtText(t).replace(/^\S+\s/, '')); } });
+      if (!D0.bonus && D0.list.every((t) => t.done)) { D0.bonus = true; changed = true; addBones(isWed() ? 20 : 10, "Bugungi 3 vazifa bajarildi!"); addActivity({ xp: 30 }); setTimeout(() => toast('🎉 Kunlik vazifalar tugadi: +30 XP', 'ok'), 900); }
       if (changed) saveST();
     } finally { dtBusy = false; }
   }
@@ -2460,7 +2484,7 @@
   function dogLove(d) { const days = d.loveAt ? Math.floor((Date.now() - d.loveAt) / 86400000) : 0; return Math.max(0, Math.min(100, (d.love || 0) - days * 15)); }
   /* ---- #dog sahifasi ---- */
   let dogTab = 'hat', dogTry = null;
-  const RAR = (x) => (x.notif ? ['notif', '🔔 Bonus'] : x.gift ? ['gift', '🎁 Sovg\'a'] : x.price >= 100 ? ['leg', 'Afsonaviy'] : x.price >= 60 ? ['rare', 'Noyob'] : ['com', 'Oddiy']);
+  const RAR = (x) => (x.ev ? ['ev', '⏳ Bayram'] : x.notif ? ['notif', '🔔 Bonus'] : x.gift ? ['gift', '🎁 Sovg\'a'] : x.price >= 100 ? ['leg', 'Afsonaviy'] : x.price >= 60 ? ['rare', 'Noyob'] : ['com', 'Oddiy']);
   function dogPut(d, id) { const s = slotOf(id); d.wear = d.wear.filter((w) => slotOf(w) !== s); d.wear.push(id); }
   function vDog(v) {
     if (!P.active) { go('home'); return; }
@@ -2471,7 +2495,7 @@
     const tr = dogTry && DOG_ITEMS.find((x) => x.id === dogTry);
     if (tr) { wearNow = wearNow.filter((w) => slotOf(w) !== tr.slot); wearNow.push(tr.id); }
     const own = DOG_ITEMS.filter((x) => d.items[x.id]).length;
-    const list = DOG_ITEMS.filter((x) => x.cat === dogTab);
+    const evNow = (activeEvent() || {}).id, list = DOG_ITEMS.filter((x) => x.cat === dogTab && (!x.ev || d.items[x.id] || x.ev === evNow));
     const love = dogLove(d);
     v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>🐶 ' + esc(d.name || 'Doggy') + ' <button class="icon-btn ghost" id="dgName" title="Ism qo\'yish" style="vertical-align:middle">' + IC.edit + '</button></h2><span class="pill">🦴 ' + (d.bones || 0) + ' suyak</span></div>' +
       '<div class="card-ui dog-hero"><div class="dog-big" id="dgBig" title="Bosing — so\'z o\'rgatadi">' + doggy(tr ? 'wow' : mood, Math.round(190 * st.scale), wearNow) + '</div>' +
@@ -2483,7 +2507,8 @@
       dailyCardHTML() +
       '<div class="section-title"><h3>🛍 Doggy do\'koni</h3><span class="small muted">kolleksiya ' + own + '/' + DOG_ITEMS.length + '</span></div>' +
       '<div class="card-ui mystery"><div class="mb-ic">🎁</div><div style="flex:1"><b>Sirli quti</b><div class="small muted">Ichida do\'kondagi sizda yo\'q tasodifiy buyum — ba\'zan noyob yoki afsonaviy!</div></div><button class="btn primary" id="dgBox"' + ((d.bones || 0) < 35 ? ' disabled' : '') + '>🦴 35</button></div>' +
-      notifCardHTML() +
+      notifCardHTML() + freezeCardHTML() +
+      '<div class="dog-links"><div class="card-ui dl" id="dgHouse"><div class="dl-room">' + roomSVG(houseState(d).on, d.wear) + '</div><b>🏠 Doggy\'ning uyi</b><span class="small muted">bezang va xitoycha so\'zlarni o\'rganing</span></div><div class="card-ui dl" id="dgFriends"><div class="dl-ic">🐶🐕🐩</div><b>👥 Guruhdoshlar</b><span class="small muted">ularning Doggy\'lari · ❤️ bosing</span></div></div>' +
       '<div class="dog-tabs">' + DOG_CATS.map(([k, n]) => '<button data-tab="' + k + '" class="' + (k === dogTab ? 'active' : '') + '">' + n + '</button>').join('') + '</div>' +
       '<div class="shop">' + list.map((x) => {
         const has = !!d.items[x.id], on = d.wear.indexOf(x.id) >= 0, r = RAR(x);
@@ -2522,12 +2547,13 @@
     $$('[data-tab]', v).forEach((b) => (b.onclick = () => { dogTab = b.dataset.tab; dogTry = null; render(); }));
     $$('[data-notif]', v).forEach((b) => (b.onclick = enableNotif));
     $('#dgGifts', v).onclick = () => go('gifts');
+    $('#dgHouse', v).onclick = () => go('house'); $('#dgFriends', v).onclick = () => go('friends'); bindFreeze(v); syncDog();
     $$('[data-try]', v).forEach((c) => (c.onclick = (e) => { if (e.target.closest('button')) return; dogTry = dogTry === c.dataset.try ? null : c.dataset.try; render(); }));
     $$('[data-buy]', v).forEach((b) => (b.onclick = () => { const it = DOG_ITEMS.find((x) => x.id === b.dataset.buy); if (!it || it.gift || (d.bones || 0) < it.price) return; d.bones -= it.price; d.items[it.id] = 1; dogPut(d, it.id); dogTry = null; saveST(); scheduleBackup(); toast('🎁 ' + it.name + ' Doggy\'ga kiyildi!', 'ok'); render(); }));
     $$('[data-wear]', v).forEach((b) => (b.onclick = () => { const id = b.dataset.wear, i = d.wear.indexOf(id); if (i >= 0) d.wear.splice(i, 1); else dogPut(d, id); dogTry = null; saveST(); render(); }));
     $('#dgBox', v).onclick = () => {
       if ((d.bones || 0) < 35) return;
-      const pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !d.items[x.id]);
+      const pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !d.items[x.id]);
       if (!pool.length) return toast("Do'kondagi hamma buyum sizda bor! 🏆", 'ok');
       d.bones -= 35;
       const w = pool.map((x) => (x.price >= 100 ? 1 : x.price >= 60 ? 2.5 : 5)), tot = w.reduce((a, b) => a + b, 0);
@@ -2807,9 +2833,12 @@
     el.innerHTML = '<p class="small" style="margin:0 0 8px">✅ Telegram ulangan (@' + esc(s.bot) + ')' + (s.linked_at ? ' · ' + relTime(s.linked_at) : '') + '</p>' +
       '<label class="switch"><div><div class="t">Vazifa bajarilganda</div></div><span class="toggle"><input type="checkbox" id="tgHw"' + (s.hw ? ' checked' : '') + '><span></span></span></label>' +
       '<label class="switch"><div><div class="t">3 kun mashq qilmaganlar (har kuni 18:00 dan keyin)</div></div><span class="toggle"><input type="checkbox" id="tgIn"' + (s.inactive ? ' checked' : '') + '><span></span></span></label>' +
-      '<div class="row" style="margin-top:8px"><button class="btn sm" id="tgTest">Sinov xabari</button><button class="btn sm danger" id="tgOff">Uzish</button></div>';
+      '<label class="switch"><div><div class="t">📊 Haftalik hisobot (har yakshanba 20:00)</div></div><span class="toggle"><input type="checkbox" id="tgWk"' + (s.weekly !== false ? ' checked' : '') + '><span></span></span></label>' +
+      '<div class="row" style="margin-top:8px"><button class="btn sm" id="tgTest">Sinov xabari</button><button class="btn sm" id="tgWkT">📊 Hisobotni hozir olish</button><button class="btn sm danger" id="tgOff">Uzish</button></div>';
     const upd = () => sbRpc('t_tg_set', { p_pin: TP.pin, p_hw: $('#tgHw', el).checked, p_inactive: $('#tgIn', el).checked, p_unlink: false }).then(() => toast('Saqlandi', 'ok')).catch((e) => toast(e.message, 'bad'));
     $('#tgHw', el).onchange = upd; $('#tgIn', el).onchange = upd;
+    $('#tgWk', el).onchange = () => sbRpc('t_tg_weekly', { p_pin: TP.pin, p_on: $('#tgWk', el).checked }).then(() => toast('Saqlandi', 'ok')).catch((e) => toast(e.message, 'bad'));
+    $('#tgWkT', el).onclick = () => sbRpc('t_tg_weekly_test', { p_pin: TP.pin }).then((n) => toast('📊 ' + n + ' ta guruh hisoboti Telegramga yuborildi', 'ok')).catch((e) => toast(e.message, 'bad'));
     $('#tgTest', el).onclick = () => sbRpc('t_tg_test', { p_pin: TP.pin }).then(() => toast('Sinov xabari yuborildi — Telegramni tekshiring', 'ok')).catch((e) => toast(e.message, 'bad'));
     $('#tgOff', el).onclick = async () => { if (!(await confirmBox('Telegramni uzish', 'Xabarnomalar boshqa kelmaydi.', 'Uzish', true))) return; await sbRpc('t_tg_set', { p_pin: TP.pin, p_hw: null, p_inactive: null, p_unlink: true }).catch(() => {}); tgCard(el); };
   }
@@ -3293,7 +3322,7 @@
     if (TP.pin) { AUTH.v = { type: 'teacher', at: Date.now() }; return true; }
     return false;
   }
-  const OPEN_ROUTES = ['teacher', 'cert'];
+  const OPEN_ROUTES = ['teacher', 'cert', 'parent'];
   async function sbInit() {
     await loadScript('js/vendor/supabase.js');
     if (!sbClient) sbClient = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, realtime: { params: { eventsPerSecond: 30 } } });
@@ -3408,7 +3437,7 @@
   const GIFT_IC = { bones: '🦴', xp: '⭐', item: '👕', box: '📦', badge: '🏅' };
   function giftRoll(g) {
     const rnd = seededRng(strSeed('gift' + g.id + (me() || {}).sid));
-    const d = dogState(), pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !d.items[x.id]);
+    const d = dogState(), pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !d.items[x.id]);
     if (pool.length && rnd() < 0.45) { const rare = pool.filter((x) => x.price >= 60), use = rare.length && rnd() < 0.35 ? rare : pool; return { item: use[Math.floor(rnd() * use.length)].id }; }
     return { bones: [15, 20, 25, 30, 40, 50, 75, 100][Math.floor(rnd() * rnd() * 8)] };
   }
@@ -3481,7 +3510,7 @@
         $$('[data-am]', body).forEach((b) => (b.onclick = () => { st.amount = +b.dataset.am; draw(); }));
       } else if (st.kind === 'item') {
         if (!st.item) st.item = (DOG_ITEMS.find((x) => x.gift) || DOG_ITEMS[0]).id;
-        body.innerHTML = '<div class="gift-items">' + DOG_ITEMS.filter((x) => !x.notif).sort((a, b) => (b.gift ? 1 : 0) - (a.gift ? 1 : 0)).map((x) => '<button data-it="' + x.id + '" class="' + (x.id === st.item ? 'active' : '') + '" title="' + esc(x.name) + '">' + doggy('happy', 56, [x.id]) + '<span>' + esc(x.name) + '</span>' + (x.gift ? '<em>sovg\'a</em>' : '') + '</button>').join('') + '</div><p class="small muted" style="margin:6px 0 0">«sovg\'a» belgisidagilarni do\'kondan sotib bo\'lmaydi — faqat ustoz beradi.</p>';
+        body.innerHTML = '<div class="gift-items">' + DOG_ITEMS.filter((x) => !x.notif && !x.ev).sort((a, b) => (b.gift ? 1 : 0) - (a.gift ? 1 : 0)).map((x) => '<button data-it="' + x.id + '" class="' + (x.id === st.item ? 'active' : '') + '" title="' + esc(x.name) + '">' + doggy('happy', 56, [x.id]) + '<span>' + esc(x.name) + '</span>' + (x.gift ? '<em>sovg\'a</em>' : '') + '</button>').join('') + '</div><p class="small muted" style="margin:6px 0 0">«sovg\'a» belgisidagilarni do\'kondan sotib bo\'lmaydi — faqat ustoz beradi.</p>';
         $$('[data-it]', body).forEach((b) => (b.onclick = () => { st.item = b.dataset.it; draw(); }));
       } else if (st.kind === 'box') body.innerHTML = '<p class="small" style="margin:0">📦 Ochilganda tasodifiy sovg\'a chiqadi: 15–100 suyak yoki do\'kondagi o\'quvchida hali yo\'q buyum (ba\'zan noyobi!).</p>';
       else body.innerHTML = '<p class="small muted" style="margin:0">Faqat nishon (pastdan tanlang).</p>';
@@ -3614,6 +3643,303 @@
     if (L.length) { ST.giftSeen = Date.now(); saveST(); }
   }
 
+
+  /* ================= v1.8: Doggy uyi, guruhdoshlar, seriya himoyasi, bayramlar, ota-ona, talaffuz chempionati ================= */
+
+  /* ---- 🏠 Doggy'ning uyi: har bir buyum — xitoycha so'z ---- */
+  const RI = (id, slot, name, zh, py, price, svg) => ({ id, slot, name, zh, py, price, svg });
+  const ROOM_ITEMS = [
+    RI('r_window', 'window', 'Deraza', '窗户', 'chuānghu', 25, '<g stroke="#1c1a33" stroke-width="2.2"><rect x="15" y="20" width="70" height="70" rx="4" fill="#cfe8ff"/><path d="M50 20v70M15 55h70" fill="none"/><circle cx="70" cy="35" r="6" fill="#ffd166" stroke="none"/><path d="M12 18h76" stroke-width="3"/></g>'),
+    RI('r_clock', 'clock', 'Soat', '钟', 'zhōng', 30, '<g stroke="#1c1a33" stroke-width="2"><circle cx="108" cy="39" r="13" fill="#fff"/><path d="M108 31v8l6 4" fill="none"/></g>'),
+    RI('r_shanshui', 'picture', 'Tog\' manzarasi rasmi', '山水画', 'shānshuǐhuà', 45, '<g stroke="#1c1a33" stroke-width="2"><rect x="130" y="24" width="60" height="54" rx="2" fill="#fbf6ea"/><path d="M136 70l12-20 9 12 8-18 18 26z" fill="#9cc9a8"/><circle cx="178" cy="36" r="5" fill="#ef476f" stroke="none"/></g>'),
+    RI('r_pandapic', 'picture', 'Panda rasmi', '熊猫画', 'xióngmāo huà', 45, '<g stroke="#1c1a33" stroke-width="2"><rect x="130" y="24" width="60" height="54" rx="2" fill="#e8f6e3"/><circle cx="148" cy="40" r="5" fill="#1c1a33"/><circle cx="172" cy="40" r="5" fill="#1c1a33"/><circle cx="160" cy="52" r="15" fill="#fff"/><ellipse cx="154" cy="50" rx="3" ry="4" fill="#1c1a33" stroke="none"/><ellipse cx="166" cy="50" rx="3" ry="4" fill="#1c1a33" stroke="none"/><circle cx="160" cy="57" r="1.6" fill="#1c1a33"/></g>'),
+    RI('r_fu', 'scroll', '«Baxt» yozuvi', '福', 'fú', 35, '<g stroke="#1c1a33" stroke-width="2"><rect x="200" y="22" width="28" height="70" fill="#d62828"/><rect x="197" y="18" width="34" height="5" rx="2" fill="#8d5a3b"/><rect x="197" y="91" width="34" height="5" rx="2" fill="#8d5a3b"/><text x="214" y="66" font-size="22" font-weight="900" text-anchor="middle" fill="#f5b301" stroke="none">福</text></g>'),
+    RI('r_lantern', 'lantern', 'Fonar', '灯笼', 'dēnglong', 30, '<g stroke="#1c1a33" stroke-width="2"><path d="M247 0v14" fill="none"/><rect x="240" y="14" width="14" height="4" fill="#f5b301"/><ellipse cx="247" cy="30" rx="13" ry="13" fill="#d62828"/><path d="M247 17v26M240 21q-4 9 0 18M254 21q4 9 0 18" fill="none" stroke="#f5b301" stroke-width="1.4"/><rect x="240" y="42" width="14" height="4" fill="#f5b301"/><path d="M247 46v8" stroke="#f5b301" fill="none"/></g>'),
+    RI('r_shelf', 'shelf', 'Kitob javoni', '书架', 'shūjià', 60, '<g stroke="#1c1a33" stroke-width="2.2"><rect x="262" y="66" width="48" height="114" rx="3" fill="#c08552"/><path d="M262 104h48M262 142h48" fill="none"/><g stroke-width="1.6"><rect x="267" y="78" width="8" height="25" fill="#2f7cf6"/><rect x="276" y="82" width="7" height="21" fill="#ef476f"/><rect x="284" y="76" width="9" height="27" fill="#52b788"/><rect x="268" y="118" width="9" height="23" fill="#f5b301"/><rect x="279" y="121" width="7" height="20" fill="#5b4ff0"/><rect x="290" y="146" width="14" height="10" fill="#fff"/></g></g>'),
+    RI('r_lamp', 'lamp', 'Stol chirog\'i', '台灯', 'táidēng', 25, '<g stroke="#1c1a33" stroke-width="2"><path d="M276 64h16l-3-4h-10z" fill="#8d5a3b"/><path d="M284 60v-12" fill="none"/><path d="M274 48l4-14h12l4 14z" fill="#ffd166"/></g>'),
+    RI('r_plant', 'plant', 'Bambuk guli', '竹子', 'zhúzi', 30, '<g stroke="#1c1a33" stroke-width="2"><path d="M232 168h22l-3 16h-16z" fill="#c08552"/><g stroke="#3e8e2f" stroke-width="3"><path d="M238 168v-46M244 168v-38M250 168v-50" fill="none"/></g><g fill="#6ab04c" stroke-width="1.4"><path d="M238 132q-10-4-12 2q8 2 12-2z"/><path d="M244 140q10-4 12 2q-8 2-12-2z"/><path d="M250 124q10-6 12 0q-8 3-12 0z"/></g></g>'),
+    RI('r_bed', 'bed', 'Yumshoq to\'shak', '床', 'chuáng', 50, '<g stroke="#1c1a33" stroke-width="2.2"><path d="M14 196q0-30 45-30t45 30z" fill="#ef476f"/><ellipse cx="59" cy="196" rx="45" ry="10" fill="#ffb3c8"/><ellipse cx="59" cy="193" rx="32" ry="6" fill="#fff0f5" stroke="none"/></g>'),
+    RI('r_rug', 'rug', 'Gilam', '地毯', 'dìtǎn', 35, '<g stroke="#1c1a33" stroke-width="2"><ellipse cx="170" cy="198" rx="72" ry="14" fill="#5b4ff0"/><ellipse cx="170" cy="198" rx="58" ry="9" fill="none" stroke="#ffd166" stroke-width="2"/></g>'),
+    RI('r_bowl', 'bowl', 'Idish', '碗', 'wǎn', 15, '<g stroke="#1c1a33" stroke-width="2"><path d="M106 198h28l-4 10h-20z" fill="#2f7cf6"/><ellipse cx="120" cy="198" rx="14" ry="3.5" fill="#c08552"/></g>'),
+    RI('r_wall_mint', 'wall', 'Yalpiz devor', '墙', 'qiáng', 20, '#dff5ea'),
+    RI('r_wall_sky', 'wall', 'Osmon devor', '墙', 'qiáng', 20, '#dcecff'),
+    RI('r_wall_red', 'wall', 'Xitoy qizil devor', '中国红', 'zhōngguó hóng', 40, '#f9d4cf')
+  ];
+  function houseState(d) { d = d || dogState(); d.house = d.house || { own: {}, on: {} }; d.house.own = d.house.own || {}; d.house.on = d.house.on || {}; return d.house; }
+  function roomSVG(on, wear, opts) {
+    opts = opts || {};
+    const items = Object.values(on || {}).map((id) => ROOM_ITEMS.find((x) => x.id === id)).filter(Boolean);
+    const wall = (items.find((x) => x.slot === 'wall') || {}).svg || '#fdf3e7';
+    const g = (x) => '<g class="ri" data-ri="' + x.id + '">' + x.svg + '</g>';
+    const ghosts = opts.ghosts ? ROOM_ITEMS.filter((x) => x.slot !== 'wall' && !items.some((y) => y.slot === x.slot)).filter((x, i, a) => a.findIndex((y) => y.slot === x.slot) === i)
+      .map((x) => { const bb = { window: [15, 20, 70, 70], clock: [95, 26, 26, 26], picture: [130, 24, 60, 54], scroll: [200, 18, 28, 78], lantern: [234, 4, 26, 50], shelf: [262, 66, 48, 114], lamp: [272, 34, 24, 30], plant: [230, 118, 26, 66], bed: [14, 166, 90, 40], rug: [100, 186, 140, 24], bowl: [106, 192, 28, 16] }[x.slot]; return bb ? '<g class="ghost" data-gslot="' + x.slot + '"><rect x="' + bb[0] + '" y="' + bb[1] + '" width="' + bb[2] + '" height="' + bb[3] + '" rx="6" fill="none" stroke="#9b94c9" stroke-width="1.6" stroke-dasharray="4 4"/><text x="' + (bb[0] + bb[2] / 2) + '" y="' + (bb[1] + bb[3] / 2 + 5) + '" text-anchor="middle" font-size="14" fill="#9b94c9" stroke="none">+</text></g>' : ''; }).join('') : '';
+    const order = ['window', 'clock', 'picture', 'scroll', 'lantern', 'shelf', 'lamp', 'plant', 'rug', 'bed', 'bowl'];
+    const placed = order.map((sl) => items.find((x) => x.slot === sl)).filter(Boolean);
+    const under = placed.filter((x) => x.slot === 'rug').map(g).join(''), over = placed.filter((x) => x.slot !== 'rug').map(g).join('');
+    const dw = (wear || []).filter((w) => slotOf(w) !== 'bg');
+    return '<svg class="room" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="150" fill="' + wall + '"/><rect y="150" width="320" height="70" fill="#e9d3b4"/><path d="M0 150h320M0 172h320M0 196h320" stroke="#d4b993" stroke-width="1.5"/><path d="M60 150v22M150 172v24M240 150v22M110 196v24M270 196v24" stroke="#d4b993" stroke-width="1.5"/>' +
+      ghosts + under + over + '<g transform="translate(118 92)">' + doggy(opts.mood || 'happy', 118, dw).replace('<svg class="doggy"', '<svg class="doggy" x="0" y="0"') + '</g></svg>';
+  }
+  let houseQuiz = null, houseMsg = null;
+  function vHouse(v) {
+    if (!P.active) { go('home'); return; }
+    const d = dogState(), h = houseState(d), own = ROOM_ITEMS.filter((x) => h.own[x.id]);
+    const td = dayKey(); d.hq = d.hq && d.hq.d === td ? d.hq : { d: td, n: 0 };
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="hsBack">' + IC.back + '</button><div class="title"><b>🏠 ' + esc(d.name || 'Doggy') + '\'ning uyi</b><span>buyumni bosing — xitoychasini eshitasiz</span></div><span class="pill">🦴 ' + (d.bones || 0) + '</span></div>' +
+      '<div class="card-ui room-card"><div id="hsRoom">' + roomSVG(h.on, d.wear, { ghosts: true }) + '</div><div class="room-say" id="hsSay">' + (houseMsg || (own.length ? '👆 Buyumni bosing — xitoycha nomini aytaman!' : '🛋 Uy hali bo\'sh. Pastdagi do\'kondan birinchi buyumni oling!')) + '</div>' +
+      '<div class="row" style="justify-content:center;gap:8px;margin-top:8px"><button class="btn primary" id="hsQ"' + (own.filter((x) => x.slot !== 'wall').length < 2 ? ' disabled' : '') + '>🎯 Topib ber (+🦴2)</button><span class="small muted">bugun ' + d.hq.n + '/5</span></div></div>' +
+      '<div class="section-title"><h3>🛋 Uy do\'koni</h3><span class="small muted">' + own.length + '/' + ROOM_ITEMS.length + '</span></div>' +
+      '<div class="room-shop">' + ROOM_ITEMS.map((x) => { const has = h.own[x.id], on = h.on[x.slot] === x.id; return '<div class="rs-it' + (on ? ' on' : '') + '"><div class="rs-zh">' + esc(x.zh) + '</div><div class="rs-py">' + esc(x.py) + '</div><b>' + esc(x.name) + '</b>' + (has ? '<button class="btn sm ' + (on ? 'primary' : '') + '" data-hput="' + x.id + '">' + (on ? 'Joyida ✓' : 'Qo\'yish') + '</button>' : '<button class="btn sm" data-hbuy="' + x.id + '"' + ((d.bones || 0) < x.price ? ' disabled' : '') + '>🦴 ' + x.price + '</button>') + '<button class="rs-say" data-hsay="' + x.id + '" aria-label="Tinglash">🔊</button></div>'; }).join('') + '</div>';
+    houseMsg = null;
+    const say = (x, extra) => { $('#hsSay', v).innerHTML = (extra || '') + '<span class="dog-word inl"><b class="han">' + esc(x.zh) + '</b> <span>' + esc(x.py) + '</span> — <em>' + esc(x.name) + '</em></span>'; speak(x.zh, true); };
+    $('#hsBack', v).onclick = () => go('dog');
+    $$('[data-hsay]', v).forEach((b) => (b.onclick = () => say(ROOM_ITEMS.find((x) => x.id === b.dataset.hsay))));
+    $$('[data-hbuy]', v).forEach((b) => (b.onclick = () => { const x = ROOM_ITEMS.find((y) => y.id === b.dataset.hbuy); if ((d.bones || 0) < x.price) return; d.bones -= x.price; h.own[x.id] = 1; h.on[x.slot] = x.id; saveST(); scheduleBackup(); syncDog(); houseMsg = '🎉 Yangi buyum: <span class="dog-word inl"><b class="han">' + esc(x.zh) + '</b> <span>' + esc(x.py) + '</span> — <em>' + esc(x.name) + '</em></span>'; speak(x.zh, true); render(); }));
+    $$('[data-hput]', v).forEach((b) => (b.onclick = () => { const x = ROOM_ITEMS.find((y) => y.id === b.dataset.hput); if (h.on[x.slot] === x.id) delete h.on[x.slot]; else h.on[x.slot] = x.id; saveST(); syncDog(); render(); }));
+    $$('#hsRoom .ghost', v).forEach((gh) => (gh.onclick = () => { const el = $('.rs-it [data-hbuy], .rs-it [data-hput]', v); const x = ROOM_ITEMS.find((y) => y.slot === gh.dataset.gslot); const card = $('[data-hbuy="' + x.id + '"], [data-hput="' + x.id + '"]', v); if (card) { card.closest('.rs-it').scrollIntoView({ behavior: 'smooth', block: 'center' }); card.closest('.rs-it').classList.add('flash'); } void el; }));
+    $$('#hsRoom .ri', v).forEach((gEl) => (gEl.onclick = () => {
+      const x = ROOM_ITEMS.find((y) => y.id === gEl.dataset.ri); if (!x) return;
+      gEl.classList.remove('pop'); void gEl.getBoundingClientRect(); gEl.classList.add('pop');
+      if (houseQuiz) {
+        if (x.id === houseQuiz.id) { d.hq.n++; const bonus = d.hq.n <= 5; if (bonus) d.bones = (d.bones || 0) + 2; saveST(); houseQuiz = null; say(x, '✅ To\'g\'ri! ' + (bonus ? '🦴 +2 · ' : '')); setTimeout(() => { if (route().name === 'house') render(); }, 1400); }
+        else { $('#hsSay', v).innerHTML = '❌ Bu — <b class="han">' + esc(x.zh) + '</b> (' + esc(x.name) + '). Yana urining: <b class="han">' + esc(houseQuiz.zh) + '</b> qayerda?'; speak(x.zh, true); }
+        return;
+      }
+      say(x);
+    }));
+    $('#hsQ', v).onclick = () => {
+      const pool = own.filter((x) => x.slot !== 'wall' && h.on[x.slot] === x.id); if (pool.length < 2) return;
+      houseQuiz = pool[Math.floor(Math.random() * pool.length)];
+      $('#hsSay', v).innerHTML = '🎯 Doggy so\'raydi: <b class="han" style="font-size:26px">' + esc(houseQuiz.zh) + '</b> qayerda? Rasmda bosing!';
+      speak(houseQuiz.zh, true);
+    };
+  }
+
+  /* ---- 🐶 Guruhdoshlar Doggy'lari ---- */
+  function dogPublic() { const d = dogState(); return { wear: d.wear.slice(0, 12), name: (d.name || '').slice(0, 16), st: dogStage().i, room: houseState(d).on, love: dogLove(d) }; }
+  let dogSyncT = null;
+  function syncDog() {
+    const p = me(); if (!p || !p.group || navigator.onLine === false) return;
+    clearTimeout(dogSyncT);
+    dogSyncT = setTimeout(() => { const pub = dogPublic(), sig = JSON.stringify(pub), k = 'hskm_dogsig_' + sidOf(p); if (LS.get(k, '') === sig) return; sbRpc('set_dog', { p_sid: sidOf(p), p_dog: pub }).then((ok) => { if (ok) LS.set(k, sig); }).catch(() => {}); }, 1500);
+  }
+  async function vFriends(v) {
+    const p = me(); if (!p) { go('home'); return; }
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="frBack">' + IC.back + '</button><div class="title"><b>🐶 Guruhdoshlar Doggy\'lari</b><span>' + (p.group ? esc(p.group.name) : 'guruh yo\'q') + '</span></div><button class="icon-btn" id="frRe">' + IC.refresh + '</button></div><div id="frBody"><div class="empty">⏳</div></div>';
+    $('#frBack', v).onclick = () => go('dog'); $('#frRe', v).onclick = () => render();
+    if (!p.group) { $('#frBody', v).innerHTML = '<div class="empty">Guruhga qo\'shilganingizdan keyin guruhdoshlaringizning Doggy\'larini ko\'rasiz.</div>'; return; }
+    syncDog();
+    let r;
+    try { r = await sbRpc('group_dogs', { p_sid: sidOf(p) }); } catch (e) { $('#frBody', v).innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+    if (route().name !== 'friends') return;
+    ST.likesGot = ST.likesGot || 0;
+    if (r.mine > ST.likesGot) { const add = Math.min(10, r.mine - ST.likesGot); ST.likesGot = r.mine; dogState().bones = (dogState().bones || 0) + add; saveST(); setTimeout(() => toast('💖 Doggy\'ingizga ' + add + ' ta yangi ❤️ bosildi! 🦴 +' + add, 'ok'), 300); }
+    const body = $('#frBody', v);
+    body.innerHTML = '<div class="install" style="margin-bottom:12px"><div class="ic">💖</div><div><b>Sizning Doggy\'ingiz: ❤️ ' + r.mine + '</b><div class="small muted">Bugun: ' + r.mine_today + ' ta. Har bir ❤️ — sizga 🦴 1. Doggy\'ingizni chiroyli kiyintiring va uyini bezang!</div></div></div>' +
+      (r.dogs.length ? '<div class="fr-grid">' + r.dogs.map((x) => { const dg = x.dog || {}; return '<div class="fr-card" data-fr="' + esc(x.sid) + '"><div class="fr-dog">' + doggy('happy', 104, dg.wear || []) + '</div><b>' + esc(dg.name || 'Doggy') + '</b><span class="small muted">' + esc(x.avatar || '') + ' ' + esc(x.name) + '</span><button class="btn sm like' + (x.liked ? ' on' : '') + '" data-like="' + esc(x.sid) + '"' + (x.liked ? ' disabled' : '') + '>' + (x.liked ? '💖' : '🤍') + ' ' + x.likes + '</button></div>'; }).join('') + '</div><p class="small muted" style="margin-top:10px">Har bir Doggy\'ga kuniga bitta ❤️ bosish mumkin. Kartani bosing — uyini ko\'rasiz.</p>'
+        : '<div class="empty">Guruhdoshlaringiz hali Doggy\'sini kiyintirmagan. Birinchi bo\'ling! 🐶</div>');
+    $$('[data-like]', body).forEach((b) => (b.onclick = async (e) => {
+      e.stopPropagation(); b.disabled = true;
+      try { const n = await sbRpc('like_dog', { p_sid: sidOf(p), p_to: b.dataset.like }); if (n >= 0) { b.innerHTML = '💖 ' + n; b.classList.add('on'); burst(b.parentNode, ['❤️', '💖']); } } catch (er) { toast(er.message, 'bad'); b.disabled = false; }
+    }));
+    $$('[data-fr]', body).forEach((c) => (c.onclick = () => {
+      const x = r.dogs.find((y) => y.sid === c.dataset.fr), dg = x.dog || {};
+      const m = modal('<h2>🏠 ' + esc(dg.name || 'Doggy') + '</h2><div class="small muted">' + esc(x.name) + 'ning Doggy\'si · ' + (DOG_STAGES[dg.st || 0] || DOG_STAGES[0])[1] + '</div><div style="margin-top:10px">' + roomSVG(dg.room || {}, dg.wear || []) + '</div><div class="room-say small" id="frSay">Buyumni bosing — xitoychasini eshitasiz</div><div class="actions"><button class="btn primary" data-a="ok">Yopish</button></div>');
+      $$('.ri', m.el).forEach((gEl) => (gEl.onclick = () => { const it = ROOM_ITEMS.find((y) => y.id === gEl.dataset.ri); if (!it) return; $('#frSay', m.el).innerHTML = '<span class="dog-word inl"><b class="han">' + esc(it.zh) + '</b> <span>' + esc(it.py) + '</span> — <em>' + esc(it.name) + '</em></span>'; speak(it.zh, true); }));
+      m.el.querySelector('[data-a="ok"]').onclick = () => m.close();
+    }));
+  }
+
+  /* ---- 🧊 Seriya himoyasi ---- */
+  const weekKey = (t) => { const d = t ? new Date(t) : new Date(); const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - dn); const y0 = new Date(Date.UTC(x.getUTCFullYear(), 0, 1)); return x.getUTCFullYear() + '-' + Math.ceil(((x - y0) / 86400000 + 1) / 7); };
+  const FREEZE_PRICE = 40, FREEZE_MAX = 2;
+  function applyFreeze() {
+    if (!P.active || !(ST.freezes > 0)) return;
+    const act = (k) => ST.days[k] && ST.days[k].pairs > 0; ST.frozen = ST.frozen || {};
+    const miss = []; const d = new Date(); d.setDate(d.getDate() - 1);
+    for (let i = 0; i < 7; i++) { const k = dayKey(d); if (act(k)) break; if (!ST.frozen[k]) miss.push(k); d.setDate(d.getDate() - 1); if (i === 6) return; }
+    if (!miss.length || miss.length > ST.freezes) return;
+    miss.forEach((k) => (ST.frozen[k] = 1)); ST.freezes -= miss.length; saveST();
+    setTimeout(() => toast('🧊 Seriya himoyasi ishladi! ' + miss.length + ' kun o\'tkazib yuborildi, lekin 🔥 seriya saqlandi', 'ok'), 800);
+  }
+  function freezeCardHTML() {
+    const n = ST.freezes || 0, bought = ST.freezeWeek === weekKey(), d = dogState();
+    return '<div class="card-ui mystery freeze-card"><div class="mb-ic">🧊</div><div style="flex:1"><b>Seriya himoyasi · ' + n + '/' + FREEZE_MAX + '</b><div class="small muted">Bir kun mashq qilolmasangiz ham 🔥 ' + streak() + ' kunlik seriya uzilmaydi. Haftasiga bittadan olinadi.</div></div><button class="btn primary" id="frzBuy"' + (bought || n >= FREEZE_MAX || (d.bones || 0) < FREEZE_PRICE ? ' disabled' : '') + '>' + (bought ? 'Bu hafta olindi' : n >= FREEZE_MAX ? 'To\'la' : '🦴 ' + FREEZE_PRICE) + '</button></div>';
+  }
+  function bindFreeze(v) { const b = $('#frzBuy', v); if (!b) return; b.onclick = () => { const d = dogState(); if ((d.bones || 0) < FREEZE_PRICE || ST.freezeWeek === weekKey() || (ST.freezes || 0) >= FREEZE_MAX) return; d.bones -= FREEZE_PRICE; ST.freezes = (ST.freezes || 0) + 1; ST.freezeWeek = weekKey(); saveST(); scheduleBackup(); toast('🧊 Seriya himoyasi olindi!', 'ok'); render(); }; }
+
+  /* ---- 🎉 Bayram tadbirlari ---- */
+  const EVENTS = [
+    { id: 'newyear', name: 'Yangi yil', zh: '新年快乐', py: 'xīnnián kuàilè', ic: '❄️', cls: 'ev-ny', from: '12-15', to: '01-10', items: ['ev_tree', 'ev_nyscarf', 'bg_fireworks'] },
+    { id: 'spring', name: 'Bahor bayrami (Xitoy Yangi yili)', zh: '春节快乐', py: 'chūnjié kuàilè', ic: '🧧', cls: 'ev-sp', dates: [['2027-02-03', '2027-02-21'], ['2028-01-23', '2028-02-10'], ['2029-02-10', '2029-02-28'], ['2030-01-30', '2030-02-17']], items: ['ev_hongbao', 'ev_tang', 'bg_lanterns'] },
+    { id: 'navruz', name: 'Navro\'z', zh: '春天来了', py: 'chūntiān lái le', ic: '🌷', cls: 'ev-nv', from: '03-14', to: '03-25', items: ['ev_tulip', 'ev_sumalak', 'bg_spring'] },
+    { id: 'dragon', name: 'Ajdar qayig\'i bayrami', zh: '端午节快乐', py: 'duānwǔjié kuàilè', ic: '🐉', cls: 'ev-dr', dates: [['2027-06-05', '2027-06-12'], ['2028-05-25', '2028-06-01'], ['2029-06-13', '2029-06-20']], items: ['ev_zongzi'] },
+    { id: 'indep', name: 'Mustaqillik kuni', zh: '独立日快乐', py: 'dúlìrì kuàilè', ic: '🇺🇿', cls: 'ev-uz', from: '08-28', to: '09-03', items: ['ev_flag'] },
+    { id: 'moon', name: 'Oy bayrami', zh: '中秋节快乐', py: 'zhōngqiūjié kuàilè', ic: '🥮', cls: 'ev-mn', dates: [['2027-09-11', '2027-09-18'], ['2028-09-29', '2028-10-06'], ['2029-09-18', '2029-09-25']], items: ['ev_mooncake', 'bg_fullmoon'] },
+    { id: 'teacher', name: 'Ustozlar kuni', zh: '老师辛苦了', py: 'lǎoshī xīnkǔ le', ic: '💐', cls: 'ev-tc', from: '09-28', to: '10-03', items: ['ev_flowers'] }
+  ];
+  function activeEvent() {
+    const forced = (location.search.match(/[?&]event=([a-z]+)/) || [])[1]; if (forced) return EVENTS.find((e) => e.id === forced) || null;
+    const t = dayKey(), md = t.slice(5);
+    return EVENTS.find((e) => e.dates ? e.dates.some(([a, b]) => t >= a && t <= b) : e.from <= e.to ? md >= e.from && md <= e.to : md >= e.from || md <= e.to) || null;
+  }
+  const isWed = () => new Date().getDay() === 3;
+  function eventYearKey(ev) { const t = new Date(); return ev.id + '-' + (ev.id === 'newyear' && t.getMonth() === 0 ? t.getFullYear() - 1 : t.getFullYear()); }
+  function eventBannerHTML() {
+    const ev = activeEvent();
+    if (ev) { const E = (ST.ev = ST.ev || {}), k = eventYearKey(ev), st = E[k] || { days: {} }, got = st.days[dayKey()];
+      return '<div class="event-card ' + ev.cls + '"><div class="ev-ic">' + ev.ic + '</div><div style="flex:1;min-width:0"><b>' + esc(ev.name) + '</b><div class="ev-zh"><span class="han">' + ev.zh + '</span> ' + ev.py + '</div><div class="small">Bayram buyumlari do\'konda · ' + Object.keys(st.days).length + '/3 kun → bayram nishoni</div></div><button class="btn ' + (got ? '' : 'primary') + ' sm" id="evGo"' + (got ? ' disabled' : '') + '>' + (got ? '✅ Olindi' : '🧧 Sovg\'a') + '</button></div>'; }
+    if (isWed()) return '<div class="event-card ev-wed"><div class="ev-ic">🎉</div><div style="flex:1"><b>Chorshanba bonusi!</b><div class="small">Bugun kunlik vazifalar uchun suyak <b>2 barobar</b> 🦴×2</div></div></div>';
+    return '';
+  }
+  function openEnvelope() {
+    const ev = activeEvent(); if (!ev || !P.active) return;
+    const E = (ST.ev = ST.ev || {}), k = eventYearKey(ev); E[k] = E[k] || { days: {} }; if (E[k].days[dayKey()]) return;
+    const d = dogState(), rnd = Math.random(), pool = ev.items.filter((id) => !d.items[id]);
+    let html;
+    if (pool.length && rnd < 0.3) { const id = pool[Math.floor(Math.random() * pool.length)], it = DOG_ITEMS.find((x) => x.id === id); d.items[id] = 1; dogPut(d, id); html = '<div class="reward item">' + doggy('happy', 70, [id]) + '<b>' + esc(it.name) + '</b><small>bayram buyumi</small></div>'; }
+    else { const b = [10, 15, 20, 25, 30, 40][Math.floor(Math.random() * 6)]; d.bones = (d.bones || 0) + b; html = '<div class="reward"><span class="ri">🦴</span><b>+' + b + '</b><small>suyak</small></div>'; }
+    E[k].days[dayKey()] = 1;
+    if (Object.keys(E[k].days).length === 3) { ST.badges = ST.badges || []; const bt = ev.ic + ' ' + ev.name + ' ' + k.slice(-4); ST.badges.push({ gid: 'ev-' + k, t: bt, from: 'Bayram', at: new Date().toISOString() }); html += '<div class="reward badge-r"><span class="ri">' + ev.ic + '</span><b>' + esc(ev.name) + '</b><small>bayram nishoni</small></div>'; }
+    saveST(); scheduleBackup(); syncDog();
+    const m = modal('<div class="gift-modal"><div class="gm-top"><div class="gift-box open">' + (ev.id === 'spring' ? '🧧' : ev.ic) + '</div></div><div class="gm-kick">' + esc(ev.name) + '</div><h2 class="han">' + ev.zh + '</h2><div class="small muted">' + ev.py + '</div><div class="rewards">' + html + '</div><p class="small muted">Ertaga yana keling — har kuni yangi sovg\'a!</p><div class="actions" style="justify-content:center"><button class="btn primary" data-a="ok">Rahmat! 谢谢！</button></div></div>');
+    burst(m.el, [ev.ic, '✨', '🎉']); speak(ev.zh, true);
+    m.el.querySelector('[data-a="ok"]').onclick = () => { m.close(); render(); };
+  }
+
+  /* ---- 👪 Ota-ona sahifasi ---- */
+  async function vParent(v, token) {
+    document.body.classList.add('parent-mode');
+    v.innerHTML = '<div class="empty">⏳ Yuklanmoqda…</div>';
+    let r;
+    try { r = await sbRpc('parent_view', { p_token: token || '' }); } catch (e) { v.innerHTML = '<div class="empty">❌ ' + esc(e.message) + '</div>'; return; }
+    if (!r) { v.innerHTML = '<div class="empty">Havola noto\'g\'ri yoki eskirgan. O\'qituvchidan yangisini so\'rang.</div>'; return; }
+    const days = []; for (let i = 27; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(dayKey(d)); }
+    const dm = {}; (r.days || []).forEach((x) => (dm[x.day] = x));
+    const active = days.filter((k) => dm[k]).length, wk = days.slice(-7).filter((k) => dm[k]).length;
+    const mins = Math.round((r.days || []).reduce((a, x) => a + x.secs, 0) / 60), xp = (r.days || []).reduce((a, x) => a + x.xp, 0);
+    const wl = r.missed || [];
+    v.innerHTML = '<div class="parent">' +
+      '<div class="card-ui prof-head"><div class="avatar xl">' + esc(r.avatar || '🐶') + '</div><div style="flex:1;min-width:0"><div class="small muted">👪 Ota-ona uchun hisobot</div><h2 style="margin:2px 0">' + esc(r.name) + '</h2><div class="muted small">' + esc(r.group || '') + (r.teacher ? ' · ustoz: ' + esc(r.teacher) : '') + '</div><div class="small" style="margin-top:4px">Oxirgi mashq: <b>' + relTime(r.last) + '</b></div></div></div>' +
+      '<div class="tiles"><div class="tile"><b>' + wk + '/7</b><span>shu hafta faol kun</span></div><div class="tile"><b>' + active + '/28</b><span>4 haftada faol kun</span></div><div class="tile"><b>' + mins + '</b><span>daqiqa (4 hafta)</span></div><div class="tile"><b>' + xp + '</b><span>XP (4 hafta)</span></div>' +
+      (r.stats ? '<div class="tile"><b>📚 ' + (r.stats.learned || 0) + '</b><span>o\'rganilgan so\'z</span></div><div class="tile"><b>🔥 ' + (r.stats.best || 0) + '</b><span>eng uzun seriya (kun)</span></div>' : '') + '</div>' +
+      '<div class="card-ui" style="margin-top:14px"><h3>📅 So\'nggi 4 hafta</h3><div class="pcal">' + days.map((k) => { const x = dm[k], lv = !x ? 0 : x.secs < 300 ? 1 : x.secs < 900 ? 2 : 3; return '<i class="h' + lv + (k === dayKey() ? ' today' : '') + '" title="' + k + (x ? ': ' + Math.round(x.secs / 60) + ' daq, ' + x.games + ' mashq' : ': mashq yo\'q') + '"><span>' + +k.slice(8) + '</span></i>'; }).join('') + '</div><p class="small muted" style="margin:8px 0 0">Rang qanchalik to\'q bo\'lsa, shuncha ko\'p mashq qilgan. Kuniga 10–15 daqiqa — eng yaxshi natija beradi.</p></div>' +
+      '<div class="card-ui" style="margin-top:14px"><h3>📝 Uyga vazifalar</h3>' + ((r.homework || []).length ? '<div class="vlist" style="margin-top:8px">' + r.homework.map((h) => { const ok = h.done >= h.n; return '<div class="vrow"><div class="avatar">' + (ok ? '✅' : h.done ? '⏳' : '❌') + '</div><div class="m"><div class="u">' + esc(h.title) + '</div><div class="e">' + h.done + '/' + h.n + ' topshiriq' + (h.due ? ' · muddat ' + h.due : '') + '</div></div></div>'; }).join('') + '</div>' : '<p class="small muted">Hozircha vazifa berilmagan</p>') + '</div>' +
+      ((r.badges || []).length ? '<div class="card-ui" style="margin-top:14px"><h3>🏅 Ustozdan nishonlar</h3><div class="badges" style="margin-top:8px">' + r.badges.map((b) => '<div class="bdg"><b>' + esc(b.b) + '</b><span>' + new Date(b.at).toLocaleDateString() + '</span></div>').join('') + '</div></div>' : '') +
+      (wl.length ? '<div class="card-ui" style="margin-top:14px"><h3>🔁 Uyda takrorlash kerak bo\'lgan so\'zlar</h3><div class="miss-chips" style="margin-top:8px">' + wl.map((h) => { const w = words.find((x) => x.hanzi === h); return '<span class="mchip"><b class="han">' + esc(h) + '</b>' + (w ? '<small>' + esc(w.pinyin) + ' — ' + esc((w.uz || w.en || '').slice(0, 30)) + '</small>' : '') + '</span>'; }).join('') + '</div></div>' : '') +
+      '<p class="small muted" style="text-align:center;margin:16px 0 4px">HSK Xotira · Laoshi Zhuli · Bu sahifa faqat ko\'rish uchun</p></div>';
+  }
+  async function shareParent(getTok, name) {
+    try { const tk = await getTok(); const url = location.origin + location.pathname + '#parent/' + tk; shareLink('👪 ' + name + ' — HSK Xotira hisoboti (ota-ona uchun)', url); }
+    catch (e) { toast(e.message, 'bad'); }
+  }
+
+  /* ---- 🎤 Talaffuz chempionati ---- */
+  function weekPhrase(level) {
+    const ws = levelWords(level || 1).filter((w) => (window.HSK_EX || {})[w.hanzi]);
+    const cand = []; ws.forEach((w) => ((window.HSK_EX || {})[w.hanzi] || []).forEach((e) => { if (e[0] && Array.from(e[0]).length <= 10) cand.push(e); }));
+    if (!cand.length) return ['你好，我是学生。', 'nǐ hǎo, wǒ shì xuésheng.', 'Salom, men o\'quvchiman.'];
+    const wk = weekKey(), rnd = seededRng(strSeed('voice' + wk + level));
+    return cand[Math.floor(rnd() * cand.length)];
+  }
+  let VC = null;
+  async function contestFor(p) { const ph = weekPhrase((p.group && p.group.level) || p.target); return sbRpc('contest_get', { p_sid: sidOf(p), p_phrase: ph[0], p_py: ph[1], p_uz: ph[2] }); }
+  function voiceCardHTML() { return '<div class="install voice-card" id="vcCard" style="display:none"></div>'; }
+  function loadVoiceCard(v) {
+    const p = me(), el = $('#vcCard', v); if (!el || !p || !p.group || navigator.onLine === false) return;
+    contestFor(p).then((c) => {
+      if (!c || !c.id || !$('#vcCard')) return; VC = c;
+      el.style.display = '';
+      el.innerHTML = '<div class="ic">🎤</div><div><b>Talaffuz chempionati</b><div class="small muted">Haftaning iborasi: <span class="han">' + esc(c.phrase) + '</span> · ' + (c.closed ? '🏆 G\'olib: ' + esc(c.winner || '') : c.sent ? '✅ yuborildi' : c.count + ' ta ishtirokchi') + '</div></div><button class="btn ' + (c.sent || c.closed ? '' : 'primary') + ' sm" id="vcGo">' + (c.sent || c.closed ? 'Ochish' : 'Yozish') + '</button>';
+      $('#vcGo', el).onclick = () => go('voice');
+    }).catch(() => {});
+  }
+  async function vVoice(v) {
+    const p = me(); if (!p || !p.group) { go('home'); return; }
+    v.innerHTML = '<div class="empty">⏳</div>';
+    let c; try { c = await contestFor(p); } catch (e) { v.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+    if (route().name !== 'voice') return;
+    let blob = null, mime = '', secs = 0, rec = null, timer = null;
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="vcBack">' + IC.back + '</button><div class="title"><b>🎤 Talaffuz chempionati</b><span>' + esc(p.group.name) + ' · ' + esc(c.week) + '-hafta</span></div></div>' +
+      '<div class="card-ui voice-hero"><div class="small muted">Haftaning iborasi</div><div class="vz han">' + esc(c.phrase) + '</div><div class="vp">' + esc(c.pinyin || '') + '</div><div class="small muted">' + esc(c.uz || '') + '</div><button class="btn sm" id="vcListen" style="margin-top:10px">🔊 Namunani tinglash</button></div>' +
+      (c.closed ? '<div class="verdict ok" style="margin-top:14px">🏆 G\'olib: <b>' + esc(c.winner || '') + '</b>' + (c.me_win ? ' — bu siz! Tabriklaymiz! 🎉' : '') + '</div><p class="small muted" style="text-align:center">Keyingi hafta yangi ibora chiqadi.</p>'
+        : '<div class="card-ui" style="margin-top:14px;text-align:center"><p class="small muted" style="margin:0 0 10px">Iborani tinglang, keyin 🎙 tugmasini bosib o\'zingiz ayting (8 soniyagacha). Ustoz eng chiroyli talaffuzni tanlaydi — g\'olibga <b>🎤 Talaffuz ustasi</b> nishoni va 🦴 50!</p>' +
+          '<button class="rec-btn" id="vcRec">🎙</button><div class="small" id="vcSt" style="margin-top:8px">' + (c.sent ? '✅ Siz yuborgansiz — xohlasangiz qayta yozing' : 'Bosing va gapiring') + '</div>' +
+          '<audio id="vcPlay" controls class="hidden" style="width:100%;margin-top:10px"></audio><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary hidden" id="vcSend">📤 Yuborish</button></div></div>') +
+      (c.last ? '<p class="small muted" style="text-align:center;margin-top:12px">O\'tgan hafta: «' + esc(c.last.phrase) + '» — g\'olib ' + esc(c.last.winner || '') + '</p>' : '') +
+      '<p class="small muted" style="text-align:center">Hozircha ' + c.count + ' ta o\'quvchi yuborgan</p>';
+    $('#vcBack', v).onclick = () => go('home');
+    $('#vcListen', v).onclick = () => speak(c.phrase.replace(/[，。！？、]/g, ''), true);
+    if (c.closed) return;
+    const st = $('#vcSt', v), rb = $('#vcRec', v), pl = $('#vcPlay', v), sb = $('#vcSend', v);
+    const stop = () => { if (rec && rec.state === 'recording') rec.stop(); clearInterval(timer); };
+    rb.onclick = async () => {
+      if (rec && rec.state === 'recording') { stop(); return; }
+      if (!navigator.mediaDevices || !window.MediaRecorder) return toast('Bu brauzerda ovoz yozib bo\'lmaydi — Chrome yoki Safari\'ni yangilang', 'warn');
+      let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast('Mikrofonga ruxsat bering', 'warn'); }
+      const types = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'];
+      mime = types.find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+      const chunks = []; rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : undefined);
+      rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
+      rec.onstop = () => { stream.getTracks().forEach((t) => t.stop()); blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' }); mime = blob.type; pl.src = URL.createObjectURL(blob); pl.classList.remove('hidden'); sb.classList.remove('hidden'); rb.classList.remove('on'); rb.textContent = '🎙'; st.textContent = '▶️ Tinglab ko\'ring. Yoqsa — yuboring, bo\'lmasa qayta yozing'; };
+      const t0 = Date.now(); rec.start(); rb.classList.add('on'); rb.textContent = '⏹';
+      timer = setInterval(() => { secs = Math.round((Date.now() - t0) / 1000); st.textContent = '🔴 Yozilmoqda… ' + secs + ' / 8 s'; if (Date.now() - t0 > 8000) stop(); }, 200);
+    };
+    sb.onclick = async () => {
+      if (!blob) return; sb.disabled = true; sb.textContent = '⏳';
+      const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.readAsDataURL(blob); });
+      try { await sbRpc('voice_submit', { p_sid: sidOf(p), p_contest: c.id, p_audio: b64, p_mime: mime, p_secs: secs }); toast('🎤 Yuborildi! Ustoz eshitib, g\'olibni tanlaydi', 'ok'); addBones(5, 'Talaffuz chempionatida qatnashding'); render(); }
+      catch (e) { toast(/contest_closed/.test(e.raw || '') ? 'Bu haftaning chempionati yopilgan' : e.message, 'bad'); sb.disabled = false; sb.textContent = '📤 Yuborish'; }
+    };
+  }
+
+  /* ---- O'qituvchi: talaffuz chempionati, avtomatik rag'bat ---- */
+  async function drawTContest(el, g) {
+    if (!el) return;
+    try {
+      const ph = weekPhrase(g.level || 1);
+      const c = await sbRpc('t_contest', { p_pin: TP.pin, p_code: g.code, p_phrase: ph[0], p_py: ph[1], p_uz: ph[2] });
+      el.innerHTML = '<div class="row" style="justify-content:space-between;align-items:flex-start"><div><span class="han" style="font-size:24px">' + esc(c.phrase) + '</span><div class="small muted">' + esc(c.pinyin || '') + ' — ' + esc(c.uz || '') + '</div></div>' + (!c.entries.length ? '<button class="btn sm ghost" id="tcEdit">✏️ O\'zgartirish</button>' : '') + '</div>' +
+        (c.entries.length ? '<div class="vlist" style="margin-top:10px">' + c.entries.map((x) => '<div class="vrow"><div class="avatar">' + (c.winner === x.sid ? '🏆' : esc(x.avatar || '👤')) + '</div><div class="m"><div class="u">' + esc(x.name) + ' <span class="small muted">' + (x.secs || '?') + ' s · ' + relTime(x.at) + '</span></div><audio controls preload="none" src="data:' + esc(x.mime || 'audio/webm') + ';base64,' + x.audio + '" style="width:100%;height:36px;margin-top:4px"></audio></div>' + (!c.winner ? '<div class="acts"><button class="btn sm primary" data-win="' + esc(x.sid) + '">🏆</button></div>' : '') + '</div>').join('') + '</div>'
+          : '<p class="small muted" style="margin:8px 0 0">Hali hech kim yubormagan. O\'quvchilar bosh sahifadagi «🎤 Talaffuz chempionati» kartasidan yozib yuboradi.</p>') +
+        (c.winner ? '<p class="small" style="margin:8px 0 0">✅ G\'olib tanlangan — unga «🎤 Talaffuz ustasi» nishoni va 🦴 50 yuborildi.</p>' : '');
+      $$('[data-win]', el).forEach((b) => (b.onclick = async () => { const x = c.entries.find((y) => y.sid === b.dataset.win); if (!(await confirmBox('🏆 G\'olib', '<b>' + esc(x.name) + '</b> g\'olib bo\'ladi: «🎤 Talaffuz ustasi» nishoni va 🦴 50. Shu hafta chempionati yopiladi.', 'Tasdiqlash'))) return; try { await sbRpc('t_contest_win', { p_pin: TP.pin, p_contest: c.id, p_sid: x.sid }); toast('🏆 G\'olib e\'lon qilindi!', 'ok'); drawTContest(el, g); } catch (e) { toast(e.message, 'bad'); } }));
+      const ed = $('#tcEdit', el); if (ed) ed.onclick = () => {
+        const m = modal('<h2>🎤 Haftaning iborasi</h2><label class="field">Xitoycha<input class="input" id="tcZh" value="' + esc(c.phrase) + '"></label><label class="field">Pinyin<input class="input" id="tcPy" value="' + esc(c.pinyin || '') + '"></label><label class="field">Tarjima<input class="input" id="tcUz" value="' + esc(c.uz || '') + '"></label><div class="actions"><button class="btn" data-a="c">Bekor</button><button class="btn primary" data-a="ok">Saqlash</button></div>');
+        m.el.querySelector('[data-a="c"]').onclick = () => m.close();
+        m.el.querySelector('[data-a="ok"]').onclick = async () => { try { await sbRpc('t_contest_phrase', { p_pin: TP.pin, p_contest: c.id, p_phrase: $('#tcZh', m.el).value.trim(), p_py: $('#tcPy', m.el).value.trim(), p_uz: $('#tcUz', m.el).value.trim() }); m.close(); drawTContest(el, g); } catch (e) { toast(e.message, 'bad'); } };
+      };
+    } catch (e) { el.innerHTML = '<p class="small muted">' + esc(e.message) + '</p>'; }
+  }
+  async function drawTRules(el, code) {
+    if (!el) return;
+    let r = {}; try { r = await sbRpc('t_rules_get', { p_pin: TP.pin, p_code: code }) || {}; } catch (e) { el.innerHTML = '<p class="small muted">' + esc(e.message) + '</p>'; return; }
+    const on = (k) => r[k] && r[k].on, val = (k, f, d) => (r[k] && r[k][f] != null ? r[k][f] : d);
+    const row = (k, txt) => '<div class="switch"><div><div class="t">' + txt + '</div></div><label class="toggle"><input type="checkbox" data-rk="' + k + '"' + (on(k) ? ' checked' : '') + '><span></span></label></div>';
+    el.innerHTML = row('hw', 'Uyga vazifani muddatida 100% bajarganga — 🦴 <input class="input mini" data-rv="hw.bones" type="number" min="1" max="300" value="' + val('hw', 'bones', 30) + '">') +
+      row('streak7', '7 kun ketma-ket mashq qilganga — 🦴 <input class="input mini" data-rv="streak7.bones" type="number" min="1" max="300" value="' + val('streak7', 'bones', 50) + '"> + 🔥 nishon') +
+      row('week_xp', 'Haftada <input class="input mini" data-rv="week_xp.xp" type="number" min="50" max="5000" value="' + val('week_xp', 'xp', 300) + '"> XP to\'plaganga — 🦴 <input class="input mini" data-rv="week_xp.bones" type="number" min="1" max="300" value="' + val('week_xp', 'bones', 25) + '">') +
+      row('top3', 'Har yakshanba kechqurun haftaning top-3 ini avtomatik taqdirlash (🦴100/60/30 + nishon)') +
+      '<div class="row" style="justify-content:space-between;margin-top:10px"><span class="small muted">Sovg\'alar «' + esc(TP.name) + ' 🤖» nomidan boradi</span><button class="btn primary sm" id="trSave">Saqlash</button></div>';
+    $('#trSave', el).onclick = async () => {
+      const o = {}; $$('[data-rk]', el).forEach((c) => (o[c.dataset.rk] = { on: c.checked }));
+      $$('[data-rv]', el).forEach((i) => { const [k, f] = i.dataset.rv.split('.'); o[k] = o[k] || {}; o[k][f] = +i.value || 0; });
+      try { await sbRpc('t_rules_set', { p_pin: TP.pin, p_code: code, p_rules: o }); toast('🤖 Avtomatik rag\'bat saqlandi', 'ok'); } catch (e) { toast(e.message, 'bad'); }
+    };
+  }
+
+  /* ---- Darsdagi viktorina: o'qituvchi ishtirokchilarga suyak beradi ---- */
+  async function quizReward(board) {
+    const list = (board || []).filter((b) => b.sid);
+    if (!list.length) return toast("Ishtirokchilar guruhga ulanmagan (Laoshi Zhuli kodi bilan kirmagan)", 'warn');
+    const prize = (i) => [30, 20, 15][i] || 5;
+    if (!(await confirmBox('🎁 Viktorina sovg\'alari', list.map((b, i) => (i + 1) + '. ' + esc(b.name) + ' — 🦴 ' + prize(i)).join('<br>'), 'Yuborish'))) return;
+    let ok = 0;
+    for (let i = 0; i < list.length; i++) { try { await sbRpc('t_gift', { p_pin: TP.pin, p_group: null, p_sid: list[i].sid, p_kind: 'bones', p_amount: prize(i), p_item: null, p_badge: i === 0 ? '🧠 Viktorina chempioni' : null, p_msg: 'Darsdagi viktorinada ' + (i + 1) + '-o\'rin! 👏' }); ok++; } catch (e) {} }
+    ON && ON.net && ON.net.send({ t: 'gifted' });
+    toast('🎁 ' + ok + ' ta o\'quvchiga sovg\'a yuborildi', ok ? 'ok' : 'bad');
+  }
+
   /* ================= Ishga tushirish ================= */
   async function boot() {
     applyTheme(); updateNet();
@@ -3626,8 +3952,8 @@
     }
     render();
     syncReminder(); scheduleReminder();
-    setTimeout(flushOut, 1500); setTimeout(() => { zRecheck(); checkGifts(true); notifReward(false); }, 2500);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkGifts(false); zRecheck(); notifReward(false); } });
+    setTimeout(flushOut, 1500); applyFreeze(); setTimeout(() => { zRecheck(); checkGifts(true); notifReward(false); syncDog(); }, 2500);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkGifts(false); zRecheck(); notifReward(false); applyFreeze(); } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleReminder(); });
   }
   window.HSKApp = { doggy, DOG_ITEMS, ensureDaily, dailyEvent, dogState, chItems, familyItems, chengyuItems, backupNow, b64e, duelClick, report, flushOut, sbRpc, dueIds, segSent, chainItems, drillItems, joinGroup, get ST() { return ST; }, get ON() { return ON; }, onlineJoin, hostStart, quizSend, get words() { return words; }, get G() { return G; }, get D() { return D; }, startDrill, toneSyllables, decomp, drillNext, startGame, selectPool, parseTXT, parseJSON, applyImport, flip };
