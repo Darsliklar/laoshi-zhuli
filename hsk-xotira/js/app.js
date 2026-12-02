@@ -1079,7 +1079,7 @@
     const n = D.items.length, ok = D.ok, acc = Math.round((ok / n) * 100), A = ACTS[D.kind];
     ST.drills = (ST.drills || 0) + 1;
     const key = (D.cfg.level ? 'L' + D.cfg.level : 'mix') + '-' + D.kind;
-    const prev = ST.best[key], rec = D.cfg.level && (!prev || acc > prev.score);
+    const prev = ST.best[key], rec = D.cfg.level && acc > 0 && (!prev || acc > prev.score);
     if (rec) ST.best[key] = { score: acc, date: new Date().toISOString() };
     if (D.cfg.level) ST.lvPlayed[D.cfg.level] = 1;
     if (acc === 100) ST.perfect = (ST.perfect || 0) + 1;
