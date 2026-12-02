@@ -632,3 +632,52 @@ body.in-game{overscroll-behavior:none}
   #app{padding:0!important;max-width:none!important}
   .cert{box-shadow:none;max-width:none;width:100%;border-radius:0}
 }
+
+/* ---------- v1.5: kunlik vazifalar, Doggy, chaqiruv, o'qish ---------- */
+.daily{display:flex;gap:12px;align-items:flex-start;margin-top:14px}
+.daily-dog{position:relative;flex:none;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.daily-dog .bones{font-size:12px;font-weight:800;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-top:-6px}
+.dt-list{display:grid;gap:4px;margin-top:6px}
+.dt{display:flex;gap:8px;align-items:center;font-size:14px}
+.dt .tx{flex:1}
+.dt em{font-style:normal;font-weight:800;color:var(--primary);font-size:13px}
+.dt.ok .tx{text-decoration:line-through;color:var(--muted)}
+.dog-hero{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.dog-big{min-height:150px;display:flex;align-items:flex-end;justify-content:center}
+.dog-say2{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:8px 14px;font-weight:700;max-width:420px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.shop-it{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:16px;background:var(--surface);border:2px solid var(--line);text-align:center;font-size:14px}
+.shop-it.on{border-color:var(--primary);background:var(--primary-soft)}
+.shop-it svg{background:#fff;border-radius:12px}
+.vs{display:flex;align-items:stretch;gap:8px;margin:14px 0}
+.vs-p{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:16px;background:var(--surface2);border:2px solid var(--line)}
+.vs-p.win{border-color:#f5b301;background:color-mix(in srgb,#f5b301 14%,var(--surface))}
+.vs-p .pa{font-size:30px}.vs-p em{font-style:normal;font-size:26px;font-weight:900;color:var(--primary)}.vs-p small{color:var(--muted)}
+.vs-p i{position:absolute;top:-12px;font-style:normal;font-size:20px}
+.vs-x{align-self:center;font-weight:900;color:var(--muted)}
+.rad-big{font-size:72px;line-height:1.1;color:var(--bad)}
+.fam{margin-top:10px;text-align:center;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.fam .han{font-size:26px;background:var(--surface2);border-radius:10px;padding:2px 8px}
+.fam .small{width:100%}
+.cy{font-size:clamp(40px,12vw,64px);letter-spacing:.08em}
+.cy .blank{color:var(--primary);border-bottom:3px solid var(--primary)}
+.ch-opts.one{grid-template-columns:1fr}
+.read-tools{flex-wrap:wrap;gap:8px;margin:6px 0}
+.read-box{display:grid;gap:4px;padding:10px 12px}
+.rl{display:flex;gap:8px;align-items:flex-start;padding:8px 4px;border-radius:12px}
+.rl.now{background:var(--primary-soft)}
+.rl-m{flex:1;min-width:0}
+.rl-zh{font-size:22px;line-height:1.6}
+.rl-zh .tk{cursor:pointer;border-radius:4px}
+.rl-zh .tk:hover{background:var(--primary-soft)}
+.rl-py{color:var(--primary);font-size:14px}
+.rl-uz{color:var(--muted);font-size:14px}
+.spk-b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;margin-top:6px}
+.spk-b.sA{background:var(--team1)}.spk-b.sB{background:var(--team2)}
+.tk-pop{position:absolute;z-index:60;max-width:240px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg);border-radius:12px;padding:8px 10px;font-size:14px}
+.tk-pop b{font-size:20px}
+.rq{margin-top:8px}
+.rq-o{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rq-o .chip.right{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.rq-o .chip.wrong{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.bk-code{font-family:ui-monospace,Menlo,monospace;font-size:18px;letter-spacing:.08em}

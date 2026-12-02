@@ -82,6 +82,14 @@
     setSettingsGetter(fn) { getSettings = fn; },
     voices(all) { loadVoices(); return all ? voices.slice() : voices.filter(isZh); },
     stop,
+    /* Joriy ovoz tugashini kutish (ketma-ket o'qish uchun) */
+    waitEnd(max) {
+      return new Promise((res) => {
+        const t0 = Date.now();
+        const chk = () => { const busy = (current && !current.paused && !current.ended) || (hasTTS && speechSynthesis.speaking); if (!busy || Date.now() - t0 > (max || 20000)) res(); else setTimeout(chk, 200); };
+        setTimeout(chk, 300);
+      });
+    },
     lastUsed: null,
     async speak(text, opts) {
       const s = Object.assign({}, getSettings(), opts || {});

@@ -62,10 +62,28 @@ Natijalarni faylga eksport qilib, boshqa qurilmada import qilsa bo'ladi.
 
 Misol gaplar: HSK 1–2 uchun @xiaogou_hsk kanal postlaridagi misollar, qolgan HSK 1–3 so'zlari uchun yangi yozilgan gaplar (jami ~1000 so'z). HSK 4–6 so'zlarining hammasiga o'zbekcha tarjima qo'shildi.
 
+## 🌳 Kalit oilasi va 🀄 Chengyu
+- **Kalit oilasi:** kalit (部首) va uning ma'nosi ko'rsatiladi (氵 — suv, 木 — daraxt…), shu kalitli so'zni topasiz. Javobdan keyin butun «oila» ko'rinadi.
+- **Chengyu:** 39 ta mashhur to'rt iyerogliflik ibora (画蛇添足, 守株待兔, 对牛弹琴…). Tushib qolgan iyeroglifni yoki ma'nosini topasiz, har birining qisqa hikoyasi bor. Bosh sahifa → «Chengyu o'yini».
+
+## 📖 O'qish va 🎧 tinglash
+Bosh sahifa → «O'qish va tinglash». HSK 1–3 uchun 12 ta qisqa hikoya va 12 ta dialog. So'zni bossangiz pinyini va tarjimasi chiqadi, har gapni alohida yoki hammasini ketma-ket tinglash mumkin. Dialoglarda matn avval yashirin: tinglab, savollarga javob berasiz. Oxirida 3 ta savol bor.
+
+## 🤝 Do'stga chaqiruv
+Bosh sahifa → «Do'stga chaqiruv»: daraja tanlab 10 savolga javob berasiz, keyin havolani do'stingizga yuborasiz. U xuddi shu savollarni yechadi va natijalar solishtiriladi (kim ko'p topgan, teng bo'lsa — kim tezroq). Server kerak emas: hamma ma'lumot havolaning ichida.
+
+## ☁️ Bulutli zaxira
+Profil → «Bulutli zaxira». Guruhdagi o'quvchilarning natijalari har mashqdan keyin avtomatik saqlanadi; guruhsiz bo'lsa «Avtomatik zaxira»ni yoqing. Har profilning **tiklash kodi** bor (masalan AB3CD-EF7GH). Yangi telefonda: «Zaxiradan tiklash» → kodni kiriting. Kodni yo'qotgan o'quvchining kodini o'qituvchi panelida, o'quvchini bosib ko'rish mumkin.
+
 ## 📅 Bugungi takrorlash (Leitner)
 To'g'ri topilgan so'z keyingi qutiga o'tadi va 1, 2, 4, 7, 15 kundan keyin qayta so'raladi; xato qilingani ertaga qaytadi. Bosh sahifada "Bugungi takrorlash: N ta so'z" kartasi chiqadi — bosing, iyeroglifga qarab ma'nosini tanlang.
 
-## 🐶 Doggy
+## 🎯 Kunlik vazifalar va 🐶 Doggy
+Bosh sahifada har kuni 3 ta vazifa chiqadi (masalan: 10 ta so'z top, «Diktant» mashqini bajar, bitta matn o'qi). Har vazifa — 🦴 5 suyak, hammasi bajarilsa — yana 🦴 10 va +30 XP.
+
+Doggy sahifasi (bosh sahifadagi Doggy rasmi yoki «Doggy» kartasi): faol kunlar soniga qarab Doggy o'sadi (kuchukcha → o'smir → katta → chempion). Har kuni kirsangiz xursand, ikki kun kelmasangiz sog'inadi. Suyaklarga do'kondan kiyim olinadi: bant, sharf, ko'zoynak, do'ppi, bitiruvchi shapkasi, medal, toj.
+
+## 🐶 Doggy rasmlari
 Kanal maskoti Doggy natija oynasida kayfiyatingizga qarab (zo'r / yaxshi / xafa) chiqadi. HSK 1–2 so'zlarining ~480 tasida kanal postidagi Doggy rasmi kartochka orqasida va mashqlarda ko'rinadi (rasmlar bir marta ko'rilgach, internetsiz ham ochiladi).
 
 Har bir mashqdagi xatolar "Takrorlash" bo'limiga tushadi va XP hamda kunlik maqsadga qo'shiladi.
@@ -113,6 +131,11 @@ Sozlamalar → "O'qituvchi paneli" yoki manzilga `#teacher` qo'shing. PIN bilan 
 - **Natijalar:** o'quvchi guruhga qo'shilgach, har bir o'yin/mashq natijasi (aniqlik, so'zlar soni, xato qilingan so'zlar, vaqt) avtomatik yuboriladi. Internet bo'lmasa, natija telefonda saqlanib turadi va internet paydo bo'lganda yuboriladi.
 - **Panelda:** o'quvchilar jadvali (7 kunlik XP, mashqlar, aniqlik, oxirgi faollik), 3 kundan beri mashq qilmaganlar ro'yxati, 14 kunlik faollik grafigi, guruhning eng ko'p xato qilgan 30 so'zi ("Shular bilan o'yin" — proyektorda jamoaviy o'yin). O'quvchini bossangiz — uning so'nggi mashqlari va xato so'zlari.
 - **Uyga vazifa:** "Yangi vazifa" → daraja, darslar, topshiriqlar (xotira, tezkor, ohang, yozish, talaffuz, diktant, zanjir, gap to'ldirish/tuzish…), muddat. Vazifa havolasi va QR chiqadi — Telegram guruhga tashlang. Panelda kim to'liq bajargani ko'rinadi (👁).
+
+## 📨 Telegram xabarnomalari (o'qituvchi uchun)
+Panel → «Telegram xabarnomalari». Xabar keladi: o'quvchi uyga vazifani to'liq bajarganda va har kuni 18:00 dan keyin — 3 kundan beri mashq qilmaganlar ro'yxati.
+
+**Bir martalik sozlash:** bot tokeni Supabase'da saqlanadi. supabase.com → hsk-xotira loyihasi → Edge Functions → **Secrets** → `TG_BOT_TOKEN` nomi bilan BotFather bergan tokenni qo'shing. 10 daqiqa ichida bot o'zi ulanadi. Keyin panelda «Telegramni ulash» → Telegram ochiladi → **START**. «Sinov xabari» bilan tekshiring.
 
 ## 🏆 Haftalik reyting va 🎓 sertifikat
 - Guruhdagi o'quvchilar Profil sahifasida so'nggi 7 kunlik XP bo'yicha reytingni ko'radi.
