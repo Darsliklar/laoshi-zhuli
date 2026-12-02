@@ -1204,12 +1204,17 @@
     if (!sbClient) sbClient = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, realtime: { params: { eventsPerSecond: 30 } } });
     const ch = sbClient.channel('hskm-room-' + code, { config: { broadcast: { self: false, ack: false }, presence: { key: meta.pid } } });
     ch.on('broadcast', { event: 'm' }, ({ payload }) => h.msg(payload));
-    ch.on('presence', { event: 'sync' }, () => { const st = ch.presenceState(); h.presence(Object.values(st).map((a) => a[a.length - 1])); });
+    const dbg = (x) => { if (!/[?&]debug=1/.test(location.search)) return; (window.__hdbg = window.__hdbg || []).push(new Date().toISOString().slice(11, 19) + ' ' + x); const el = document.getElementById('hdbg') || Object.assign(document.body.appendChild(document.createElement('pre')), { id: 'hdbg' }); el.style.cssText = 'position:fixed;left:0;right:0;bottom:70px;max-height:35vh;overflow:auto;background:#000c;color:#0f0;font-size:11px;z-index:999;margin:0;padding:6px'; el.textContent = window.__hdbg.slice(-30).join('\n'); };
+    ch.on('presence', { event: 'sync' }, () => { const st = ch.presenceState(); dbg('sync keys=' + Object.keys(st).join(',')); h.presence(Object.values(st).map((a) => a[a.length - 1])); });
+    ch.on('presence', { event: 'join' }, (e) => dbg('join ' + e.key));
+    ch.on('presence', { event: 'leave' }, (e) => dbg('leave ' + e.key));
+    dbg('me=' + meta.pid + ' lib=' + (window.supabase && window.supabase.SupabaseClient ? 'ok' : '?'));
     await new Promise((res, rej) => {
       const to = setTimeout(() => rej(new Error('Serverga ulanib bo\'lmadi (vaqt tugadi)')), 15000);
       ch.subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') { clearTimeout(to); try { await ch.track(meta); } catch (e) {} res(); }
-        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { clearTimeout(to); rej(new Error('Ulanish xatosi: ' + status)); }
+        if (status === 'SUBSCRIBED') { clearTimeout(to); try { const r = await ch.track(meta); dbg('track=' + r); } catch (e) { dbg('track err ' + e.message); } res(); }
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { dbg('status ' + status); clearTimeout(to); rej(new Error('Ulanish xatosi: ' + status)); }
+        else dbg('status ' + status);
       });
     });
     return { send: (p) => ch.send({ type: 'broadcast', event: 'm', payload: p }), track: (m) => ch.track(m), leave: () => { try { ch.untrack(); sbClient.removeChannel(ch); } catch (e) {} } };
