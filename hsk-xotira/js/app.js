@@ -1786,6 +1786,7 @@
       '<h3 style="margin-top:14px">🏆 Haftalik reyting <span class="small muted">(so\'nggi 7 kun, XP)</span></h3><div id="gLb" class="rank" style="margin-top:8px"><div class="small muted">Yuklanmoqda…</div></div>' +
       '<p class="small muted" style="margin:10px 0 0" id="gQ"></p></div>';
   }
+  const GCHK = {};
   function bindGroupCard(v) {
     const p = me(); if (!p) return;
     const gj = $('#gJoin', v);
@@ -1794,6 +1795,7 @@
     const qn = LS.get(OUT_KEY, []).filter((x) => x.pid === p.id).length;
     if (qn) $('#gQ', v).textContent = '📤 ' + qn + ' ta natija internet paydo bo\'lganda yuboriladi';
     const code = p.group.code;
+    if (!GCHK[p.id]) { GCHK[p.id] = 1; sbRpc('join_group', { p_code: code, p_sid: sidOf(p), p_name: p.name, p_avatar: p.avatar }).catch((e) => { if (/no_group/.test(e.raw || '')) { delete p.group; saveP(); toast("Guruh o'qituvchi tomonidan o'chirilgan", 'warn'); render(); } }); }
     sbRpc('group_leaderboard', { p_code: code }).then((rows) => {
       const el = $('#gLb'); if (!el) return;
       const sid = sidOf(p);
