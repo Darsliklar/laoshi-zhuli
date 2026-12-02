@@ -735,3 +735,21 @@ body[data-route="login"] #nav{display:none}
 .gift-items button.active{border-color:var(--primary);background:var(--primary-soft)}
 .gift-items em{position:absolute;top:3px;right:3px;font-style:normal;font-size:9px;background:#ffe1ea;color:#c2185b;border-radius:99px;padding:1px 5px}
 .acct .row{gap:8px}
+.dog-big{cursor:pointer}
+.dog-big.hop svg{animation:dhop .5s ease}
+.dog-big.eat svg{animation:deat .7s ease}
+@keyframes dhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
+@keyframes deat{0%,100%{transform:scale(1)}25%{transform:scale(1.08,.94)}50%{transform:scale(.96,1.05)}75%{transform:scale(1.05,.97)}}
+.dog-hero{position:relative}
+.dog-word{display:flex;flex-direction:column;align-items:center;margin-top:6px}
+.dog-word .han{font-size:32px;line-height:1.1}
+.dog-word span{color:var(--primary);font-weight:700}
+.dog-word em{font-style:normal;color:var(--muted);font-size:14px}
+.dog-word.inl{display:inline;margin:0}.dog-word.inl .han{font-size:20px}
+.love{width:100%;max-width:420px;margin-top:10px}
+.love-b i{background:linear-gradient(90deg,#ff8fab,#ef476f)!important}
+.treats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:420px;margin-top:10px}
+.treat{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 4px;cursor:pointer;color:var(--text)}
+.treat span{font-size:26px}.treat b{font-size:11px;line-height:1.2;text-align:center}.treat em{font-style:normal;font-size:11px;color:var(--muted)}
+.treat:disabled{opacity:.45;cursor:default}
+.treat:not(:disabled):active{transform:scale(.95)}

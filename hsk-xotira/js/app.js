@@ -1882,7 +1882,7 @@
     if (!sbClient) sbClient = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
     const { data, error } = await sbClient.functions.invoke('teacher-auth', { body: { idToken } });
     if (error) { let m = ''; try { m = (await error.context.json()).error; } catch (e) {} throw new Error(m === 'not_teacher' ? "Bu akkaunt Laoshi Zhuli'da o'qituvchi sifatida ro'yxatdan o'tmagan" : m === 'inactive' ? 'Akkauntingiz admin tomonidan to\'xtatilgan' : 'Kirib bo\'lmadi: ' + (m || error.message)); }
-    TP.pin = data.token; TP.name = data.name; TP.role = data.role || ''; if (!isStudentAuth()) AUTH.v = { type: 'teacher', at: Date.now() }; return data;
+    TP.pin = data.token; TP.name = data.name; TP.role = data.role || ''; LS.set('hskm_tsync', Date.now()); TP.synced = data; if (!isStudentAuth()) AUTH.v = { type: 'teacher', at: Date.now() }; return data;
   }
   const FB_ERR = (e) => { const c = String(e && (e.code || e.message) || ''); return /wrong-password|user-not-found|invalid-credential|invalid-login/.test(c) ? "Email yoki parol noto'g'ri" : /too-many/.test(c) ? "Juda ko'p urinish, birozdan so'ng qayta urining" : /network/.test(c) ? "Internet bilan muammo" : /invalid-email/.test(c) ? 'Email noto\'g\'ri' : (e.message || c); };
   const HW_KINDS = ['memory', 'speed', 'tone', 'write', 'build', 'speak', 'dict', 'chain', 'fill', 'order', 'family', 'chengyu'];
@@ -1920,6 +1920,7 @@
     v.innerHTML = '<div class="empty">⏳ Yuklanmoqda…</div>';
     try {
       if (!TP.name) { const r = await sbRpc('t_login', { p_pin: TP.pin }); if (r && r.error) throw new Error("Sessiya tugadi — qayta kiring"); TP.name = r.name; TP.role = r.role || ''; }
+      if (Date.now() - LS.get('hskm_tsync', 0) > 6 * 3600 * 1000) zhuliSync(false);
       if (code) await drawTGroup(v, code); else await drawTGroups(v);
     } catch (e) {
       if (/Sessiya/.test(e.message)) { TP.pin = ''; toast(e.message, 'bad'); render(); return; }
@@ -1929,12 +1930,13 @@
   async function drawTGroups(v) {
     const gs = await sbRpc('t_groups', { p_pin: TP.pin });
     if (route().name !== 'teacher') return;
-    v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>👩‍🏫 ' + esc(TP.name) + (TP.role === 'admin' ? ' <span class="badge">👑 admin</span>' : '') + '</h2><button class="btn sm ghost" id="tOut">Chiqish</button></div>' +
+    v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>👩‍🏫 ' + esc(TP.name) + (TP.role === 'admin' ? ' <span class="badge">👑 admin</span>' : '') + '</h2><div class="row" style="gap:6px"><button class="btn sm" id="tSync">🔄 Zhuli\'dan yangilash</button><button class="btn sm ghost" id="tOut">Chiqish</button></div></div>' +
       '<div class="vlist">' + (gs.length ? gs.map((g) => '<div class="vrow" data-g="' + g.code + '" style="cursor:pointer"><div class="avatar">' + g.level + '</div><div class="m"><div class="u">' + esc(g.name) + ' <span class="badge gray">' + g.code + '</span>' + (g.mine === false ? ' <span class="badge">' + esc(g.teacher || '') + '</span>' : '') + '</div><div class="e">HSK ' + g.level + ' · ' + g.students + ' o\'quvchi · 7 kunda faol: ' + g.active7 + '</div></div><div class="acts"><button>' + IC.play + '</button></div></div>').join('') : '<div class="empty">Hali guruh yo\'q — pastda yarating</div>') + '</div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>➕ Yangi guruh</h3><div class="row" style="margin-top:10px"><input class="input" id="ngName" placeholder="Masalan: HSK 1 — seshanba 16:00" style="flex:1;min-width:180px"><select class="input" id="ngLv" style="width:auto">' + LEVELS.map((L) => '<option value="' + L + '">HSK ' + L + '</option>').join('') + '</select><button class="btn primary" id="ngGo">Yaratish</button></div></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>📨 Telegram xabarnomalari</h3><div id="tgBox" style="margin-top:8px"><span class="small muted">Yuklanmoqda…</span></div></div>' +
       '<p class="small muted" style="margin-top:12px">🔐 Laoshi Zhuli akkaunti bilan kirilgan' + (TP.role === 'admin' ? ' — admin sifatida barcha o\'qituvchilarning guruhlarini ko\'rasiz' : '') + '. Parol, o\'qituvchi qo\'shish va huquqlar Laoshi Zhuli\'da boshqariladi.</p>';
     $$('[data-g]', v).forEach((r) => (r.onclick = () => go('teacher', r.dataset.g)));
+    $('#tSync', v).onclick = () => zhuliSync(true);
     tgCard($('#tgBox', v));
     $('#tOut', v).onclick = async () => { const tk = TP.pin; TP.pin = ''; TP.name = ''; TP.role = ''; if (!isStudentAuth()) AUTH.v = null; sbRpc('t_logout', { p_pin: tk }).catch(() => {}); try { (await fbAuth()).signOut(); } catch (e) {} go('home'); render(); };
     $('#ngGo', v).onclick = async () => { const n = $('#ngName', v).value.trim(); if (!n) return toast('Guruh nomini yozing', 'warn'); try { const r = await sbRpc('t_create_group', { p_pin: TP.pin, p_name: n, p_level: +$('#ngLv', v).value }); toast('Guruh yaratildi: ' + r.code, 'ok'); go('teacher', r.code); } catch (e) { toast(e.message, 'bad'); } };
@@ -1945,7 +1947,8 @@
     try { await loadScript('js/vendor/qrcode.js'); } catch (e) {}
     const g = gs.find((x) => x.code === code) || { code, name: code, level: 1 };
     const S7 = Date.now() - 3 * 86400000;
-    const inactive = st.students.filter((s) => !s.last_result || new Date(s.last_result).getTime() < S7);
+    const notJoined = st.students.filter((s) => s.joined === false);
+    const inactive = st.students.filter((s) => s.joined !== false && (!s.last_result || new Date(s.last_result).getTime() < S7));
     const link = g.zhuli ? location.origin + location.pathname : appUrl('join/' + code);
     const maxG = Math.max(1, ...st.daily.map((d) => d.games));
     const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(dayKey(d)); }
@@ -1955,10 +1958,11 @@
       '<div class="grid2"><div class="card-ui" style="text-align:center"><div class="room-code"><span>' + (g.zhuli ? 'Laoshi Zhuli guruhi' : 'Guruh kodi') + '</span><b' + (g.zhuli ? ' style="font-size:24px;letter-spacing:0"' : '') + '>' + (g.zhuli ? '🔗 Laoshi Zhuli' : code) + '</b></div><div class="qr" style="max-width:170px;margin:6px auto">' + qrSVG(link) + '</div><div class="row" style="justify-content:center"><button class="btn sm" id="tgCopy">🔗 Havolani nusxalash</button><button class="btn sm" id="tgShare">Ulashish</button></div><p class="small muted" style="margin:8px 0 0">' + (g.zhuli ? 'O\'quvchilar ilovaga Laoshi Zhuli\'dagi <b>shaxsiy kodi</b> bilan kiradi — guruhga avtomatik tushadi. QR — ilova havolasi.' : 'O\'quvchilar QR ni skanerlaydi yoki ilovada Profil → Guruh ga kodni kiritadi.') + '</p></div>' +
       '<div class="card-ui"><h3>📈 So\'nggi 14 kun</h3><div class="tbars">' + days.map((d) => { const x = dmap[d]; return '<div title="' + d + ': ' + (x ? x.games + ' mashq, ' + x.students + ' o\'quvchi' : '0') + '"><i style="height:' + (x ? Math.max(6, Math.round((x.games / maxG) * 100)) : 0) + '%"></i><span>' + d.slice(8) + '</span></div>'; }).join('') + '</div>' +
       '<div class="tiles" style="margin-top:10px"><div class="tile"><b>' + st.students.filter((s) => s.week_xp > 0).length + '/' + nSt + '</b><span>7 kunda faol</span></div><div class="tile"><b>' + Math.round(st.students.reduce((a, s) => a + s.week_secs, 0) / 60) + '</b><span>daqiqa (7 kun)</span></div></div></div></div>' +
+      (notJoined.length ? '<div class="install" style="margin-top:14px"><div class="ic">📵</div><div><b>Ilovaga hali kirmagan: ' + notJoined.length + ' ta</b><div class="small muted">' + notJoined.map((s) => esc(s.name)).join(', ') + '<br>Ular HSK Xotira\'ni ochib, Laoshi Zhuli kodini kiritsa bas — natijalari shu yerga tushadi. Sovg\'ani hozirdan yuborsangiz, kirganda ochadi.</div></div></div>' : '') +
       (inactive.length && nSt ? '<div class="install remind" style="margin-top:14px"><div class="ic">😴</div><div><b>3 kundan beri mashq qilmagan: ' + inactive.length + ' ta</b><div class="small muted">' + inactive.map((s) => esc(s.name)).join(', ') + '</div></div></div>' : '') +
       '<div class="section-title"><h3>O\'quvchilar</h3><span class="small muted">bosing — batafsil</span></div>' +
       '<div class="card-ui ttable-wrap"><table class="ttable"><thead><tr><th></th><th>Ism</th><th>7 kun XP</th><th>Mashq</th><th>Aniqlik</th><th>Oxirgi</th><th></th></tr></thead><tbody>' +
-      (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + relTime(s.last_result) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
+      (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + (s.joined === false ? '<span class="small muted">📵 kirmagan</span>' : relTime(s.last_result)) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
       '<div class="section-title"><h3>🎁 Sovg\'alar va nishonlar</h3></div><div class="card-ui"><div class="row" style="margin-bottom:10px"><button class="btn primary sm" id="tgGiftAll">🎁 Butun guruhga</button><button class="btn sm" id="tgGiftTop">🏆 Haftaning top-3 ni taqdirlash</button></div><div id="tgGifts"><span class="small muted">Yuklanmoqda…</span></div></div>' +
       '<div class="section-title"><h3>❗ Eng ko\'p xato qilingan so\'zlar <span class="small muted">(30 kun)</span></h3>' + (st.missed.length >= 2 ? '<button class="btn sm" id="tgPlay">' + IC.play + ' Shular bilan o\'yin</button>' : '') + '</div>' +
       '<div class="card-ui">' + (st.missed.length ? '<div class="miss-chips">' + st.missed.map((m) => { const w = words.find((x) => x.hanzi === m.hanzi); return '<span class="mchip" title="' + esc(w ? w.pinyin + ' — ' + (w.uz || w.en) : '') + '"><b class="han">' + esc(m.hanzi) + '</b>' + (w ? '<small>' + esc(w.uz || w.en).slice(0, 24) + '</small>' : '') + '<em>' + m.n + '</em></span>'; }).join('') + '</div>' : '<p class="small muted">Hali ma\'lumot yo\'q</p>') + '</div>' +
@@ -2077,7 +2081,7 @@
     const fur = dogFur(wear);
     const tear = mood === 'sad' ? '<path d="M76 61q-3 6 0 7q3-1 0-7z" fill="#5aa9e6" stroke="none"/>' : '';
     const extra = mood === 'cheer' ? '<g fill="#d62828" stroke="none"><circle cx="14" cy="22" r="2.4"/><circle cx="106" cy="18" r="2.4"/><path d="M100 30l4 4M22 34l-4 4" stroke="#d62828" stroke-width="2.4"/></g>' : '';
-    return '<svg class="doggy" width="' + size + '" height="' + size + '" viewBox="0 0 120 120" role="img" aria-label="Doggy" fill="' + fur + '" stroke="#1c1a33" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + dogBgSVG(wear) + extra +
+    return '<svg class="doggy" width="' + size + '" height="' + size + '" viewBox="0 0 120 120" role="img" aria-label="Doggy" fill="' + fur + '" stroke="#1c1a33" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + dogBgSVG(wear) + dogBackSVG(wear) + extra +
       '<path d="M96 96q20-6 14-24q-4-10-12-2q-4 6 2 10" />' +
       '<path d="M36 110q-6-28 24-30q30 2 24 30z"/>' +
       '<path d="M48 110v-8M72 110v-8" fill="none"/>' + paw.replace(/#fff/g, fur) + dogToySVG(wear) +
@@ -2317,8 +2321,8 @@
   }
   const DOG_MOOD_TXT = { cheer: "Bugungi maqsad bajarildi! Men juda xursandman 🎉", happy: 'Zo\'r! Bugun birga mashq qildik. Yana ozgina?', wave: "Salom! Bugun hali o'ynamadik — birga mashq qilamizmi?", sad: "Seni sog'indim... Ikki kundan beri kelmading 🥺" };
   /* Doggy buyumlari: slot — bir slotda bitta buyum; gift — faqat ustoz sovg'asi */
-  const DOG_CATS = [['hat', '🎩 Shlyapa'], ['face', '👓 Yuz'], ['neck', '🧣 Bo\'yin'], ['toy', '🧸 O\'yinchoq'], ['bg', '🏞 Fon'], ['fur', '🎨 Jun rangi']];
-  const DI = (id, name, price, slot, svg, o) => Object.assign({ id, name, price, slot, svg, cat: { ear: 'hat', flower: 'hat', eyes: 'face', chest: 'neck' }[slot] || slot }, o || {});
+  const DOG_CATS = [['hat', '🎩 Shlyapa'], ['face', '👓 Yuz'], ['neck', '🧣 Bo\'yin'], ['toy', '🧸 O\'yinchoq'], ['back', '🦸 Plash va qanot'], ['feet', '👟 Oyoq kiyim'], ['bg', '🏞 Fon'], ['fur', '🎨 Rang']];
+  const DI = (id, name, price, slot, svg, o) => Object.assign({ id, name, price, slot, svg, cat: { ear: 'hat', flower: 'hat', eyes: 'face', mouth: 'face', chest: 'neck' }[slot] || slot }, o || {});
   const DOG_ITEMS = [
     DI('bow', 'Qizil bant', 20, 'ear', '<g stroke="#1c1a33" stroke-width="2"><path d="M30 24l10 6-10 6z" fill="#d62828"/><path d="M50 24l-10 6 10 6z" fill="#d62828"/><circle cx="40" cy="30" r="3" fill="#b01e1e"/></g>'),
     DI('flower', 'Gulcha', 15, 'flower', '<g stroke="#1c1a33" stroke-width="1.6"><g fill="#ff8fab"><circle cx="82" cy="24" r="4"/><circle cx="90" cy="24" r="4"/><circle cx="86" cy="19" r="4"/><circle cx="86" cy="29" r="4"/></g><circle cx="86" cy="24" r="2.6" fill="#f5b301"/></g>'),
@@ -2359,16 +2363,36 @@
     DI('bg_registan', 'Registon', 90, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#ffe8c2"/><g fill="#e9c46a"><rect x="2" y="66" width="22" height="44"/><rect x="96" y="66" width="22" height="44"/><rect x="0" y="40" width="5" height="70"/><rect x="115" y="40" width="5" height="70"/></g><path d="M3 66q10-22 20 0z" fill="#2f7cf6"/><path d="M97 66q10-22 20 0z" fill="#2f7cf6"/><g fill="#2a9d8f"><rect x="8" y="80" width="10" height="16" rx="5"/><rect x="102" y="80" width="10" height="16" rx="5"/></g><path d="M0 108H120V104Q120 120 104 120H16Q0 120 0 104Z" fill="#f4d7a1"/></g>'),
     DI('bg_wall', 'Buyuk Xitoy devori 长城', 100, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#dff1ff"/><path d="M0 70l20-22 18 16 22-26 24 24 18-18 18 20v56H0z" fill="#8cc084"/><path d="M0 84l30-10 30 6 30-10 30 8v8l-30-8-30 10-30-6-30 10z" fill="#c9a66b"/><g fill="#c9a66b"><rect x="4" y="76" width="4" height="4"/><rect x="24" y="70" width="4" height="4"/><rect x="92" y="66" width="4" height="4"/><rect x="110" y="70" width="4" height="4"/></g></g>'),
     DI('bg_gold', 'Oltin nur', 0, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#fff3c4"/><g fill="#ffd54f" opacity=".8"><path d="M60 60L40 0h12z"/><path d="M60 60L80 0H68z"/><path d="M60 60L0 30v12z"/><path d="M60 60l60-30v12z"/><path d="M60 60L0 90v-12z"/><path d="M60 60l60 30v-12z"/></g></g>', { gift: 1 }),
-    DI('fur_cream', 'Krem jun', 40, 'fur', '', { fur: '#fbecd2' }),
-    DI('fur_gray', 'Kumush jun', 50, 'fur', '', { fur: '#dde2ea' }),
-    DI('fur_brown', 'Shokolad jun', 50, 'fur', '', { fur: '#e8b98c' }),
-    DI('fur_blue', 'Osmon jun', 80, 'fur', '', { fur: '#d6e9ff' }),
-    DI('fur_pink', 'Pushti jun', 80, 'fur', '', { fur: '#ffd9e4' }),
-    DI('fur_gold', 'Oltin jun', 0, 'fur', '', { fur: '#ffe58a', gift: 1 })
+    DI('fur_cream', 'Krem rang', 40, 'fur', '', { fur: '#fbecd2' }),
+    DI('fur_gray', 'Kumushrang', 50, 'fur', '', { fur: '#dde2ea' }),
+    DI('fur_brown', 'Shokolad rang', 50, 'fur', '', { fur: '#e8b98c' }),
+    DI('fur_blue', 'Havorang', 80, 'fur', '', { fur: '#d6e9ff' }),
+    DI('fur_pink', 'Pushti rang', 80, 'fur', '', { fur: '#ffd9e4' }),
+    DI('fur_gold', 'Oltin rang', 0, 'fur', '', { fur: '#ffe58a', gift: 1 }),
+    DI('fur_mint', 'Yalpiz rang', 60, 'fur', '', { fur: '#d4f5e4' }),
+    DI('fur_lemon', 'Limon rang', 60, 'fur', '', { fur: '#fff4b0' }),
+    DI('panda_hat', 'Pandacha qalpoq', 65, 'hat', '<g stroke="#1c1a33" stroke-width="2"><circle cx="41" cy="19" r="7" fill="#1c1a33"/><circle cx="79" cy="19" r="7" fill="#1c1a33"/><path d="M37 35Q37 11 60 11Q83 11 83 35Z" fill="#fff"/><path d="M37 31h46" fill="none"/></g>'),
+    DI('emperor', 'Imperator toji 皇冠', 0, 'hat', '<g stroke="#1c1a33" stroke-width="2"><rect x="38" y="22" width="44" height="12" rx="2" fill="#d62828"/><path d="M34 22h52v-5H34z" fill="#1c1a33"/><g fill="#f5b301"><rect x="34" y="17" width="4" height="22" rx="1"/><rect x="82" y="17" width="4" height="22" rx="1"/><circle cx="60" cy="28" r="3.5"/></g></g>', { gift: 1 }),
+    DI('moustache', 'Mo\'ylov', 20, 'mouth', '<path d="M60 68q-6-5-12-1q-4 3-8 0q2 7 9 6q6-1 11-4q5 3 11 4q7 1 9-6q-4 3-8 0q-6-4-12 1z" fill="#1c1a33"/>'),
+    DI('mask', 'Opera niqobi 京剧', 85, 'eyes', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M36 50q12-8 24 2q12-10 24-2q-2 12-12 13q-8 0-12-5q-4 5-12 5q-10-1-12-13z" fill="#d62828" fill-opacity=".9"/><circle cx="48" cy="55" r="3" fill="#fff"/><circle cx="72" cy="55" r="3" fill="#fff"/><path d="M58 46l2-6 2 6" fill="#f5b301"/></g>'),
+    DI('balloon', 'Havo shari', 25, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><ellipse cx="16" cy="22" rx="10" ry="12" fill="#ef476f"/><path d="M16 34l-2.4 3h4.8z" fill="#ef476f"/><path d="M12 16q2-4 6-4" stroke="#fff" fill="none"/><path d="M16 37q-4 10 2 20q4 10-2 20q-3 10 2 18" fill="none"/></g>'),
+    DI('icecream', 'Muzqaymoq', 30, 'toy', '<g stroke="#1c1a33" stroke-width="2"><path d="M8 100l8 18 8-18z" fill="#e9c46a"/><circle cx="12" cy="97" r="5" fill="#ffb3c8"/><circle cx="20" cy="97" r="5" fill="#a0e7e5"/><circle cx="16" cy="90" r="5" fill="#fff4c2"/></g>'),
+    DI('teapot', 'Choynak 茶壶', 40, 'toy', '<g stroke="#1c1a33" stroke-width="2"><ellipse cx="16" cy="107" rx="11" ry="9" fill="#2a9d8f"/><path d="M27 104q7-2 5 7" fill="none"/><path d="M5 104q-5-3-2 5" fill="none"/><rect x="12" y="95" width="8" height="4" rx="2" fill="#2a9d8f"/><path d="M10 107h12" stroke="#fff" fill="none"/></g>'),
+    DI('cape', 'Qizil plash', 60, 'back', '<path d="M38 84Q20 100 24 117H96Q100 100 82 84Z" fill="#d62828" stroke="#1c1a33" stroke-width="2"/>'),
+    DI('cape_hero', 'Qahramon plashi', 95, 'back', '<g stroke="#1c1a33" stroke-width="2"><path d="M38 84Q18 100 22 117H98Q102 100 82 84Z" fill="#5b4ff0"/><path d="M30 112l4-6 4 6M82 112l4-6 4 6" stroke="#f5b301" fill="none"/></g>'),
+    DI('wings', 'Farishta qanotlari', 110, 'back', '<g fill="#eaf4ff" stroke="#1c1a33" stroke-width="2"><path d="M40 90q-24-16-34-2q7 4 4 9q9 2 9 9q11 0 21-7z"/><path d="M80 90q24-16 34-2q-7 4-4 9q-9 2-9 9q-11 0-21-7z"/></g>'),
+    DI('dragon_wings', 'Ajdar qanotlari 龙', 140, 'back', '<g fill="#52b788" stroke="#1c1a33" stroke-width="2"><path d="M40 88L8 70l6 12-8 2 10 6-6 6 30-4z"/><path d="M80 88l32-18-6 12 8 2-10 6 6 6-30-4z"/></g>'),
+    DI('boots', 'Qizil etik', 35, 'feet', '<g fill="#d62828" stroke="#1c1a33" stroke-width="2"><path d="M41 103h14v7q0 3-3 3H40q-3 0-2-4z"/><path d="M65 103h14v6q1 4-2 4H65q-3 0-3-3z"/></g>'),
+    DI('sneakers', 'Krossovka', 40, 'feet', '<g stroke="#1c1a33" stroke-width="2"><path d="M40 104h15v6q0 3-3 3H39q-3 0-2-4z" fill="#2f7cf6"/><path d="M65 104h15v5q1 4-2 4H65q-3 0-3-3z" fill="#2f7cf6"/><path d="M38 111h16M66 111h13" stroke="#fff" fill="none"/></g>'),
+    DI('slippers', 'Uy shippagi', 25, 'feet', '<g fill="#ffb3c8" stroke="#1c1a33" stroke-width="2"><ellipse cx="47" cy="109" rx="9" ry="4.5"/><ellipse cx="73" cy="109" rx="9" ry="4.5"/><circle cx="47" cy="106" r="2.5" fill="#fff"/><circle cx="73" cy="106" r="2.5" fill="#fff"/></g>'),
+    DI('bg_sea', 'Dengiz bo\'yi', 60, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#bfe6ff"/><circle cx="98" cy="20" r="9" fill="#ffd166"/><path d="M0 74q15-6 30 0t30 0 30 0 30 0V96H0z" fill="#4fa3e0"/><path d="M0 96H120V104Q120 120 104 120H16Q0 120 0 104Z" fill="#f4d7a1"/></g>'),
+    DI('bg_snow', 'Qorli qish', 60, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#e6f0ff"/><g fill="#fff"><circle cx="14" cy="18" r="2.4"/><circle cx="34" cy="40" r="2"/><circle cx="100" cy="14" r="2.6"/><circle cx="108" cy="50" r="2"/><circle cx="10" cy="62" r="2.2"/><circle cx="84" cy="30" r="1.8"/></g><path d="M0 98q30-8 60 0t60 0V104Q120 120 104 120H16Q0 120 0 104Z" fill="#fff"/></g>'),
+    DI('bg_space', 'Koinot', 120, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#14123a"/><circle cx="96" cy="24" r="10" fill="#f4a261"/><ellipse cx="96" cy="24" rx="16" ry="3.5" fill="none" stroke="#ffd166" stroke-width="2"/><circle cx="18" cy="30" r="6" fill="#52b788"/><g fill="#fff"><circle cx="40" cy="12" r="1.2"/><circle cx="66" cy="8" r="1.4"/><circle cx="8" cy="80" r="1.2"/><circle cx="112" cy="70" r="1.4"/><circle cx="30" cy="54" r="1"/></g></g>'),
   ];
   const slotOf = (id) => (DOG_ITEMS.find((x) => x.id === id) || {}).slot;
   const dogWearList = (wear) => (wear || []).map((id) => DOG_ITEMS.find((x) => x.id === id)).filter(Boolean);
-  const dogWearSVG = (wear) => dogWearList(wear).filter((x) => x.slot !== 'bg' && x.slot !== 'toy' && x.slot !== 'fur').map((x) => x.svg).join('');
+  const dogWearSVG = (wear) => dogWearList(wear).filter((x) => x.slot !== 'bg' && x.slot !== 'toy' && x.slot !== 'fur' && x.slot !== 'back').map((x) => x.svg).join('');
+  const dogBackSVG = (wear) => dogWearList(wear).filter((x) => x.slot === 'back').map((x) => x.svg).join('');
   const dogBgSVG = (wear) => dogWearList(wear).filter((x) => x.slot === 'bg').map((x) => x.svg).join('');
   const dogToySVG = (wear) => dogWearList(wear).filter((x) => x.slot === 'toy').map((x) => x.svg).join('');
   const dogFur = (wear) => (dogWearList(wear).find((x) => x.slot === 'fur') || {}).fur || '#fff';
@@ -2422,6 +2446,10 @@
       '<div class="small muted" style="margin-top:4px">Har vazifa — 🦴5, hammasi — yana 🦴10 va +30 XP. Suyaklarga Doggy uchun kiyim olasiz.</div></div></div>';
   }
 
+
+  const TREATS = [['bone', '🦴', 'Suyakcha', 5, 10], ['jiaozi', '🥟', 'Chuchvara 饺子', 12, 25], ['bao', '🥮', 'Baozi 包子', 15, 30], ['meat', '🍖', 'Go\'sht', 20, 40]];
+  const EAT_SAY = [['好吃！', 'hǎochī', 'Mazali!'], ['谢谢！', 'xièxie', 'Rahmat!'], ['我很饱。', 'wǒ hěn bǎo', 'Qornim to\'q.'], ['还要！', 'hái yào', 'Yana bering!'], ['真香！', 'zhēn xiāng', 'Juda xushbo\'y!'], ['我爱你！', 'wǒ ài nǐ', 'Sizni yaxshi ko\'raman!'], ['太棒了！', 'tài bàng le', 'Zo\'r!']];
+  function dogLove(d) { const days = d.loveAt ? Math.floor((Date.now() - d.loveAt) / 86400000) : 0; return Math.max(0, Math.min(100, (d.love || 0) - days * 15)); }
   /* ---- #dog sahifasi ---- */
   let dogTab = 'hat', dogTry = null;
   const RAR = (x) => (x.gift ? ['gift', '🎁 Sovg\'a'] : x.price >= 100 ? ['leg', 'Afsonaviy'] : x.price >= 60 ? ['rare', 'Noyob'] : ['com', 'Oddiy']);
@@ -2436,9 +2464,12 @@
     if (tr) { wearNow = wearNow.filter((w) => slotOf(w) !== tr.slot); wearNow.push(tr.id); }
     const own = DOG_ITEMS.filter((x) => d.items[x.id]).length;
     const list = DOG_ITEMS.filter((x) => x.cat === dogTab);
-    v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>🐶 Doggy</h2><span class="pill">🦴 ' + (d.bones || 0) + ' suyak</span></div>' +
-      '<div class="card-ui dog-hero"><div class="dog-big">' + doggy(tr ? 'wow' : mood, Math.round(190 * st.scale), wearNow) + '</div>' +
-      (tr ? '<div class="dog-say2">👀 Kiyib ko\'ryapmiz: <b>' + esc(tr.name) + '</b>' + (d.items[tr.id] ? '' : tr.gift ? ' — faqat ustoz sovg\'asi' : ' — 🦴 ' + tr.price) + ' <button class="btn sm ghost" id="dgTryX">✕</button></div>' : '<div class="dog-say2">' + esc(DOG_MOOD_TXT[mood]) + '</div>') +
+    const love = dogLove(d);
+    v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>🐶 ' + esc(d.name || 'Doggy') + ' <button class="icon-btn ghost" id="dgName" title="Ism qo\'yish" style="vertical-align:middle">' + IC.edit + '</button></h2><span class="pill">🦴 ' + (d.bones || 0) + ' suyak</span></div>' +
+      '<div class="card-ui dog-hero"><div class="dog-big" id="dgBig" title="Bosing — so\'z o\'rgatadi">' + doggy(tr ? 'wow' : mood, Math.round(190 * st.scale), wearNow) + '</div>' +
+      (tr ? '<div class="dog-say2">👀 Kiyib ko\'ryapmiz: <b>' + esc(tr.name) + '</b>' + (d.items[tr.id] ? '' : tr.gift ? ' — faqat ustoz sovg\'asi' : ' — 🦴 ' + tr.price) + ' <button class="btn sm ghost" id="dgTryX">✕</button></div>' : '<div class="dog-say2" id="dgSay">' + esc(DOG_MOOD_TXT[mood]) + '<div class="small muted" style="margin-top:4px">👆 Meni bosing — yangi so\'z o\'rgataman</div></div>') +
+      '<div class="love"><div class="xpbar-t"><span>❤️ <b>Mehr</b></span><span>' + love + '/100</span></div><div class="xpbar-b love-b"><i style="width:' + love + '%"></i></div></div>' +
+      '<div class="treats">' + TREATS.map(([id, ic, nm, pr]) => '<button class="treat" data-feed="' + id + '"' + ((d.bones || 0) < pr ? ' disabled' : '') + '><span>' + ic + '</span><b>' + esc(nm) + '</b><em>🦴 ' + pr + '</em></button>').join('') + '</div>' +
       '<div style="width:100%;max-width:420px"><div class="xpbar-t"><span><b>' + st.name + '</b> · ' + st.days + ' faol kun</span><span>' + (st.next ? st.nextName + ': ' + st.next + ' kun' : 'Eng yuqori bosqich!') + '</span></div><div class="xpbar-b"><i style="width:' + pct + '%"></i></div></div>' +
       '<p class="small muted" style="margin:8px 0 0;text-align:center">Har kuni mashq qilsangiz Doggy o\'sadi. Kelmasangiz — sog\'inadi.</p></div>' +
       dailyCardHTML() +
@@ -2452,6 +2483,33 @@
       }).join('') + '</div>' +
       '<p class="small muted" style="margin-top:8px">Buyumni bosing — Doggy\'da kiyib ko\'rasiz. 🎁 belgilisini faqat ustozingiz sovg\'a qila oladi.</p>' + badgesHTML();
     const x0 = $('#dgTryX', v); if (x0) x0.onclick = () => { dogTry = null; render(); };
+    $('#dgName', v).onclick = () => {
+      const m = modal('<h2>🐶 Kuchukchangizga ism qo\'ying</h2><input class="input" id="dnIn" maxlength="16" value="' + esc(d.name || '') + '" placeholder="Masalan: Xiaogou, Bobik, 旺财" autofocus><div class="chips" style="margin-top:8px">' + ['小狗 Xiaogou', '旺财 Wangcai', '豆豆 Doudou', 'Bobik', 'Laylo'].map((n) => '<button class="chip">' + esc(n) + '</button>').join('') + '</div><div class="actions"><button class="btn" data-a="c">Bekor</button><button class="btn primary" data-a="ok">Saqlash</button></div>');
+      $$('.chip', m.el).forEach((c) => (c.onclick = () => { $('#dnIn', m.el).value = c.textContent; }));
+      m.el.querySelector('[data-a="c"]').onclick = () => m.close();
+      m.el.querySelector('[data-a="ok"]').onclick = () => { d.name = $('#dnIn', m.el).value.trim().slice(0, 16) || ''; saveST(); scheduleBackup(); m.close(); render(); };
+    };
+    const big = $('#dgBig', v);
+    big.onclick = () => {
+      const pool = Object.keys(ST.learned || {}).map((id) => byId.get(+id)).filter((w) => w && w.type !== 'g');
+      const lv = (me() || {}).target || 1, src = pool.length >= 5 ? pool : levelWords(lv).filter((w) => w.type !== 'g');
+      const w = src[Math.floor(Math.random() * src.length)]; if (!w) return;
+      const say = $('#dgSay', v); if (say) say.innerHTML = '🐾 Bu so\'zni bilasizmi?<div class="dog-word"><b class="han">' + esc(w.hanzi) + '</b><span>' + esc(w.pinyin || '') + '</span><em>' + esc(w.uz || w.en || '') + '</em></div>';
+      big.classList.remove('hop'); void big.offsetWidth; big.classList.add('hop'); speak(w, true);
+    };
+    $$('[data-feed]', v).forEach((b) => (b.onclick = () => {
+      const t = TREATS.find((x) => x[0] === b.dataset.feed); if (!t || (d.bones || 0) < t[3]) return;
+      d.bones -= t[3]; const before = dogLove(d); d.love = Math.min(100, before + t[4]); d.loveAt = Date.now();
+      let bonus = false; if (d.love >= 100 && d.loveDay !== dayKey()) { d.loveDay = dayKey(); bonus = true; }
+      saveST(); scheduleBackup();
+      const ph = EAT_SAY[Math.floor(Math.random() * EAT_SAY.length)];
+      render();
+      const say = $('#dgSay'), bg = $('#dgBig');
+      if (say) say.innerHTML = t[1] + ' <span class="dog-word inl"><b class="han">' + ph[0] + '</b> <span>' + ph[1] + '</span> — <em>' + esc(ph[2]) + '</em></span>';
+      if (bg) { bg.classList.add('eat'); burst(bg.parentNode, ['❤️', '💖', t[1]]); }
+      speak(ph[0].replace(/[！。]/g, ''), true);
+      if (bonus) { addActivity({ xp: 20 }); setTimeout(() => toast('💖 ' + (d.name || 'Doggy') + ' juda baxtli! +20 XP', 'ok'), 600); }
+    }));
     $$('[data-tab]', v).forEach((b) => (b.onclick = () => { dogTab = b.dataset.tab; dogTry = null; render(); }));
     $$('[data-try]', v).forEach((c) => (c.onclick = (e) => { if (e.target.closest('button')) return; dogTry = dogTry === c.dataset.try ? null : c.dataset.try; render(); }));
     $$('[data-buy]', v).forEach((b) => (b.onclick = () => { const it = DOG_ITEMS.find((x) => x.id === b.dataset.buy); if (!it || it.gift || (d.bones || 0) < it.price) return; d.bones -= it.price; d.items[it.id] = 1; dogPut(d, it.id); dogTry = null; saveST(); scheduleBackup(); toast('🎁 ' + it.name + ' Doggy\'ga kiyildi!', 'ok'); render(); }));
@@ -3453,6 +3511,23 @@
   function bindAccount(v) {
     const o = $('#acOut', v); if (o) o.onclick = () => logoutAll(false);
     const t = $('#acT', v); if (t) t.onclick = () => go('teacher');
+  }
+
+
+  /* O'qituvchi: Laoshi Zhuli guruhlari va o'quvchilarini qayta olib kelish */
+  let zsBusy = false;
+  async function zhuliSync(loud) {
+    if (zsBusy) return; zsBusy = true;
+    const b = $('#tSync'); if (b) { b.disabled = true; b.textContent = '⏳ Yangilanmoqda…'; }
+    try {
+      const auth = await fbAuth();
+      const u = auth.currentUser || await new Promise((res) => { const un = auth.onAuthStateChanged((x) => { un(); res(x); }); });
+      if (!u) { if (loud) { toast('Laoshi Zhuli sessiyasi tugagan — qayta kiring', 'warn'); TP.pin = ''; render(); } return; }
+      const d = await fbSession(u);
+      if (loud) toast('✅ ' + (d.synced || 0) + ' ta guruh, ' + (d.students || 0) + " ta o'quvchi Laoshi Zhuli'dan olindi", 'ok');
+      if (route().name === 'teacher') render();
+    } catch (e) { if (loud) toast(e.message, 'bad'); }
+    finally { zsBusy = false; const b2 = $('#tSync'); if (b2) { b2.disabled = false; b2.textContent = "🔄 Zhuli'dan yangilash"; } }
   }
 
   /* ================= Ishga tushirish ================= */

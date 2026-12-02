@@ -10,8 +10,13 @@
 - Turlari: 🦴 suyak (10–500), ⭐ XP (reytingga qo'shiladi), 👕 Doggy buyumi (shu jumladan faqat sovg'a orqali beriladigan: Dafna gulchambari, Laoshi yulduzi, Chempion kubogi, Oltin nur foni, Oltin jun), 📦 sirli quti, 🏅 nishon + xabar.
 - O'quvchi ilovani ochganda sovg'a qutisi chiqadi; nishonlar profilda va haftalik reytingda ko'rinadi.
 
-## 🛍 Doggy do'koni (v1.7)
-45 ta buyum: shlyapalar, yuz (ko'zoynaklar), bo'yin, o'yinchoqlar, fonlar, jun rangi. Buyumni bosib kiyib ko'rish mumkin. 🎁 Sirli quti (🦴35) — tasodifiy, ba'zan noyob/afsonaviy buyum.
+## 🛍 Doggy do'koni (v1.7.1)
+64 ta buyum, 8 bo'lim: shlyapa, yuz, bo'yin, o'yinchoq, plash va qanot, oyoq kiyim, fon, rang. Buyumni bosib kiyib ko'rish mumkin. 🎁 Sirli quti (🦴35) — tasodifiy, ba'zan noyob/afsonaviy buyum.
+- Kuchukchaga ism qo'yish (✏️), uni siylash (🦴 suyakcha, 🥟 chuchvara, 🥮 baozi, 🍖 go'sht) — ❤️ mehr oshadi, Doggy xitoycha gapiradi (好吃！ va h.k.). Mehr 100 ga yetsa kuniga bir marta +20 XP. Mehr har kuni biroz kamayadi.
+- Doggy'ni bossangiz — o'rgangan so'zlaringizdan birini ovozi bilan aytadi.
+
+## 👥 Laoshi Zhuli o'quvchilari
+O'qituvchi panelga kirganda (yoki «🔄 Zhuli'dan yangilash» tugmasi) guruhlar bilan birga ulardagi barcha o'quvchilar ham olib kelinadi. Ilovaga hali kirmaganlar «📵 kirmagan» deb ko'rinadi; ularga sovg'ani oldindan yuborish mumkin. Zhuli'dan o'chirilgan o'quvchi HSK guruhidan ham chiqariladi.
 
 ## 🎤 Talaffuz o'yini qayerda
 Bosh sahifa → HSK darajasini tanlang → mashqlar ro'yxatida **🎤 Talaffuz**. Chrome'da mikrofon orqali tekshiriladi (internet kerak); iPhone Safari'da o'zini baholash rejimi. O'qituvchi uni uyga vazifaga ham qo'sha oladi.
