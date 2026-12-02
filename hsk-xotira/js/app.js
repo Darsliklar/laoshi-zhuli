@@ -378,7 +378,7 @@
       (remDue() ? '<div class="install remind"><div class="ic">🔔</div><div><b>Bugun hali mashq qilmadingiz</b><div class="small muted">5 daqiqa ajrating — ' + goal() + ' juftlik maqsad sizni kutmoqda' + (st ? ', 🔥 ' + st + ' kunlik seriyani uzmang' : '') + '</div></div><button class="btn primary sm" id="remGo">Boshlash</button></div>' : '') +
       (due ? '<div class="install due"><div class="ic">📅</div><div><b>Bugungi takrorlash: ' + due + ' ta so\'z</b><div class="small muted">Unutishdan oldin takrorlang — Leitner usuli (1, 2, 4, 7, 15 kun)</div></div><button class="btn primary sm" id="dueGo">Boshlash</button></div>' : '') +
       (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
-      dailyCardHTML() +
+      dailyCardHTML() + notifBannerHTML() +
       (!ST.games && !ST.xp && !(p && p.backup) ? '<div class="install"><div class="ic">📱</div><div><b>Telefon almashtirdingizmi?</b><div class="small muted">Eski natijalaringizni tiklash kodi bilan qaytaring</div></div><button class="btn sm" id="hRestore">Tiklash</button></div>' : '') +
       installBanner() +
       '<div class="section-title"><h2>HSK darajasini tanlang</h2></div>' +
@@ -429,6 +429,8 @@
     const dg = $('#dueGo', v); if (dg) dg.onclick = () => startDrill('due', { level: null, label: '📅 Bugungi takrorlash' });
     const hg = $('#hGrpGo', v); if (hg) { hg.onclick = () => go('profile'); sbRpc('group_homework', { p_code: p.group.code }).then((hws) => { const open = hws.filter((h) => { const d = hwDone(h.code); return h.tasks.some((t, i) => !d[i]) && (!h.due || h.due >= dayKey()); }); const t = $('#hGrpT'); if (t && open.length) { t.innerHTML = '📝 <b>' + open.length + ' ta uyga vazifa</b> kutmoqda'; hg.className = 'btn primary sm'; hg.textContent = 'Vazifa'; hg.onclick = () => go('hw', open[0].code); } }).catch(() => {}); }
     bindInstall(v);
+    const nb = $('#nfGo', v); if (nb) nb.onclick = enableNotif;
+    const nx = $('#nfX', v); if (nx) nx.onclick = () => { LS.set('hskm_nonotif', dayKey()); render(); };
     checkGifts(false);
   }
 
@@ -2369,6 +2371,8 @@
     DI('fur_blue', 'Havorang', 80, 'fur', '', { fur: '#d6e9ff' }),
     DI('fur_pink', 'Pushti rang', 80, 'fur', '', { fur: '#ffd9e4' }),
     DI('fur_gold', 'Oltin rang', 0, 'fur', '', { fur: '#ffe58a', gift: 1 }),
+    DI('nbell', 'Oltin qo\'ng\'iroqcha', 0, 'neck', '<g stroke="#1c1a33" stroke-width="2"><path d="M38 80q22 9 44 0" fill="none" stroke="#2f7cf6" stroke-width="3.6"/><path d="M52 97q0-12 8-12t8 12z" fill="#f5b301"/><rect x="50" y="96" width="20" height="3.4" rx="1.7" fill="#f5b301"/><circle cx="60" cy="101.5" r="2.2" fill="#1c1a33"/><path d="M56 90q1.5-2.5 4-2.5" stroke="#fff" fill="none"/></g>', { notif: 1 }),
+    DI('pigeon', 'Pochtachi kaptar', 0, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M3 22q4-10 14-8q6 1 8 6l5-1-4 4q-2 8-12 8q-8 0-11-9z" fill="#fff"/><path d="M9 18q4-6 10-2" fill="none"/><circle cx="21" cy="17" r="1.2" fill="#1c1a33"/><rect x="7" y="27" width="13" height="8" rx="1" fill="#ffd166"/><path d="M7 27l6.5 5 6.5-5" fill="none"/></g>', { notif: 1 }),
     DI('fur_mint', 'Yalpiz rang', 60, 'fur', '', { fur: '#d4f5e4' }),
     DI('fur_lemon', 'Limon rang', 60, 'fur', '', { fur: '#fff4b0' }),
     DI('panda_hat', 'Pandacha qalpoq', 65, 'hat', '<g stroke="#1c1a33" stroke-width="2"><circle cx="41" cy="19" r="7" fill="#1c1a33"/><circle cx="79" cy="19" r="7" fill="#1c1a33"/><path d="M37 35Q37 11 60 11Q83 11 83 35Z" fill="#fff"/><path d="M37 31h46" fill="none"/></g>'),
@@ -2452,7 +2456,7 @@
   function dogLove(d) { const days = d.loveAt ? Math.floor((Date.now() - d.loveAt) / 86400000) : 0; return Math.max(0, Math.min(100, (d.love || 0) - days * 15)); }
   /* ---- #dog sahifasi ---- */
   let dogTab = 'hat', dogTry = null;
-  const RAR = (x) => (x.gift ? ['gift', '🎁 Sovg\'a'] : x.price >= 100 ? ['leg', 'Afsonaviy'] : x.price >= 60 ? ['rare', 'Noyob'] : ['com', 'Oddiy']);
+  const RAR = (x) => (x.notif ? ['notif', '🔔 Bonus'] : x.gift ? ['gift', '🎁 Sovg\'a'] : x.price >= 100 ? ['leg', 'Afsonaviy'] : x.price >= 60 ? ['rare', 'Noyob'] : ['com', 'Oddiy']);
   function dogPut(d, id) { const s = slotOf(id); d.wear = d.wear.filter((w) => slotOf(w) !== s); d.wear.push(id); }
   function vDog(v) {
     if (!P.active) { go('home'); return; }
@@ -2475,10 +2479,11 @@
       dailyCardHTML() +
       '<div class="section-title"><h3>🛍 Doggy do\'koni</h3><span class="small muted">kolleksiya ' + own + '/' + DOG_ITEMS.length + '</span></div>' +
       '<div class="card-ui mystery"><div class="mb-ic">🎁</div><div style="flex:1"><b>Sirli quti</b><div class="small muted">Ichida do\'kondagi sizda yo\'q tasodifiy buyum — ba\'zan noyob yoki afsonaviy!</div></div><button class="btn primary" id="dgBox"' + ((d.bones || 0) < 35 ? ' disabled' : '') + '>🦴 35</button></div>' +
+      notifCardHTML() +
       '<div class="dog-tabs">' + DOG_CATS.map(([k, n]) => '<button data-tab="' + k + '" class="' + (k === dogTab ? 'active' : '') + '">' + n + '</button>').join('') + '</div>' +
       '<div class="shop">' + list.map((x) => {
         const has = !!d.items[x.id], on = d.wear.indexOf(x.id) >= 0, r = RAR(x);
-        const btn = has ? '<button class="btn sm ' + (on ? 'primary' : '') + '" data-wear="' + x.id + '">' + (on ? 'Kiyilgan ✓' : 'Kiyish') + '</button>' : x.gift ? '<span class="small muted">🔒 ustozdan</span>' : '<button class="btn sm" data-buy="' + x.id + '"' + ((d.bones || 0) < x.price ? ' disabled' : '') + '>🦴 ' + x.price + '</button>';
+        const btn = has ? '<button class="btn sm ' + (on ? 'primary' : '') + '" data-wear="' + x.id + '">' + (on ? 'Kiyilgan ✓' : 'Kiyish') + '</button>' : x.notif ? '<button class="btn sm primary" data-notif="1">🔔 Yoqish</button>' : x.gift ? '<span class="small muted">🔒 ustozdan</span>' : '<button class="btn sm" data-buy="' + x.id + '"' + ((d.bones || 0) < x.price ? ' disabled' : '') + '>🦴 ' + x.price + '</button>';
         return '<div class="shop-it r-' + r[0] + (on ? ' on' : '') + (dogTry === x.id ? ' try' : '') + (x.gift && !has ? ' locked' : '') + '" data-try="' + x.id + '"><span class="rar">' + r[1] + '</span>' + doggy('happy', 74, [x.id]) + '<b>' + esc(x.name) + '</b>' + btn + '</div>';
       }).join('') + '</div>' +
       '<p class="small muted" style="margin-top:8px">Buyumni bosing — Doggy\'da kiyib ko\'rasiz. 🎁 belgilisini faqat ustozingiz sovg\'a qila oladi.</p>' + badgesHTML();
@@ -2511,12 +2516,13 @@
       if (bonus) { addActivity({ xp: 20 }); setTimeout(() => toast('💖 ' + (d.name || 'Doggy') + ' juda baxtli! +20 XP', 'ok'), 600); }
     }));
     $$('[data-tab]', v).forEach((b) => (b.onclick = () => { dogTab = b.dataset.tab; dogTry = null; render(); }));
+    $$('[data-notif]', v).forEach((b) => (b.onclick = enableNotif));
     $$('[data-try]', v).forEach((c) => (c.onclick = (e) => { if (e.target.closest('button')) return; dogTry = dogTry === c.dataset.try ? null : c.dataset.try; render(); }));
     $$('[data-buy]', v).forEach((b) => (b.onclick = () => { const it = DOG_ITEMS.find((x) => x.id === b.dataset.buy); if (!it || it.gift || (d.bones || 0) < it.price) return; d.bones -= it.price; d.items[it.id] = 1; dogPut(d, it.id); dogTry = null; saveST(); scheduleBackup(); toast('🎁 ' + it.name + ' Doggy\'ga kiyildi!', 'ok'); render(); }));
     $$('[data-wear]', v).forEach((b) => (b.onclick = () => { const id = b.dataset.wear, i = d.wear.indexOf(id); if (i >= 0) d.wear.splice(i, 1); else dogPut(d, id); dogTry = null; saveST(); render(); }));
     $('#dgBox', v).onclick = () => {
       if ((d.bones || 0) < 35) return;
-      const pool = DOG_ITEMS.filter((x) => !x.gift && !d.items[x.id]);
+      const pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !d.items[x.id]);
       if (!pool.length) return toast("Do'kondagi hamma buyum sizda bor! 🏆", 'ok');
       d.bones -= 35;
       const w = pool.map((x) => (x.price >= 100 ? 1 : x.price >= 60 ? 2.5 : 5)), tot = w.reduce((a, b) => a + b, 0);
@@ -3204,7 +3210,7 @@
       '<p class="small" style="margin:10px 0">' + (swOn ? '✅ Oflayn rejim faol: ilova va lug\'at internetsiz ochiladi. Bir marta eshitilgan Google/Youdao ovozlari ham saqlanadi.' : isFile ? '⚠️ Ilova fayl sifatida ochilgan. O\'yin, lug\'at va saqlash internetsiz ishlaydi, ovoz esa internet bo\'lsa Google orqali, bo\'lmasa qurilma ovozi bilan chiqadi. To\'liq oflayn rejim (ovozlarni saqlash, ilovani o\'rnatish) uchun ilovani https sayt (masalan GitHub Pages) orqali oching.' : '⏳ Oflayn rejim tayyorlanmoqda — sahifani bir marta yangilang.') + '</p>' +
       (swOn ? '<label class="field">Ovozlarni oldindan saqlash<select class="input" id="pfLv">' + LEVELS.filter((L) => levelWords(L).length).map((L) => '<option value="' + L + '">HSK ' + L + ' (' + levelWords(L).length + ' ta)</option>').join('') + '</select></label><div class="row" style="margin-top:10px"><button class="btn" id="pfGo">' + IC.down + ' Yuklab olish</button><span class="small muted" id="pfR"></span></div><div class="progress" style="margin-top:10px"><i id="pfBar" style="width:0"></i></div><p class="small muted">Google ovozlari yuklanadi. Ko\'p joy egallashi mumkin — avval o\'zingizga kerakli darajani tanlang.</p>' : '') +
       (installEvt ? '<button class="btn primary" id="inst" style="margin-top:10px">Ilovani o\'rnatish</button>' : '') + '</div>' +
-      '<div class="card-ui"><h3>🔔 Kunlik eslatma</h3><p class="small muted" style="margin:8px 0 4px">Ixtiyoriy. Belgilangan vaqtgacha mashq qilmagan bo\'lsangiz, eslatadi.</p>' +
+      '<div class="card-ui"><h3>🔔 Kunlik eslatma</h3><p class="small muted" style="margin:8px 0 4px">Ixtiyoriy. Belgilangan vaqtgacha mashq qilmagan bo\'lsangiz, eslatadi.</p><p class="small" style="margin:0 0 6px">🎁 Yoqsangiz Doggy\'ga <b>Oltin qo\'ng\'iroqcha</b> va <b>Pochtachi kaptar</b> sovg\'a qilinadi. O\'chirsangiz — olib qo\'yiladi.</p>' +
       '<label class="switch"><div><div class="t">Eslatmani yoqish</div></div><span class="toggle"><input type="checkbox" id="remOn"><span></span></span></label>' +
       '<label class="field" style="margin-top:8px">Vaqt<input type="time" class="input" id="remT" style="max-width:160px"></label>' +
       '<p class="small" id="remS" style="margin:10px 0 0"></p></div>' +
@@ -3253,7 +3259,7 @@
     const remOn = $('#remOn', v), remT = $('#remT', v), remS = $('#remS', v), R0 = REM();
     remOn.checked = R0.on; remT.value = R0.time;
     const remUpd = async () => { remS.textContent = await reminderStatus(); };
-    remOn.onchange = async () => { await setReminder(remOn.checked, remT.value); remUpd(); if (remOn.checked) toast('Eslatma har kuni ' + remT.value + ' da', 'ok'); };
+    remOn.onchange = async () => { await setReminder(remOn.checked, remT.value); remUpd(); if (remOn.checked) toast('Eslatma har kuni ' + remT.value + ' da', 'ok'); notifReward(true); };
     remT.onchange = async () => { await setReminder(remOn.checked, remT.value); remUpd(); };
     remUpd();
     const inst = $('#inst', v); if (inst) inst.onclick = async () => { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; render(); };
@@ -3397,7 +3403,7 @@
   const GIFT_IC = { bones: '🦴', xp: '⭐', item: '👕', box: '📦', badge: '🏅' };
   function giftRoll(g) {
     const rnd = seededRng(strSeed('gift' + g.id + (me() || {}).sid));
-    const d = dogState(), pool = DOG_ITEMS.filter((x) => !x.gift && !d.items[x.id]);
+    const d = dogState(), pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !d.items[x.id]);
     if (pool.length && rnd() < 0.45) { const rare = pool.filter((x) => x.price >= 60), use = rare.length && rnd() < 0.35 ? rare : pool; return { item: use[Math.floor(rnd() * use.length)].id }; }
     return { bones: [15, 20, 25, 30, 40, 50, 75, 100][Math.floor(rnd() * rnd() * 8)] };
   }
@@ -3469,7 +3475,7 @@
         $$('[data-am]', body).forEach((b) => (b.onclick = () => { st.amount = +b.dataset.am; draw(); }));
       } else if (st.kind === 'item') {
         if (!st.item) st.item = (DOG_ITEMS.find((x) => x.gift) || DOG_ITEMS[0]).id;
-        body.innerHTML = '<div class="gift-items">' + DOG_ITEMS.slice().sort((a, b) => (b.gift ? 1 : 0) - (a.gift ? 1 : 0)).map((x) => '<button data-it="' + x.id + '" class="' + (x.id === st.item ? 'active' : '') + '" title="' + esc(x.name) + '">' + doggy('happy', 56, [x.id]) + '<span>' + esc(x.name) + '</span>' + (x.gift ? '<em>sovg\'a</em>' : '') + '</button>').join('') + '</div><p class="small muted" style="margin:6px 0 0">«sovg\'a» belgisidagilarni do\'kondan sotib bo\'lmaydi — faqat ustoz beradi.</p>';
+        body.innerHTML = '<div class="gift-items">' + DOG_ITEMS.filter((x) => !x.notif).sort((a, b) => (b.gift ? 1 : 0) - (a.gift ? 1 : 0)).map((x) => '<button data-it="' + x.id + '" class="' + (x.id === st.item ? 'active' : '') + '" title="' + esc(x.name) + '">' + doggy('happy', 56, [x.id]) + '<span>' + esc(x.name) + '</span>' + (x.gift ? '<em>sovg\'a</em>' : '') + '</button>').join('') + '</div><p class="small muted" style="margin:6px 0 0">«sovg\'a» belgisidagilarni do\'kondan sotib bo\'lmaydi — faqat ustoz beradi.</p>';
         $$('[data-it]', body).forEach((b) => (b.onclick = () => { st.item = b.dataset.it; draw(); }));
       } else if (st.kind === 'box') body.innerHTML = '<p class="small" style="margin:0">📦 Ochilganda tasodifiy sovg\'a chiqadi: 15–100 suyak yoki do\'kondagi o\'quvchida hali yo\'q buyum (ba\'zan noyobi!).</p>';
       else body.innerHTML = '<p class="small muted" style="margin:0">Faqat nishon (pastdan tanlang).</p>';
@@ -3530,6 +3536,44 @@
     finally { zsBusy = false; const b2 = $('#tSync'); if (b2) { b2.disabled = false; b2.textContent = "🔄 Zhuli'dan yangilash"; } }
   }
 
+
+  /* ---- 🔔 Eslatmani yoqqanga rag'bat: yoqsa — sovg'a, o'chirsa — olib qo'yiladi ---- */
+  const NOTIF_ITEMS = ['nbell', 'pigeon'];
+  const notifSupported = () => 'Notification' in window && /^https?:$/.test(location.protocol);
+  const notifOn = () => REM().on && notifSupported() && Notification.permission === 'granted';
+  function notifReward(loud) {
+    if (!P.active) return;
+    const d = dogState(), on = notifOn(), has = NOTIF_ITEMS.every((id) => d.items[id]), any = NOTIF_ITEMS.some((id) => d.items[id]);
+    if (on && !has) {
+      NOTIF_ITEMS.forEach((id) => (d.items[id] = 1)); dogPut(d, 'nbell'); saveST(); scheduleBackup();
+      if (loud) {
+        const m = modal('<div class="gift-modal"><div class="gift-box open">🔔</div><h2>Rahmat! Eslatma yoqildi</h2><p class="muted">Har kuni o\'z vaqtida mashq qilganingiz uchun ' + esc(d.name || 'Doggy') + ' sovg\'a oldi:</p><div class="gift-got">' + doggy('cheer', 130, d.wear.concat(['pigeon'])) + '<div><b>Oltin qo\'ng\'iroqcha</b> va <b>Pochtachi kaptar</b></div><div class="small muted">Eslatmani o\'chirsangiz, ular olib qo\'yiladi.</div></div><div class="actions" style="justify-content:center"><button class="btn primary" data-a="ok">Zo\'r! 🐾</button></div></div>');
+        burst(m.el, ['🔔', '✨', '🎉']);
+        m.el.querySelector('[data-a="ok"]').onclick = () => { m.close(); render(); };
+      }
+    } else if (!on && any) {
+      NOTIF_ITEMS.forEach((id) => delete d.items[id]); d.wear = d.wear.filter((w) => NOTIF_ITEMS.indexOf(w) < 0); saveST(); scheduleBackup();
+      toast('🔕 Eslatma o\'chirildi — Oltin qo\'ng\'iroqcha va Pochtachi kaptar olib qo\'yildi. Qayta yoqsangiz qaytadi.', 'warn');
+      if (route().name === 'dog') render();
+    }
+  }
+  async function enableNotif() {
+    if (!notifSupported()) return toast(isIOS() ? "iPhone'da avval ilovani bosh ekranga o'rnating (Ulashish → Bosh ekranga qo'shish), keyin yoqing" : "Bu brauzer bildirishnomani qo'llamaydi", 'warn');
+    if (Notification.permission === 'denied') return toast('Bildirishnoma brauzerda bloklangan — sayt sozlamalaridan ruxsat bering, keyin qayta urining', 'warn');
+    await setReminder(true, REM().time);
+    if (Notification.permission !== 'granted') return toast("Ruxsat berilmadi — sovg'a uchun «Ruxsat berish» ni bosing", 'warn');
+    toast('🔔 Eslatma har kuni ' + REM().time + ' da', 'ok');
+    notifReward(true);
+  }
+  function notifCardHTML() {
+    if (notifOn() || !notifSupported()) return '';
+    return '<div class="card-ui mystery notif-card"><div class="mb-ic">🔔</div><div style="flex:1"><b>Eslatmani yoqing — sovg\'a oling!</b><div class="small muted">Oltin qo\'ng\'iroqcha + Pochtachi kaptar. O\'chirsangiz — olib qo\'yiladi.</div></div><button class="btn primary" data-notif="1">Yoqish</button></div>';
+  }
+  function notifBannerHTML() {
+    if (!P.active || notifOn() || !notifSupported() || Notification.permission === 'denied' || LS.get('hskm_nonotif', '') === dayKey()) return '';
+    return '<div class="install notif-card"><div class="ic">🔔</div><div><b>Eslatmani yoqing — Doggy\'ga sovg\'a!</b><div class="small muted">Har kuni mashq vaqtida eslatadi. Yoqsangiz: Oltin qo\'ng\'iroqcha + Pochtachi kaptar 🎁</div></div><button class="btn primary sm" id="nfGo">Yoqish</button><button class="icon-btn ghost" id="nfX" aria-label="Yopish">✕</button></div>';
+  }
+
   /* ================= Ishga tushirish ================= */
   async function boot() {
     applyTheme(); updateNet();
@@ -3542,8 +3586,8 @@
     }
     render();
     syncReminder(); scheduleReminder();
-    setTimeout(flushOut, 1500); setTimeout(() => { zRecheck(); checkGifts(true); }, 2500);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkGifts(false); zRecheck(); } });
+    setTimeout(flushOut, 1500); setTimeout(() => { zRecheck(); checkGifts(true); notifReward(false); }, 2500);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkGifts(false); zRecheck(); notifReward(false); } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleReminder(); });
   }
   window.HSKApp = { ensureDaily, dailyEvent, dogState, chItems, familyItems, chengyuItems, backupNow, b64e, duelClick, report, flushOut, sbRpc, dueIds, segSent, chainItems, drillItems, joinGroup, get ST() { return ST; }, get ON() { return ON; }, onlineJoin, hostStart, quizSend, get words() { return words; }, get G() { return G; }, get D() { return D; }, startDrill, toneSyllables, decomp, drillNext, startGame, selectPool, parseTXT, parseJSON, applyImport, flip };

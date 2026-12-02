@@ -753,3 +753,5 @@ body[data-route="login"] #nav{display:none}
 .treat span{font-size:26px}.treat b{font-size:11px;line-height:1.2;text-align:center}.treat em{font-style:normal;font-size:11px;color:var(--muted)}
 .treat:disabled{opacity:.45;cursor:default}
 .treat:not(:disabled):active{transform:scale(.95)}
+.notif-card{background:linear-gradient(135deg,#e8f1ff,#fff4d6);border-color:#bcd4ff}
+.shop-it.r-notif .rar{background:#e0ecff;color:#1d5fd0}

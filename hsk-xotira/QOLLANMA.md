@@ -15,6 +15,9 @@
 - Kuchukchaga ism qo'yish (✏️), uni siylash (🦴 suyakcha, 🥟 chuchvara, 🥮 baozi, 🍖 go'sht) — ❤️ mehr oshadi, Doggy xitoycha gapiradi (好吃！ va h.k.). Mehr 100 ga yetsa kuniga bir marta +20 XP. Mehr har kuni biroz kamayadi.
 - Doggy'ni bossangiz — o'rgangan so'zlaringizdan birini ovozi bilan aytadi.
 
+## 🔔 Eslatmani yoqqanga rag'bat
+O'quvchi kunlik eslatmani yoqsa (bildirishnomaga ruxsat bilan) Doggy'ga ikkita bonus buyum beriladi: **Oltin qo'ng'iroqcha** va **Pochtachi kaptar**. Eslatmani o'chirsa yoki brauzerda ruxsatni olib tashlasa — ilova keyingi ochilishda ularni olib qo'yadi; qayta yoqsa qaytadi. Bu buyumlarni sotib olib yoki sirli qutidan olib bo'lmaydi. iPhone'da bildirishnoma faqat ilova bosh ekranga o'rnatilganda ishlaydi.
+
 ## 👥 Laoshi Zhuli o'quvchilari
 O'qituvchi panelga kirganda (yoki «🔄 Zhuli'dan yangilash» tugmasi) guruhlar bilan birga ulardagi barcha o'quvchilar ham olib kelinadi. Ilovaga hali kirmaganlar «📵 kirmagan» deb ko'rinadi; ularga sovg'ani oldindan yuborish mumkin. Zhuli'dan o'chirilgan o'quvchi HSK guruhidan ham chiqariladi.
 
