@@ -47,14 +47,6 @@ self.addEventListener('fetch', (e) => {
     }
   }));
 });
-    const net = fetch(req).then((res) => { if (res && res.ok) c.put(req, res.clone()).catch(() => {}); return res; }).catch(() => null);
-    if (hit) { e.waitUntil(net); return hit; }
-    const res = await net;
-    if (res) return res;
-    if (req.mode === 'navigate') return (await c.match('./index.html')) || Response.error();
-    return Response.error();
-  }));
-});
 
 /* Kunlik eslatma: Android'da o'rnatilgan ilova uchun fon tekshiruvi (Periodic Background Sync) */
 const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
