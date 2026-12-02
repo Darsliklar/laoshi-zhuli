@@ -345,6 +345,7 @@
     }
     document.body.classList.toggle('parent-mode', r.name === 'parent');
     if (!P.active && r.name !== 'teacher' && r.name !== 'cert' && r.name !== 'parent') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
+    if (r.name !== 'qd' && typeof QD !== 'undefined' && QD && QD.phase !== 'wait') qdLeave();
     if (lastRoute && lastRoute !== r.name) openModals.slice().forEach((m) => { try { m.close(); } catch (e) {} });
     lastRoute = r.name; document.body.dataset.route = r.name;
     if (r.name !== 'game' && G && !G.done) stopTimer();
@@ -355,7 +356,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v);
     window.scrollTo(0, 0);
   }
@@ -380,7 +381,7 @@
       (remDue() ? '<div class="install remind"><div class="ic">🔔</div><div><b>Bugun hali mashq qilmadingiz</b><div class="small muted">5 daqiqa ajrating — ' + goal() + ' juftlik maqsad sizni kutmoqda' + (st ? ', 🔥 ' + st + ' kunlik seriyani uzmang' : '') + '</div></div><button class="btn primary sm" id="remGo">Boshlash</button></div>' : '') +
       (due ? '<div class="install due"><div class="ic">📅</div><div><b>Bugungi takrorlash: ' + due + ' ta so\'z</b><div class="small muted">Unutishdan oldin takrorlang — Leitner usuli (1, 2, 4, 7, 15 kun)</div></div><button class="btn primary sm" id="dueGo">Boshlash</button></div>' : '') +
       (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
-      eventBannerHTML() + dailyCardHTML() + voiceCardHTML() + notifBannerHTML() +
+      eventBannerHTML() + dailyCardHTML() + chestHTML() + voiceCardHTML() + notifBannerHTML() +
       (!ST.games && !ST.xp && !(p && p.backup) ? '<div class="install"><div class="ic">📱</div><div><b>Telefon almashtirdingizmi?</b><div class="small muted">Eski natijalaringizni tiklash kodi bilan qaytaring</div></div><button class="btn sm" id="hRestore">Tiklash</button></div>' : '') +
       installBanner() +
       '<div class="section-title"><h2>HSK darajasini tanlang</h2></div>' +
@@ -391,6 +392,8 @@
       '<div class="card-ui" data-q="read"><div class="ic" style="font-size:22px">📖</div><div><b>O\'qish va tinglash</b><div class="muted small">Qisqa hikoyalar va dialoglar, savollar bilan</div></div></div>' +
       '<div class="card-ui" data-act="chengyu"><div class="ic" style="font-size:22px">🀄</div><div><b>Chengyu o\'yini</b><div class="muted small">' + (window.HSK_CHENGYU || []).length + ' ta mashhur ibora va ularning hikoyasi</div></div></div>' +
       '<div class="card-ui" data-q="ch"><div class="ic" style="font-size:22px">🤝</div><div><b>Do\'stga chaqiruv</b><div class="muted small">10 savol — havolani yuboring, kim ko\'p topadi?</div></div></div>' +
+      '<div class="card-ui adv-q" data-q="map"><div class="ic" style="font-size:22px">🗺</div><div><b>Doggy sarguzashti</b><div class="muted small">' + (advState().c >= CITIES.length ? '🏆 Butun Xitoy aylanildi!' : CITIES[advState().c].ic + ' ' + CITIES[advState().c].zh + ' ' + CITIES[advState().c].uz + ' · ' + advState().c + '/' + CITIES.length + ' shahar') + '</div></div></div>' +
+      '<div class="card-ui" data-q="friends"><div class="ic" style="font-size:22px">⚔️</div><div><b>Jonli duel</b><div class="muted small">Guruhdoshing bilan 10 savollik bellashuv</div></div></div>' +
       '<div class="card-ui" data-q="dog"><div class="ic" style="font-size:22px">🐶</div><div><b>Doggy</b><div class="muted small">' + dogStage().name + ' · 🦴 ' + (dogState().bones || 0) + ' · kiyimlar do\'koni</div></div></div>' +
       '<div class="card-ui" data-q="profile"><div class="ic">' + IC.user + '</div><div><b>Mening natijalarim</b><div class="muted small">' + ST.games + ' o\'yin · ' + (ST.totalMoves ? acc + '% aniqlik' : 'hali o\'ynalmagan') + ' · ' + Object.keys(ST.ach).length + '/' + ACH.length + ' yutuq</div></div></div>' +
       '<div class="card-ui" data-q="review"><div class="ic red">' + IC.target + '</div><div><b>Takrorlash</b><div class="muted small">' + (mist ? mist + ' ta so\'z takrorlashni kutmoqda' : 'Kartochkalar va Leitner qutilari') + '</div></div></div>' +
@@ -433,6 +436,7 @@
     bindInstall(v);
     const nb = $('#nfGo', v); if (nb) nb.onclick = enableNotif;
     const eg = $('#evGo', v); if (eg) eg.onclick = openEnvelope;
+    bindChest(v);
     loadVoiceCard(v);
     const nx = $('#nfX', v); if (nx) nx.onclick = () => { LS.set('hskm_nonotif', dayKey()); render(); };
     checkGifts(false);
@@ -1757,6 +1761,7 @@
   let XP0 = 0, flushing = false;
   function report(item) {
     const p = me(); if (!p) return;
+    try { advOnReport(item); } catch (e) { console.warn(e); }
     if (item.hw) { const d = LS.get('hskm_hwdone', {}); const k = p.id + ':' + item.hw; d[k] = d[k] || {}; d[k][item.task] = 1; LS.set('hskm_hwdone', d); }
     scheduleBackup();
     if (!p.group) return;
@@ -2400,6 +2405,16 @@
     DI('ev_mooncake', 'Oy pirogi 月饼', 35, 'toy', '<g stroke="#1c1a33" stroke-width="2"><circle cx="16" cy="106" r="11" fill="#d9a05b"/><circle cx="16" cy="106" r="6.5" fill="none" stroke="#a36a2b"/><text x="16" y="109" font-size="7" text-anchor="middle" fill="#7a4a24" stroke="none" font-weight="900">月</text></g>', { ev: 'moon' }),
     DI('bg_fullmoon', 'To\'lin oy kechasi', 60, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#1f2a5a"/><circle cx="92" cy="28" r="16" fill="#fff4c2"/><g fill="#fff"><circle cx="20" cy="18" r="1.3"/><circle cx="40" cy="40" r="1"/><circle cx="12" cy="70" r="1.2"/></g></g>', { ev: 'moon' }),
     DI('ev_flowers', 'Ustozga guldasta 花束', 40, 'toy', '<g stroke="#1c1a33" stroke-width="1.6"><path d="M10 116l6-20 6 20z" fill="#ffd6a5"/><g><circle cx="12" cy="92" r="4" fill="#ef476f"/><circle cx="20" cy="92" r="4" fill="#ffb3c8"/><circle cx="16" cy="86" r="4" fill="#f5b301"/></g></g>', { ev: 'teacher' }),
+    DI('bg_forbidden', 'Taqiqlangan shahar 故宫', 0, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#ffe9c7"/><rect x="0" y="62" width="120" height="40" fill="#b91c1c"/><path d="M-2 63L14 50h92l16 13z" fill="#f5b301"/><path d="M22 50l12-10h52l12 10z" fill="#f5b301"/><rect x="28" y="72" width="12" height="30" rx="6" fill="#7f1d1d"/><rect x="80" y="72" width="12" height="30" rx="6" fill="#7f1d1d"/><path d="M0 102H120V104Q120 120 104 120H16Q0 120 0 104Z" fill="#e5d3b3"/></g>', { adv: 1 }),
+    DI('goubuli', 'Tyanszin baozisi 包子', 0, 'toy', '<g stroke="#1c1a33" stroke-width="2"><path d="M3 115q0-14 13-14t13 14z" fill="#fff3e0"/><path d="M9 104q7-7 14 0M12 108q4-3 8 0" fill="none" stroke-width="1.4"/><path d="M8 98q0-10 8-10t8 10z" fill="#fff3e0"/><path d="M12 93q4-3 8 0" fill="none" stroke-width="1.2"/></g>', { adv: 1 }),
+    DI('bg_shanghai', 'Shanxay kechasi', 0, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#172554"/><g fill="#334155"><rect x="0" y="58" width="16" height="50"/><rect x="18" y="44" width="12" height="64"/><rect x="88" y="40" width="14" height="68"/><rect x="104" y="56" width="16" height="52"/></g><path d="M36 108V20" stroke="#cbd5e1" stroke-width="2"/><circle cx="36" cy="38" r="6" fill="#f472b6"/><circle cx="36" cy="70" r="8" fill="#f472b6"/><g fill="#fde68a"><rect x="4" y="64" width="3" height="3"/><rect x="21" y="52" width="3" height="3"/><rect x="92" y="48" width="3" height="3"/><rect x="108" y="64" width="3" height="3"/></g><path d="M0 104H120Q120 120 104 120H16Q0 120 0 104Z" fill="#1e3a8a"/></g>', { adv: 1 }),
+    DI('teacup', 'Longjing choyi 龙井茶', 0, 'toy', '<g stroke="#1c1a33" stroke-width="2"><path d="M4 100h22l-3 14H7z" fill="#e8f6e3"/><path d="M26 102q7 0 5 7l-6 1" fill="none"/><ellipse cx="15" cy="100" rx="11" ry="2.6" fill="#a3d9a5"/><path d="M11 95q2-4 0-8M18 95q2-4 0-8" fill="none" stroke-width="1.2"/><path d="M5 116h20" /></g>', { adv: 1 }),
+    DI('terracotta', 'Terrakota askari', 0, 'toy', '<g stroke="#1c1a33" stroke-width="1.8" fill="#c08552"><circle cx="16" cy="86" r="5"/><path d="M12 82q4-5 8 0" fill="#7a4a24"/><path d="M9 92h14l2 16H7z"/><path d="M9 100h14" fill="none"/><path d="M10 108v8M22 108v8" fill="none" stroke-width="3"/></g>', { adv: 1 }),
+    DI('pandacub', 'Panda bolasi 熊猫宝宝', 0, 'toy', '<g stroke="#1c1a33" stroke-width="2"><path d="M26 118V82" stroke="#3e8e2f" stroke-width="3"/><path d="M26 90q6-4 8 0M26 100q-6-4-8 0" stroke="#6ab04c" fill="none"/><ellipse cx="15" cy="110" rx="11" ry="8" fill="#1c1a33"/><circle cx="8" cy="93" r="3.6" fill="#1c1a33"/><circle cx="22" cy="93" r="3.6" fill="#1c1a33"/><circle cx="15" cy="100" r="9" fill="#fff"/><ellipse cx="11.5" cy="99" rx="2.2" ry="3" fill="#1c1a33" stroke="none"/><ellipse cx="18.5" cy="99" rx="2.2" ry="3" fill="#1c1a33" stroke="none"/><circle cx="15" cy="104" r="1.3" fill="#1c1a33" stroke="none"/></g>', { adv: 1 }),
+    DI('hotpot', 'Achchiq hotpot 火锅', 0, 'toy', '<g stroke="#1c1a33" stroke-width="2"><path d="M2 102h28l-3 14H5z" fill="#94a3b8"/><ellipse cx="16" cy="102" rx="14" ry="4" fill="#dc2626"/><path d="M16 98v8" stroke="#fff" stroke-width="1.4"/><path d="M9 94q2-4 0-7M23 94q2-4 0-7" fill="none" stroke-width="1.2"/><path d="M22 99l3-2" stroke="#16a34a" stroke-width="2"/></g>', { adv: 1 }),
+    DI('bg_guilin', 'Guylin tog\'lari 桂林', 0, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#dbeafe"/><path d="M0 84q8-50 20-6q8-40 18 0q10-56 22 0q8-36 18 0q10-48 22 0q8-30 20 0v26H0z" fill="#4d7c5f"/><path d="M0 92q30 6 60 0t60 0v12H0z" fill="#60a5fa"/><path d="M0 104H120Q120 120 104 120H16Q0 120 0 104Z" fill="#86efac"/></g>', { adv: 1 }),
+    DI('dimsum', 'Dim sum savatchasi 点心', 0, 'toy', '<g stroke="#1c1a33" stroke-width="2"><path d="M2 104h28v10q0 3-3 3H5q-3 0-3-3z" fill="#d6a85c"/><path d="M2 108h28" fill="none" stroke="#a16207"/><circle cx="9" cy="101" r="5" fill="#fff7ed"/><circle cx="20" cy="101" r="5" fill="#fff7ed"/><circle cx="14.5" cy="96" r="4.5" fill="#fde68a"/></g>', { adv: 1 }),
+    DI('ice_crown', 'Muz toji 冰', 0, 'hat', '<g stroke="#1c1a33" stroke-width="2"><path d="M40 32l3-18 8 10 9-16 9 16 8-10 3 18z" fill="#bae6fd"/><path d="M47 26l4 4M60 16v10M73 26l-4 4" stroke="#fff" stroke-width="1.6"/><circle cx="60" cy="27" r="2.6" fill="#38bdf8"/></g>', { adv: 1 }),
     DI('fur_mint', 'Yalpiz rang', 60, 'fur', '', { fur: '#d4f5e4' }),
     DI('fur_lemon', 'Limon rang', 60, 'fur', '', { fur: '#fff4b0' }),
     DI('panda_hat', 'Pandacha qalpoq', 65, 'hat', '<g stroke="#1c1a33" stroke-width="2"><circle cx="41" cy="19" r="7" fill="#1c1a33"/><circle cx="79" cy="19" r="7" fill="#1c1a33"/><path d="M37 35Q37 11 60 11Q83 11 83 35Z" fill="#fff"/><path d="M37 31h46" fill="none"/></g>'),
@@ -2484,7 +2499,7 @@
   function dogLove(d) { const days = d.loveAt ? Math.floor((Date.now() - d.loveAt) / 86400000) : 0; return Math.max(0, Math.min(100, (d.love || 0) - days * 15)); }
   /* ---- #dog sahifasi ---- */
   let dogTab = 'hat', dogTry = null;
-  const RAR = (x) => (x.ev ? ['ev', '⏳ Bayram'] : x.notif ? ['notif', '🔔 Bonus'] : x.gift ? ['gift', '🎁 Sovg\'a'] : x.price >= 100 ? ['leg', 'Afsonaviy'] : x.price >= 60 ? ['rare', 'Noyob'] : ['com', 'Oddiy']);
+  const RAR = (x) => (x.adv ? ['adv', '🗺 Sayohat'] : x.ev ? ['ev', '⏳ Bayram'] : x.notif ? ['notif', '🔔 Bonus'] : x.gift ? ['gift', '🎁 Sovg\'a'] : x.price >= 100 ? ['leg', 'Afsonaviy'] : x.price >= 60 ? ['rare', 'Noyob'] : ['com', 'Oddiy']);
   function dogPut(d, id) { const s = slotOf(id); d.wear = d.wear.filter((w) => slotOf(w) !== s); d.wear.push(id); }
   function vDog(v) {
     if (!P.active) { go('home'); return; }
@@ -2495,7 +2510,7 @@
     const tr = dogTry && DOG_ITEMS.find((x) => x.id === dogTry);
     if (tr) { wearNow = wearNow.filter((w) => slotOf(w) !== tr.slot); wearNow.push(tr.id); }
     const own = DOG_ITEMS.filter((x) => d.items[x.id]).length;
-    const evNow = (activeEvent() || {}).id, list = DOG_ITEMS.filter((x) => x.cat === dogTab && (!x.ev || d.items[x.id] || x.ev === evNow));
+    const evNow = (activeEvent() || {}).id, list = DOG_ITEMS.filter((x) => x.cat === dogTab && (!x.adv || d.items[x.id]) && (!x.ev || d.items[x.id] || x.ev === evNow));
     const love = dogLove(d);
     v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>🐶 ' + esc(d.name || 'Doggy') + ' <button class="icon-btn ghost" id="dgName" title="Ism qo\'yish" style="vertical-align:middle">' + IC.edit + '</button></h2><span class="pill">🦴 ' + (d.bones || 0) + ' suyak</span></div>' +
       '<div class="card-ui dog-hero"><div class="dog-big" id="dgBig" title="Bosing — so\'z o\'rgatadi">' + doggy(tr ? 'wow' : mood, Math.round(190 * st.scale), wearNow) + '</div>' +
@@ -2553,7 +2568,7 @@
     $$('[data-wear]', v).forEach((b) => (b.onclick = () => { const id = b.dataset.wear, i = d.wear.indexOf(id); if (i >= 0) d.wear.splice(i, 1); else dogPut(d, id); dogTry = null; saveST(); render(); }));
     $('#dgBox', v).onclick = () => {
       if ((d.bones || 0) < 35) return;
-      const pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !d.items[x.id]);
+      const pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !x.adv && !d.items[x.id]);
       if (!pool.length) return toast("Do'kondagi hamma buyum sizda bor! 🏆", 'ok');
       d.bones -= 35;
       const w = pool.map((x) => (x.price >= 100 ? 1 : x.price >= 60 ? 2.5 : 5)), tot = w.reduce((a, b) => a + b, 0);
@@ -3437,7 +3452,7 @@
   const GIFT_IC = { bones: '🦴', xp: '⭐', item: '👕', box: '📦', badge: '🏅' };
   function giftRoll(g) {
     const rnd = seededRng(strSeed('gift' + g.id + (me() || {}).sid));
-    const d = dogState(), pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !d.items[x.id]);
+    const d = dogState(), pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !x.adv && !d.items[x.id]);
     if (pool.length && rnd() < 0.45) { const rare = pool.filter((x) => x.price >= 60), use = rare.length && rnd() < 0.35 ? rare : pool; return { item: use[Math.floor(rnd() * use.length)].id }; }
     return { bones: [15, 20, 25, 30, 40, 50, 75, 100][Math.floor(rnd() * rnd() * 8)] };
   }
@@ -3510,7 +3525,7 @@
         $$('[data-am]', body).forEach((b) => (b.onclick = () => { st.amount = +b.dataset.am; draw(); }));
       } else if (st.kind === 'item') {
         if (!st.item) st.item = (DOG_ITEMS.find((x) => x.gift) || DOG_ITEMS[0]).id;
-        body.innerHTML = '<div class="gift-items">' + DOG_ITEMS.filter((x) => !x.notif && !x.ev).sort((a, b) => (b.gift ? 1 : 0) - (a.gift ? 1 : 0)).map((x) => '<button data-it="' + x.id + '" class="' + (x.id === st.item ? 'active' : '') + '" title="' + esc(x.name) + '">' + doggy('happy', 56, [x.id]) + '<span>' + esc(x.name) + '</span>' + (x.gift ? '<em>sovg\'a</em>' : '') + '</button>').join('') + '</div><p class="small muted" style="margin:6px 0 0">«sovg\'a» belgisidagilarni do\'kondan sotib bo\'lmaydi — faqat ustoz beradi.</p>';
+        body.innerHTML = '<div class="gift-items">' + DOG_ITEMS.filter((x) => !x.notif && !x.ev && !x.adv).sort((a, b) => (b.gift ? 1 : 0) - (a.gift ? 1 : 0)).map((x) => '<button data-it="' + x.id + '" class="' + (x.id === st.item ? 'active' : '') + '" title="' + esc(x.name) + '">' + doggy('happy', 56, [x.id]) + '<span>' + esc(x.name) + '</span>' + (x.gift ? '<em>sovg\'a</em>' : '') + '</button>').join('') + '</div><p class="small muted" style="margin:6px 0 0">«sovg\'a» belgisidagilarni do\'kondan sotib bo\'lmaydi — faqat ustoz beradi.</p>';
         $$('[data-it]', body).forEach((b) => (b.onclick = () => { st.item = b.dataset.it; draw(); }));
       } else if (st.kind === 'box') body.innerHTML = '<p class="small" style="margin:0">📦 Ochilganda tasodifiy sovg\'a chiqadi: 15–100 suyak yoki do\'kondagi o\'quvchida hali yo\'q buyum (ba\'zan noyobi!).</p>';
       else body.innerHTML = '<p class="small muted" style="margin:0">Faqat nishon (pastdan tanlang).</p>';
@@ -3752,10 +3767,14 @@
     v.innerHTML = '<div class="game-head"><button class="icon-btn" id="frBack">' + IC.back + '</button><div class="title"><b>🐶 Guruhdoshlar Doggy\'lari</b><span>' + (p.group ? esc(p.group.name) : 'guruh yo\'q') + '</span></div><button class="icon-btn" id="frRe">' + IC.refresh + '</button></div><div id="frBody"><div class="empty">⏳</div></div>';
     $('#frBack', v).onclick = () => go('dog'); $('#frRe', v).onclick = () => render();
     if (!p.group) { $('#frBody', v).innerHTML = '<div class="empty">Guruhga qo\'shilganingizdan keyin guruhdoshlaringizning Doggy\'larini ko\'rasiz.</div>'; return; }
-    syncDog();
+    syncDog(); lobbyJoin();
+    $('#frBody', v).insertAdjacentHTML('beforebegin', '<div class="card-ui duel-card"><h3 style="margin:0 0 8px">⚔️ Jonli duel <span class="small muted">— 10 savol, tez va to\'g\'ri topgan yutadi (🦴20)</span></h3><div id="qdOnline"></div><div class="row" style="margin-top:8px"><button class="btn sm" id="qdLink">🔗 Havola orqali chaqirish</button></div></div>');
+    drawLobby($('#qdOnline', v)); setTimeout(() => { const f = $('#qdOnline'); if (f) drawLobby(f); }, 2500);
+    $('#qdLink', v).onclick = () => qdInvite(null);
     let r;
     try { r = await sbRpc('group_dogs', { p_sid: sidOf(p) }); } catch (e) { $('#frBody', v).innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
     if (route().name !== 'friends') return;
+    r = Object.assign({ mine: 0, mine_today: 0, dogs: [] }, r && !Array.isArray(r) ? r : {}); r.dogs = r.dogs || [];
     ST.likesGot = ST.likesGot || 0;
     if (r.mine > ST.likesGot) { const add = Math.min(10, r.mine - ST.likesGot); ST.likesGot = r.mine; dogState().bones = (dogState().bones || 0) + add; saveST(); setTimeout(() => toast('💖 Doggy\'ingizga ' + add + ' ta yangi ❤️ bosildi! 🦴 +' + add, 'ok'), 300); }
     const body = $('#frBody', v);
@@ -3964,6 +3983,279 @@
     toast('🎁 ' + ok + ' ta o\'quvchiga sovg\'a yuborildi', ok ? 'ok' : 'bad');
   }
 
+
+  /* ================= v1.9: Doggy sarguzashti, jonli duel, kunlik so'z sandig'i ================= */
+
+  /* ---- 🗺 Doggy sarguzashti: Xitoy shaharlari bo'ylab ---- */
+  const CITIES = [
+    { zh: '北京', py: 'Běijīng', uz: 'Pekin', ic: '🏯', n: 5, item: 'bg_forbidden', fact: 'Xitoy poytaxti. Taqiqlangan shahar (故宫) — 500 yil davomida imperatorlar yashagan, 980 ta binodan iborat saroy.' },
+    { zh: '天津', py: 'Tiānjīn', uz: 'Tyanszin', ic: '🥟', n: 5, item: 'goubuli', fact: 'Pekin yonidagi dengiz bo\'yi shahri. Mashhur «狗不理包子» (Gǒubùlǐ baozi) — «it ham qaramaydigan» deb nomlangan, lekin juda mazali!' },
+    { zh: '上海', py: 'Shànghǎi', uz: 'Shanxay', ic: '🌃', n: 6, item: 'bg_shanghai', fact: 'Xitoyning eng katta shahri. «Sharq marvaridi» teleminorasi 468 metr, Shanxay minorasi esa 632 metr balandlikda.' },
+    { zh: '杭州', py: 'Hángzhōu', uz: 'Xanchjou', ic: '🍵', n: 6, item: 'teacup', fact: 'G\'arbiy ko\'l (西湖) bilan mashhur. Atrofidagi tog\'larda eng qadrli yashil choy — 龙井茶 (Lóngjǐng) o\'sadi.' },
+    { zh: '西安', py: 'Xī\'ān', uz: 'Sian', ic: '🗿', n: 6, item: 'terracotta', fact: 'Buyuk Ipak yo\'lining boshlanish nuqtasi — shu yo\'l orqali Samarqand bilan bog\'langan! Bu yerda 8000 dan ortiq Terrakota askarlari topilgan.' },
+    { zh: '成都', py: 'Chéngdū', uz: 'Chengdu', ic: '🐼', n: 7, item: 'pandacub', fact: 'Pandalar vatani. Chengdudagi markazda yuzlab gigant pandalar parvarish qilinadi. Panda kuniga 12–38 kg bambuk yeydi.' },
+    { zh: '重庆', py: 'Chóngqìng', uz: 'Chunsin', ic: '🌶', n: 7, item: 'hotpot', fact: 'Tog\'lar ustidagi shahar — metro uylarning ichidan o\'tadi! Juda achchiq 火锅 (huǒguō, hotpot) shu yerning taomi.' },
+    { zh: '桂林', py: 'Guìlín', uz: 'Guylin', ic: '🏞', n: 7, item: 'bg_guilin', fact: '«桂林山水甲天下» — Guylinning tog\'u suvi dunyoda birinchi. Li daryosi manzarasi 20 yuanlik pulda tasvirlangan.' },
+    { zh: '广州', py: 'Guǎngzhōu', uz: 'Guanchjou', ic: '🥢', n: 8, item: 'dimsum', fact: 'Janubdagi qadimiy savdo shahri. Ertalabki choy va 点心 (diǎnxīn, dim sum) taomlari shu yerdan butun dunyoga tarqalgan.' },
+    { zh: '哈尔滨', py: 'Hā\'ěrbīn', uz: 'Xarbin', ic: '❄️', n: 8, item: 'ice_crown', fact: 'Muz shahri! Qishda harorat −30°C gacha tushadi va dunyodagi eng katta muz va qor festivali o\'tadi.' }
+  ];
+  const ADV_KINDS = ['memory', 'tone', 'dict', 'build', 'speak', 'chain', 'fill', 'order', 'speed', 'family', 'write'];
+  function advState() { ST.adv = ST.adv || { c: 0, s: 0 }; return ST.adv; }
+  function cityKinds(ci) { const rnd = seededRng(strSeed('city' + ci + ((me() || {}).target || 1))); const ks = sShuffle(ADV_KINDS, rnd); const out = ['memory']; for (const k of ks) { if (out.length >= CITIES[ci].n) break; if (k !== 'memory') out.push(k); } return out; }
+  function advCfg(ci) { const lv = (me() || {}).target || 1; return { level: lv, lessons: [], types: { w: true, n: false, g: false }, mode: 'meaning', size: 'easy', teams: false, mistakesOnly: false, label: '🗺 ' + CITIES[ci].uz }; }
+  function advOnReport(item) {
+    const A = ST.adv; if (!A || !A.pend) return;
+    const pk = A.pend.k, k = item.kind === 'race' ? 'memory' : item.kind;
+    if (k !== pk || A.pend.c !== A.c) return;
+    const ok = item.acc == null || item.acc >= 60 || k === 'speak';
+    A.pend = null;
+    if (!ok) { setTimeout(() => toast('🗺 ' + CITIES[A.c].uz + ': aniqlik 60% dan past — bu bosqichni qayta urinib ko\'ring', 'warn'), 600); saveST(); return; }
+    A.s++; saveST();
+    if (A.s >= CITIES[A.c].n) setTimeout(() => cityDone(A.c), 900);
+    else { const msg = '🗺 ' + CITIES[A.c].uz + ': ' + A.s + '/' + CITIES[A.c].n + ' bosqich ✅'; setTimeout(() => toast(msg, 'ok'), 600); }
+  }
+  function cityDone(ci) {
+    const A = advState(), c = CITIES[ci], d = dogState(), it = DOG_ITEMS.find((x) => x.id === c.item);
+    if (A.c !== ci) return;
+    if (it && !d.items[it.id]) { d.items[it.id] = 1; dogPut(d, it.id); }
+    d.bones = (d.bones || 0) + 30; A.c++; A.s = 0;
+    let extra = '';
+    if (A.c >= CITIES.length) { ST.badges = ST.badges || []; if (!ST.badges.some((b) => b.gid === 'adv-all')) ST.badges.push({ gid: 'adv-all', t: '🗺 Xitoy sayyohi', from: 'Doggy sarguzashti', at: new Date().toISOString() }); extra = '<div class="reward badge-r"><span class="ri">🗺</span><b>Xitoy sayyohi</b><small>yangi nishon</small></div>'; }
+    saveST(); scheduleBackup(); syncDog();
+    const m = modal('<div class="gift-modal"><div class="gm-top"><div class="gift-box open" style="font-size:72px">' + c.ic + '</div></div><div class="gm-kick">Shahar zabt etildi!</div><h2><span class="han">' + c.zh + '</span> ' + esc(c.uz) + '</h2><div class="small muted">' + c.py + '</div><p class="small" style="margin:10px 0 0">' + esc(c.fact) + '</p><div class="rewards">' + (it ? '<div class="reward item">' + doggy('happy', 70, [it.id]) + '<b>' + esc(it.name) + '</b><small>shahar sovg\'asi</small></div>' : '') + '<div class="reward"><span class="ri">🦴</span><b>+30</b><small>suyak</small></div>' + extra + '</div><div class="actions" style="justify-content:center"><button class="btn primary" data-a="ok">' + (A.c < CITIES.length ? 'Keyingi shahar: ' + CITIES[A.c].zh + ' →' : '🏆 Zo\'r!') + '</button></div></div>');
+    burst(m.el, [c.ic, '🎉', '✨']); speak(c.zh, true);
+    m.el.querySelector('[data-a="ok"]').onclick = () => { m.close(); go('map'); };
+  }
+  function advStart(ci, k) {
+    const A = advState(), cfg = advCfg(ci);
+    if (k !== 'memory' && k !== 'speed' && !drillItems(k, cfg).length) { A.s++; saveST(); toast('Bu mashq sizning darajangizda yo\'q — bosqich o\'tkazildi', 'ok'); if (A.s >= CITIES[ci].n) cityDone(ci); else render(); return; }
+    A.pend = { c: ci, k }; saveST();
+    if (k === 'memory') startGame(cfg); else if (k === 'speed') startGame(Object.assign(cfg, { speed: true })); else startDrill(k, cfg);
+  }
+  function cityModal(ci) {
+    const A = advState(), c = CITIES[ci], ks = cityKinds(ci), done = ci < A.c, cur = ci === A.c, it = DOG_ITEMS.find((x) => x.id === c.item);
+    const m = modal('<div class="city-m"><div class="city-ic">' + c.ic + '</div><h2><span class="han">' + c.zh + '</span> · ' + esc(c.uz) + '</h2><div class="small" style="color:var(--primary);font-weight:700">' + c.py + ' <button class="btn sm ghost" data-a="say">🔊</button></div><p class="small" style="margin:8px 0">' + esc(c.fact) + '</p>' +
+      '<div class="city-steps">' + ks.map((k, i) => { const A2 = ACTS[k] || { ic: '🃏', name: k === 'memory' ? 'Xotira o\'yini' : k }; const st = done || (cur && i < A.s) ? 'ok' : cur && i === A.s ? 'now' : 'lock'; return '<div class="cs ' + st + '"><span>' + (st === 'ok' ? '✅' : st === 'now' ? '▶️' : '🔒') + '</span><b>' + (i + 1) + '. ' + A2.ic + ' ' + esc(k === 'memory' ? 'Xotira o\'yini' : k === 'speed' ? 'Tezlik' : A2.name) + '</b></div>'; }).join('') + '</div>' +
+      '<div class="small muted" style="margin-top:8px">Sovg\'a: ' + (it ? doggy('happy', 40, [it.id]) + ' <b>' + esc(it.name) + '</b>' : '') + ' + 🦴30 · har bosqichda kamida 60% aniqlik kerak</div>' +
+      '<div class="actions"><button class="btn" data-a="c">Yopish</button>' + (cur ? '<button class="btn primary" data-a="go">' + (A.s ? 'Davom etish ▶️' : 'Sayohatni boshlash ▶️') + '</button>' : '') + '</div></div>');
+    m.el.querySelector('[data-a="c"]').onclick = () => m.close();
+    m.el.querySelector('[data-a="say"]').onclick = () => speak(c.zh, true);
+    const g = m.el.querySelector('[data-a="go"]'); if (g) g.onclick = () => { m.close(); advStart(ci, ks[A.s]); };
+  }
+  function vMap(v) {
+    if (!P.active) { go('home'); return; }
+    const A = advState(), n = CITIES.length, W = 360, H = 120 + n * 108;
+    const pos = (i) => ({ x: i % 2 ? 268 : 92, y: H - 80 - i * 108 });
+    let path = ''; for (let i = 0; i < n; i++) { const p = pos(i); path += (i ? ' Q ' + (i % 2 ? 300 : 60) + ' ' + (p.y + 54) + ' ' : 'M ') + p.x + ' ' + p.y; }
+    const d = dogState();
+    const nodes = CITIES.map((c, i) => { const p = pos(i), done = i < A.c, cur = i === A.c; return '<g class="mnode' + (done ? ' done' : cur ? ' cur' : ' lock') + '" data-city="' + i + '" transform="translate(' + p.x + ' ' + p.y + ')"><circle r="34" fill="' + (done ? '#d1fae5' : cur ? '#fff7d6' : '#e8e6f5') + '" stroke="' + (done ? '#10b981' : cur ? '#f5b301' : '#b9b3dd') + '" stroke-width="4"/><text y="10" text-anchor="middle" font-size="30">' + (i > A.c ? '🔒' : c.ic) + '</text><text y="56" text-anchor="middle" font-size="17" font-weight="800" fill="currentColor">' + c.zh + '</text><text y="72" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">' + esc(c.uz) + (cur ? ' · ' + A.s + '/' + c.n : done ? ' ✓' : '') + '</text></g>'; }).join('');
+    const cp = pos(Math.min(A.c, n - 1));
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="mpBack">' + IC.back + '</button><div class="title"><b>🗺 Doggy sarguzashti</b><span>' + Math.min(A.c, n) + '/' + n + ' shahar · har shaharda sovg\'a</span></div></div>' +
+      (A.c >= n ? '<div class="verdict ok">🏆 Siz butun Xitoyni aylanib chiqdingiz! «🗺 Xitoy sayyohi» nishoni sizda.</div>' : '<div class="install" style="margin-bottom:10px"><div class="ic">' + CITIES[A.c].ic + '</div><div><b>Keyingi manzil: <span class="han">' + CITIES[A.c].zh + '</span> ' + esc(CITIES[A.c].uz) + '</b><div class="small muted">' + A.s + '/' + CITIES[A.c].n + ' bosqich · sovg\'a: ' + esc((DOG_ITEMS.find((x) => x.id === CITIES[A.c].item) || {}).name || '') + '</div></div><button class="btn primary sm" id="mpGo">▶️</button></div>') +
+      '<div class="card-ui map-card"><svg class="advmap" viewBox="0 0 ' + W + ' ' + H + '"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#fef3c7"/></linearGradient></defs><rect width="' + W + '" height="' + H + '" rx="18" fill="url(#mg)"/>' +
+      '<path d="' + path + '" fill="none" stroke="#c4b5fd" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 18"/>' + nodes +
+      (A.c < n ? '<g transform="translate(' + (cp.x + (A.c % 2 ? -78 : 34)) + ' ' + (cp.y - 46) + ')">' + doggy('wave', 54, d.wear.filter((w) => slotOf(w) !== 'bg')) + '</g>' : '') + '</svg></div>';
+    $('#mpBack', v).onclick = () => go('home');
+    const mg = $('#mpGo', v); if (mg) mg.onclick = () => cityModal(A.c);
+    $$('[data-city]', v).forEach((g) => (g.onclick = () => { const i = +g.dataset.city; if (i > A.c) return toast('🔒 Avval ' + CITIES[A.c].uz + ' shahrini zabt eting', 'warn'); cityModal(i); }));
+    setTimeout(() => { const el = $('.mnode.cur', v); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 200);
+  }
+
+  /* ---- ⚔️ Jonli duel: guruh lobbisi (kim onlayn) + 10 savollik tezlik dueli ---- */
+  let LOB = null;
+  async function lobbyJoin() {
+    const p = me(); if (LOB || !p || !p.group || !p.zsid || navigator.onLine === false || !isStudentAuth()) return;
+    LOB = { people: [], net: null, code: p.group.code };
+    try {
+      LOB.net = await openChannel('lob' + p.group.code, { pid: myPid(), sid: p.sid, name: p.name, avatar: p.avatar, at: Date.now() }, {
+        presence: (list) => { if (!LOB) return; LOB.people = list.filter((x) => x && x.sid && x.sid !== p.sid); const f = $('#qdOnline'); if (f) drawLobby(f); },
+        msg: (m) => onLobbyMsg(m)
+      });
+    } catch (e) { LOB = null; }
+  }
+  function onLobbyMsg(m) {
+    const p = me(); if (!p || m.to !== p.sid) return;
+    if (m.t === 'inv') {
+      const md = modal('<div class="gift-modal"><div class="gift-box">⚔️</div><h2>' + esc(m.from.avatar || '') + ' ' + esc(m.from.name) + '</h2><p>sizni <b>jonli duelga</b> chaqiryapti! 10 ta savol — kim tez va to\'g\'ri topsa, o\'sha g\'olib (🦴20).</p><div class="actions" style="justify-content:center"><button class="btn" data-a="no">Keyinroq</button><button class="btn primary" data-a="yes">⚔️ Qabul qilish</button></div></div>', { sticky: true });
+      const to = setTimeout(() => { try { md.close(); } catch (e) {} }, 30000);
+      md.el.querySelector('[data-a="no"]').onclick = () => { clearTimeout(to); LOB.net.send({ t: 'dec', to: m.from.sid, from: { name: p.name } }); md.close(); };
+      md.el.querySelector('[data-a="yes"]').onclick = () => { clearTimeout(to); LOB.net.send({ t: 'acc', to: m.from.sid, room: m.room }); md.close(); go('qd', m.room); };
+      try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+    } else if (m.t === 'acc') { if (QD && QD.room === m.room) toast('✅ Taklif qabul qilindi!', 'ok'); }
+    else if (m.t === 'dec') { toast((m.from && m.from.name ? m.from.name : 'Do\'stingiz') + ' hozir o\'ynay olmaydi', 'warn'); if (QD && QD.host && !QD.opp) { qdLeave(); go('friends'); } }
+  }
+  function drawLobby(el) {
+    if (!LOB) { el.innerHTML = '<p class="small muted" style="margin:0">Ulanmoqda…</p>'; return; }
+    const ppl = []; const seen = new Set(); LOB.people.forEach((x) => { if (!seen.has(x.sid)) { seen.add(x.sid); ppl.push(x); } });
+    el.innerHTML = ppl.length ? ppl.map((x) => '<div class="lob-row"><span class="dot"></span><span class="pa">' + esc(x.avatar || '👤') + '</span><b>' + esc(x.name) + '</b><button class="btn sm primary" data-inv="' + esc(x.sid) + '">⚔️ Chaqirish</button></div>').join('') : '<p class="small muted" style="margin:0">Hozir guruhdoshlardan hech kim ilovada emas. Havola orqali chaqiring 👇</p>';
+    $$('[data-inv]', el).forEach((b) => (b.onclick = () => { const x = ppl.find((y) => y.sid === b.dataset.inv); qdInvite(x); }));
+  }
+  const newRoom = () => Math.random().toString(36).slice(2, 8).toUpperCase();
+  function qdInvite(x) {
+    const p = me(), room = newRoom();
+    if (x && LOB && LOB.net) LOB.net.send({ t: 'inv', to: x.sid, from: { sid: p.sid, name: p.name, avatar: p.avatar }, room });
+    QD_PENDING = { room, host: true, invited: x ? x.name : '' };
+    go('qd', room);
+  }
+  let QD = null, QD_PENDING = null;
+  function qdLeave() { if (QD) { clearInterval(QD.timer); try { QD.net && QD.net.leave(); } catch (e) {} } QD = null; }
+  async function vQd(v, room) {
+    const p = me(); if (!p) { go('home'); return; }
+    if (!room) { go('friends'); return; }
+    if (!QD || QD.room !== room) {
+      qdLeave();
+      const host = !!(QD_PENDING && QD_PENDING.room === room && QD_PENDING.host);
+      QD = { room, host, invited: QD_PENDING && QD_PENDING.invited, phase: 'wait', me: { score: 0, ok: 0, i: 0, done: false }, opp: null, oppSt: { score: 0, ok: 0, i: 0, done: false }, qs: null };
+      QD_PENDING = null;
+      v.innerHTML = '<div class="empty">⏳ Ulanmoqda…</div>';
+      try {
+        QD.net = await openChannel('qd' + room, { pid: myPid(), sid: p.sid || null, name: p.name, avatar: p.avatar, level: p.target, host }, {
+          presence: (list) => { if (!QD) return; const o = list.find((x) => x && x.pid !== myPid()); if (o && !QD.opp) { QD.opp = o; if (QD.host) qdMakeQs(o); } else if (!o && QD.opp && QD.phase !== 'end') { QD.oppLeft = true; if (route().name === 'qd') qdDraw(); } },
+          msg: (m) => qdMsg(m)
+        });
+      } catch (e) { toast(e.message, 'bad'); QD = null; go('friends'); return; }
+      if (!QD.host) { const ask = () => { if (QD && !QD.qs) { QD.net.send({ t: 'hi' }); setTimeout(ask, 2500); } }; setTimeout(ask, 1200); }
+    }
+    qdDraw();
+  }
+  function qdMakeQs(o) {
+    const lv = Math.min((me() || {}).target || 1, o.level || 1), pool = levelWords(lv).filter((w) => w.type !== 'g' && (w.uz || w.en));
+    const list = shuffle(pool).slice(0, 10);
+    const qs = list.map((w) => { const others = shuffle(pool.filter((x) => x.hanzi !== w.hanzi && fold(x.uz || x.en) !== fold(w.uz || w.en))).slice(0, 3); const opts = shuffle([w].concat(others)); return { h: w.hanzi, py: w.pinyin, o: opts.map((x) => (x.uz || x.en).split(/[;,]/)[0].trim()), c: opts.indexOf(w) }; });
+    QD.qs = qs; QD.lv = lv; setTimeout(() => { QD && QD.net.send({ t: 'qs', qs, lv }); qdGo(); }, 600);
+  }
+  function qdMsg(m) {
+    if (!QD) return;
+    if (m.t === 'qs' && !QD.qs) { QD.qs = m.qs; QD.lv = m.lv; qdGo(); }
+    else if (m.t === 'hi' && QD.host && QD.qs) QD.net.send({ t: 'qs', qs: QD.qs, lv: QD.lv });
+    else if (m.t === 'p') { QD.oppSt = m.s; if (route().name === 'qd') qdBars(); if (m.s.done && QD.me.done) qdEnd(); }
+  }
+  function qdGo() { if (!QD || QD.phase !== 'wait') return; QD.phase = 'cd'; QD.cd = 3; qdDraw(); const t = setInterval(() => { if (!QD) return clearInterval(t); QD.cd--; if (QD.cd <= 0) { clearInterval(t); QD.phase = 'play'; QD.qT = Date.now(); qdDraw(); } else qdDraw(); }, 800); }
+  function qdBars() {
+    const el = $('#qdBars'); if (!el || !QD) return;
+    const o = QD.opp || { name: 'Raqib', avatar: '👤' }, me1 = me();
+    el.innerHTML = [[me1.avatar + ' Siz', QD.me], [(o.avatar || '👤') + ' ' + o.name, QD.oppSt]].map(([n, s]) => '<div class="qd-bar"><span>' + esc(n) + '</span><div class="b"><i style="width:' + (s.i * 10) + '%"></i></div><b>' + s.score + '</b></div>').join('');
+  }
+  function qdDraw() {
+    const v = $('#app .view'); if (!v || !QD || route().name !== 'qd') return;
+    const head = '<div class="game-head"><button class="icon-btn" id="qdX">' + IC.back + '</button><div class="title"><b>⚔️ Jonli duel</b><span>10 savol · tez va to\'g\'ri</span></div></div>';
+    if (QD.phase === 'wait') {
+      const link = location.origin + location.pathname + '#qd/' + QD.room;
+      v.innerHTML = head + '<div class="card-ui" style="text-align:center"><div style="font-size:54px">⚔️</div><h2>' + (QD.invited ? esc(QD.invited) + ' kutilmoqda…' : 'Raqib kutilmoqda…') + '</h2><p class="small muted">' + (QD.invited ? 'Taklif yuborildi. U «Qabul qilish» ni bosishi bilan duel boshlanadi.' : 'Do\'stingizga havolani yuboring — u ochishi bilan duel boshlanadi.') + '</p>' + (QD.oppLeft ? '<p class="small" style="color:var(--bad)">Raqib chiqib ketdi</p>' : '') + '<div class="row" style="justify-content:center"><button class="btn" id="qdShare">🔗 Havolani yuborish</button></div></div>';
+      $('#qdShare', v).onclick = () => shareLink('⚔️ Men bilan HSK duelda bellash!', link);
+    } else if (QD.phase === 'cd') {
+      v.innerHTML = head + '<div class="card-ui" style="text-align:center;padding:40px 10px"><div class="small muted">' + esc((QD.opp || {}).name || '') + ' bilan duel</div><div class="qd-cd">' + QD.cd + '</div></div>';
+    } else if (QD.phase === 'play') {
+      const q = QD.qs[QD.me.i];
+      if (!q) { v.innerHTML = head + '<div id="qdBars" class="qd-bars"></div><div class="card-ui" style="text-align:center"><h2>✅ Tugatdingiz!</h2><p class="muted">Raqib tugatishini kutamiz…</p></div>'; qdBars(); return; }
+      v.innerHTML = head + '<div id="qdBars" class="qd-bars"></div><div class="card-ui qd-q"><div class="small muted">' + (QD.me.i + 1) + '/10 · <span id="qdT">10</span> s</div><div class="qd-h han">' + esc(q.h) + '</div><button class="btn sm ghost" id="qdSay">🔊</button><div class="qd-opts">' + q.o.map((o, i) => '<button class="qd-o" data-o="' + i + '">' + esc(o) + '</button>').join('') + '</div></div>';
+      qdBars();
+      $('#qdSay', v).onclick = () => speak(q.h, true);
+      clearInterval(QD.timer); QD.qT = Date.now();
+      QD.timer = setInterval(() => { const left = 10 - Math.floor((Date.now() - QD.qT) / 1000); const t = $('#qdT'); if (t) t.textContent = Math.max(0, left); if (left <= 0) qdAnswer(-1); }, 250);
+      $$('.qd-o', v).forEach((b) => (b.onclick = () => qdAnswer(+b.dataset.o)));
+    } else if (QD.phase === 'end') {
+      const me1 = QD.me, op = QD.oppSt, win = me1.score > op.score ? 1 : me1.score < op.score ? -1 : 0, o = QD.opp || { name: 'Raqib' };
+      v.innerHTML = head + '<div class="card-ui" style="text-align:center"><div style="font-size:60px">' + (QD.oppLeft && !op.done ? '🏳️' : win > 0 ? '🏆' : win < 0 ? '💪' : '🤝') + '</div><h2>' + (QD.oppLeft && !op.done ? 'Raqib chiqib ketdi' : win > 0 ? 'G\'alaba!' : win < 0 ? 'Bu safar ' + esc(o.name) + ' yutdi' : 'Durang!') + '</h2>' +
+        '<div class="qd-res"><div><b>' + me1.score + '</b><span>Siz · ' + me1.ok + '/10</span></div><div class="vs">VS</div><div><b>' + op.score + '</b><span>' + esc(o.name) + ' · ' + op.ok + '/10</span></div></div>' +
+        '<div class="rewards"><div class="reward"><span class="ri">🦴</span><b>+' + QD.prize + '</b><small>suyak</small></div></div>' +
+        '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="qdHome">Yopish</button><button class="btn primary" id="qdAgain">⚔️ Yana duel</button></div></div>';
+      $('#qdHome', v).onclick = () => { qdLeave(); go('friends'); };
+      $('#qdAgain', v).onclick = () => { const o2 = QD.opp; qdLeave(); qdInvite(o2 && o2.sid ? o2 : null); };
+    }
+    const x = $('#qdX', v); if (x) x.onclick = () => { qdLeave(); go('friends'); };
+  }
+  function qdAnswer(i) {
+    if (!QD || QD.phase !== 'play' || QD.lock) return;
+    const q = QD.qs[QD.me.i]; if (!q) return;
+    QD.lock = true; clearInterval(QD.timer);
+    const ms = Date.now() - QD.qT, ok = i === q.c;
+    if (ok) { QD.me.ok++; QD.me.score += 100 + Math.max(0, Math.round(50 * (1 - ms / 10000))); }
+    $$('.qd-o').forEach((b) => { const k = +b.dataset.o; b.disabled = true; if (k === q.c) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); });
+    if (ok) speak(q.h);
+    QD.me.i++; if (QD.me.i >= QD.qs.length) QD.me.done = true;
+    QD.net.send({ t: 'p', s: QD.me }); qdBars();
+    setTimeout(() => { if (!QD) return; QD.lock = false; if (QD.me.done && (QD.oppSt.done || QD.oppLeft)) qdEnd(); else qdDraw(); }, ok ? 550 : 1100);
+  }
+  function qdEnd() {
+    if (!QD || QD.phase === 'end') return;
+    QD.phase = 'end'; clearInterval(QD.timer);
+    const win = QD.me.score > QD.oppSt.score ? 1 : QD.me.score < QD.oppSt.score ? -1 : 0;
+    QD.prize = QD.oppLeft && !QD.oppSt.done ? 10 : win > 0 ? 20 : win < 0 ? 5 : 10;
+    const d = dogState(); d.bones = (d.bones || 0) + QD.prize; saveST();
+    XP0 = ST.xp || 0; addActivity({ games: 1, xp: 10 + QD.me.ok * 3 });
+    report({ kind: 'qduel', level: QD.lv || 1, score: QD.me.score, acc: QD.me.ok * 10, pairs: QD.me.ok });
+    if (win > 0) setTimeout(() => burst($('#app'), ['🏆', '⚔️', '✨']), 200);
+    qdDraw();
+  }
+
+  /* ---- 🧰 Kunlik so'z sandig'i ---- */
+  function chestWords() {
+    const p = me(), lv = (p && p.target) || 1, rnd = seededRng(strSeed('chest' + dayKey() + (p ? p.id : '')));
+    const pool = levelWords(lv).filter((w) => w.type !== 'g' && (w.uz || w.en) && Array.from(w.hanzi).length <= 3);
+    const notL = pool.filter((w) => !ST.learned[w.id]), src = notL.length >= 6 ? notL : pool;
+    return sShuffle(src, rnd).slice(0, 3);
+  }
+  function chestHTML() {
+    if (!P.active) return '';
+    const C = ST.chest && ST.chest.d === dayKey() ? ST.chest : null, ws = chestWords();
+    if (ws.length < 3) return '';
+    return '<div class="card-ui chest-card' + (C && C.open ? ' opened' : '') + '"><div class="chest-ic">' + (C && C.open ? '🎁' : '🧰') + '</div><div style="flex:1;min-width:0"><b>Kunlik so\'z sandig\'i' + (ST.chestStreak > 1 ? ' · 🔥' + ST.chestStreak : '') + '</b>' +
+      (C && C.open ? '<div class="small muted">Bugun ochildi ✅ Ertaga yangi 3 so\'z!</div>' : '<div class="chest-words">' + ws.map((w) => '<span class="cw" data-cw="' + esc(w.hanzi) + '"><b class="han">' + esc(w.hanzi) + '</b><small>' + esc(w.pinyin) + '</small><em>' + esc((w.uz || w.en).split(/[;,]/)[0]) + '</em></span>').join('') + '</div><div class="small muted">Shu 3 so\'zni yodlang, keyin to\'g\'ri ayting — sandiq ochiladi!</div>') + '</div>' +
+      (C && C.open ? '' : '<button class="btn primary sm" id="chGo">🔓 Ochish</button>') + '</div>';
+  }
+  function bindChest(v) {
+    $$('[data-cw]', v).forEach((c) => (c.onclick = () => speak(c.dataset.cw, true)));
+    const b = $('#chGo', v); if (b) b.onclick = chestTest;
+  }
+  function chestTest() {
+    const ws = chestWords(); let i = 0, tries = 0;
+    const m = modal('<div class="chest-test"><div class="small muted" id="ctN"></div><div id="ctBody"></div><div class="actions"><button class="btn" data-a="c">Yopish</button></div></div>');
+    m.el.querySelector('[data-a="c"]').onclick = () => m.close();
+    const body = $('#ctBody', m.el);
+    const fail = () => { body.innerHTML = '<div style="text-align:center"><div style="font-size:48px">🔒</div><h3>Sandiq ochilmadi</h3><p class="small muted">So\'zlarni yana bir bor ko\'rib, takrorlang va qayta urining!</p><div class="chest-words">' + ws.map((w) => '<span class="cw"><b class="han">' + esc(w.hanzi) + '</b><small>' + esc(w.pinyin) + '</small><em>' + esc((w.uz || w.en).split(/[;,]/)[0]) + '</em></span>').join('') + '</div><button class="btn primary" id="ctRe" style="margin-top:10px">🔁 Qayta urinish</button></div>'; $('#ctRe', body).onclick = () => { i = 0; tries = 0; step(); }; };
+    const next = () => { i++; tries = 0; if (i >= ws.length) win(); else setTimeout(step, 700); };
+    const step = () => {
+      const w = ws[i], mean = (w.uz || w.en).split(/[;,]/)[0];
+      $('#ctN', m.el).textContent = (i + 1) + '/3';
+      if (SRec) {
+        body.innerHTML = '<div style="text-align:center"><p>Xitoychasini ayting:</p><h2>«' + esc(mean) + '»</h2><button class="mic" id="ctMic">🎤</button><p class="small muted" id="ctMsg">Mikrofonni bosing</p><button class="btn sm ghost" id="ctMc">Mikrofon ishlamayaptimi? Tanlab javob berish</button></div>';
+        $('#ctMc', body).onclick = () => mc(w);
+        $('#ctMic', body).onclick = () => {
+          const rec = new SRec(); rec.lang = 'zh-CN'; rec.maxAlternatives = 5; rec.interimResults = false;
+          const mic = $('#ctMic', body); mic.classList.add('on'); $('#ctMsg', body).textContent = '🔴 Gapiring…';
+          rec.onresult = (e) => { const alts = Array.from(e.results[0]).map((a) => a.transcript); const ok = alts.some((t) => cjkOnly(t).indexOf(w.hanzi) >= 0 || plainPy(hanPy(cjkOnly(t))) === plainPy(w.pinyin)); mic.classList.remove('on');
+            if (ok) { $('#ctMsg', body).innerHTML = '✅ <b class="han">' + esc(w.hanzi) + '</b> — to\'g\'ri!'; speak(w); next(); }
+            else { tries++; $('#ctMsg', body).innerHTML = '❌ Eshitildi: «' + esc(alts[0] || '') + '». ' + (tries >= 2 ? 'To\'g\'risi: <b class="han">' + esc(w.hanzi) + '</b> ' + esc(w.pinyin) : 'Yana urining!'); if (tries >= 2) setTimeout(fail, 1600); } };
+          rec.onerror = () => { mic.classList.remove('on'); $('#ctMsg', body).textContent = 'Eshitilmadi — yana bosing yoki tanlab javob bering'; };
+          rec.onend = () => mic.classList.remove('on');
+          try { rec.start(); } catch (e) { mc(w); }
+        };
+      } else mc(w);
+    };
+    const mc = (w) => {
+      const lv = (me() || {}).target || 1, others = shuffle(levelWords(lv).filter((x) => x.hanzi !== w.hanzi && x.type !== 'g')).slice(0, 3), opts = shuffle([w].concat(others));
+      body.innerHTML = '<div style="text-align:center"><p>Qaysi biri «<b>' + esc((w.uz || w.en).split(/[;,]/)[0]) + '</b>»?</p><div class="qd-opts">' + opts.map((o, k) => '<button class="qd-o han" data-k="' + k + '" style="font-size:24px">' + esc(o.hanzi) + '</button>').join('') + '</div></div>';
+      $$('.qd-o', body).forEach((b) => (b.onclick = () => { const o = opts[+b.dataset.k]; $$('.qd-o', body).forEach((x) => (x.disabled = true)); if (o === w) { b.classList.add('right'); speak(w); next(); } else { b.classList.add('wrong'); setTimeout(fail, 1200); } }));
+    };
+    const win = () => {
+      const d = dogState(), y = new Date(); y.setDate(y.getDate() - 1);
+      ST.chestStreak = ST.chest && ST.chest.d === dayKey(y) && ST.chest.open ? (ST.chestStreak || 1) + 1 : 1;
+      ST.chest = { d: dayKey(), open: true };
+      const b = [10, 15, 20, 25, 30][Math.floor(Math.random() * 5)] + (ST.chestStreak % 7 === 0 ? 50 : 0);
+      d.bones = (d.bones || 0) + b;
+      let extra = '';
+      const pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !x.adv && !d.items[x.id] && x.price <= 45);
+      if (pool.length && Math.random() < 0.2) { const it = pool[Math.floor(Math.random() * pool.length)]; d.items[it.id] = 1; extra = '<div class="reward item">' + doggy('happy', 70, [it.id]) + '<b>' + esc(it.name) + '</b><small>sandiqdan!</small></div>'; }
+      ws.forEach((w) => (ST.learned[w.id] = ST.learned[w.id] || Date.now()));
+      addActivity({ xp: 15 }); saveST(); scheduleBackup();
+      body.innerHTML = '<div class="gift-modal"><div class="gift-box open">🎁</div><h2>Sandiq ochildi!</h2><div class="rewards"><div class="reward"><span class="ri">🦴</span><b>+' + b + '</b><small>suyak' + (ST.chestStreak % 7 === 0 ? ' (7 kunlik bonus!)' : '') + '</small></div><div class="reward xp"><span class="ri">⭐</span><b>+15</b><small>XP</small></div>' + extra + '</div><p class="small muted">🔥 ' + ST.chestStreak + ' kun ketma-ket. Har 7-kuni +50 bonus!</p></div>';
+      $('#ctN', m.el).textContent = ''; burst(m.el, ['🎉', '🦴', '✨']);
+      m.el.querySelector('[data-a="c"]').onclick = () => { m.close(); render(); };
+    };
+    step();
+  }
+
   /* ================= Ishga tushirish ================= */
   async function boot() {
     applyTheme(); updateNet();
@@ -3976,8 +4268,8 @@
     }
     render();
     syncReminder(); scheduleReminder();
-    setTimeout(flushOut, 1500); applyFreeze(); setTimeout(() => { zRecheck(); checkGifts(true); notifReward(false); syncDog(); }, 2500);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkGifts(false); zRecheck(); notifReward(false); applyFreeze(); } });
+    setTimeout(flushOut, 1500); applyFreeze(); setTimeout(() => { zRecheck(); checkGifts(true); notifReward(false); syncDog(); lobbyJoin(); }, 2500);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkGifts(false); zRecheck(); notifReward(false); applyFreeze(); lobbyJoin(); } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleReminder(); });
   }
   window.HSKApp = { doggy, DOG_ITEMS, ensureDaily, dailyEvent, dogState, chItems, familyItems, chengyuItems, backupNow, b64e, duelClick, report, flushOut, sbRpc, dueIds, segSent, chainItems, drillItems, joinGroup, get ST() { return ST; }, get ON() { return ON; }, onlineJoin, hostStart, quizSend, get words() { return words; }, get G() { return G; }, get D() { return D; }, startDrill, toneSyllables, decomp, drillNext, startGame, selectPool, parseTXT, parseJSON, applyImport, flip };

@@ -15,6 +15,11 @@
 - Kuchukchaga ism qo'yish (✏️), uni siylash (🦴 suyakcha, 🥟 chuchvara, 🥮 baozi, 🍖 go'sht) — ❤️ mehr oshadi, Doggy xitoycha gapiradi (好吃！ va h.k.). Mehr 100 ga yetsa kuniga bir marta +20 XP. Mehr har kuni biroz kamayadi.
 - Doggy'ni bossangiz — o'rgangan so'zlaringizdan birini ovozi bilan aytadi.
 
+## 🆕 v1.9
+- **🗺 Doggy sarguzashti** (bosh sahifa → «Doggy sarguzashti»): 10 ta shahar — 北京, 天津, 上海, 杭州, 西安, 成都, 重庆, 桂林, 广州, 哈尔滨. Har shaharda 5–8 bosqich (turli mashqlar, o'quvchining HSK darajasida, har birida kamida 60% aniqlik). Shahar zabt etilsa — shu shaharning maxsus buyumi (Taqiqlangan shahar foni, panda bolasi, hotpot, Muz toji…), 🦴30 va qiziqarli ma'lumot. Hammasi tugasa — «🗺 Xitoy sayyohi» nishoni.
+- **⚔️ Jonli duel** (Guruhdoshlar sahifasi yoki bosh sahifa → «Jonli duel»): ilovada turgan guruhdoshlar 🟢 bilan ko'rinadi, «Chaqirish» — unga taklif oynasi chiqadi. Yoki havola orqali chaqirish. 10 savol (iyeroglif → ma'no), 10 soniyadan; tez va to'g'ri javob ko'proq ball. G'olibga 🦴20, yutqazganga 🦴5, durangda 🦴10.
+- **🧰 Kunlik so'z sandig'i** (bosh sahifa): har kuni 3 ta yangi so'z. O'quvchi ularni yodlab, mikrofonga to'g'ri aytsa (yoki mikrofon ishlamasa — to'g'ri tanlasa) sandiq ochiladi: 🦴10–30, +15 XP, ba'zan buyum. Har 7 kun ketma-ket — +50 bonus.
+
 ## 🆕 v1.8
 - **🏠 Doggy'ning uyi** (Doggy → Uy): 15 ta buyum (窗户 deraza, 床 to'shak, 书架 javon, 福 yozuvi, 灯笼 fonar…). Har birini bosganda xitoychasi ovozi bilan aytiladi. «🎯 Topib ber» o'yini: Doggy so'zni aytadi, o'quvchi rasmdan topadi (kuniga 5 marta 🦴2).
 - **👥 Guruhdoshlar Doggy'lari** (Doggy → Guruhdoshlar): guruhdagilarning kuchukchalari va uylari; har biriga kuniga bitta ❤️. Har ❤️ egasiga 🦴1.
