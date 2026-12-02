@@ -681,3 +681,7 @@ body.in-game{overscroll-behavior:none}
 .rq-o .chip.right{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
 .rq-o .chip.wrong{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
 .bk-code{font-family:ui-monospace,Menlo,monospace;font-size:18px;letter-spacing:.08em}
+
+/* Laoshi Zhuli'ga qaytish tugmasi (../shared/home-btn.js): pastki menyu ustida, o'yin/mashq paytida yashirin */
+html{--lz-home-bottom:74px}
+body.in-game #lz-home,body[data-route="game"] #lz-home,body[data-route="drill"] #lz-home,body[data-route="online"] #lz-home,body[data-route="cert"] #lz-home{display:none!important}

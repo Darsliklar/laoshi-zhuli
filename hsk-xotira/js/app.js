@@ -337,7 +337,7 @@
   function render() {
     const r = route();
     if (lastRoute && lastRoute !== r.name) openModals.slice().forEach((m) => { try { m.close(); } catch (e) {} });
-    lastRoute = r.name;
+    lastRoute = r.name; document.body.dataset.route = r.name;
     if (r.name !== 'game' && G && !G.done) stopTimer();
     if (r.name !== 'review') FL = null;
     document.body.classList.toggle('in-game', r.name === 'game' || r.name === 'drill');
