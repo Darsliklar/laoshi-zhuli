@@ -1001,3 +1001,12 @@ a.btn{text-decoration:none}
 @media (max-width:480px){.ck-bar{flex-wrap:wrap}.ck-bar .btn{width:100%}}
 .about-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .legal-links a{color:var(--muted,inherit)}
+/* v1.15 — test xatolari */
+.zt-it{position:relative}
+.zt-mc{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#e11d48;color:#fff;font:700 11px/20px system-ui;font-style:normal;text-align:center}
+.zt-o.right{border-color:var(--ok,#16a34a);background:rgba(22,163,74,.12)}
+.zt-o.wrong{border-color:#e11d48;background:rgba(225,29,72,.10)}
+.zm-fb{margin-top:12px;padding:10px 12px;border-radius:12px;font-weight:600}
+.zm-fb.ok{background:rgba(22,163,74,.12);color:var(--text)}
+.zm-fb.bad{background:rgba(225,29,72,.10);color:var(--text)}
+.zt-fixcard{margin-bottom:12px}

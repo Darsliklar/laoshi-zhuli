@@ -359,7 +359,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, dc: vDc, td: vTd, sheet: vSheet }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v); bindUiLang(v);
     window.scrollTo(0, 0);
   }
@@ -526,6 +526,7 @@
       '<div class="card-ui" style="margin-top:14px"><h3>So\'nggi 12 hafta</h3><div class="heat">' + heat.join('') + '</div></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>Darajalar bo\'yicha</h3>' + LEVELS.filter((x) => levelWords(x).length).map((x) => { const ws = levelWords(x), n = ws.filter((w) => ST.learned[w.id]).length, pc = Math.round((n / ws.length) * 100); return '<div class="lvrow"><b>HSK ' + x + '</b><div class="bar"><i style="width:' + pc + '%"></i></div><span class="small muted">' + n + '/' + ws.length + '</span>' + (pc >= 90 ? '<button class="btn sm primary" data-cert="' + x + '">🎓</button>' : '') + '</div>'; }).join('') + '<p class="small muted" style="margin:8px 0 0">🎓 Darajadagi so\'zlarning 90% ini o\'rgansangiz — QR kodli sertifikat olasiz.</p></div>' +
       groupCardHTML() + backupCardHTML() + '<div class="install gift-link" style="margin-top:14px;cursor:pointer" data-q="gifts"><div class="ic">🎁</div><div><b>Mening sovg\'alarim</b><div class="small muted">' + ((ST.giftLog || []).length ? ST.giftLog.length + ' ta sovg\'a · ' + (ST.badges || []).length + ' ta nishon' + (giftNew() ? ' · <b>' + giftNew() + ' yangi</b>' : '') : 'Ustozlardan kelgan sovg\'alar va nishonlar shu yerda') + '</div></div><button class="btn sm">Ochish</button></div>' + (p.group ? '<div class="install" style="margin-top:10px"><div class="ic">👪</div><div><b>Ota-onamga ko\'rsatish</b><div class="small muted">Qancha mashq qilganingiz, vazifalar va nishonlar — havola orqali</div></div><button class="btn sm" id="pParent">Ulashish</button></div>' : '') +
+      (p.group ? '<div class="install stg-card" id="stgCard" style="margin-top:10px"><div class="ic">📲</div><div><b>Telegram bot</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
       '<div class="section-title"><h2>Yutuqlar</h2><span class="muted small">' + Object.keys(ST.ach).length + ' / ' + ACH.length + '</span></div>' +
       '<div class="ach">' + ACH.map(([id, ic, name, desc]) => '<div class="a' + (ST.ach[id] ? ' on' : '') + '" title="' + esc(desc) + '"><div class="ai">' + ic + '</div><b>' + esc(name) + '</b><span>' + esc(desc) + '</span></div>').join('') + '</div>' +
       (isStudentAuth() ? accountCardHTML() : '<div class="section-title"><h2>O\'quvchilar</h2><button class="btn sm primary" id="pNew">' + IC.plus + ' Yangi</button></div>' +
@@ -535,6 +536,7 @@
     bindGroupCard(v); bindBackupCard(v); bindAccount(v);
     $$('[data-q="gifts"]', v).forEach((c) => (c.onclick = () => go('gifts')));
     const pp = $('#pParent', v); if (pp) pp.onclick = () => shareParent(() => sbRpc('parent_link_self', { p_sid: sidOf(p) }), p.name);
+    loadStgCard(v);
     if (isStudentAuth()) { $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); }; $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert))); return; }
     $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert)));
     $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); };
@@ -3931,7 +3933,7 @@
     parentTgCard(v, token);
   }
   async function shareParent(getTok, name) {
-    try { const tk = await getTok(); const url = location.origin + location.pathname + '#parent/' + tk; shareLink('👪 ' + name + ' — HSK Xotira hisoboti (ota-ona uchun)', url); }
+    try { const tk = await getTok(); const url = location.origin + location.pathname + '#parent/' + tk; let bot = null; try { bot = (await sbRpc('bot_info', {})).bot; } catch (e) {} shareLink('👪 ' + name + ' — HSK Xotira hisoboti (ota-ona uchun)' + (bot ? '\n📲 Har hafta Telegramda olish: https://t.me/' + bot + '?start=p_' + tk : ''), url); }
     catch (e) { toast(e.message, 'bad'); }
   }
 
@@ -4340,11 +4342,13 @@
     const list = zlList(), best = (ST.ztBest = ST.ztBest || {});
     const by = {}; list.forEach((x) => (by[x.level] = by[x.level] || []).push(x));
     v.innerHTML = '<div class="game-head"><button class="icon-btn" id="ztBack">' + IC.back + '</button><div class="title"><b>📝 Dars testlari</b><span>Laoshi Zhuli\'dagi mavzu testlari · har darsga bittadan</span></div></div>' +
+      (p.group && ztMissList().length ? '<div class="install zt-fixcard"><div class="ic">🎯</div><div><b>Test xatolari: ' + ztMissList().length + ' ta savol</b><div class="small muted">Testlarda noto\'g\'ri javob bergan savollaringiz — qayta yeching, to\'g\'ri topganlari ro\'yxatdan chiqadi</div></div><button class="btn primary sm" id="ztFixAll">Boshlash</button></div>' : '') +
       (!p.group ? '<div class="empty">Testlar Laoshi Zhuli kodi bilan kirgan o\'quvchilar uchun.</div>' : !list.length ? '<div class="empty">Hozircha test yo\'q yoki o\'qituvchingiz testlarni yopib qo\'ygan.</div>' :
-        Object.keys(by).sort().map((lv) => '<div class="section-title"><h2>HSK ' + lv + '</h2><span class="small muted">' + by[lv].length + ' ta dars</span></div><div class="zt-grid">' + by[lv].map((x) => { const b = best[lv + '-' + x.lesson]; return '<button class="zt-it' + (b != null ? (b >= 90 ? ' gold' : b >= 70 ? ' ok' : ' try') : '') + '" data-zt="' + lv + '-' + x.lesson + '"><b>' + x.lesson + '</b><span>dars</span><em>' + (b != null ? b + '%' : '—') + '</em></button>'; }).join('') + '</div>').join('') +
+        Object.keys(by).sort().map((lv) => '<div class="section-title"><h2>HSK ' + lv + '</h2><span class="small muted">' + by[lv].length + ' ta dars</span></div><div class="zt-grid">' + by[lv].map((x) => { const b = best[lv + '-' + x.lesson]; return '<button class="zt-it' + (b != null ? (b >= 90 ? ' gold' : b >= 70 ? ' ok' : ' try') : '') + '" data-zt="' + lv + '-' + x.lesson + '"><b>' + x.lesson + '</b><span>dars</span><em>' + (b != null ? b + '%' : '—') + '</em>' + (ztMissList(lv + '-' + x.lesson).length ? '<i class="zt-mc" title="xatolar">' + ztMissList(lv + '-' + x.lesson).length + '</i>' : '') + '</button>'; }).join('') + '</div>').join('') +
         '<p class="small muted" style="margin-top:12px">🟡 90%+ · 🟢 70%+ · 🔴 qayta ishlash kerak. Har test natijasi o\'qituvchingizga boradi.</p>');
     $('#ztBack', v).onclick = () => go('home');
     $$('[data-zt]', v).forEach((b) => (b.onclick = () => go('ztr', b.dataset.zt)));
+    const zfa = $('#ztFixAll', v); if (zfa) zfa.onclick = () => go('ztm');
   }
   let ZT = null;
   async function vZtr(v, arg) {
@@ -4368,9 +4372,10 @@
       const r = ZT.res, acc = Math.round((r.ok / r.n) * 100);
       v.innerHTML = head + '<div class="card-ui" style="text-align:center"><div style="font-size:56px">' + (acc >= 90 ? '🏆' : acc >= 70 ? '👏' : '💪') + '</div><h2>' + r.ok + ' / ' + r.n + ' · ' + acc + '%</h2><p class="muted">' + (acc >= 90 ? 'A\'lo! Bu darsni yaxshi bilasiz.' : acc >= 70 ? 'Yaxshi! Xatolarni ko\'rib chiqing.' : 'Bu darsni yana takrorlang — xatolar pastda.') + '</p>' +
         '<div class="rewards"><div class="reward xp"><span class="ri">⭐</span><b>+' + ZT.xp + '</b><small>XP</small></div>' + (ZT.bones ? '<div class="reward"><span class="ri">🦴</span><b>+' + ZT.bones + '</b><small>suyak</small></div>' : '') + '</div>' +
-        '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="ztList">Testlar ro\'yxati</button><button class="btn primary" id="ztAgain">🔁 Qayta yechish</button>' + (lessonsOf(t.level).some((l) => l[0] === t.lesson) ? '<button class="btn" id="ztGame">🃏 Shu dars so\'zlarini o\'ynash</button>' : '') + '</div></div>' +
+        '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="ztList">Testlar ro\'yxati</button>' + (ztMissList(t.level + '-' + t.lesson).length ? '<button class="btn primary" id="ztFix">🎯 Xatolar ustida ishlash (' + ztMissList(t.level + '-' + t.lesson).length + ')</button>' : '') + '<button class="btn' + (ztMissList(t.level + '-' + t.lesson).length ? '' : ' primary') + '" id="ztAgain">🔁 Qayta yechish</button>' + (lessonsOf(t.level).some((l) => l[0] === t.lesson) ? '<button class="btn" id="ztGame">🃏 Shu dars so\'zlarini o\'ynash</button>' : '') + '</div></div>' +
         '<div class="section-title"><h3>Javoblar</h3><span class="small muted">' + (r.n - r.ok) + ' ta xato</span></div><div class="card-ui zt-rev">' + t.questions.map((q, i) => { const a = ZT.ans[i], c = r.keys[i], ok = a === c; return '<div class="zr ' + (ok ? 'ok' : 'bad') + '"><div class="zq"><b>' + (i + 1) + '.</b> ' + esc(q.t) + '</div>' + (ok ? '<div class="za">✅ ' + esc(q.o[c]) + '</div>' : '<div class="za">❌ ' + (a == null ? '<i>javob berilmagan</i>' : esc(q.o[a])) + '</div><div class="za good">✅ ' + esc(q.o[c]) + '</div>') + '</div>'; }).join('') + '</div>';
       $('#ztList', v).onclick = () => { ZT = null; go('zt'); };
+      const zf = $('#ztFix', v); if (zf) zf.onclick = () => { const k = t.level + '-' + t.lesson; ZT = null; go('ztm', k); };
       $('#ztAgain', v).onclick = () => { ZT = { key: ZT.key, t, i: 0, ans: [], t0: Date.now(), res: null }; ztDraw(); };
       const g = $('#ztGame', v); if (g) g.onclick = () => startGame({ level: t.level, lessons: [t.lesson], types: { w: true, n: true, g: true }, mode: S.mode, size: S.size, teams: false, mistakesOnly: false });
     } else {
@@ -4399,6 +4404,7 @@
     if (!ST.ztDay.done[k]) { ST.ztDay.done[k] = 1; ZT.bones = acc >= 90 ? 15 : acc >= 70 ? 8 : 3; dogState().bones = (dogState().bones || 0) + ZT.bones; }
     const missed = []; t.questions.forEach((q, i) => { if (ZT.ans[i] !== r.keys[i]) { const h = (q.t.match(/«([^»]+)»/) || [])[1]; if (h && CJK.test(h)) missed.push(h); } });
     missed.forEach((h) => { const w = words.find((x) => x.hanzi === h && x.level === t.level); if (w) ST.mistakes[w.id] = (ST.mistakes[w.id] || 0) + 1; });
+    ztMissUpdate(t, ZT.ans, r.keys);
     addActivity({ games: 1, xp: ZT.xp, secs });
     report({ kind: 'ztest', level: t.level, lessons: [t.lesson], acc, pairs: r.ok, score: r.ok, secs, xp: ZT.xp, missed: missed.slice(0, 40) });
     saveST();
@@ -4893,7 +4899,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.14';
+  const APP_VER = '1.15';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
@@ -4910,6 +4916,82 @@
     $('#ckOk', d).onclick = () => { LS.set('hskm_cookie', Date.now()); d.classList.add('out'); setTimeout(() => d.remove(), 300); };
   }
   setTimeout(cookieBanner, 1200);
+
+
+  /* ---- 🎯 Dars testlaridagi xatolar ustida ishlash ---- */
+  const zqKey = (q) => { let h = 0; const s2 = q.t + '|' + q.o.join('|'); for (let i = 0; i < s2.length; i++) h = (h * 31 + s2.charCodeAt(i)) | 0; return 'q' + (h >>> 0).toString(36); };
+  function ztMissUpdate(t, ans, keys) {
+    const k = t.level + '-' + t.lesson, M = (ST.ztMiss = ST.ztMiss || {}), m = (M[k] = M[k] || {});
+    t.questions.forEach((q, i) => {
+      const id = zqKey(q);
+      if (ans[i] === keys[i]) delete m[id];
+      else m[id] = { t: q.t, o: q.o, c: keys[i], n: ((m[id] && m[id].n) || 0) + 1, at: Date.now() };
+    });
+    if (!Object.keys(m).length) delete M[k];
+  }
+  function ztMissList(k) {
+    const M = ST.ztMiss || {}, out = [];
+    Object.keys(M).forEach((kk) => { if (k && kk !== k) return; const [lv, ls] = kk.split('-').map(Number); Object.keys(M[kk]).forEach((id) => out.push(Object.assign({ id, k: kk, lv, ls }, M[kk][id]))); });
+    return out;
+  }
+  let ZM = null;
+  function vZtm(v, arg) {
+    const p = me(); if (!p) { go('home'); return; }
+    if (!ZM || ZM.arg !== (arg || '')) {
+      const pool = shuffle(ztMissList(arg || '').slice()).slice(0, 30);
+      if (!pool.length) { v.innerHTML = '<div class="empty">🎉 Test xatolari qolmadi!<br><button class="btn primary" id="zmBack" style="margin-top:12px">Testlar ro\'yxati</button></div>'; $('#zmBack', v).onclick = () => go('zt'); return; }
+      ZM = { arg: arg || '', pool: pool.map((q) => Object.assign({}, q, { ord: shuffle(q.o.map((_, i) => i)) })), i: 0, ok: 0, fixed: 0, pick: null };
+    }
+    zmDraw(v);
+  }
+  function zmDraw(v) {
+    v = v || $('#app .view'); if (!v || !ZM) return;
+    const n = ZM.pool.length;
+    const head = '<div class="game-head"><button class="icon-btn" id="zmX">' + IC.back + '</button><div class="title"><b>🎯 Test xatolari</b><span>' + (ZM.arg ? 'HSK ' + ZM.arg.split('-')[0] + ' · ' + ZM.arg.split('-')[1] + '-dars' : 'Barcha testlar') + ' · ' + n + ' savol</span></div><div class="badge">✅ ' + ZM.ok + '</div></div>';
+    if (ZM.i >= n) {
+      const left = ztMissList(ZM.arg).length;
+      v.innerHTML = head + '<div class="card-ui" style="text-align:center"><div style="font-size:54px">' + (ZM.ok === n ? '🏆' : '💪') + '</div><h2>' + ZM.ok + ' / ' + n + '</h2><p class="muted">' + (ZM.fixed ? ZM.fixed + ' ta savol ro\'yxatdan chiqdi. ' : '') + (left ? 'Yana ' + left + ' ta xato qoldi.' : 'Barcha xatolar tuzatildi! 🎉') + '</p>' +
+        (ZM.fixed ? '<div class="rewards"><div class="reward"><span class="ri">🦴</span><b>+' + ZM.fixed + '</b><small>suyak</small></div></div>' : '') +
+        '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="zmList">Testlar ro\'yxati</button>' + (left ? '<button class="btn primary" id="zmAgain">🔁 Yana</button>' : '') + '</div></div>';
+      $('#zmList', v).onclick = () => { ZM = null; go('zt'); };
+      const ag = $('#zmAgain', v); if (ag) ag.onclick = () => { const a = ZM.arg; ZM = null; vZtm(v, a); };
+      $('#zmX', v).onclick = () => { ZM = null; go('zt'); };
+      if (ZM.ok >= Math.max(3, n * 0.9)) setTimeout(() => burst($('#app'), ['🎯', '✨', '🏆']), 150);
+      return;
+    }
+    const q = ZM.pool[ZM.i], done = ZM.pick != null;
+    v.innerHTML = head + '<div class="zt-prog"><i style="width:' + Math.round((ZM.i / n) * 100) + '%"></i></div><div class="card-ui zt-q"><div class="small muted">' + (ZM.i + 1) + ' / ' + n + ' · HSK ' + q.lv + ' · ' + q.ls + '-dars' + (q.n > 1 ? ' · ' + q.n + ' marta xato' : '') + '</div><div class="zt-text">' + esc(q.t) + '</div><div class="zt-opts">' +
+      q.ord.map((oi, k) => '<button class="zt-o' + (done ? (oi === q.c ? ' right' : oi === ZM.pick ? ' wrong' : '') : '') + '" data-o="' + oi + '"' + (done ? ' disabled' : '') + '><span>' + 'ABCDEF'[k] + '</span>' + esc(q.o[oi]) + '</button>').join('') + '</div>' +
+      (done ? '<div class="zm-fb ' + (ZM.pick === q.c ? 'ok' : 'bad') + '">' + (ZM.pick === q.c ? '✅ To\'g\'ri! Bu savol xatolar ro\'yxatidan chiqdi.' : '❌ To\'g\'ri javob: <b>' + esc(q.o[q.c]) + '</b>') + '</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn primary" id="zmNext">' + (ZM.i === n - 1 ? 'Natija' : 'Keyingi →') + '</button></div>' : '') + '</div>';
+    const hz = (q.t.match(/«([^»]+)»/) || [])[1]; if (hz && CJK.test(hz)) { const sb2 = document.createElement('button'); sb2.className = 'btn sm ghost'; sb2.textContent = '🔊'; sb2.style.marginLeft = '6px'; sb2.onclick = () => speak(hz, true); $('.zt-text', v).appendChild(sb2); }
+    $('#zmX', v).onclick = () => { ZM = null; go('zt'); };
+    $$('.zt-o', v).forEach((b) => (b.onclick = () => {
+      if (ZM.pick != null) return; ZM.pick = +b.dataset.o;
+      const M = ST.ztMiss || {}, m = M[q.k] || {};
+      if (ZM.pick === q.c) { ZM.ok++; if (m[q.id]) { delete m[q.id]; ZM.fixed++; dogState().bones = (dogState().bones || 0) + 1; } if (!Object.keys(m).length) delete M[q.k]; addActivity({ xp: 2 }); }
+      else if (m[q.id]) m[q.id].n = (m[q.id].n || 0) + 1;
+      saveST(); zmDraw(v);
+    }));
+    const nx = $('#zmNext', v); if (nx) nx.onclick = () => { ZM.i++; ZM.pick = null; zmDraw(v); };
+  }
+
+
+  /* ---- 📲 O'quvchining o'zi Telegram botga ulanishi ---- */
+  async function loadStgCard(v) {
+    const el = $('#stgCard', v), p = me(); if (!el || !p) return;
+    let r; try { r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); } catch (e) { el.remove(); return; }
+    if (!r || !r.bot || !document.body.contains(el)) { el.remove(); return; }
+    const draw = () => {
+      el.innerHTML = '<div class="ic">📲</div><div style="flex:1"><b>Telegram bot' + (r.linked ? ' — ulangan ✅' : '') + '</b><div class="small muted">' +
+        (r.linked ? 'Kechki eslatma, ustoz sovg\'alari, yangi diktant va vazifalar, chellenj natijasi Telegramga keladi.' : 'Eslatma, sovg\'a, yangi diktant va chellenj natijangiz to\'g\'ridan-to\'g\'ri Telegramingizga kelsin.') + '</div>' +
+        (r.linked ? '<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="stgRem"' + (r.remind ? ' checked' : '') + '> Kechki eslatma (19:00 dan keyin, mashq qilinmagan kunlari)</label>' : '') + '</div>' +
+        (r.linked ? '<button class="btn sm ghost" id="stgOff">Uzish</button>' : '<a class="btn primary sm" id="stgOn" href="https://t.me/' + encodeURIComponent(r.bot) + '?start=s_' + encodeURIComponent(r.code) + '" target="_blank" rel="noopener">Ulash</a>');
+      const on = $('#stgOn', el); if (on) on.onclick = () => { toast('Telegram\'da «Start» ni bosing', 'ok'); setTimeout(async () => { try { r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); if (document.body.contains(el)) draw(); } catch (e) {} }, 15000); };
+      const off = $('#stgOff', el); if (off) off.onclick = async () => { if (!(await confirmBox('Telegram botni uzish', 'Endi botga xabarlar kelmaydi. Keyin qayta ulashingiz mumkin.', 'Uzish', true))) return; try { await sbRpc('student_tg_set', { p_sid: sidOf(p), p_remind: null, p_unlink: true }); r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); draw(); } catch (e) { toast(e.message, 'bad'); } };
+      const rem = $('#stgRem', el); if (rem) rem.onchange = async () => { try { await sbRpc('student_tg_set', { p_sid: sidOf(p), p_remind: rem.checked, p_unlink: false }); r.remind = rem.checked; toast(rem.checked ? '🔔 Eslatma yoqildi' : '🔕 Eslatma o\'chirildi', 'ok'); } catch (e) { rem.checked = !rem.checked; toast(e.message, 'bad'); } };
+    };
+    draw();
+  }
 
   /* ================= Ishga tushirish ================= */
   async function boot() {

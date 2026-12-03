@@ -214,3 +214,8 @@ Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan fa
 - Rasmli yo'riqnomalar: `qollanma/` (o'quvchilar) va `qollanma/oqituvchi.html` (o'qituvchilar). Sozlamalar → «Ilova haqida» va kirish oynasidan ochiladi; har sahifada «PDF / chop etish».
 - `maxfiylik.html` — Maxfiylik siyosati, `shartlar.html` — Foydalanish shartlari va mualliflik huquqi, `LICENSES/` — ochiq litsenziyalar.
 - Birinchi kirishda cookie/ma'lumotlar haqida ogohlantirish («Roziman»). © va «Barcha huquqlar himoyalangan» — kirish oynasi, Sozlamalar va barcha sahifalar pastida.
+
+## v1.15 — Test xatolari va o'quvchi Telegram boti
+- **🎯 Test xatolari:** dars testida noto'g'ri javob berilgan savollar avtomatik yig'iladi. «Dars testlari» sahifasining tepasida «Test xatolari: N ta savol» kartasi, har dars tugmasida qizil son. Test natijasida «🎯 Xatolar ustida ishlash». To'g'ri topilgan savol ro'yxatdan chiqadi (+🦴1, +2 XP), test qayta yechilganda ham to'g'ri javob berilganlari o'chadi.
+- **📲 O'quvchi boti:** Profil → «Telegram bot» → «Ulash» → botda Start. Keladi: kechki eslatma (19:00 dan keyin, o'sha kuni mashq qilinmagan bo'lsa; o'chirsa bo'ladi), ustoz sovg'asi (shaxsiy va guruhga), yangi ustoz diktanti, yangi uyga vazifa, kunlik chellenj natijasi va o'rni (21:00). O'chirish — botga /stop yoki profildagi «Uzish».
+- Ota-onaga hisobot ulashganda xabarga botning to'g'ridan-to'g'ri havolasi ham qo'shiladi.
