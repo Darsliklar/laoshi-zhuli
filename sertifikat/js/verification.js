@@ -44,12 +44,20 @@
     if (protect && !hasCrypto()) throw new CG.UserError('err_crypto');
     const out = {
       format: FORMAT, protected: protect, title: options.title || project.name || '', generated: new Date().toISOString(),
-      count: 0, records: {},
+      count: 0, records: {}, groups: {},
     };
+    let gid = null;
+    const info = options.info;
+    if (info && (info.title || (info.logos && info.logos.length))) {
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(JSON.stringify(info))));
+      gid = toB64(digest).replace(/[^A-Za-z0-9]/g, '').slice(0, 10);
+      out.groups[gid] = { title: info.title || '', logos: info.logos || [] };
+    }
     for (const i of indices) {
       const vars = CG.data.buildVars(project, i, ids);
       if (!vars.certificate_id) continue;
       const rec = { status: 'valid' };
+      if (gid) rec.g = gid;
       RECORD_FIELDS.forEach((f) => { if (vars[f]) rec[f] = String(vars[f]); });
       if (protect) {
         const key = await aesKey(vars.certificate_id);
@@ -108,16 +116,17 @@
   /** Merge `add` into `base`: existing certificates are kept, same IDs are replaced by the new version. */
   async function merge(base, add, title) {
     if (!base || base.format !== FORMAT || !base.records) base = null;
-    if (!base) return { ...add, title: title || add.title, revoked: add.revoked || [], count: Object.keys(add.records).length };
+    if (!base) return { ...add, title: title || add.title, revoked: add.revoked || [], groups: add.groups || {}, count: Object.keys(add.records).length };
     if (base.protected !== add.protected) {
       if (!hasCrypto()) throw new CG.UserError('err_crypto');
       if (!base.protected) base = await protectJson(base);
       if (!add.protected) add = await protectJson(add);
     }
     const records = { ...base.records, ...add.records };
+    const groups = { ...(base.groups || {}), ...(add.groups || {}) };
     const revoked = Array.from(new Set([...(base.revoked || []), ...(add.revoked || [])]));
     return { format: FORMAT, protected: base.protected, title: title || base.title || add.title || '', generated: new Date().toISOString(),
-      count: Object.keys(records).length, records, revoked };
+      count: Object.keys(records).length, records, revoked, groups };
   }
 
   function emptyJson(title) { return { format: FORMAT, protected: true, title: title || '', generated: new Date().toISOString(), count: 0, records: {}, revoked: [] }; }
@@ -203,6 +212,21 @@
       badge.className = 'v-badge';
       badge.textContent = ok ? '✓ ' + t('valid') : '✕ ' + t(rec ? 'revoked' : 'notfound');
       card.appendChild(badge);
+      const grp = rec && rec.g && db.groups && db.groups[rec.g];
+      if (grp) {
+        const head = document.createElement('div');
+        head.className = 'v-issuer';
+        const safe = (src) => typeof src === 'string' && (/^data:image\/(png|jpe?g|webp);base64,/i.test(src) || /^assets\/templates\/[\w.-]+\.(png|jpe?g)$/i.test(src));
+        const logos = (grp.logos || []).filter(safe).slice(0, 6);
+        if (logos.length) {
+          const row = document.createElement('div');
+          row.className = 'v-logos';
+          logos.forEach((src) => { const im = document.createElement('img'); im.src = src; im.alt = ''; row.appendChild(im); });
+          head.appendChild(row);
+        }
+        if (grp.title) { const h = document.createElement('div'); h.className = 'v-ctitle'; h.textContent = grp.title; head.appendChild(h); }
+        card.appendChild(head);
+      }
       if (rec) {
         if (rev) { const pr = document.createElement('p'); pr.textContent = t('revokedText'); card.appendChild(pr); }
         const table = document.createElement('table');

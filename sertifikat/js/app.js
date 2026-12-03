@@ -938,12 +938,19 @@
       h2('verify_title'), p('verify_desc'),
       el('label', { class: 'chk' }, [prot, el('span', { text: t('protect_json') })]),
       p('protect_json_hint', 'hint'),
+      (() => {
+        const auto = autoCertTitle(pr.template);
+        const inp = el('input', { class: 'inp', value: pr.qr.verifyTitle || '', placeholder: auto || '' });
+        inp.addEventListener('change', () => { pr.qr.verifyTitle = inp.value.trim(); app.changed('qr'); });
+        const nLogos = pr.template.elements.filter((e) => e.type === 'image' && e.role === 'logo' && e.src).length;
+        return el('div', { class: 'mt' }, [field('verify_cert_title', inp, 'verify_cert_title_hint'), el('p', { class: 'hint', text: t('verify_logos_n', { n: nLogos }) })]);
+      })(),
       el('div', { class: 'row gap-s wrap' }, [
         U.btn({ icon: 'file', label: 'export_json', cls: 'primary', disabled: !pr.data.rows.length, onClick: async () => {
           try {
             const v = app.validation().summary;
             if (v.duplicateIds || v.emptyIds) { U.toast(t('issue_duplicate_id_n', { n: v.duplicateIds }), 'error'); return; }
-            const json = await CG.verify.buildJson(pr, { protected: prot.checked, title: pr.name });
+            const json = await CG.verify.buildJson(pr, { protected: prot.checked, title: pr.name, info: await certInfo(pr) });
             U.download(new Blob([JSON.stringify(json)], { type: 'application/json' }), 'certificates.json');
             U.toast(t('json_exported', { n: json.count }), 'success');
           } catch (e) { U.toast(U.errorMessage(e), 'error'); }
@@ -953,6 +960,44 @@
       buildPublishBox(prot),
       el('details', {}, [el('summary', { text: t('verify_howto') }), steps]),
     ]);
+  }
+
+  /* What the verification page shows about this certificate: title + logos (taken from the design) */
+  function autoCertTitle(tp) {
+    const texts = tp.elements.filter((e) => e.type === 'text' && e.text && !/\{\{/.test(e.text)).map((e) => ({ e, s: e.text.replace(/\s+/g, ' ').trim() }));
+    if (!texts.length) return '';
+    const byFont = texts.slice().sort((a, b) => b.e.fontSize - a.e.fontSize);
+    const RE = /CERTIFICATE|SERTIFIKAT|СЕРТИФИКАТ|DIPLOM|ДИПЛОМ|证书|MINNATDORCHILIK|BLAGODAR|БЛАГОДАР/i;
+    const main = byFont.find((x) => RE.test(x.s)) || byFont[0];
+    let title = main.s;
+    const below = texts.filter((x) => x !== main && x.e.y > main.e.y && x.e.y - (main.e.y + main.e.h) < 30 && x.s.length <= 40 && x.s === x.s.toUpperCase())
+      .sort((a, b) => a.e.y - b.e.y)[0];
+    if (below) title += ' ' + below.s;
+    const nice = (str) => (str === str.toUpperCase() && /[A-ZА-ЯЎҚҒҲ]/.test(str))
+      ? str.toLowerCase().replace(/(^|\s)(\S)/g, (m, sp, c) => sp + c.toUpperCase()).replace(/\s(Of|And|The|For|In|On|Va|Uchun|По|И|За)\b/g, (m) => m.toLowerCase())
+      : str;
+    title = nice(title);
+    const event = texts.filter((x) => x !== main && x !== below && x.s.length > 25 && !/^(this|ushbu|настоящий|in recognition|held in|organized by)/i.test(x.s))
+      .sort((a, b) => b.e.fontSize - a.e.fontSize)[0];
+    if (event && event.e.fontSize >= 20) title += ' — ' + event.s;
+    return title;
+  }
+  async function logoThumb(src) {
+    try {
+      const img = await U.loadImage(src);
+      const k = Math.min(1, 150 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/png');
+    } catch (e) { return null; }
+  }
+  async function certInfo(pr) {
+    const tp = pr.template;
+    const title = (pr.qr.verifyTitle != null && pr.qr.verifyTitle !== '') ? pr.qr.verifyTitle : autoCertTitle(tp);
+    const logoEls = tp.elements.filter((e) => e.type === 'image' && e.role === 'logo' && e.src).sort((a, b) => a.y - b.y || a.x - b.x).slice(0, 6);
+    const logos = (await Promise.all(logoEls.map((e) => logoThumb(e.src)))).filter(Boolean);
+    return { title, logos };
   }
 
   /* Publish to the site (GitHub) + revoke */
@@ -973,7 +1018,7 @@
       try {
         const v = app.validation().summary;
         if (v.duplicateIds || v.emptyIds) { U.toast(t('issue_duplicate_id_n', { n: v.duplicateIds }), 'error'); return; }
-        const add = await CG.verify.buildJson(pr, { protected: prot.checked, title: pr.name });
+        const add = await CG.verify.buildJson(pr, { protected: prot.checked, title: pr.name, info: await certInfo(pr) });
         if (!confirm(t('gh_publish_confirm', { n: add.count }))) return;
         busy(true, t('gh_publishing'));
         const res = await CG.publish.publish(add, app.settings.siteTitle || '');
