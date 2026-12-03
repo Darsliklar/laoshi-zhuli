@@ -356,7 +356,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v);
     window.scrollTo(0, 0);
   }
@@ -392,6 +392,7 @@
       '<div class="card-ui" data-q="read"><div class="ic" style="font-size:22px">📖</div><div><b>O\'qish va tinglash</b><div class="muted small">Qisqa hikoyalar va dialoglar, savollar bilan</div></div></div>' +
       '<div class="card-ui" data-act="chengyu"><div class="ic" style="font-size:22px">🀄</div><div><b>Chengyu o\'yini</b><div class="muted small">' + (window.HSK_CHENGYU || []).length + ' ta mashhur ibora va ularning hikoyasi</div></div></div>' +
       '<div class="card-ui" data-q="ch"><div class="ic" style="font-size:22px">🤝</div><div><b>Do\'stga chaqiruv</b><div class="muted small">10 savol — havolani yuboring, kim ko\'p topadi?</div></div></div>' +
+      (zlList().length ? '<div class="card-ui" data-q="zt"><div class="ic" style="font-size:22px">📝</div><div><b>Dars testlari</b><div class="muted small">Laoshi Zhuli · ' + zlList().length + ' ta mavzu testi (HSK ' + Array.from(new Set(zlList().map((x) => x.level))).join(', ') + ')</div></div></div>' : '') +
       '<div class="card-ui adv-q" data-q="map"><div class="ic" style="font-size:22px">🗺</div><div><b>Doggy sarguzashti</b><div class="muted small">' + (advState().c >= CITIES.length ? '🏆 Butun Xitoy aylanildi!' : CITIES[advState().c].ic + ' ' + CITIES[advState().c].zh + ' ' + CITIES[advState().c].uz + ' · ' + advState().c + '/' + CITIES.length + ' shahar') + '</div></div></div>' +
       '<div class="card-ui" data-q="friends"><div class="ic" style="font-size:22px">⚔️</div><div><b>Jonli duel</b><div class="muted small">Guruhdoshing bilan 10 savollik bellashuv</div></div></div>' +
       '<div class="card-ui" data-q="dog"><div class="ic" style="font-size:22px">🐶</div><div><b>Doggy</b><div class="muted small">' + dogStage().name + ' · 🦴 ' + (dogState().bones || 0) + ' · kiyimlar do\'koni</div></div></div>' +
@@ -409,14 +410,16 @@
       const best = bests.length ? Math.max.apply(null, bests.map((b) => b.score)) : null;
       const hasUz = ws.some((w) => w.uz);
       const b = document.createElement('button');
-      b.className = 'level-card' + (Lv === target ? ' mine' : '');
+      const lk = !lvAllowed(Lv);
+      b.className = 'level-card' + (Lv === target ? ' mine' : '') + (lk ? ' locked' : '');
       b.disabled = !ws.length;
       b.innerHTML = '<span class="deco">' + ['一', '二', '三', '四', '五', '六'][Lv - 1] + '</span>' + (Lv === target ? '<span class="badge tag">mening darajam</span>' : '') +
         '<span class="lv">HSK</span><span class="big">' + Lv + '</span>' +
         '<span class="meta"><b>' + ws.length + '</b> ta so\'z · ' + lessonsOf(Lv).length + ' ' + lessonWord(Lv) + (hasUz ? '' : '<br><span class="small">faqat inglizcha tarjima</span>') + '</span>' +
         '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
         '<span class="small muted">' + lrn + ' ta o\'rganildi (' + pct + '%)' + (best != null ? ' · 🏆 ' + best : '') + '</span>';
-      b.onclick = () => go('setup', Lv);
+      if (lk) b.insertAdjacentHTML('beforeend', '<span class="lock-tag">🔒 ustoz ruxsati kerak</span>');
+      b.onclick = () => (lk ? toast('🔒 HSK ' + Lv + ' — o\'qituvchingiz hali ruxsat bermagan', 'warn') : go('setup', Lv));
       lv.appendChild(b);
     });
     $$('[data-q]', v).forEach((c) => (c.onclick = () => go(c.dataset.q)));
@@ -436,7 +439,7 @@
     bindInstall(v);
     const nb = $('#nfGo', v); if (nb) nb.onclick = enableNotif;
     const eg = $('#evGo', v); if (eg) eg.onclick = openEnvelope;
-    bindChest(v);
+    bindChest(v); fetchAccess(false);
     loadVoiceCard(v);
     const nx = $('#nfX', v); if (nx) nx.onclick = () => { LS.set('hskm_nonotif', dayKey()); render(); };
     checkGifts(false);
@@ -467,7 +470,7 @@
         '<label class="field" style="margin-top:12px">Ismingiz<input class="input" id="pfN" maxlength="24" value="' + esc(d.name) + '" placeholder="Masalan: Umid"' + (d.zsid ? ' readonly' : ' autofocus') + '></label>' + (d.zsid ? '<p class="small muted" style="margin:4px 0 0">Ism Laoshi Zhuli\'dan olinadi — o\'zgartirish uchun o\'qituvchingizga ayting.</p>' : '') +
         '<p class="small muted" style="margin:14px 0 6px;font-weight:600">Avatar</p><div class="av-grid" id="pfA">' + AVATARS.map((a) => '<button class="avatar" data-a="' + a + '">' + a + '</button>').join('') + '</div>' +
         '<p class="small muted" style="margin:14px 0 6px;font-weight:600">Kunlik maqsad (juft so\'z)</p><div class="seg" id="pfG">' + GOALS.map((x) => '<button data-g="' + x + '">' + x + '</button>').join('') + '</div>' +
-        '<p class="small muted" style="margin:14px 0 6px;font-weight:600">Qaysi darajani o\'qiyapsiz?</p><div class="seg" id="pfT">' + LEVELS.map((x) => '<button data-t="' + x + '">HSK ' + x + '</button>').join('') + '</div>' +
+        '<p class="small muted" style="margin:14px 0 6px;font-weight:600">Qaysi darajani o\'qiyapsiz?</p><div class="seg" id="pfT">' + LEVELS.map((x) => '<button data-t="' + x + '"' + (lvAllowed(x) ? '' : ' disabled title="Ustoz ruxsati kerak"') + '>' + (lvAllowed(x) ? '' : '🔒') + 'HSK ' + x + '</button>').join('') + '</div>' +
         '<div class="actions">' + (first ? '' : '<button class="btn" data-a="c">Bekor qilish</button>') + '<button class="btn primary" data-a="ok">' + (first ? 'Boshlash' : 'Saqlash') + '</button></div>', { sticky: !!first, onClose: () => resolve(null) });
       const sync = () => {
         $$('#pfA .avatar', m.el).forEach((b) => b.classList.toggle('active', b.dataset.a === av));
@@ -577,6 +580,7 @@
   function vSetup(v, arg) {
     const L = Number(arg) || 1;
     if (!levelWords(L).length) { go('home'); return; }
+    if (!lvAllowed(L)) { toast('🔒 HSK ' + L + ' — o\'qituvchingiz hali ruxsat bermagan', 'warn'); go('home'); return; }
     const sel = {
       level: L,
       lessons: (S.lastLessons[L] || []).filter((x) => lessonsOf(L).some((l) => l[0] === x)),
@@ -587,7 +591,7 @@
     const lessonHasMistake = (l) => words.some((w) => w.level === L && w.lessons.includes(l) && mistakeSet.has(w.id));
     v.innerHTML =
       '<div class="game-head"><button class="icon-btn" id="bk" aria-label="Orqaga">' + IC.back + '</button>' +
-      '<div class="title"><b>HSK ' + L + ' — o\'yinni sozlash</b><span>' + levelWords(L).length + ' ta so\'z, ' + lessons.length + ' ' + lessonWord(L) + '</span></div></div>' +
+      '<div class="title"><b>HSK ' + L + ' — o\'yinni sozlash</b><span>' + levelWords(L).length + ' ta so\'z, ' + lessons.length + ' ' + lessonWord(L) + '</span></div>' + (zlList().some((x) => x.level === L) ? '<button class="btn sm" id="zlGo">📝 Dars testlari</button>' : '') + '</div>' +
       '<div class="setup">' +
       '<div class="card-ui"><h3>Mashq turi</h3><div class="act-grid" id="acts">' + Object.entries(ACTS).filter(([k, a]) => !a.hidden).map(([k, a]) => '<button class="act" data-k="' + k + '"><span class="ai">' + a.ic + '</span><b>' + a.name + '</b></button>').join('') + '</div><p class="small muted" id="actHint" style="margin:10px 0 0"></p></div>' +
       '<div class="card-ui"><h3><span>' + (L <= 3 ? 'Darslar' : 'To\'plamlar (50 tadan)') + '</span><span class="row"><button class="btn sm" id="lsAll">Hammasi</button><button class="btn sm ghost" id="lsNone">Tozalash</button></span></h3><div class="chips" id="lsChips"></div><p class="small muted" style="margin:10px 0 0">Hech narsa tanlanmasa — butun daraja. Qizil nuqta: shu darsda xato qilingan so\'z bor.</p></div>' +
@@ -601,6 +605,7 @@
       '<div class="start-bar"><div><b id="avail"></b><div class="small muted" id="availD"></div></div><button class="btn primary lg" id="start">' + IC.play + ' Boshlash</button></div>' +
       '</div>';
     $('#bk', v).onclick = () => go('home');
+    const zg = $('#zlGo', v); if (zg) zg.onclick = () => go('zt');
     const chips = $('#lsChips', v);
     lessons.forEach(([l, n]) => {
       const c = document.createElement('button');
@@ -1891,11 +1896,11 @@
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     return firebase.auth();
   }
-  async function fbSession(user) {
+  async function fbSession(user, zl) {
     const idToken = await user.getIdToken(true);
     await loadScript('js/vendor/supabase.js');
     if (!sbClient) sbClient = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-    const { data, error } = await sbClient.functions.invoke('teacher-auth', { body: { idToken } });
+    const { data, error } = await sbClient.functions.invoke('teacher-auth', { body: { idToken, zl: !!zl } });
     if (error) { let m = ''; try { m = (await error.context.json()).error; } catch (e) {} throw new Error(m === 'not_teacher' ? "Bu akkaunt Laoshi Zhuli'da o'qituvchi sifatida ro'yxatdan o'tmagan" : m === 'inactive' ? 'Akkauntingiz admin tomonidan to\'xtatilgan' : 'Kirib bo\'lmadi: ' + (m || error.message)); }
     TP.pin = data.token; TP.name = data.name; TP.role = data.role || ''; LS.set('hskm_tsync', Date.now()); TP.synced = data; if (!isStudentAuth()) AUTH.v = { type: 'teacher', at: Date.now() }; return data;
   }
@@ -1978,6 +1983,7 @@
       '<div class="section-title"><h3>O\'quvchilar</h3><span class="small muted">bosing — batafsil</span></div>' +
       '<div class="card-ui ttable-wrap"><table class="ttable"><thead><tr><th></th><th>Ism</th><th>7 kun XP</th><th>Mashq</th><th>Aniqlik</th><th>Oxirgi</th><th></th></tr></thead><tbody>' +
       (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + (s.joined === false ? '<span class="small muted">📵 kirmagan</span>' : relTime(s.last_result)) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
+      '<div class="section-title"><h3>📚 Darajalar va dars testlari</h3></div><div class="card-ui" id="tgAcc"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🎤 Talaffuz chempionati <span class="small muted">(shu hafta)</span></h3></div><div class="card-ui" id="tgVoice"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🤖 Avtomatik rag\'bat</h3></div><div class="card-ui" id="tgRules"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🎁 Sovg\'alar va nishonlar</h3></div><div class="card-ui"><div class="row" style="margin-bottom:10px"><button class="btn primary sm" id="tgGiftAll">🎁 Butun guruhga</button><button class="btn sm" id="tgGiftTop">🏆 Haftaning top-3 ni taqdirlash</button></div><div id="tgGifts"><span class="small muted">Yuklanmoqda…</span></div></div>' +
@@ -1993,7 +1999,7 @@
     const tp = $('#tgPlay', v); if (tp) tp.onclick = () => { const ids = []; st.missed.forEach((m) => { const w = words.find((x) => x.hanzi === m.hanzi); if (w) ids.push(w.id); }); startGame({ ids, level: null, lessons: [], types: { w: true, n: true, g: true }, mode: 'meaning', size: ids.length >= 12 ? 'hard' : ids.length >= 8 ? 'medium' : 'easy', teams: true, mistakesOnly: false, label: 'Guruh xatolari' }); };
     $$('[data-s]', v).forEach((r) => (r.onclick = (e) => { if (e.target.closest('[data-gift]')) return; tStudent(st.students.find((s) => s.id === r.dataset.s), code); }));
     const gEl = $('#tgGifts', v), gRef = () => drawTGifts(gEl, code, nSt);
-    gRef(); drawTContest($('#tgVoice', v), g); drawTRules($('#tgRules', v), code);
+    gRef(); drawTContest($('#tgVoice', v), g); drawTRules($('#tgRules', v), code); drawTAccess($('#tgAcc', v), code);
     $$('[data-gift]', v).forEach((b) => (b.onclick = () => giftForm(st.students.find((s) => s.id === b.dataset.gift), code, gRef)));
     $('#tgGiftAll', v).onclick = () => giftForm(null, code, gRef);
     $('#tgGiftTop', v).onclick = async () => {
@@ -2011,8 +2017,9 @@
     $('#tgDel', v).onclick = async () => { if (!(await confirmBox('Guruhni o\'chirish', '«' + g.name + '» guruhi, uning vazifalari va natijalari o\'chiriladi. Bu amalni qaytarib bo\'lmaydi.', 'O\'chirish', true))) return; try { await sbRpc('t_delete_group', { p_pin: TP.pin, p_code: code }); go('teacher'); } catch (e) { toast(e.message, 'bad'); } };
   }
   async function tStudent(s, code) {
-    const m = modal('<h2>' + esc((s.avatar || '') + ' ' + s.name) + '</h2><div class="small muted">Oxirgi faollik: ' + relTime(s.last_result) + ' · jami ' + s.games + ' mashq · ' + s.pairs + ' so\'z</div><div class="small" id="sdBk" style="margin-top:6px"></div><div id="sdBody" style="margin-top:12px"><div class="empty">⏳</div></div><div class="actions"><button class="btn danger" data-a="rm">Guruhdan chiqarish</button><button class="btn" data-a="gift">🎁 Sovg\'a</button><button class="btn" data-a="par">👪 Ota-ona</button><button class="btn primary" data-a="ok">Yopish</button></div>');
+    const m = modal('<h2>' + esc((s.avatar || '') + ' ' + s.name) + '</h2><div class="small muted">Oxirgi faollik: ' + relTime(s.last_result) + ' · jami ' + s.games + ' mashq · ' + s.pairs + ' so\'z</div><div class="small" id="sdBk" style="margin-top:6px"></div><div id="sdBody" style="margin-top:12px"><div class="empty">⏳</div></div><div class="actions"><button class="btn danger" data-a="rm">Guruhdan chiqarish</button><button class="btn" data-a="gift">🎁 Sovg\'a</button><button class="btn" data-a="par">👪 Ota-ona</button><button class="btn" data-a="lv">📚 Daraja</button><button class="btn primary" data-a="ok">Yopish</button></div>');
     m.el.querySelector('[data-a="ok"]').onclick = () => m.close();
+    m.el.querySelector('[data-a="lv"]').onclick = () => { m.close(); studentLevels(s, code, () => drawTAccess($('#tgAcc'), code)); };
     m.el.querySelector('[data-a="par"]').onclick = () => shareParent(() => sbRpc('t_parent_link', { p_pin: TP.pin, p_sid: s.id }), s.name);
     m.el.querySelector('[data-a="gift"]').onclick = () => { m.close(); giftForm(s, code, () => drawTGifts($('#tgGifts'), code, 0)); };
     m.el.querySelector('[data-a="rm"]').onclick = async () => { if (!(await confirmBox('Guruhdan chiqarish', s.name + ' guruhdan chiqariladi.', 'Chiqarish', true))) return; try { await sbRpc('t_remove_student', { p_pin: TP.pin, p_sid: s.id }); m.close(); render(); } catch (e) { toast(e.message, 'bad'); } };
@@ -3579,8 +3586,8 @@
       const auth = await fbAuth();
       const u = auth.currentUser || await new Promise((res) => { const un = auth.onAuthStateChanged((x) => { un(); res(x); }); });
       if (!u) { if (loud) { toast('Laoshi Zhuli sessiyasi tugagan — qayta kiring', 'warn'); TP.pin = ''; render(); } return; }
-      const d = await fbSession(u);
-      if (loud) toast('✅ ' + (d.synced || 0) + ' ta guruh, ' + (d.students || 0) + " ta o'quvchi Laoshi Zhuli'dan olindi", 'ok');
+      const d = await fbSession(u, loud);
+      if (loud) toast('✅ ' + (d.synced || 0) + ' ta guruh, ' + (d.students || 0) + " ta o'quvchi" + (d.tests && d.tests.imported ? ', ' + d.tests.imported + ' ta dars testi' : '') + " Laoshi Zhuli'dan olindi", 'ok');
       if (route().name === 'teacher') render();
     } catch (e) { if (loud) toast(e.message, 'bad'); }
     finally { zsBusy = false; const b2 = $('#tSync'); if (b2) { b2.disabled = false; b2.textContent = "🔄 Zhuli'dan yangilash"; } }
@@ -4256,6 +4263,123 @@
     step();
   }
 
+
+  /* ================= v1.10: darajalarga ruxsat, Laoshi Zhuli dars testlari ================= */
+  let accAt = 0;
+  const lvAllowed = (lv) => { const p = me(); if (!p || !p.zsid || !p.acc || !Array.isArray(p.acc.levels) || !p.acc.levels.length) return true; return p.acc.levels.indexOf(+lv) >= 0; };
+  const zlList = () => { const p = me(); return (p && p.acc && p.acc.ztests !== false && Array.isArray(p.acc.zl) ? p.acc.zl : []).filter((x) => lvAllowed(x.level)); };
+  async function fetchAccess(force) {
+    const p = me(); if (!p || !p.group || navigator.onLine === false) return;
+    if (!force && Date.now() - accAt < 10 * 60 * 1000) return;
+    accAt = Date.now();
+    try {
+      const a = await sbRpc('my_access', { p_sid: sidOf(p) });
+      if (!a) return;
+      const old = JSON.stringify(p.acc || null);
+      p.acc = { levels: a.levels || null, ztests: a.ztests !== false, zl: a.zl || [] };
+      if (!lvAllowed(p.target) && p.acc.levels && p.acc.levels.length) p.target = p.acc.levels[0];
+      saveP();
+      if (old !== JSON.stringify(p.acc) && ['home', 'setup', 'zt'].indexOf(route().name) >= 0) render();
+    } catch (e) { /* oflayn — eski ruxsat qoladi */ }
+  }
+
+  /* ---- 📝 Laoshi Zhuli dars testlari ---- */
+  function vZt(v) {
+    const p = me(); if (!p) { go('home'); return; }
+    const list = zlList(), best = (ST.ztBest = ST.ztBest || {});
+    const by = {}; list.forEach((x) => (by[x.level] = by[x.level] || []).push(x));
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="ztBack">' + IC.back + '</button><div class="title"><b>📝 Dars testlari</b><span>Laoshi Zhuli\'dagi mavzu testlari · har darsga bittadan</span></div></div>' +
+      (!p.group ? '<div class="empty">Testlar Laoshi Zhuli kodi bilan kirgan o\'quvchilar uchun.</div>' : !list.length ? '<div class="empty">Hozircha test yo\'q yoki o\'qituvchingiz testlarni yopib qo\'ygan.</div>' :
+        Object.keys(by).sort().map((lv) => '<div class="section-title"><h2>HSK ' + lv + '</h2><span class="small muted">' + by[lv].length + ' ta dars</span></div><div class="zt-grid">' + by[lv].map((x) => { const b = best[lv + '-' + x.lesson]; return '<button class="zt-it' + (b != null ? (b >= 90 ? ' gold' : b >= 70 ? ' ok' : ' try') : '') + '" data-zt="' + lv + '-' + x.lesson + '"><b>' + x.lesson + '</b><span>dars</span><em>' + (b != null ? b + '%' : '—') + '</em></button>'; }).join('') + '</div>').join('') +
+        '<p class="small muted" style="margin-top:12px">🟡 90%+ · 🟢 70%+ · 🔴 qayta ishlash kerak. Har test natijasi o\'qituvchingizga boradi.</p>');
+    $('#ztBack', v).onclick = () => go('home');
+    $$('[data-zt]', v).forEach((b) => (b.onclick = () => go('ztr', b.dataset.zt)));
+  }
+  let ZT = null;
+  async function vZtr(v, arg) {
+    const p = me(); if (!p || !arg) { go('zt'); return; }
+    const [lv, ls] = String(arg).split('-').map(Number);
+    if (!lvAllowed(lv)) { toast('🔒 Bu darajaga o\'qituvchingiz hali ruxsat bermagan', 'warn'); go('zt'); return; }
+    if (!ZT || ZT.key !== arg) {
+      v.innerHTML = '<div class="empty">⏳ Test yuklanmoqda…</div>';
+      let t; try { t = await sbRpc('zl_test', { p_sid: sidOf(p), p_level: lv, p_lesson: ls }); } catch (e) { v.innerHTML = '<div class="empty">' + esc(/level_locked/.test(e.raw || e.message) ? '🔒 Bu daraja yopiq' : /ztests_off/.test(e.raw || e.message) ? 'O\'qituvchingiz testlarni vaqtincha yopgan' : e.message) + '</div>'; return; }
+      if (!t) { v.innerHTML = '<div class="empty">Bu dars uchun test topilmadi</div>'; return; }
+      if (route().name !== 'ztr') return;
+      ZT = { key: arg, t, i: 0, ans: [], t0: Date.now(), res: null };
+    }
+    ztDraw(v);
+  }
+  function ztDraw(v) {
+    v = v || $('#app .view'); if (!v || !ZT) return;
+    const t = ZT.t, n = t.questions.length;
+    const head = '<div class="game-head"><button class="icon-btn" id="ztX">' + IC.back + '</button><div class="title"><b>📝 HSK ' + t.level + ' · ' + t.lesson + '-dars</b><span>Laoshi Zhuli testi · ' + n + ' savol</span></div></div>';
+    if (ZT.res) {
+      const r = ZT.res, acc = Math.round((r.ok / r.n) * 100);
+      v.innerHTML = head + '<div class="card-ui" style="text-align:center"><div style="font-size:56px">' + (acc >= 90 ? '🏆' : acc >= 70 ? '👏' : '💪') + '</div><h2>' + r.ok + ' / ' + r.n + ' · ' + acc + '%</h2><p class="muted">' + (acc >= 90 ? 'A\'lo! Bu darsni yaxshi bilasiz.' : acc >= 70 ? 'Yaxshi! Xatolarni ko\'rib chiqing.' : 'Bu darsni yana takrorlang — xatolar pastda.') + '</p>' +
+        '<div class="rewards"><div class="reward xp"><span class="ri">⭐</span><b>+' + ZT.xp + '</b><small>XP</small></div>' + (ZT.bones ? '<div class="reward"><span class="ri">🦴</span><b>+' + ZT.bones + '</b><small>suyak</small></div>' : '') + '</div>' +
+        '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="ztList">Testlar ro\'yxati</button><button class="btn primary" id="ztAgain">🔁 Qayta yechish</button>' + (lessonsOf(t.level).some((l) => l[0] === t.lesson) ? '<button class="btn" id="ztGame">🃏 Shu dars so\'zlarini o\'ynash</button>' : '') + '</div></div>' +
+        '<div class="section-title"><h3>Javoblar</h3><span class="small muted">' + (r.n - r.ok) + ' ta xato</span></div><div class="card-ui zt-rev">' + t.questions.map((q, i) => { const a = ZT.ans[i], c = r.keys[i], ok = a === c; return '<div class="zr ' + (ok ? 'ok' : 'bad') + '"><div class="zq"><b>' + (i + 1) + '.</b> ' + esc(q.t) + '</div>' + (ok ? '<div class="za">✅ ' + esc(q.o[c]) + '</div>' : '<div class="za">❌ ' + (a == null ? '<i>javob berilmagan</i>' : esc(q.o[a])) + '</div><div class="za good">✅ ' + esc(q.o[c]) + '</div>') + '</div>'; }).join('') + '</div>';
+      $('#ztList', v).onclick = () => { ZT = null; go('zt'); };
+      $('#ztAgain', v).onclick = () => { ZT = { key: ZT.key, t, i: 0, ans: [], t0: Date.now(), res: null }; ztDraw(); };
+      const g = $('#ztGame', v); if (g) g.onclick = () => startGame({ level: t.level, lessons: [t.lesson], types: { w: true, n: true, g: true }, mode: S.mode, size: S.size, teams: false, mistakesOnly: false });
+    } else {
+      const q = t.questions[ZT.i];
+      v.innerHTML = head + '<div class="zt-prog"><i style="width:' + Math.round((ZT.i / n) * 100) + '%"></i></div><div class="card-ui zt-q"><div class="small muted">' + (ZT.i + 1) + ' / ' + n + '</div><div class="zt-text">' + esc(q.t) + '</div><div class="zt-opts">' + q.o.map((o, k) => '<button class="zt-o' + (ZT.ans[ZT.i] === k ? ' sel' : '') + '" data-k="' + k + '"><span>' + 'ABCDEFGH'[k] + '</span>' + esc(o) + '</button>').join('') + '</div>' +
+        '<div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn sm ghost" id="ztPrev"' + (ZT.i ? '' : ' disabled') + '>← Oldingi</button>' + (ZT.i === n - 1 ? '<button class="btn primary" id="ztDone">✅ Yakunlash</button>' : '<button class="btn sm" id="ztNext">Keyingi →</button>') + '</div></div>';
+      const hz = (q.t.match(/«([^»]+)»/) || [])[1]; if (hz && CJK.test(hz)) { const sb2 = document.createElement('button'); sb2.className = 'btn sm ghost'; sb2.textContent = '🔊'; sb2.style.marginLeft = '6px'; sb2.onclick = () => speak(hz, true); $('.zt-text', v).appendChild(sb2); }
+      $$('.zt-o', v).forEach((b) => (b.onclick = () => { ZT.ans[ZT.i] = +b.dataset.k; if (ZT.i < n - 1) { ZT.i++; setTimeout(ztDraw, 150); } else ztDraw(); }));
+      $('#ztPrev', v).onclick = () => { if (ZT.i) { ZT.i--; ztDraw(); } };
+      const nx = $('#ztNext', v); if (nx) nx.onclick = () => { ZT.i++; ztDraw(); };
+      const dn = $('#ztDone', v); if (dn) dn.onclick = ztSubmit;
+    }
+    const x = $('#ztX', v); if (x) x.onclick = async () => { if (!ZT.res && ZT.ans.length && !(await confirmBox('Testdan chiqish', 'Javoblaringiz saqlanmaydi.', 'Chiqish'))) return; ZT = null; go('zt'); };
+  }
+  async function ztSubmit() {
+    const t = ZT.t, n = t.questions.length, miss = []; for (let i = 0; i < n; i++) if (ZT.ans[i] == null) miss.push(i + 1);
+    if (miss.length && !(await confirmBox('Javobsiz savollar', miss.length + ' ta savolga javob berilmagan (' + miss.slice(0, 8).join(', ') + (miss.length > 8 ? '…' : '') + '). Baribir yakunlaymizmi?', 'Yakunlash'))) return;
+    const dn = $('#ztDone'); if (dn) { dn.disabled = true; dn.textContent = '⏳'; }
+    let r; try { r = await sbRpc('zl_check', { p_sid: sidOf(me()), p_id: t.id, p_answers: Array.from({ length: n }, (_, i) => (ZT.ans[i] == null ? null : ZT.ans[i])) }); }
+    catch (e) { toast(e.message, 'bad'); if (dn) { dn.disabled = false; dn.textContent = '✅ Yakunlash'; } return; }
+    ZT.res = r;
+    const acc = Math.round((r.ok / r.n) * 100), k = t.level + '-' + t.lesson, secs = Math.round((Date.now() - ZT.t0) / 1000);
+    ST.ztBest = ST.ztBest || {}; const prev = ST.ztBest[k]; ST.ztBest[k] = Math.max(prev || 0, acc);
+    ST.ztDay = ST.ztDay && ST.ztDay.d === dayKey() ? ST.ztDay : { d: dayKey(), done: {} };
+    ZT.xp = 10 + r.ok * 2; ZT.bones = 0;
+    if (!ST.ztDay.done[k]) { ST.ztDay.done[k] = 1; ZT.bones = acc >= 90 ? 15 : acc >= 70 ? 8 : 3; dogState().bones = (dogState().bones || 0) + ZT.bones; }
+    const missed = []; t.questions.forEach((q, i) => { if (ZT.ans[i] !== r.keys[i]) { const h = (q.t.match(/«([^»]+)»/) || [])[1]; if (h && CJK.test(h)) missed.push(h); } });
+    missed.forEach((h) => { const w = words.find((x) => x.hanzi === h && x.level === t.level); if (w) ST.mistakes[w.id] = (ST.mistakes[w.id] || 0) + 1; });
+    addActivity({ games: 1, xp: ZT.xp, secs });
+    report({ kind: 'ztest', level: t.level, lessons: [t.lesson], acc, pairs: r.ok, score: r.ok, secs, xp: ZT.xp, missed: missed.slice(0, 40) });
+    saveST();
+    if (acc >= 90) setTimeout(() => burst($('#app'), ['🏆', '✨', '📝']), 150);
+    ztDraw();
+  }
+
+  /* ---- O'qituvchi: darajalarga ruxsat ---- */
+  const lvChips = (sel, id) => '<div class="lv-chips" id="' + id + '">' + LEVELS.map((l) => '<button class="lvc' + (!sel || sel.indexOf(l) >= 0 ? ' on' : '') + '" data-lv="' + l + '">HSK ' + l + '</button>').join('') + '</div>';
+  const chipVals = (el) => $$('.lvc.on', el).map((b) => +b.dataset.lv);
+  async function drawTAccess(el, code) {
+    if (!el) return;
+    let a; try { a = await sbRpc('t_access', { p_pin: TP.pin, p_code: code }); } catch (e) { el.innerHTML = '<p class="small muted">' + esc(e.message) + '</p>'; return; }
+    el.innerHTML = '<p class="small muted" style="margin:0 0 8px">O\'quvchilar faqat belgilangan darajalarda o\'ynaydi va test yechadi. Hammasi yoqilgan — cheklov yo\'q.</p>' + lvChips(a.levels, 'taLv') +
+      '<label class="switch" style="margin-top:10px"><div><div class="t">📝 Laoshi Zhuli dars testlari</div><div class="d">' + (a.zl ? a.zl + ' ta test (HSK 1–3 darslari) ilovada yechiladi, natija sizga keladi' : 'Testlar hali olib kelinmagan — admin «🔄 Zhuli\'dan yangilash» ni bossin') + '</div></div><span class="toggle"><input type="checkbox" id="taZt"' + (a.ztests !== false ? ' checked' : '') + '><span></span></span></label>' +
+      (a.students.length ? '<p class="small" style="margin:8px 0 0">Alohida ruxsat berilganlar: ' + a.students.map((s) => esc(s.name) + ' (' + (s.levels || []).map((l) => 'HSK ' + l).join(', ') + ')').join('; ') + '</p>' : '') +
+      '<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn primary sm" id="taSave">Saqlash</button></div>';
+    $$('.lvc', el).forEach((b) => (b.onclick = () => b.classList.toggle('on')));
+    $('#taSave', el).onclick = async () => {
+      const v = chipVals(el); if (!v.length) return toast('Kamida bitta daraja tanlang', 'warn');
+      try { await sbRpc('t_set_levels', { p_pin: TP.pin, p_code: code, p_sid: null, p_levels: v.length === 6 ? null : v, p_ztests: $('#taZt', el).checked }); toast('📚 Saqlandi — o\'quvchilarda bir necha daqiqada yangilanadi', 'ok'); drawTAccess(el, code); } catch (e) { toast(e.message, 'bad'); }
+    };
+  }
+  function studentLevels(s, code, onDone) {
+    const m = modal('<h2>📚 ' + esc(s.name) + ' — darajalar</h2><p class="small muted">Shu o\'quvchiga guruhdan farqli ruxsat berish (masalan, kuchli o\'quvchiga keyingi daraja).</p>' + lvChips(s.levels || null, 'slLv') +
+      '<div class="actions"><button class="btn" data-a="reset">Guruh sozlamasi</button><button class="btn primary" data-a="ok">Saqlash</button></div>');
+    $$('.lvc', m.el).forEach((b) => (b.onclick = () => b.classList.toggle('on')));
+    const save = async (lv) => { try { await sbRpc('t_set_levels', { p_pin: TP.pin, p_code: code, p_sid: s.id, p_levels: lv, p_ztests: null }); toast('Saqlandi', 'ok'); m.close(); onDone && onDone(); } catch (e) { toast(e.message, 'bad'); } };
+    m.el.querySelector('[data-a="reset"]').onclick = () => save(null);
+    m.el.querySelector('[data-a="ok"]').onclick = () => { const v = chipVals(m.el); if (!v.length) return toast('Kamida bitta daraja', 'warn'); save(v); };
+  }
+
   /* ================= Ishga tushirish ================= */
   async function boot() {
     applyTheme(); updateNet();
@@ -4268,7 +4392,7 @@
     }
     render();
     syncReminder(); scheduleReminder();
-    setTimeout(flushOut, 1500); applyFreeze(); setTimeout(() => { zRecheck(); checkGifts(true); notifReward(false); syncDog(); lobbyJoin(); }, 2500);
+    setTimeout(flushOut, 1500); applyFreeze(); setTimeout(() => { zRecheck(); checkGifts(true); notifReward(false); syncDog(); lobbyJoin(); fetchAccess(true); }, 2500);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkGifts(false); zRecheck(); notifReward(false); applyFreeze(); lobbyJoin(); } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleReminder(); });
   }

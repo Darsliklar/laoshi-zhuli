@@ -15,6 +15,10 @@
 - Kuchukchaga ism qo'yish (✏️), uni siylash (🦴 suyakcha, 🥟 chuchvara, 🥮 baozi, 🍖 go'sht) — ❤️ mehr oshadi, Doggy xitoycha gapiradi (好吃！ va h.k.). Mehr 100 ga yetsa kuniga bir marta +20 XP. Mehr har kuni biroz kamayadi.
 - Doggy'ni bossangiz — o'rgangan so'zlaringizdan birini ovozi bilan aytadi.
 
+## 🆕 v1.10
+- **📚 Darajalarga ruxsat** (o'qituvchi paneli → guruh → «Darajalar va dars testlari»): guruhga qaysi HSK darajalari ochiq ekanini belgilaysiz. Yopiq darajalar o'quvchida 🔒 bo'lib ko'rinadi, o'yin va test ochilmaydi. Alohida o'quvchiga boshqacha ruxsat — o'quvchi oynasi → «📚 Daraja» («Guruh sozlamasi» bilan qaytariladi). Hammasi yoqilgan = cheklov yo'q.
+- **📝 Laoshi Zhuli dars testlari**: Zhuli'dagi «HSK 1 / N-DARS» (15), «HSK 2 / N-DARS» (15), «HSK 3 / N-DARS» (18) testlari javob kalitlari bilan ilovaga olib kelinadi (admin panelga kirganda yoki «🔄 Zhuli'dan yangilash» bosilganda, 12 soatda bir marta avtomatik). O'quvchi bosh sahifa → «Dars testlari» yoki daraja sahifasidagi «📝 Dars testlari» dan yechadi; kalitlar o'quvchiga faqat test yakunlangach ko'rsatiladi. Natija o'qituvchi panelida (mashq turi «ztest»), xato qilingan so'zlar o'quvchining takrorlash ro'yxatiga tushadi. Guruh uchun testlarni o'chirib qo'yish mumkin.
+
 ## 🆕 v1.9
 - **🗺 Doggy sarguzashti** (bosh sahifa → «Doggy sarguzashti»): 10 ta shahar — 北京, 天津, 上海, 杭州, 西安, 成都, 重庆, 桂林, 广州, 哈尔滨. Har shaharda 5–8 bosqich (turli mashqlar, o'quvchining HSK darajasida, har birida kamida 60% aniqlik). Shahar zabt etilsa — shu shaharning maxsus buyumi (Taqiqlangan shahar foni, panda bolasi, hotpot, Muz toji…), 🦴30 va qiziqarli ma'lumot. Hammasi tugasa — «🗺 Xitoy sayyohi» nishoni.
 - **⚔️ Jonli duel** (Guruhdoshlar sahifasi yoki bosh sahifa → «Jonli duel»): ilovada turgan guruhdoshlar 🟢 bilan ko'rinadi, «Chaqirish» — unga taklif oynasi chiqadi. Yoki havola orqali chaqirish. 10 savol (iyeroglif → ma'no), 10 soniyadan; tez va to'g'ri javob ko'proq ball. G'olibga 🦴20, yutqazganga 🦴5, durangda 🦴10.
