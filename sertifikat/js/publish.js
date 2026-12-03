@@ -39,6 +39,12 @@
     if (r.status === 404) throw new CG.UserError('gh_err_repo');
     const j = await r.json();
     if (!j.permissions || !j.permissions.push) throw new CG.UserError('gh_err_forbidden');
+    // The account may have push rights while the token itself is read-only: probe with a PUT
+    // that can never succeed (wrong sha). Write access → 409/422, read-only token → 403.
+    const probe = await fetch(API + fileUrl(c), { method: 'PUT', cache: 'no-store',
+      headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + c.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'probe', content: '', sha: '0000000000000000000000000000000000000000', branch: c.branch }) }).catch(() => null);
+    if (probe && (probe.status === 403 || probe.status === 401 || probe.status === 404)) throw new CG.UserError('gh_err_forbidden');
     return j.full_name;
   }
 
