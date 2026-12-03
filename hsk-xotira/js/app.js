@@ -2226,33 +2226,69 @@
     $('#sSkip', body).onclick = () => { if (!done) { drillMark(w, false); drillNext(false, 'o\'tkazildi'); } };
     if (!SRec) { $('#sGood', body).onclick = () => { end(true, 'o\'zi baholadi'); drillNext(true, 'o\'zi baholadi'); }; $('#sBad', body).onclick = () => { end(false); drillNext(false, 'qiyin'); }; return; }
     const mic = $('#sMic', body), msg = $('#sMsg', body), res = $('#sRes', body);
-    let rec = null;
-    mic.onclick = () => {
+    const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    let rec = null, stream = null, ac = null, raf = 0, peak = 0, fails = 0;
+    const stopMeter = () => { cancelAnimationFrame(raf); try { if (stream) stream.getTracks().forEach((t) => t.stop()); } catch (e) {} try { if (ac) ac.close(); } catch (e) {} stream = null; ac = null; mic.style.setProperty('--lv', 0); };
+    const selfRate = () => {
+      if ($('#sSelf', body) || done) return;
+      const d = document.createElement('div'); d.id = 'sSelf'; d.className = 'row'; d.style.cssText = 'justify-content:center;margin-top:10px;gap:8px';
+      d.innerHTML = '<button class="btn danger sm" id="sBad2">🔁 Qiyin bo\'ldi</button><button class="btn primary sm" id="sGood2">✅ To\'g\'ri aytdim</button>';
+      res.after(d);
+      $('#sGood2', body).onclick = () => { end(true, 'o\'zi baholadi'); drillNext(true, 'o\'zi baholadi'); };
+      $('#sBad2', body).onclick = () => { end(false); drillNext(false, 'qiyin'); };
+    };
+    const fail = (t) => { fails++; msg.textContent = t; if (fails >= 2) { selfRate(); msg.textContent = t + ' · Namunani tinglab, o\'zingiz ham baholashingiz mumkin 👇'; } };
+    const evaluate = (alts) => {
+      const tgt = cjkOnly(w.hanzi), tp = plainPy(w.pinyin);
+      let good = alts.some((a) => cjkOnly(a).indexOf(tgt) >= 0), soft = false;
+      if (!good) soft = alts.some((a) => { const c = cjkOnly(a); return c && plainPy(hanPy(c)).indexOf(tp) >= 0; });
+      tries++;
+      const said = alts[0] || '—';
+      if (good || soft) {
+        res.innerHTML = '<div class="verdict ok">✅ ' + (good ? 'Ajoyib! Aniq tanildi' : 'Yaxshi! Tovushlar to\'g\'ri, ohanglarga e\'tibor bering') + '<small>Siz aytdingiz: <span class="han">' + esc(said) + '</span></small></div>';
+        end(true, soft ? 'ohang?' : '');
+      } else if (tries >= 3) {
+        res.innerHTML = '<div class="verdict bad">❌ Tanilmadi<small>Siz aytdingiz: <span class="han">' + esc(said) + '</span> (' + esc(hanPy(cjkOnly(said))) + ')</small></div>';
+        end(false, 'talaffuz');
+      } else res.innerHTML = '<div class="verdict bad">🔁 Yana urinib ko\'ring (' + tries + '/3)<small>Eshitildi: <span class="han">' + esc(said) + '</span></small></div>';
+    };
+    mic.onclick = async () => {
       if (done) return;
       if (rec) { try { rec.stop(); } catch (e) {} return; }
       HSKAudio.stop();
-      rec = new SRec(); rec.lang = 'zh-CN'; rec.maxAlternatives = 5; rec.interimResults = false; rec.continuous = false;
+      // Kompyuterda: mikrofonni oldindan ochamiz (ruxsat + ovoz darajasi ko'rsatkichi)
+      if (!MOBILE && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+        catch (e) { return fail(e.name === 'NotAllowedError' ? '⚠️ Mikrofonga ruxsat bering (manzil satridagi 🔒 → Mikrofon → Ruxsat)' : e.name === 'NotFoundError' ? '⚠️ Mikrofon topilmadi' : '⚠️ ' + e.message); }
+        try {
+          ac = new (window.AudioContext || window.webkitAudioContext)(); const an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an);
+          const buf = new Uint8Array(an.fftSize); peak = 0;
+          const loop = () => { an.getByteTimeDomainData(buf); let m = 0; for (let i = 0; i < buf.length; i++) { const x = Math.abs(buf[i] - 128); if (x > m) m = x; } peak = Math.max(peak, m); mic.style.setProperty('--lv', Math.min(1, m / 40).toFixed(2)); raf = requestAnimationFrame(loop); };
+          loop();
+        } catch (e) {}
+      } else peak = 99;
+      rec = new SRec(); rec.lang = 'zh-CN'; rec.maxAlternatives = 5; rec.interimResults = true; rec.continuous = true;
       mic.classList.add('on'); msg.textContent = '🎙 Tinglayapman… gapiring';
-      let got = false;
+      let got = false, interim = [], tStop = 0, err = '';
+      const hard = setTimeout(() => { try { if (rec) rec.stop(); } catch (e) {} }, 8000);
       rec.onresult = (e) => {
-        got = true;
-        const alts = Array.from(e.results[0] || []).map((a) => a.transcript || '');
-        const tgt = cjkOnly(w.hanzi), tp = plainPy(w.pinyin);
-        let good = alts.some((a) => cjkOnly(a).indexOf(tgt) >= 0), soft = false;
-        if (!good) soft = alts.some((a) => { const c = cjkOnly(a); return c && plainPy(hanPy(c)).indexOf(tp) >= 0; });
-        tries++;
-        const said = alts[0] || '—';
-        if (good || soft) {
-          res.innerHTML = '<div class="verdict ok">✅ ' + (good ? 'Ajoyib! Aniq tanildi' : 'Yaxshi! Tovushlar to\'g\'ri, ohanglarga e\'tibor bering') + '<small>Siz aytdingiz: <span class="han">' + esc(said) + '</span></small></div>';
-          end(true, soft ? 'ohang?' : '');
-        } else if (tries >= 3) {
-          res.innerHTML = '<div class="verdict bad">❌ Tanilmadi<small>Siz aytdingiz: <span class="han">' + esc(said) + '</span> (' + esc(hanPy(cjkOnly(said))) + ')</small></div>';
-          end(false, 'talaffuz');
-        } else res.innerHTML = '<div class="verdict bad">🔁 Yana urinib ko\'ring (' + tries + '/3)<small>Eshitildi: <span class="han">' + esc(said) + '</span></small></div>';
+        let fin = null;
+        for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i], alts = Array.from(r).map((a) => a.transcript || '').filter(Boolean); if (!alts.length) continue; if (r.isFinal) fin = alts; else interim = alts; }
+        clearTimeout(tStop);
+        if (fin && !got) { got = true; try { rec.stop(); } catch (x) {} evaluate(fin); }
+        else if (!got) { if (interim.length) msg.textContent = '🎙 … ' + interim[0]; tStop = setTimeout(() => { try { if (rec) rec.stop(); } catch (x) {} }, 1300); }
       };
-      rec.onerror = (e) => { msg.textContent = e.error === 'not-allowed' ? '⚠️ Mikrofonga ruxsat bering (brauzer sozlamalari)' : e.error === 'network' ? '⚠️ Nutqni tanish uchun internet kerak' : e.error === 'no-speech' ? 'Ovoz eshitilmadi — yana bosing' : '⚠️ ' + e.error; };
-      rec.onend = () => { mic.classList.remove('on'); rec = null; if (got && !done) msg.textContent = 'Yana bosing va qaytadan ayting'; else if (!got && msg.textContent.indexOf('Tinglayapman') >= 0) msg.textContent = 'Ovoz eshitilmadi — yana bosing'; };
-      try { rec.start(); } catch (e) { mic.classList.remove('on'); rec = null; msg.textContent = '⚠️ ' + e.message; }
+      rec.onerror = (e) => {
+        if (e.error === 'aborted') return;
+        err = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? '⚠️ Mikrofonga ruxsat bering (manzil satridagi 🔒 → Mikrofon → Ruxsat)' : e.error === 'network' ? '⚠️ Nutqni tanish uchun internet kerak (Google serveri)' : e.error === 'audio-capture' ? '⚠️ Mikrofon band yoki topilmadi' : e.error === 'no-speech' ? '' : '⚠️ ' + e.error;
+      };
+      rec.onend = () => {
+        clearTimeout(hard); clearTimeout(tStop); mic.classList.remove('on'); rec = null; stopMeter();
+        if (!got && interim.length) { got = true; evaluate(interim); }
+        if (got) { if (!done) msg.textContent = 'Yana bosing va qaytadan ayting'; return; }
+        fail(err || (peak < 4 ? '⚠️ Mikrofondan ovoz kelmayapti — kompyuterda to\'g\'ri mikrofon tanlanganini tekshiring (macOS: Tizim sozlamalari → Ovoz → Kirish)' : 'Ovoz eshitilmadi — mikrofonni bosing, biroz kutib, aniq va balandroq ayting'));
+      };
+      try { rec.start(); } catch (e) { clearTimeout(hard); mic.classList.remove('on'); rec = null; stopMeter(); fail('⚠️ ' + e.message); }
     };
   }
   /* --- Diktant --- */

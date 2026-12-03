@@ -981,3 +981,4 @@ a.btn{text-decoration:none}
 .tg-par > div:nth-child(2){flex:1 1 220px}
 @media (max-width:520px){.tg-par .btn{width:100%;justify-content:center}}
 .rep{overflow-x:auto}
+.mic.on{outline:calc(3px + var(--lv,0) * 18px) solid rgba(226,70,90,.28);outline-offset:3px;transition:outline-width .08s}
