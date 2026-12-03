@@ -56,7 +56,7 @@
       throw new CG.UserError('err_project_invalid');
     }
     const base = newProject();
-    const okImg = (s) => typeof s === 'string' && /^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(s);
+    const okImg = (s) => typeof s === 'string' && (/^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(s) || /^assets\/templates\/[\w.-]+\.(png|jpe?g)$/i.test(s));
     const TYPES = ['text', 'image', 'qr', 'rect', 'line'];
     const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
     const str = (v, d) => (typeof v === 'string' ? v : d);
