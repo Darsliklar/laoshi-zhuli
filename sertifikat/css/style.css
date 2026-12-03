@@ -354,5 +354,5 @@ details summary { cursor: pointer; font-weight: 600; }
 /* verify: issuer header (logos + certificate title) */
 .v-issuer { margin: 4px 0 14px; padding: 14px 12px; border-radius: 12px; background: rgba(255,255,255,.04); text-align: center; }
 .v-logos { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-.v-logos img { height: 64px; width: auto; max-width: 120px; object-fit: contain; background: #fff; border-radius: 50%; padding: 3px; }
+.v-logos img { height: 64px; width: auto; max-width: 100%; object-fit: contain; background: #fff; border-radius: 12px; padding: 4px 8px; }
 .v-ctitle { font-weight: 700; font-size: 16px; line-height: 1.35; }

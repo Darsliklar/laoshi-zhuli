@@ -590,9 +590,7 @@
       bgColor: '#f9f5ec',
       background: { src: 'assets/templates/silkroad-bg.jpg', fit: 'stretch' },
       elements: [
-        img('assets/templates/silkroad-logo1.png', 451, 56, 70, 70),
-        img('assets/templates/silkroad-logo2.png', 526, 56, 70, 70),
-        img('assets/templates/silkroad-logo3.png', 601, 56, 70, 70),
+        img('assets/templates/silkroad-logos.png', 446, 56, 230, 70),
         T({ x: 211, y: 134, w: 700, h: 24, text: 'Organized by the Conference Organizing Committee', fontFamily: serif, fontSize: 15, color: wine }),
         T({ x: 111, y: 158, w: 900, h: 40, text: 'The 12th International Scientific and Practical Conference', fontFamily: serif, fontSize: 28, bold: true, color: wine }),
         T({ x: 211, y: 198, w: 700, h: 58, text: '“The Great Silk Road: Diverse Values, Language,\nCulture and Education”', fontFamily: serif, fontSize: 22, italic: true, color: wine, lineHeight: 1.2 }),

@@ -985,7 +985,7 @@
   async function logoThumb(src) {
     try {
       const img = await U.loadImage(src);
-      const k = Math.min(1, 150 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+      const k = Math.min(1, 160 / Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height));
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
