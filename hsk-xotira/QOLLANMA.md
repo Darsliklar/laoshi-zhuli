@@ -209,3 +209,8 @@ Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan fa
 - Belgilangan o'qituvchi guruhni panelda ko'radi; uyga vazifa, talaffuz ovozlari, 3 kun faol bo'lmaganlar va haftalik hisobot uning Telegramiga keladi.
 - Laoshi Zhuli'dagi biriktirishlar avtomatik olinadi; bu yerdagi o'zgarishlar Zhuli'ning o'zini o'zgartirmaydi. O'qituvchilar ro'yxati admin «🔄 Zhuli'dan yangilash» ni bosganda yangilanadi.
 - «O'qituvchisiz» filtri — hech kim biriktirilmagan guruhlarni topish.
+
+## v1.14 — Yo'riqnoma va huquqiy sahifalar
+- Rasmli yo'riqnomalar: `qollanma/` (o'quvchilar) va `qollanma/oqituvchi.html` (o'qituvchilar). Sozlamalar → «Ilova haqida» va kirish oynasidan ochiladi; har sahifada «PDF / chop etish».
+- `maxfiylik.html` — Maxfiylik siyosati, `shartlar.html` — Foydalanish shartlari va mualliflik huquqi, `LICENSES/` — ochiq litsenziyalar.
+- Birinchi kirishda cookie/ma'lumotlar haqida ogohlantirish («Roziman»). © va «Barcha huquqlar himoyalangan» — kirish oynasi, Sozlamalar va barcha sahifalar pastida.

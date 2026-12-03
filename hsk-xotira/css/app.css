@@ -991,3 +991,13 @@ a.btn{text-decoration:none}
 .ag-t input{width:18px;height:18px}
 .ag-t .m{flex:1;display:flex;flex-direction:column;min-width:0}
 .ag-t.off{opacity:.55}
+/* v1.14 — cookie, ilova haqida */
+.ck-bar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:900;max-width:640px;margin:0 auto;display:flex;gap:12px;align-items:center;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 12px 32px rgba(20,10,60,.22);animation:ckIn .3s ease}
+.ck-bar.out{opacity:0;transform:translateY(12px);transition:.25s}
+.ck-ic{font-size:26px}
+.ck-t{flex:1;font-size:13px;line-height:1.45}.ck-t b{display:block;font-size:14px}
+.ck-t a{color:var(--primary)}
+@keyframes ckIn{from{opacity:0;transform:translateY(14px)}}
+@media (max-width:480px){.ck-bar{flex-wrap:wrap}.ck-bar .btn{width:100%}}
+.about-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.legal-links a{color:var(--muted,inherit)}

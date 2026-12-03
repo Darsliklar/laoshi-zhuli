@@ -3327,7 +3327,7 @@
       '<div class="row"><button class="btn danger" id="stClr">Statistikani tozalash</button></div>' +
       (ST.history.length ? '<h3 style="margin-top:16px">So\'nggi o\'yinlar</h3><div class="wordlist">' + ST.history.slice(0, 12).map((h) => '<div class="wl-item"><div style="flex:1"><b>' + (h.level ? 'HSK ' + h.level : 'Aralash') + '</b> · ' + (SIZES[h.size] ? SIZES[h.size].name : '') + ' · ' + (MODES[h.mode] ? MODES[h.mode].short : '') + '<div class="small muted">' + new Date(h.d).toLocaleString() + '</div></div><div class="small">' + h.moves + ' yurish · ' + fmtTime(h.secs) + ' · ' + h.acc + '%</div></div>').join('') + '</div>' : '') +
       '</div></div>' +
-      '<p class="small muted" style="text-align:center;margin-top:20px">HSK Xotira O\'yini · baza ' + esc(window.HSK_BASE.version) + ' · ' + words.length + ' so\'z</p>';
+      '<p class="small muted" style="text-align:center;margin-top:20px">HSK Xotira O\'yini · baza ' + esc(window.HSK_BASE.version) + ' · ' + words.length + ' so\'z</p>' + aboutCardHTML() + '';
     const seg = (id, key) => { const el = $('#' + id, v); $$('button', el).forEach((b) => { b.classList.toggle('active', S[key] === b.dataset.v); b.onclick = () => { S[key] = b.dataset.v; saveS(); if (key === 'theme') applyTheme(); render(); }; }); };
     seg('sTheme', 'theme'); seg('sLang', 'cardLang');
     const sw = (id, key, inv) => { const el = $('#' + id, v); el.checked = inv ? !S[key] : !!S[key]; el.onchange = () => { S[key] = inv ? !el.checked : el.checked; saveS(); }; };
@@ -3475,7 +3475,7 @@
       '<form id="lgF" autocomplete="off"><input class="input code-in" id="lgCode" maxlength="8" placeholder="ABC234" value="' + esc(last) + '" autocapitalize="characters" spellcheck="false"><button class="btn primary lg" id="lgGo" type="submit">Kirish</button></form>' +
       '<p class="small muted" style="margin:8px 0 0">Kodingiz yo\'qmi? O\'qituvchingizdan so\'rang.</p></div>' +
       '<div class="card-ui login-card t"><h3>👩‍🏫 O\'qituvchi</h3><p class="small muted">Laoshi Zhuli login va parolingiz bilan.</p><button class="btn lg" id="lgT">O\'qituvchi sifatida kirish</button></div>' +
-      '<p class="small muted" style="text-align:center;margin-top:14px">Kirgandan keyin ilova internetsiz ham ishlaydi.</p></div>';
+      '<p class="small muted" style="text-align:center;margin-top:14px">Kirgandan keyin ilova internetsiz ham ishlaydi.</p>' + legalLinksHTML() + '</div>';
     const ci = $('#lgCode', v), b = $('#lgGo', v);
     ci.oninput = () => { ci.value = ci.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); };
     $('#lgF', v).onsubmit = async (ev) => {
@@ -4890,6 +4890,26 @@
     };
     draw();
   }
+
+
+  /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
+  const APP_VER = '1.14';
+  function legalLinksHTML() {
+    return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
+  }
+  function aboutCardHTML() {
+    return '<div class="card-ui about-card" style="margin-top:14px"><h3>ℹ️ Ilova haqida</h3>' +
+      '<div class="about-links"><a class="btn sm" href="qollanma/" target="_blank" rel="noopener">🎒 O\'quvchilar uchun yo\'riqnoma</a><a class="btn sm" href="qollanma/oqituvchi.html" target="_blank" rel="noopener">👩‍🏫 O\'qituvchilar uchun yo\'riqnoma</a><a class="btn sm ghost" href="maxfiylik.html" target="_blank" rel="noopener">🔐 Maxfiylik siyosati</a><a class="btn sm ghost" href="shartlar.html" target="_blank" rel="noopener">📄 Foydalanish shartlari</a><a class="btn sm ghost" href="LICENSES/" target="_blank" rel="noopener">⚖️ Litsenziyalar</a></div>' +
+      '<p class="small muted" style="margin:10px 0 0">HSK Xotira v' + APP_VER + ' · ' + (location.protocol === 'https:' ? '🔒 Xavfsiz ulanish (HTTPS / SSL)' : 'Mahalliy rejim') + ' · Reklama va kuzatuv cookie\'lari ishlatilmaydi.<br>© 2026 Narzullayev Umidjon · HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan. «HSK» — rasmiy imtihon nomi; ilova rasmiy HSK tashkiloti bilan bog\'liq emas.</p></div>';
+  }
+  function cookieBanner() {
+    if (LS.get('hskm_cookie') || document.getElementById('ckBar') || /[?&]embed=/.test(location.search)) return;
+    const d = document.createElement('div'); d.id = 'ckBar'; d.className = 'ck-bar'; d.setAttribute('role', 'dialog');
+    d.innerHTML = '<div class="ck-ic">🍪</div><div class="ck-t"><b>Cookie va ma\'lumotlar</b><span>Ilova ishlashi uchun qurilmangizda faqat zarur ma\'lumotlar (kirish, sozlamalar, natijalar) saqlanadi. Reklama va kuzatuv cookie\'lari ishlatilmaydi. Davom etib, <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik siyosati</a> va <a href="shartlar.html" target="_blank" rel="noopener">Foydalanish shartlari</a>ga rozilik bildirasiz.</span></div><button class="btn primary sm" id="ckOk">Roziman</button>';
+    document.body.appendChild(d);
+    $('#ckOk', d).onclick = () => { LS.set('hskm_cookie', Date.now()); d.classList.add('out'); setTimeout(() => d.remove(), 300); };
+  }
+  setTimeout(cookieBanner, 1200);
 
   /* ================= Ishga tushirish ================= */
   async function boot() {
