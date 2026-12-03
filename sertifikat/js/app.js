@@ -943,14 +943,14 @@
         const inp = el('input', { class: 'inp', value: pr.qr.verifyTitle || '', placeholder: auto || '' });
         inp.addEventListener('change', () => { pr.qr.verifyTitle = inp.value.trim(); app.changed('qr'); });
         const nLogos = pr.template.elements.filter((e) => e.type === 'image' && e.role === 'logo' && e.src).length;
-        return el('div', { class: 'mt' }, [field('verify_cert_title', inp, 'verify_cert_title_hint'), el('p', { class: 'hint', text: t('verify_logos_n', { n: nLogos }) })]);
+        return el('div', { class: 'mt' }, [field('verify_cert_title', inp, 'verify_cert_title_hint'), el('p', { class: 'hint', text: t('verify_logos_n', { n: nLogos }) }), buildDateField(pr)]);
       })(),
       el('div', { class: 'row gap-s wrap' }, [
         U.btn({ icon: 'file', label: 'export_json', cls: 'primary', disabled: !pr.data.rows.length, onClick: async () => {
           try {
             const v = app.validation().summary;
             if (v.duplicateIds || v.emptyIds) { U.toast(t('issue_duplicate_id_n', { n: v.duplicateIds }), 'error'); return; }
-            const json = await CG.verify.buildJson(pr, { protected: prot.checked, title: pr.name, info: await certInfo(pr) });
+            const json = await CG.verify.buildJson(pr, { protected: prot.checked, title: pr.name, info: await certInfo(pr), date: verifyDateOption(pr) });
             U.download(new Blob([JSON.stringify(json)], { type: 'application/json' }), 'certificates.json');
             U.toast(t('json_exported', { n: json.count }), 'success');
           } catch (e) { U.toast(U.errorMessage(e), 'error'); }
@@ -1000,6 +1000,35 @@
     return { title, logos };
   }
 
+  /* Which date the verification page shows */
+  const DATE_RE = /\b(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}-\d{2}-\d{2}|(January|February|March|April|May|June|July|August|September|October|November|December|yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr|январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр)\S*\s+\d{1,2},?\s+\d{4}|\d{1,2}\s+(January|February|March|April|May|June|July|August|September|October|November|December|yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr|январ|феврал|март|апрел|ма[йя]|июн|июл|август|сентябр|октябр|ноябр|декабр)\S*\s+\d{4}|\d{4}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日)/i;
+  function designDate(tp) {
+    const el = tp.elements.find((e) => e.type === 'text' && e.text && !/\{\{/.test(e.text) && DATE_RE.test(e.text));
+    return el ? el.text.match(DATE_RE)[0] : '';
+  }
+  function verifyDateOption(pr) {
+    const o = pr.qr.verifyDate || { mode: 'auto' };
+    if (o.mode === 'column') return pr.mapping.date ? { mode: 'column' } : { mode: 'none' };
+    if (o.mode === 'none') return { mode: 'none' };
+    if (o.mode === 'custom') return { mode: 'fixed', value: o.value || '' };
+    // auto: Excel date column → date written on the design → nothing (never the generation day)
+    if (pr.mapping.date) return { mode: 'column' };
+    const d = designDate(pr.template);
+    return d ? { mode: 'fixed', value: d } : { mode: 'none' };
+  }
+  function buildDateField(pr) {
+    const o = pr.qr.verifyDate || { mode: 'auto' };
+    const auto = verifyDateOption({ ...pr, qr: { ...pr.qr, verifyDate: { mode: 'auto' } } });
+    const autoLabel = t('vdate_auto') + ' — ' + (auto.mode === 'column' ? t('vdate_column') : auto.mode === 'fixed' ? auto.value : t('vdate_none'));
+    const custom = el('input', { class: 'inp', value: o.value || '', placeholder: 'November 27, 2026', style: 'max-width:260px' + (o.mode === 'custom' ? '' : ';display:none') });
+    const sel = select([['auto', autoLabel], ['column', t('vdate_column') + (pr.mapping.date ? '' : ' (' + t('vdate_no_column') + ')')], ['custom', t('vdate_custom')], ['none', t('vdate_none')]], o.mode, (v) => {
+      pr.qr.verifyDate = { mode: v, value: custom.value.trim() }; app.changed('qr');
+      custom.style.display = v === 'custom' ? '' : 'none'; if (v === 'custom') custom.focus();
+    });
+    custom.addEventListener('change', () => { pr.qr.verifyDate = { mode: 'custom', value: custom.value.trim() }; app.changed('qr'); });
+    return el('div', { class: 'field' }, [el('label', { text: t('vdate_label') }), el('div', { class: 'row gap-s wrap' }, [sel, custom]), el('p', { class: 'hint', text: t('vdate_hint') })]);
+  }
+
   /* Publish to the site (GitHub) + revoke */
   function buildPublishBox(prot) {
     const pr = app.project;
@@ -1018,7 +1047,7 @@
       try {
         const v = app.validation().summary;
         if (v.duplicateIds || v.emptyIds) { U.toast(t('issue_duplicate_id_n', { n: v.duplicateIds }), 'error'); return; }
-        const add = await CG.verify.buildJson(pr, { protected: prot.checked, title: pr.name, info: await certInfo(pr) });
+        const add = await CG.verify.buildJson(pr, { protected: prot.checked, title: pr.name, info: await certInfo(pr), date: verifyDateOption(pr) });
         if (!confirm(t('gh_publish_confirm', { n: add.count }))) return;
         busy(true, t('gh_publishing'));
         const res = await CG.publish.publish(add, app.settings.siteTitle || '');

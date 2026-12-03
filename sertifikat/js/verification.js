@@ -59,6 +59,12 @@
       const rec = { status: 'valid' };
       if (gid) rec.g = gid;
       RECORD_FIELDS.forEach((f) => { if (vars[f]) rec[f] = String(vars[f]); });
+      // Date shown on the verification page: column / fixed text / none (not the generation day)
+      const dopt = options.date;
+      if (dopt) {
+        if (dopt.mode === 'none') delete rec.date;
+        else if (dopt.mode === 'fixed') { if (dopt.value) rec.date = String(dopt.value); else delete rec.date; }
+      }
       if (protect) {
         const key = await aesKey(vars.certificate_id);
         const iv = crypto.getRandomValues(new Uint8Array(12));
