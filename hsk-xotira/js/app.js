@@ -1958,11 +1958,12 @@
       '<div class="vlist">' + (gs.length ? gs.map((g) => '<div class="vrow" data-g="' + g.code + '" style="cursor:pointer"><div class="avatar">' + g.level + '</div><div class="m"><div class="u">' + esc(g.name) + ' <span class="badge gray">' + g.code + '</span>' + (g.mine === false ? ' <span class="badge">' + esc(g.teacher || '') + '</span>' : '') + '</div><div class="e">HSK ' + g.level + ' · ' + g.students + ' o\'quvchi · 7 kunda faol: ' + g.active7 + '</div></div><div class="acts"><button>' + IC.play + '</button></div></div>').join('') : '<div class="empty">Hali guruh yo\'q — pastda yarating</div>') + '</div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>➕ Yangi guruh</h3><div class="row" style="margin-top:10px"><input class="input" id="ngName" placeholder="Masalan: HSK 1 — seshanba 16:00" style="flex:1;min-width:180px"><select class="input" id="ngLv" style="width:auto">' + LEVELS.map((L) => '<option value="' + L + '">HSK ' + L + '</option>').join('') + '</select><button class="btn primary" id="ngGo">Yaratish</button></div></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>📨 Telegram xabarnomalari</h3><div id="tgBox" style="margin-top:8px"><span class="small muted">Yuklanmoqda…</span></div></div>' +
+      (TP.role === 'admin' ? '<div class="card-ui" style="margin-top:14px"><h3>👥 Guruhlar va o\'qituvchilar</h3><div id="agBox" style="margin-top:8px"><span class="small muted">Yuklanmoqda…</span></div></div>' : '') +
       (TP.role === 'admin' ? '<div class="card-ui" style="margin-top:14px"><h3>🏆 Kanal chellenji</h3><div id="dcBox" style="margin-top:8px"><span class="small muted">Yuklanmoqda…</span></div></div>' : '') +
       '<p class="small muted" style="margin-top:12px">🔐 Laoshi Zhuli akkaunti bilan kirilgan' + (TP.role === 'admin' ? ' — admin sifatida barcha o\'qituvchilarning guruhlarini ko\'rasiz' : '') + '. Parol, o\'qituvchi qo\'shish va huquqlar Laoshi Zhuli\'da boshqariladi.</p>';
     $$('[data-g]', v).forEach((r) => (r.onclick = () => go('teacher', r.dataset.g)));
     $('#tSync', v).onclick = () => zhuliSync(true);
-    tgCard($('#tgBox', v)); if (TP.role === 'admin') dcAdmin($('#dcBox', v));
+    tgCard($('#tgBox', v)); if (TP.role === 'admin') { dcAdmin($('#dcBox', v)); admGroups($('#agBox', v)); }
     $('#tOut', v).onclick = async () => { const tk = TP.pin; TP.pin = ''; TP.name = ''; TP.role = ''; if (!isStudentAuth()) AUTH.v = null; sbRpc('t_logout', { p_pin: tk }).catch(() => {}); try { (await fbAuth()).signOut(); } catch (e) {} go('home'); render(); };
     $('#ngGo', v).onclick = async () => { const n = $('#ngName', v).value.trim(); if (!n) return toast('Guruh nomini yozing', 'warn'); try { const r = await sbRpc('t_create_group', { p_pin: TP.pin, p_name: n, p_level: +$('#ngLv', v).value }); toast('Guruh yaratildi: ' + r.code, 'ok'); go('teacher', r.code); } catch (e) { toast(e.message, 'bad'); } };
   }
@@ -4851,6 +4852,43 @@
     const d = document.createElement('div'); d.className = 'card-ui tg-par'; d.style.marginTop = '14px';
     d.innerHTML = '<div style="font-size:30px">📲</div><div style="flex:1"><b>Hisobotni har hafta Telegramda oling</b><div class="small muted">Har yakshanba kechqurun farzandingizning haftalik natijasi, uyga vazifalari va xatolari botga o\'zi keladi.</div></div><a class="btn primary" href="https://t.me/' + encodeURIComponent(b.bot) + '?start=p_' + encodeURIComponent(String(token || '').toLowerCase()) + '" target="_blank" rel="noopener">Telegramda ulash</a>';
     host.insertBefore(d, host.children[1] || null);
+  }
+
+  /* ---- 👥 Admin: guruhlar va o'qituvchilar (kirish huquqi) ---- */
+  async function admGroups(el) {
+    if (!el) return;
+    let D; try { D = await sbRpc('t_admin_groups', { p_pin: TP.pin }); } catch (e) { el.innerHTML = '<span class="small muted">' + esc(e.message) + '</span>'; return; }
+    const T = {}; (D.teachers || []).forEach((t) => (T[t.uid] = t));
+    let q = '', onlyEmpty = false;
+    const tName = (u) => (T[u] ? T[u].name : u.slice(0, 6) + '…');
+    const chip = (g, u) => { const src = u === g.owner ? 'egasi' : (g.zl || []).indexOf(u) >= 0 ? 'Zhuli' : 'qo\'shilgan'; const t = T[u] || {}; return '<span class="ag-chip' + (src === 'qo\'shilgan' ? ' add' : '') + '" title="' + esc(src) + '">' + (t.role === 'admin' ? '👑 ' : '') + esc(tName(u)) + (t.tg ? ' 📨' : '') + '</span>'; };
+    const draw = () => {
+      const gs = (D.groups || []).filter((g) => (!q || g.name.toLowerCase().indexOf(q) >= 0 || g.code.toLowerCase().indexOf(q) >= 0) && (!onlyEmpty || !(g.uids || []).length));
+      const empty = (D.groups || []).filter((g) => !(g.uids || []).length).length;
+      el.innerHTML = '<div class="small muted">Har bir guruhga qaysi o\'qituvchilar kira olishini belgilang: ular guruhni panelda ko\'radi, natijalar, ovozlar va haftalik hisobot Telegramiga keladi. Laoshi Zhuli\'dagi biriktirishlar avtomatik olinadi; bu yerda qo\'shimcha qo\'shish yoki olib tashlash mumkin (Zhuli\'ning o\'zi o\'zgarmaydi).</div>' +
+        '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><input class="input" id="agQ" placeholder="Guruhni qidirish…" value="' + esc(q) + '" style="flex:1;min-width:160px"><label class="small"><input type="checkbox" id="agE"' + (onlyEmpty ? ' checked' : '') + '> O\'qituvchisiz (' + empty + ')</label></div>' +
+        '<div class="vlist" style="margin-top:10px">' + (gs.length ? gs.map((g) => '<div class="vrow ag-row"><div class="avatar">' + g.level + '</div><div class="m"><div class="u">' + esc(g.name) + ' <span class="badge gray">' + g.code + '</span>' + (g.zhuli ? ' <span class="badge">Zhuli</span>' : '') + '</div>' +
+          '<div class="e">' + g.students + ' o\'quvchi · 7 kunda faol: ' + g.active7 + '</div><div class="ag-chips">' + ((g.uids || []).length ? g.uids.map((u) => chip(g, u)).join('') : '<span class="small" style="color:var(--warn)">⚠️ o\'qituvchi biriktirilmagan</span>') + '</div></div>' +
+          '<div class="acts"><button class="btn sm" data-ag="' + g.code + '">✏️</button></div></div>').join('') : '<div class="small muted">Topilmadi</div>') + '</div>' +
+        '<div class="small muted" style="margin-top:8px">📨 — Telegram ulangan · 👑 — admin. Ro\'yxatda yo\'q o\'qituvchi bo\'lsa, yuqoridagi «🔄 Zhuli\'dan yangilash» ni bosing.</div>';
+      const qi = $('#agQ', el); qi.oninput = () => { q = qi.value.trim().toLowerCase(); const pos = qi.selectionStart; draw(); const n = $('#agQ', el); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
+      $('#agE', el).onchange = (e) => { onlyEmpty = e.target.checked; draw(); };
+      $$('[data-ag]', el).forEach((b) => (b.onclick = () => edit(D.groups.find((x) => x.code === b.dataset.ag))));
+    };
+    const edit = (g) => {
+      const list = (D.teachers || []).slice().sort((a, b) => ((g.uids || []).indexOf(b.uid) >= 0) - ((g.uids || []).indexOf(a.uid) >= 0) || (b.role === 'admin') - (a.role === 'admin') || a.name.localeCompare(b.name));
+      const m = modal('<h2>👥 ' + esc(g.name) + '</h2><p class="small muted">Belgilangan o\'qituvchilar bu guruhni ko\'radi va Telegram xabarlarini oladi. 👑 Admin barcha guruhlarni panelda baribir ko\'radi; belgilansa — xabarlar ham keladi.</p>' +
+        '<div class="ag-list">' + (list.length ? list.map((t) => { const on = (g.uids || []).indexOf(t.uid) >= 0, src = t.uid === g.owner ? 'egasi' : (g.zl || []).indexOf(t.uid) >= 0 ? 'Zhuli' : on ? 'qo\'shilgan' : ''; return '<label class="ag-t' + (t.active ? '' : ' off') + '"><input type="checkbox" data-u="' + esc(t.uid) + '"' + (on ? ' checked' : '') + '><span class="m"><b>' + (t.role === 'admin' ? '👑 ' : '') + esc(t.name) + '</b><span class="small muted">' + esc(t.email || '') + (src ? ' · ' + src : '') + (t.logged ? '' : ' · HSK Xotira\'ga hali kirmagan') + (t.active ? '' : ' · nofaol') + '</span></span><span>' + (t.tg ? '📨' : '') + '</span></label>'; }).join('') : '<div class="small muted">O\'qituvchilar ro\'yxati bo\'sh — «🔄 Zhuli\'dan yangilash» ni bosing</div>') + '</div>' +
+        '<div class="actions"><button class="btn primary" data-a="ok">Tayyor</button></div>');
+      m.el.querySelector('[data-a="ok"]').onclick = () => { m.close(); draw(); };
+      $$('[data-u]', m.el).forEach((cb) => (cb.onchange = async () => {
+        cb.disabled = true;
+        try { g.uids = await sbRpc('t_admin_access', { p_pin: TP.pin, p_code: g.code, p_uid: cb.dataset.u, p_on: cb.checked }); toast(cb.checked ? '✅ Ruxsat berildi' : '🚫 Ruxsat olib qo\'yildi', 'ok'); }
+        catch (e) { cb.checked = !cb.checked; toast(e.message, 'bad'); }
+        cb.disabled = false;
+      }));
+    };
+    draw();
   }
 
   /* ================= Ishga tushirish ================= */

@@ -203,3 +203,9 @@ Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan fa
 - **📊 Hisobot (Excel/PDF):** panel → guruh → «📊 Hisobot»: bu oy / o'tgan oy / 30 kun / ixtiyoriy davr. Excel'da 4 varaq: o'quvchilar, kunlar, xatolar, uyga vazifalar.
 - **🖨 Yozish varag'i (田字格):** o'yin sozlash sahifasidagi 🖨 tugmasi yoki panel → «Yozish varag'i». Daraja va darslarni tanlang — chizish tartibi, namuna (kulrang) va bo'sh kataklar bilan A4 varaq.
 - **👪 Ota-onaga Telegram:** ota-ona sahifasida «Telegramda ulash» — har yakshanba kechqurun farzand hisobotini botda oladi.
+
+## v1.13 — Admin: guruhlar va o'qituvchilar
+- O'qituvchi paneli (admin) → «👥 Guruhlar va o'qituvchilar»: har guruhda kim kira olishi ko'rinadi (Zhuli / egasi / qo'shilgan), ✏️ orqali o'qituvchini qo'shish yoki olib tashlash.
+- Belgilangan o'qituvchi guruhni panelda ko'radi; uyga vazifa, talaffuz ovozlari, 3 kun faol bo'lmaganlar va haftalik hisobot uning Telegramiga keladi.
+- Laoshi Zhuli'dagi biriktirishlar avtomatik olinadi; bu yerdagi o'zgarishlar Zhuli'ning o'zini o'zgartirmaydi. O'qituvchilar ro'yxati admin «🔄 Zhuli'dan yangilash» ni bosganda yangilanadi.
+- «O'qituvchisiz» filtri — hech kim biriktirilmagan guruhlarni topish.
