@@ -195,3 +195,11 @@ Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan fa
 - Til Laoshi Zhuli bilan umumiy (`ci.lang`): Zhuli'da tanlangan til HSK Xotira'da ham ochiladi va aksincha. `?lang=ru` havolasi ham ishlaydi.
 - Ingliz tilida so'z ma'nolari inglizcha ko'rsatiladi; boshqa tillarda — o'zbekcha (lug'atda ruscha/xitoycha ma'no yo'q).
 - Matnlar va o'qish bo'limidagi hikoyalar, chengyu hikoyalari o'zbekcha qoladi.
+
+## v1.12 — kanal chellenji, ustoz diktanti, hisobotlar, yozish varag'i, ota-ona Telegram
+- **🏆 Kunlik chellenj (#dc):** har kuni 08:30 da @xiaogou_hsk kanaliga «Chellenjni boshlash» tugmali post chiqadi. Hamma uchun bir xil 10 ta so'z (HSK 1–2), iyeroglifga qarab ma'nosini topish. Kanal a'zolari kodsiz, faqat ism bilan o'ynay oladi. 21:00 da kanalga top-10 chiqadi. Bot (@rest_osbot) kanalda **admin** bo'lishi kerak. Admin panelida: «🔎 Botni tekshirish», postlarni qo'lda yuborish.
+- **🎤 Talaffuz yozuvlari Telegram'ga:** o'quvchi chempionatga ovoz yuborsa, ovoz darhol o'qituvchi botiga keladi (panel Telegramga ulangan bo'lsa).
+- **🎙 Ustoz diktanti:** panel → guruh → «Yangi diktant»: gaplarni o'z ovozingiz bilan yozasiz, to'g'ri javobni iyeroglifda kiritasiz (pinyin avtomatik). O'quvchi bosh sahifada kartani ko'radi, eshitib iyeroglif yoki pinyinda yozadi; natija panelga tushadi.
+- **📊 Hisobot (Excel/PDF):** panel → guruh → «📊 Hisobot»: bu oy / o'tgan oy / 30 kun / ixtiyoriy davr. Excel'da 4 varaq: o'quvchilar, kunlar, xatolar, uyga vazifalar.
+- **🖨 Yozish varag'i (田字格):** o'yin sozlash sahifasidagi 🖨 tugmasi yoki panel → «Yozish varag'i». Daraja va darslarni tanlang — chizish tartibi, namuna (kulrang) va bo'sh kataklar bilan A4 varaq.
+- **👪 Ota-onaga Telegram:** ota-ona sahifasida «Telegramda ulash» — har yakshanba kechqurun farzand hisobotini botda oladi.

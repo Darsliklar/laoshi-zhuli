@@ -1,6 +1,7 @@
 /* HSK Xotira O'yini — asosiy ilova mantig'i (Vanilla JS, tashqi kutubxonasiz) */
 (function () {
   'use strict';
+  const REC_TYPES = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm'];
   const UIEN = () => !!(window.HSKI18N && window.HSKI18N.lang === 'en');
   const MN = (w) => (w ? (UIEN() ? (w.en || w.uz) : (w.uz || w.en)) : '');
 
@@ -346,7 +347,7 @@
       const app0 = $('#app'); app0.innerHTML = ''; const v0 = document.createElement('div'); v0.className = 'view'; app0.appendChild(v0); vLogin(v0); window.scrollTo(0, 0); return;
     }
     document.body.classList.toggle('parent-mode', r.name === 'parent');
-    if (!P.active && r.name !== 'teacher' && r.name !== 'cert' && r.name !== 'parent') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
+    if (!P.active && r.name !== 'teacher' && r.name !== 'cert' && r.name !== 'parent' && r.name !== 'dc') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
     if (r.name !== 'qd' && typeof QD !== 'undefined' && QD && QD.phase !== 'wait') qdLeave();
     if (lastRoute && lastRoute !== r.name) openModals.slice().forEach((m) => { try { m.close(); } catch (e) {} });
     lastRoute = r.name; document.body.dataset.route = r.name;
@@ -358,7 +359,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, dc: vDc, td: vTd, sheet: vSheet }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v); bindUiLang(v);
     window.scrollTo(0, 0);
   }
@@ -383,13 +384,13 @@
       (remDue() ? '<div class="install remind"><div class="ic">🔔</div><div><b>Bugun hali mashq qilmadingiz</b><div class="small muted">5 daqiqa ajrating — ' + goal() + ' juftlik maqsad sizni kutmoqda' + (st ? ', 🔥 ' + st + ' kunlik seriyani uzmang' : '') + '</div></div><button class="btn primary sm" id="remGo">Boshlash</button></div>' : '') +
       (due ? '<div class="install due"><div class="ic">📅</div><div><b>Bugungi takrorlash: ' + due + ' ta so\'z</b><div class="small muted">Unutishdan oldin takrorlang — Leitner usuli (1, 2, 4, 7, 15 kun)</div></div><button class="btn primary sm" id="dueGo">Boshlash</button></div>' : '') +
       (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
-      eventBannerHTML() + dailyCardHTML() + chestHTML() + voiceCardHTML() + notifBannerHTML() +
+      eventBannerHTML() + dailyCardHTML() + chestHTML() + tdCardHTML() + voiceCardHTML() + notifBannerHTML() +
       (!ST.games && !ST.xp && !(p && p.backup) ? '<div class="install"><div class="ic">📱</div><div><b>Telefon almashtirdingizmi?</b><div class="small muted">Eski natijalaringizni tiklash kodi bilan qaytaring</div></div><button class="btn sm" id="hRestore">Tiklash</button></div>' : '') +
       installBanner() +
       '<div class="section-title"><h2>HSK darajasini tanlang</h2></div>' +
       '<div class="levels" id="levels"></div>' +
       '<div class="section-title"><h2>Tezkor</h2></div>' +
-      '<div class="quick">' +
+      '<div class="quick">' + dcCardHTML() +
       '<div class="card-ui" data-q="online"><div class="ic" style="font-size:22px">👥</div><div><b>Onlayn o\'yin</b><div class="muted small">Poyga, ⚔️ duel yoki sinf viktorinasi</div></div></div>' +
       '<div class="card-ui" data-q="read"><div class="ic" style="font-size:22px">📖</div><div><b>O\'qish va tinglash</b><div class="muted small">Qisqa hikoyalar va dialoglar, savollar bilan</div></div></div>' +
       '<div class="card-ui" data-act="chengyu"><div class="ic" style="font-size:22px">🀄</div><div><b>Chengyu o\'yini</b><div class="muted small">' + (window.HSK_CHENGYU || []).length + ' ta mashhur ibora va ularning hikoyasi</div></div></div>' +
@@ -442,7 +443,7 @@
     const nb = $('#nfGo', v); if (nb) nb.onclick = enableNotif;
     const eg = $('#evGo', v); if (eg) eg.onclick = openEnvelope;
     bindChest(v); fetchAccess(false);
-    loadVoiceCard(v);
+    loadVoiceCard(v); loadTdCard(v);
     const nx = $('#nfX', v); if (nx) nx.onclick = () => { LS.set('hskm_nonotif', dayKey()); render(); };
     checkGifts(false);
   }
@@ -593,7 +594,7 @@
     const lessonHasMistake = (l) => words.some((w) => w.level === L && w.lessons.includes(l) && mistakeSet.has(w.id));
     v.innerHTML =
       '<div class="game-head"><button class="icon-btn" id="bk" aria-label="Orqaga">' + IC.back + '</button>' +
-      '<div class="title"><b>HSK ' + L + ' — o\'yinni sozlash</b><span>' + levelWords(L).length + ' ta so\'z, ' + lessons.length + ' ' + lessonWord(L) + '</span></div>' + (zlList().some((x) => x.level === L) ? '<button class="btn sm" id="zlGo">📝 Dars testlari</button>' : '') + '</div>' +
+      '<div class="title"><b>HSK ' + L + ' — o\'yinni sozlash</b><span>' + levelWords(L).length + ' ta so\'z, ' + lessons.length + ' ' + lessonWord(L) + '</span></div>' + (zlList().some((x) => x.level === L) ? '<button class="btn sm" id="zlGo">📝 Dars testlari</button>' : '') + '<button class="btn sm" id="shGo2" title="Yozish varag\'i">🖨</button></div>' +
       '<div class="setup">' +
       '<div class="card-ui"><h3>Mashq turi</h3><div class="act-grid" id="acts">' + Object.entries(ACTS).filter(([k, a]) => !a.hidden).map(([k, a]) => '<button class="act" data-k="' + k + '"><span class="ai">' + a.ic + '</span><b>' + a.name + '</b></button>').join('') + '</div><p class="small muted" id="actHint" style="margin:10px 0 0"></p></div>' +
       '<div class="card-ui"><h3><span>' + (L <= 3 ? 'Darslar' : 'To\'plamlar (50 tadan)') + '</span><span class="row"><button class="btn sm" id="lsAll">Hammasi</button><button class="btn sm ghost" id="lsNone">Tozalash</button></span></h3><div class="chips" id="lsChips"></div><p class="small muted" style="margin:10px 0 0">Hech narsa tanlanmasa — butun daraja. Qizil nuqta: shu darsda xato qilingan so\'z bor.</p></div>' +
@@ -608,6 +609,7 @@
       '</div>';
     $('#bk', v).onclick = () => go('home');
     const zg = $('#zlGo', v); if (zg) zg.onclick = () => go('zt');
+    $('#shGo2', v).onclick = () => go('sheet', L + (sel.lessons.length ? '.' + sel.lessons.slice().sort((a, b) => a - b).join(',') : ''));
     const chips = $('#lsChips', v);
     lessons.forEach(([l, n]) => {
       const c = document.createElement('button');
@@ -1956,10 +1958,11 @@
       '<div class="vlist">' + (gs.length ? gs.map((g) => '<div class="vrow" data-g="' + g.code + '" style="cursor:pointer"><div class="avatar">' + g.level + '</div><div class="m"><div class="u">' + esc(g.name) + ' <span class="badge gray">' + g.code + '</span>' + (g.mine === false ? ' <span class="badge">' + esc(g.teacher || '') + '</span>' : '') + '</div><div class="e">HSK ' + g.level + ' · ' + g.students + ' o\'quvchi · 7 kunda faol: ' + g.active7 + '</div></div><div class="acts"><button>' + IC.play + '</button></div></div>').join('') : '<div class="empty">Hali guruh yo\'q — pastda yarating</div>') + '</div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>➕ Yangi guruh</h3><div class="row" style="margin-top:10px"><input class="input" id="ngName" placeholder="Masalan: HSK 1 — seshanba 16:00" style="flex:1;min-width:180px"><select class="input" id="ngLv" style="width:auto">' + LEVELS.map((L) => '<option value="' + L + '">HSK ' + L + '</option>').join('') + '</select><button class="btn primary" id="ngGo">Yaratish</button></div></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>📨 Telegram xabarnomalari</h3><div id="tgBox" style="margin-top:8px"><span class="small muted">Yuklanmoqda…</span></div></div>' +
+      (TP.role === 'admin' ? '<div class="card-ui" style="margin-top:14px"><h3>🏆 Kanal chellenji</h3><div id="dcBox" style="margin-top:8px"><span class="small muted">Yuklanmoqda…</span></div></div>' : '') +
       '<p class="small muted" style="margin-top:12px">🔐 Laoshi Zhuli akkaunti bilan kirilgan' + (TP.role === 'admin' ? ' — admin sifatida barcha o\'qituvchilarning guruhlarini ko\'rasiz' : '') + '. Parol, o\'qituvchi qo\'shish va huquqlar Laoshi Zhuli\'da boshqariladi.</p>';
     $$('[data-g]', v).forEach((r) => (r.onclick = () => go('teacher', r.dataset.g)));
     $('#tSync', v).onclick = () => zhuliSync(true);
-    tgCard($('#tgBox', v));
+    tgCard($('#tgBox', v)); if (TP.role === 'admin') dcAdmin($('#dcBox', v));
     $('#tOut', v).onclick = async () => { const tk = TP.pin; TP.pin = ''; TP.name = ''; TP.role = ''; if (!isStudentAuth()) AUTH.v = null; sbRpc('t_logout', { p_pin: tk }).catch(() => {}); try { (await fbAuth()).signOut(); } catch (e) {} go('home'); render(); };
     $('#ngGo', v).onclick = async () => { const n = $('#ngName', v).value.trim(); if (!n) return toast('Guruh nomini yozing', 'warn'); try { const r = await sbRpc('t_create_group', { p_pin: TP.pin, p_name: n, p_level: +$('#ngLv', v).value }); toast('Guruh yaratildi: ' + r.code, 'ok'); go('teacher', r.code); } catch (e) { toast(e.message, 'bad'); } };
   }
@@ -1982,7 +1985,7 @@
       '<div class="tiles" style="margin-top:10px"><div class="tile"><b>' + st.students.filter((s) => s.week_xp > 0).length + '/' + nSt + '</b><span>7 kunda faol</span></div><div class="tile"><b>' + Math.round(st.students.reduce((a, s) => a + s.week_secs, 0) / 60) + '</b><span>daqiqa (7 kun)</span></div></div></div></div>' +
       (notJoined.length ? '<div class="install" style="margin-top:14px"><div class="ic">📵</div><div><b>Ilovaga hali kirmagan: ' + notJoined.length + ' ta</b><div class="small muted">' + notJoined.map((s) => esc(s.name)).join(', ') + '<br>Ular HSK Xotira\'ni ochib, Laoshi Zhuli kodini kiritsa bas — natijalari shu yerga tushadi. Sovg\'ani hozirdan yuborsangiz, kirganda ochadi.</div></div></div>' : '') +
       (inactive.length && nSt ? '<div class="install remind" style="margin-top:14px"><div class="ic">😴</div><div><b>3 kundan beri mashq qilmagan: ' + inactive.length + ' ta</b><div class="small muted">' + inactive.map((s) => esc(s.name)).join(', ') + '</div></div></div>' : '') +
-      '<div class="section-title"><h3>O\'quvchilar</h3><span class="small muted">bosing — batafsil</span></div>' +
+      '<div class="section-title"><h3>O\'quvchilar</h3><div class="row" style="gap:6px;align-items:center"><span class="small muted">bosing — batafsil</span><button class="btn sm" id="tgRep">📊 Hisobot (Excel/PDF)</button></div></div>' +
       '<div class="card-ui ttable-wrap"><table class="ttable"><thead><tr><th></th><th>Ism</th><th>7 kun XP</th><th>Mashq</th><th>Aniqlik</th><th>Oxirgi</th><th></th></tr></thead><tbody>' +
       (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + (s.joined === false ? '<span class="small muted">📵 kirmagan</span>' : relTime(s.last_result)) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
       '<div class="section-title"><h3>📚 Darajalar va dars testlari</h3></div><div class="card-ui" id="tgAcc"><span class="small muted">Yuklanmoqda…</span></div>' +
@@ -1991,7 +1994,8 @@
       '<div class="section-title"><h3>🎁 Sovg\'alar va nishonlar</h3></div><div class="card-ui"><div class="row" style="margin-bottom:10px"><button class="btn primary sm" id="tgGiftAll">🎁 Butun guruhga</button><button class="btn sm" id="tgGiftTop">🏆 Haftaning top-3 ni taqdirlash</button></div><div id="tgGifts"><span class="small muted">Yuklanmoqda…</span></div></div>' +
       '<div class="section-title"><h3>❗ Eng ko\'p xato qilingan so\'zlar <span class="small muted">(30 kun)</span></h3>' + (st.missed.length >= 2 ? '<button class="btn sm" id="tgPlay">' + IC.play + ' Shular bilan o\'yin</button>' : '') + '</div>' +
       '<div class="card-ui">' + (st.missed.length ? '<div class="miss-chips">' + st.missed.map((m) => { const w = words.find((x) => x.hanzi === m.hanzi); return '<span class="mchip" title="' + esc(w ? w.pinyin + ' — ' + (MN(w)) : '') + '"><b class="han">' + esc(m.hanzi) + '</b>' + (w ? '<small>' + esc(MN(w)).slice(0, 24) + '</small>' : '') + '<em>' + m.n + '</em></span>'; }).join('') + '</div>' : '<p class="small muted">Hali ma\'lumot yo\'q</p>') + '</div>' +
-      '<div class="section-title"><h3>📝 Uyga vazifalar</h3><button class="btn sm primary" id="tgHw">' + IC.plus + ' Yangi vazifa</button></div>' +
+      '<div class="section-title"><h3>🎙 Ustoz diktanti</h3><button class="btn sm primary" id="tgTd">' + IC.plus + ' Yangi diktant</button></div><div class="card-ui" id="tgTdL"><span class="small muted">Yuklanmoqda…</span></div>' +
+      '<div class="section-title"><h3>📝 Uyga vazifalar</h3><div class="row" style="gap:6px"><button class="btn sm" id="tgSheet">🖨 Yozish varag\'i</button><button class="btn sm primary" id="tgHw">' + IC.plus + ' Yangi vazifa</button></div></div>' +
       '<div class="vlist">' + (st.homework.length ? st.homework.map((h) => { const full = h.done.filter((d) => d.tasks >= h.tasks.length).length, part = h.done.length; return '<div class="vrow"><div class="avatar">📝</div><div class="m"><div class="u">' + esc(h.title) + ' <span class="badge gray">' + h.code + '</span></div><div class="e">HSK ' + h.level + (h.lessons.length ? ', ' + compactLessons(h.lessons) + '-' + lessonWord(h.level) : '') + ' · ' + h.tasks.map((t) => (ACTS[t.k] || {}).ic || '•').join(' ') + (h.due ? ' · ' + h.due : '') + '<br>✅ to\'liq: <b>' + full + '/' + nSt + '</b> · boshlagan: ' + part + '</div></div><div class="acts"><button data-hwd="' + h.code + '" title="Kim bajardi">👁</button><button data-hwl="' + h.code + '" title="Havola">🔗</button><button data-hwx="' + h.code + '" title="O\'chirish">' + IC.trash + '</button></div></div>'; }).join('') : '<div class="empty">Hali vazifa yo\'q</div>') + '</div>' +
       '<div class="row" style="margin-top:20px;justify-content:space-between"><button class="btn danger sm" id="tgDel">Guruhni o\'chirish</button><span class="small muted">Panel: ' + esc(TP.name) + '</span></div>';
     $('#tgX', v).onclick = () => go('teacher');
@@ -2016,6 +2020,10 @@
       m.el.querySelector('[data-a="ok"]').onclick = () => m.close();
     }));
     $('#tgHw', v).onclick = () => hwForm(g, code);
+    $('#tgRep', v).onclick = () => repForm(g, code);
+    $('#tgSheet', v).onclick = () => go('sheet', g.level);
+    const tdRef = () => drawTTd($('#tgTdL'), g, code, nSt); tdRef();
+    $('#tgTd', v).onclick = () => tdForm(g, code, tdRef);
     $('#tgDel', v).onclick = async () => { if (!(await confirmBox('Guruhni o\'chirish', '«' + g.name + '» guruhi, uning vazifalari va natijalari o\'chiriladi. Bu amalni qaytarib bo\'lmaydi.', 'O\'chirish', true))) return; try { await sbRpc('t_delete_group', { p_pin: TP.pin, p_code: code }); go('teacher'); } catch (e) { toast(e.message, 'bad'); } };
   }
   async function tStudent(s, code) {
@@ -3347,7 +3355,7 @@
     if (TP.pin) { AUTH.v = { type: 'teacher', at: Date.now() }; return true; }
     return false;
   }
-  const OPEN_ROUTES = ['teacher', 'cert', 'parent'];
+  const OPEN_ROUTES = ['teacher', 'cert', 'parent', 'dc'];
   async function sbInit() {
     await loadScript('js/vendor/supabase.js');
     if (!sbClient) sbClient = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, realtime: { params: { eventsPerSecond: 30 } } });
@@ -3881,6 +3889,7 @@
       ((r.badges || []).length ? '<div class="card-ui" style="margin-top:14px"><h3>🏅 Ustozdan nishonlar</h3><div class="badges" style="margin-top:8px">' + r.badges.map((b) => '<div class="bdg"><b>' + esc(b.b) + '</b><span>' + new Date(b.at).toLocaleDateString() + '</span></div>').join('') + '</div></div>' : '') +
       (wl.length ? '<div class="card-ui" style="margin-top:14px"><h3>🔁 Uyda takrorlash kerak bo\'lgan so\'zlar</h3><div class="miss-chips" style="margin-top:8px">' + wl.map((h) => { const w = words.find((x) => x.hanzi === h); return '<span class="mchip"><b class="han">' + esc(h) + '</b>' + (w ? '<small>' + esc(w.pinyin) + ' — ' + esc((MN(w) || '').slice(0, 30)) + '</small>' : '') + '</span>'; }).join('') + '</div></div>' : '') +
       '<p class="small muted" style="text-align:center;margin:16px 0 4px">HSK Xotira · Laoshi Zhuli · Bu sahifa faqat ko\'rish uchun</p></div>';
+    parentTgCard(v, token);
   }
   async function shareParent(getTok, name) {
     try { const tk = await getTok(); const url = location.origin + location.pathname + '#parent/' + tk; shareLink('👪 ' + name + ' — HSK Xotira hisoboti (ota-ona uchun)', url); }
@@ -3930,7 +3939,7 @@
       if (rec && rec.state === 'recording') { stop(); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) return toast('Bu brauzerda ovoz yozib bo\'lmaydi — Chrome yoki Safari\'ni yangilang', 'warn');
       let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast('Mikrofonga ruxsat bering', 'warn'); }
-      const types = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'];
+      const types = REC_TYPES;
       mime = types.find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
       const chunks = []; rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : undefined);
       rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
@@ -4393,6 +4402,419 @@
     const r = route().name;
     if (['home', 'vocab', 'review', 'profile', 'settings', 'data', 'dog', 'gifts', 'house', 'friends', 'map', 'zt', 'hw', 'read', 'teacher', 'setup'].indexOf(r) >= 0 && !(r === 'review' && FL)) render();
   });
+  /* ================= v1.12: kunlik chellenj, ustoz diktanti, hisobot eksporti, yozish varag'i, ota-ona Telegram ================= */
+  /* ---- Chop etish qatlami ---- */
+  function printSheet(html, title) {
+    let el = document.getElementById('printArea'); if (el) el.remove();
+    el = document.createElement('div'); el.id = 'printArea'; el.className = 'print-area';
+    el.innerHTML = '<div class="pa-bar no-print"><b>' + esc(title || '') + '</b><span style="flex:1"></span><button class="btn primary sm" id="paPrint">🖨 Chop etish / PDF</button><button class="btn sm" id="paClose">✕</button></div>' + html;
+    document.body.appendChild(el); document.body.classList.add('printing');
+    const t0 = document.title; if (title) document.title = title;
+    const done = () => { document.body.classList.remove('printing'); el.remove(); document.title = t0; window.removeEventListener('afterprint', after); };
+    const after = () => {};
+    $('#paClose', el).onclick = done;
+    $('#paPrint', el).onclick = () => window.print();
+    window.addEventListener('afterprint', after);
+    setTimeout(() => { try { window.print(); } catch (e) {} }, 400);
+  }
+  function downloadBlob(blob, name) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  const T_ = (s) => (window.HSKI18N ? window.HSKI18N.t(s) : s);
+
+  /* ---- XLSX (kutubxonasiz: ZIP "store" + SpreadsheetML) ---- */
+  const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zipStore(files, type) {
+    const enc = new TextEncoder(), parts = [], cent = []; let off = 0;
+    files.forEach((f) => {
+      const nm = enc.encode(f.name), d = f.data, crc = crc32(d);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, 0, true); h.setUint16(12, 0x21, true);
+      h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), nm, d);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, 0x21, true);
+      c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      cent.push(new Uint8Array(c.buffer), nm);
+      off += 30 + nm.length + d.length;
+    });
+    const csz = cent.reduce((a, x) => a + x.length, 0);
+    const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cent, [new Uint8Array(e.buffer)]), { type: type || 'application/zip' });
+  }
+  const xmlEsc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+  const colName = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  function xlsxBlob(sheets) {
+    const enc = new TextEncoder(), F = [], X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    const add = (n, s) => F.push({ name: n, data: enc.encode(X + s) });
+    const NS = 'http://schemas.openxmlformats.org/', R = NS + 'officeDocument/2006/relationships';
+    add('[Content_Types].xml', '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((s, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>');
+    add('_rels/.rels', '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+    add('xl/workbook.xml', '<workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + R + '"><sheets>' + sheets.map((s, i) => '<sheet name="' + xmlEsc(s.name.replace(/[\\/?*\[\]:]/g, '').slice(0, 31)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>');
+    add('xl/_rels/workbook.xml.rels', '<Relationships xmlns="' + NS + 'package/2006/relationships">' + sheets.map((s, i) => '<Relationship Id="rId' + (i + 1) + '" Type="' + R + '/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="' + R + '/styles" Target="styles.xml"/></Relationships>');
+    add('xl/styles.xml', '<styleSheet xmlns="' + NS + 'spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF5B4FF0"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
+    sheets.forEach((s, si) => {
+      const rows = []; let r = 0;
+      const cell = (v, c, st) => { const ref = colName(c) + r; const sa = st ? ' s="' + st + '"' : ''; if (typeof v === 'number' && isFinite(v)) return '<c r="' + ref + '"' + sa + '><v>' + v + '</v></c>'; if (v == null || v === '') return ''; return '<c r="' + ref + '"' + sa + ' t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>'; };
+      const row = (arr, st) => { r++; rows.push('<row r="' + r + '">' + arr.map((v, c) => cell(v, c, st)).join('') + '</row>'); };
+      if (s.title) { row([s.title], 2); if (s.sub) row([s.sub]); row([]); }
+      const hr = r + 1; row(s.head, 1); s.rows.forEach((x) => row(x));
+      const cols = (s.widths || []).map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('');
+      add('xl/worksheets/sheet' + (si + 1) + '.xml', '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="' + hr + '" topLeftCell="A' + (hr + 1) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' + (cols ? '<cols>' + cols + '</cols>' : '') + '<sheetData>' + rows.join('') + '</sheetData></worksheet>');
+    });
+    return zipStore(F, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
+
+  /* ---- 📊 Guruh hisoboti (Excel / PDF) ---- */
+  function monthRange(off) { const d = new Date(); const a = new Date(d.getFullYear(), d.getMonth() + off, 1), b = new Date(d.getFullYear(), d.getMonth() + off + 1, 0); return [dayKey(a), dayKey(off === 0 ? d : b)]; }
+  function repForm(g, code) {
+    let rng = monthRange(0);
+    const m = modal('<h2>📊 Guruh hisoboti</h2><p class="small muted">' + esc(g.name) + ' · natijalar, faollik, uyga vazifa, diktant va eng ko\'p xato qilingan so\'zlar</p>' +
+      '<div class="seg" id="rpSeg" style="margin:10px 0;flex-wrap:wrap"><button data-p="m0" class="active">Bu oy</button><button data-p="m1">O\'tgan oy</button><button data-p="d30">30 kun</button><button data-p="d7">7 kun</button></div>' +
+      '<div class="grid2 tight"><label class="field">Boshlanish<input class="input" type="date" id="rpA" value="' + rng[0] + '"></label><label class="field">Tugash<input class="input" type="date" id="rpB" value="' + rng[1] + '"></label></div>' +
+      '<div class="actions"><button class="btn" data-a="no">Yopish</button><button class="btn" data-a="pdf">🖨 PDF / chop etish</button><button class="btn primary" data-a="xls">⬇️ Excel (.xlsx)</button></div>');
+    const el = m.el;
+    $$('#rpSeg button', el).forEach((b) => (b.onclick = () => {
+      $$('#rpSeg button', el).forEach((x) => x.classList.toggle('active', x === b));
+      const p = b.dataset.p; if (p === 'm0') rng = monthRange(0); else if (p === 'm1') rng = monthRange(-1); else { const n = p === 'd7' ? 6 : 29; const a = new Date(); a.setDate(a.getDate() - n); rng = [dayKey(a), dayKey()]; }
+      $('#rpA', el).value = rng[0]; $('#rpB', el).value = rng[1];
+    }));
+    el.querySelector('[data-a="no"]').onclick = () => m.close();
+    const load = async () => { const a = $('#rpA', el).value, b = $('#rpB', el).value; if (!a || !b || a > b) { toast('Sanalarni tekshiring', 'warn'); return null; } try { const r = await sbRpc('t_group_report', { p_pin: TP.pin, p_code: code, p_from: a, p_to: b }); r.from = a; r.to = b; return r; } catch (e) { toast(e.message, 'bad'); return null; } };
+    el.querySelector('[data-a="xls"]').onclick = async () => { const r = await load(); if (!r) return; downloadBlob(repXlsx(r), 'HSK-Xotira_' + (r.group ? r.group.name : code).replace(/[^\wА-яЁёЀ-ӿ-]+/g, '_') + '_' + r.from + '_' + r.to + '.xlsx'); toast('⬇️ Excel fayl yuklab olindi', 'ok'); };
+    el.querySelector('[data-a="pdf"]').onclick = async () => { const r = await load(); if (!r) return; m.close(); printSheet(repHTML(r), (r.group ? r.group.name : code) + ' · ' + r.from + ' — ' + r.to); };
+  }
+  const fmtD = (s) => (s ? String(s).slice(0, 10).split('-').reverse().join('.') : '—');
+  function repXlsx(r) {
+    const gn = r.group ? r.group.name + ' (HSK ' + r.group.level + ')' : '', per = fmtD(r.from) + ' — ' + fmtD(r.to);
+    const st = r.students || [];
+    return xlsxBlob([
+      { name: T_("O'quvchilar"), title: 'HSK Xotira · ' + gn, sub: T_('Davr') + ': ' + per + ' · ' + T_('Uyga vazifa topshiriqlari') + ': ' + r.hw_total,
+        head: ['#', T_('Ism'), T_('Faol kunlar'), T_('Mashqlar'), T_("So'zlar"), T_('Aniqlik') + ' %', 'XP', T_('Daqiqa'), T_('Uyga vazifa'), T_('Diktant') + ' %', T_('Oxirgi faollik')],
+        rows: st.map((s, i) => [i + 1, s.name, s.days, s.games, s.words, s.acc || '', s.xp, s.mins, r.hw_total ? s.hw_done + '/' + r.hw_total : '', s.tdict == null ? '' : s.tdict, s.last ? fmtD(s.last) : '—']),
+        widths: [5, 26, 11, 11, 10, 11, 9, 10, 12, 11, 15] },
+      { name: T_('Kunlar'), title: T_('Kunlik faollik') + ' · ' + gn, sub: per, head: [T_('Sana'), T_("Faol o'quvchilar"), T_('Mashqlar'), T_('Daqiqa')], rows: (r.daily || []).map((d) => [fmtD(d.day), d.students, d.games, d.mins]), widths: [14, 18, 12, 10] },
+      { name: T_('Xatolar'), title: T_("Eng ko'p xato qilingan so'zlar") + ' · ' + gn, sub: per, head: [T_('Iyeroglif'), T_('Pinyin'), T_('Tarjima'), T_('Necha marta')],
+        rows: (r.missed || []).map((x) => { const w = words.find((y) => y.hanzi === x.hanzi); return [x.hanzi, w ? w.pinyin : '', w ? MN(w) : '', x.n]; }), widths: [12, 16, 36, 12] },
+      { name: T_('Uyga vazifalar'), title: T_('Uyga vazifalar') + ' · ' + gn, sub: per, head: [T_('Sarlavha'), T_('Topshiriqlar'), T_('Muddat')], rows: (r.homework || []).map((h) => [h.title, h.n, h.due ? fmtD(h.due) : '—']), widths: [36, 14, 14] }
+    ]);
+  }
+  function repHTML(r) {
+    const st = r.students || [], dl = r.daily || [], mx = Math.max(1, ...dl.map((d) => d.games));
+    const act = st.filter((s) => s.games > 0).length, mins = st.reduce((a, s) => a + s.mins, 0), xp = st.reduce((a, s) => a + s.xp, 0);
+    const accs = st.filter((s) => s.acc > 0), acc = accs.length ? Math.round(accs.reduce((a, s) => a + s.acc, 0) / accs.length) : 0;
+    return '<div class="rep">' +
+      '<div class="rep-h"><div><div class="small muted">HSK Xotira · Laoshi Zhuli</div><h1>📊 ' + esc(r.group ? r.group.name : '') + '</h1><div class="muted">HSK ' + (r.group ? r.group.level : '') + ' · ' + fmtD(r.from) + ' — ' + fmtD(r.to) + '</div></div><div class="rep-logo">记</div></div>' +
+      '<div class="rep-tiles"><div><b>' + act + '/' + st.length + '</b><span>faol o\'quvchi</span></div><div><b>' + mins + '</b><span>daqiqa mashq</span></div><div><b>' + xp + '</b><span>XP</span></div><div><b>' + (acc ? acc + '%' : '—') + '</b><span>o\'rtacha aniqlik</span></div></div>' +
+      '<h3>O\'quvchilar</h3><table class="rep-t"><thead><tr><th>#</th><th>Ism</th><th>Faol kun</th><th>Mashq</th><th>So\'z</th><th>Aniqlik</th><th>XP</th><th>Daq.</th><th>Vazifa</th><th>Diktant</th><th>Oxirgi</th></tr></thead><tbody>' +
+      st.map((s, i) => '<tr' + (s.games ? '' : ' class="off"') + '><td>' + (i + 1) + '</td><td>' + esc(s.name) + '</td><td>' + s.days + '</td><td>' + s.games + '</td><td>' + s.words + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td><b>' + s.xp + '</b></td><td>' + s.mins + '</td><td>' + (r.hw_total ? s.hw_done + '/' + r.hw_total : '—') + '</td><td>' + (s.tdict == null ? '—' : s.tdict + '%') + '</td><td>' + (s.last ? fmtD(s.last) : '—') + '</td></tr>').join('') + '</tbody></table>' +
+      (dl.length ? '<h3>Kunlik faollik</h3><div class="rep-bars">' + dl.map((d) => '<div title="' + d.day + '"><i style="height:' + Math.max(4, Math.round(d.games / mx * 100)) + '%"></i><span>' + d.day.slice(8) + '</span></div>').join('') + '</div>' : '') +
+      ((r.missed || []).length ? '<h3>Eng ko\'p xato qilingan so\'zlar</h3><div class="rep-miss">' + r.missed.slice(0, 30).map((x) => { const w = words.find((y) => y.hanzi === x.hanzi); return '<span><b class="han">' + esc(x.hanzi) + '</b>' + (w ? '<small>' + esc(w.pinyin) + '</small>' : '') + '<em>' + x.n + '</em></span>'; }).join('') + '</div>' : '') +
+      '<p class="small muted" style="margin-top:18px">Tayyorlandi: ' + new Date().toLocaleString() + ' · ' + esc(TP.name || '') + '</p></div>';
+  }
+
+  /* ---- 🖨 Iyeroglif yozish varag'i (田字格) ---- */
+  const SH = { level: 1, lessons: [], trace: 4, order: true, py: true, tr: true };
+  async function strokesFor(level) { try { await loadScript('js/strokes-1.js'); if (!level || level > 3) await loadScript('js/strokes-2.js'); } catch (e) {} return window.HSK_STROKES || {}; }
+  function strokeSVG(d, n, cls) {
+    const ps = d.strokes.slice(0, n).map((p, i) => '<path d="' + p + '"' + (cls === 'seq' && i === n - 1 ? ' class="cur"' : '') + '/>').join('');
+    return '<svg viewBox="0 0 1024 1024" class="' + cls + '"><g transform="translate(0,900) scale(1,-1)">' + ps + '</g></svg>';
+  }
+  function sheetHTML(list, opts, SD) {
+    const N = 12;
+    const cellsFor = (ch) => {
+      const d = SD[ch], out = [];
+      const glyph = (cls) => d ? strokeSVG(d, d.strokes.length, cls) : '<span class="' + cls + '">' + esc(ch) + '</span>';
+      out.push('<div class="tzg">' + glyph('model') + '</div>');
+      for (let i = 0; i < opts.trace; i++) out.push('<div class="tzg">' + glyph('trace') + '</div>');
+      while (out.length < N) out.push('<div class="tzg"></div>');
+      return out.join('');
+    };
+    const seq = (ch) => { const d = SD[ch]; if (!d || !opts.order) return ''; const n = d.strokes.length, k = Math.min(n, 16); const idx = []; for (let i = 1; i <= k; i++) idx.push(n <= 16 ? i : Math.round(i * n / k)); return '<div class="ws-seq">' + idx.map((i) => strokeSVG(d, i, 'seq')).join('') + '<span class="small">' + n + ' chiziq</span></div>'; };
+    const seen = new Set(), rows = [];
+    list.forEach((w) => { const chs = Array.from(w.hanzi).filter((c) => CJK.test(c) && !seen.has(c) && (seen.add(c), true)); if (chs.length) rows.push([w, chs]); });
+    return rows.map(([w, chs]) => '<div class="ws-word"><div class="ws-head"><b class="han">' + esc(w.hanzi) + '</b>' + (opts.py ? ' <span class="py">' + esc(w.pinyin) + '</span>' : '') + (opts.tr ? ' <span class="tr">— ' + esc(MN(w)) + '</span>' : '') + '</div>' +
+      chs.map((ch) => seq(ch) + '<div class="ws-row">' + cellsFor(ch) + '</div>').join('') + '</div>').join('');
+  }
+  async function vSheet(v, arg) {
+    if (arg) { const [l, ls] = String(arg).split('.'); if (+l) SH.level = +l; SH.lessons = ls ? ls.split(',').map(Number).filter(Boolean) : []; }
+    const draw = async () => {
+      const L = SH.level, ws = levelWords(L).filter((w) => CJK.test(w.hanzi) && (!SH.lessons.length || w.lessons.some((x) => SH.lessons.indexOf(x) >= 0)));
+      v.innerHTML = '<div class="game-head"><button class="icon-btn" id="shX">' + IC.back + '</button><div class="title"><b>🖨 Yozish varag\'i (田字格)</b><span>Chop eting va uyga vazifa qilib bering</span></div></div>' +
+        '<div class="card-ui"><div class="row" style="gap:8px;flex-wrap:wrap"><select class="input" id="shL" style="width:auto">' + LEVELS.filter((x) => levelWords(x).length).map((x) => '<option value="' + x + '"' + (x === L ? ' selected' : '') + '>HSK ' + x + '</option>').join('') + '</select>' +
+        '<label class="small">Namuna nusxalar <select class="input" id="shT" style="width:auto">' + [0, 1, 2, 3, 4, 5, 6].map((n) => '<option' + (n === SH.trace ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label></div>' +
+        '<div class="chips" id="shLs" style="margin-top:10px;max-height:130px;overflow:auto"></div>' +
+        '<div class="row" style="gap:14px;margin-top:10px;flex-wrap:wrap"><label class="small"><input type="checkbox" id="shO"' + (SH.order ? ' checked' : '') + '> Chizish tartibi</label><label class="small"><input type="checkbox" id="shP"' + (SH.py ? ' checked' : '') + '> Pinyin</label><label class="small"><input type="checkbox" id="shR"' + (SH.tr ? ' checked' : '') + '> Tarjima</label></div>' +
+        '<div class="row" style="margin-top:12px;justify-content:space-between;align-items:center"><span class="small muted">' + ws.length + ' ta so\'z' + (ws.length > 60 ? ' · ko\'p! darslarni tanlang' : '') + '</span><button class="btn primary" id="shGo"' + (ws.length ? '' : ' disabled') + '>🖨 Chop etish / PDF</button></div></div>' +
+        '<div class="ws-preview card-ui" id="shPrev"><div class="empty">⏳</div></div>';
+      $('#shX', v).onclick = () => history.length > 1 ? history.back() : go('home');
+      const ls = $('#shLs', v); lessonsOf(L).forEach(([l, n]) => { const b = document.createElement('button'); b.className = 'chip' + (SH.lessons.indexOf(l) >= 0 ? ' active' : ''); b.textContent = l + '-' + lessonWord(L); b.title = n + ' ta so\'z'; b.onclick = () => { const i = SH.lessons.indexOf(l); if (i >= 0) SH.lessons.splice(i, 1); else SH.lessons.push(l); draw(); }; ls.appendChild(b); });
+      $('#shL', v).onchange = (e) => { SH.level = +e.target.value; SH.lessons = []; draw(); };
+      $('#shT', v).onchange = (e) => { SH.trace = +e.target.value; draw(); };
+      $('#shO', v).onchange = (e) => { SH.order = e.target.checked; draw(); };
+      $('#shP', v).onchange = (e) => { SH.py = e.target.checked; draw(); };
+      $('#shR', v).onchange = (e) => { SH.tr = e.target.checked; draw(); };
+      const SD = await strokesFor(L); if (route().name !== 'sheet') return;
+      const prevList = ws.slice(0, 6);
+      $('#shPrev', v).innerHTML = '<div class="ws-page">' + sheetHTML(prevList, SH, SD) + '</div>' + (ws.length > 6 ? '<p class="small muted" style="text-align:center">… yana ' + (ws.length - 6) + ' ta so\'z chop etishda chiqadi</p>' : '');
+      $('#shGo', v).onclick = () => {
+        const ttl = 'HSK ' + L + (SH.lessons.length ? ' · ' + compactLessons(SH.lessons.slice().sort((a, b) => a - b)) + '-' + lessonWord(L) : '') + ' · Yozish varag\'i';
+        printSheet('<div class="ws-page"><div class="ws-top"><b>✍️ ' + esc(ttl) + '</b><span>Ism: ____________________ &nbsp; Sana: ____________</span></div>' + sheetHTML(ws, SH, SD) + '<div class="ws-foot">HSK Xotira · Laoshi Zhuli · @xiaogou_hsk</div></div>', ttl);
+      };
+    };
+    draw();
+  }
+
+  /* ---- 🏆 Kunlik chellenj (kanal) ---- */
+  const DC_N = 10;
+  const dcDay = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+  function devId() { let d = LS.get('hskm_dev'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); LS.set('hskm_dev', d); } return d; }
+  function dcItems(day) {
+    const pool = words.filter((w) => (w.level === 1 || w.level === 2) && (w.type || 'w') === 'w' && (w.uz || w.en) && CJK.test(w.hanzi)).sort((a, b) => a.id - b.id);
+    if (pool.length < 8) return [];
+    const rnd = seededRng(strSeed('dc' + day)), used = new Set(), pick = [];
+    let g = 0; while (pick.length < DC_N && g++ < 5000) { const w = pool[Math.floor(rnd() * pool.length)]; if (used.has(w.hanzi)) continue; used.add(w.hanzi); pick.push(w); }
+    const mk = (x) => x.uz || x.en;
+    return pick.map((w) => {
+      const opts = [w]; let k = 0;
+      while (opts.length < 4 && k++ < 500) { const x = pool[Math.floor(rnd() * pool.length)]; if (opts.some((o) => o.hanzi === x.hanzi || mk(o) === mk(x))) continue; opts.push(x); }
+      for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+      return { w, opts };
+    });
+  }
+  const fmtS = (ms) => (ms / 1000).toFixed(1) + ' s';
+  function dcBoardHTML(t, meDev) {
+    if (!t || !t.top || !t.top.length) return '<div class="small muted">Hali hech kim o\'ynamadi — birinchi bo\'ling! 🐶</div>';
+    return '<div class="rank">' + t.top.map((x) => '<div class="rk"><span>' + (x.rk === 1 ? '🥇' : x.rk === 2 ? '🥈' : x.rk === 3 ? '🥉' : x.rk) + '</span><span class="pa">' + esc(x.a || '🙂') + '</span><b>' + esc(x.n) + '</b><em>' + x.c + '/10 · ' + fmtS(x.ms) + '</em></div>').join('') + '</div>' +
+      '<div class="small muted" style="margin-top:6px">👥 Qatnashdi: ' + t.total + (t.me ? ' · siz: ' + t.me.rk + '-o\'rin' : '') + '</div>';
+  }
+  function dcCardHTML() {
+    const r = LS.get('hskm_dc_' + dcDay());
+    return '<div class="card-ui" data-q="dc"><div class="ic" style="font-size:22px">🏆</div><div><b>Kunlik chellenj</b><div class="muted small">' + (r ? '✅ Bugun: ' + r.c + '/10 · ' + fmtS(r.ms) : '10 savol · natijalar 21:00 da @xiaogou_hsk kanalida') + '</div></div></div>';
+  }
+  let DCG = null;
+  async function vDc(v) {
+    const day = dcDay(), done = LS.get('hskm_dc_' + day), p = me(), guest = !authed();
+    const dname = p ? p.name : LS.get('hskm_dc_name', '');
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="dcX">' + IC.back + '</button><div class="title"><b>🏆 Kunlik HSK chellenji</b><span>' + day.split('-').reverse().join('.') + ' · 10 savol · hamma uchun bir xil</span></div></div>' +
+      '<div class="card-ui dc-hero"><div class="dc-big">🐶</div><div>' + (done ? '<b>Bugungi natijangiz: ' + done.c + '/10 · ' + fmtS(done.ms) + '</b><div class="small muted">Ertaga yangi so\'zlar! Natijalar har kuni 21:00 da @xiaogou_hsk kanalida e\'lon qilinadi.</div>'
+        : '<b>Iyeroglifga qarab ma\'nosini toping</b><div class="small muted">Hamma uchun bir xil 10 ta so\'z (HSK 1–2). Kim tez va to\'g\'ri topsa — kechqurun kanalda g\'olib sifatida e\'lon qilinadi! Bir kunda bir marta.</div>') + '</div></div>' +
+      (!done && !p ? '<label class="field" style="margin-top:12px">Ismingiz (reytingda ko\'rinadi)<input class="input" id="dcN" maxlength="24" value="' + esc(dname) + '" placeholder="Masalan: Aziza"></label>' : '') +
+      '<div class="row" style="margin-top:12px;gap:8px">' + (done ? '<button class="btn" id="dcSh">🔗 Natijani ulashish</button>' : '<button class="btn primary lg" id="dcGo" style="flex:1">▶️ Boshlash</button>') + '</div>' +
+      '<div class="section-title"><h3>📋 Bugungi reyting</h3></div><div class="card-ui" id="dcB"><span class="small muted">Yuklanmoqda…</span></div>' +
+      (guest ? '<div class="install" style="margin-top:14px"><div class="ic">📱</div><div><b>HSK Xotira — xitoycha so\'zlarni o\'ynab yodlang</b><div class="small muted">Konfutsiy instituti o\'quvchilari Laoshi Zhuli kodi bilan kiradi.</div></div><button class="btn sm" id="dcIn">Kirish</button></div>' : '');
+    $('#dcX', v).onclick = () => go('home');
+    const ib = $('#dcIn', v); if (ib) ib.onclick = () => go('home');
+    sbRpc('dc_top', { p_dev: devId() }).then((t) => { const b = $('#dcB'); if (b) b.innerHTML = dcBoardHTML(t); }).catch(() => { const b = $('#dcB'); if (b) b.innerHTML = '<span class="small muted">Internet yo\'q</span>'; });
+    const sh = $('#dcSh', v); if (sh) sh.onclick = () => shareLink('🏆 Bugungi HSK chellenjida ' + done.c + '/10 (' + fmtS(done.ms) + ')! Siz-chi? 🐶', location.origin + location.pathname + '?dc=1#dc');
+    const gb = $('#dcGo', v); if (gb) gb.onclick = () => {
+      const nm = p ? p.name : ($('#dcN', v).value || '').trim();
+      if (!nm) return toast('Ismingizni yozing', 'warn');
+      if (!p) LS.set('hskm_dc_name', nm);
+      const items = dcItems(day); if (!items.length) return toast('So\'z yetarli emas', 'warn');
+      DCG = { day, items, i: 0, c: 0, t0: Date.now(), name: nm, avatar: p ? p.avatar : '🙂', res: [] };
+      dcQ(v);
+    };
+  }
+  function dcQ(v) {
+    const G2 = DCG, it = G2.items[G2.i];
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="dcQx">' + IC.back + '</button><div class="title"><b>🏆 ' + (G2.i + 1) + '/' + DC_N + '</b><span id="dcT">0.0 s</span></div><div class="badge">✅ ' + G2.c + '</div></div>' +
+      '<div class="progress"><i style="width:' + Math.round(G2.i / DC_N * 100) + '%"></i></div>' +
+      '<div class="card-ui drill-card dc-q"><div class="han dc-h">' + esc(it.w.hanzi) + '</div><div class="f-py">' + esc(it.w.pinyin) + '</div></div>' +
+      '<div class="opts dc-opts">' + it.opts.map((o, k) => '<button class="opt" data-k="' + k + '">' + esc(MN(o)) + '</button>').join('') + '</div>';
+    const tEl = $('#dcT', v), tick = setInterval(() => { if (!document.body.contains(tEl)) return clearInterval(tick); tEl.textContent = fmtS(Date.now() - G2.t0); }, 100);
+    $('#dcQx', v).onclick = async () => { if (await confirmBox('Chellenjdan chiqasizmi?', 'Natija saqlanmaydi, lekin bugun qayta boshlashingiz mumkin.', 'Chiqish', true)) { clearInterval(tick); DCG = null; go('dc'); } };
+    let locked = false;
+    $$('.dc-opts .opt', v).forEach((b) => (b.onclick = () => {
+      if (locked) return; locked = true;
+      const o = it.opts[+b.dataset.k], ok = o.hanzi === it.w.hanzi;
+      b.classList.add(ok ? 'ok' : 'bad');
+      if (!ok) $$('.dc-opts .opt', v).forEach((x) => { if (it.opts[+x.dataset.k].hanzi === it.w.hanzi) x.classList.add('ok'); });
+      if (ok) G2.c++; G2.res.push(ok);
+      try { if (S.sound !== false) speak(it.w); } catch (e) {}
+      setTimeout(() => { clearInterval(tick); G2.i++; if (G2.i >= DC_N) dcEnd(v); else dcQ(v); }, ok ? 450 : 1100);
+    }));
+  }
+  async function dcEnd(v) {
+    const G2 = DCG; DCG = null; const ms = Date.now() - G2.t0;
+    LS.set('hskm_dc_' + G2.day, { c: G2.c, ms });
+    const p = me();
+    if (p && authed()) { addBones(G2.c >= 8 ? 10 : 5, 'Kunlik chellenj'); }
+    v.innerHTML = '<div class="result-top"><div style="font-size:48px">' + (G2.c >= 9 ? '🏆' : G2.c >= 7 ? '🎉' : '🐶') + '</div><h2>' + G2.c + '/10 · ' + fmtS(ms) + '</h2><div class="muted" id="dcRk">⏳</div></div>' +
+      '<div class="card-ui" id="dcB" style="margin-top:12px"></div>' +
+      '<div class="actions" style="margin-top:12px"><button class="btn" id="dcSh">🔗 Ulashish</button><a class="btn" href="https://t.me/xiaogou_hsk" target="_blank" rel="noopener">✈️ Kanal</a><button class="btn primary" id="dcH">' + (authed() ? 'Bosh sahifa' : 'HSK Xotira') + '</button></div>';
+    $('#dcH', v).onclick = () => go('home');
+    $('#dcSh', v).onclick = () => shareLink('🏆 Bugungi HSK chellenjida ' + G2.c + '/10 (' + fmtS(ms) + ')! Siz-chi? 🐶', location.origin + location.pathname + '?dc=1#dc');
+    try {
+      const t = await sbRpc('dc_submit', { p_dev: devId(), p_sid: p ? sidOf(p) : null, p_name: G2.name, p_avatar: G2.avatar, p_correct: G2.c, p_ms: ms });
+      const rk = $('#dcRk'); if (rk) rk.textContent = t && t.me ? t.me.rk + '-o\'rin · ' + t.total + ' ishtirokchi' : '';
+      const b = $('#dcB'); if (b) b.innerHTML = dcBoardHTML(t);
+    } catch (e) { const rk = $('#dcRk'); if (rk) rk.textContent = 'Natijalar yuborilmadi: ' + e.message; }
+  }
+  async function dcAdmin(el) {
+    if (!el) return;
+    let s; try { s = await sbRpc('t_dc_status', { p_pin: TP.pin }); } catch (e) { el.innerHTML = '<span class="small muted">' + esc(e.message) + '</span>'; return; }
+    const last = s.last ? JSON.parse(s.last) : null, adm = s.admin ? JSON.parse(s.admin) : null;
+    el.innerHTML = '<div class="small">Har kuni <b>08:30</b> da ' + esc(s.channel) + ' kanaliga chellenj posti (tugma bilan), <b>21:00</b> da top-10 natija chiqadi. Bugun qatnashdi: <b>' + s.today + '</b></div>' +
+      '<div class="small" style="margin-top:6px">' + (adm ? (adm.can ? '✅ @' + esc(s.bot || '') + ' kanalda admin — post yubora oladi' : '⚠️ @' + esc(s.bot || '') + ' kanalda admin emas (' + esc(adm.status) + '). Kanal sozlamalari → Administratorlar → botni qo\'shing («Xabar yuborish» huquqi).') : '🔎 Bot huquqi hali tekshirilmagan') + '</div>' +
+      (last ? '<div class="small muted" style="margin-top:4px">Oxirgi post: ' + relTime(last.at) + ' · ' + (last.kind === 'morning' ? 'ertalabki' : 'natija') + ' · ' + (last.ok ? (last.note ? 'natija yo\'q — yuborilmadi' : '✅ yuborildi') : '❌ ' + esc(last.error || '')) + '</div>' : '') +
+      '<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap"><button class="btn sm" data-dc="dc_check">🔎 Botni tekshirish</button><button class="btn sm" data-dc="dc_morning">☀️ Chellenj postini hozir</button><button class="btn sm" data-dc="dc_evening">🌙 Natijalarni hozir</button><a class="btn sm ghost" href="#dc">▶️ O\'ynab ko\'rish</a></div>';
+    $$('[data-dc]', el).forEach((b) => (b.onclick = async () => {
+      if (b.dataset.dc !== 'dc_check' && !(await confirmBox('Kanalga post', esc(s.channel) + ' kanaliga hozir post yuboriladi. Davom etasizmi?', 'Yuborish'))) return;
+      try { await sbRpc('t_dc_post', { p_pin: TP.pin, p_kind: b.dataset.dc }); toast('⏳ Yuborilmoqda…', 'ok'); setTimeout(() => dcAdmin(el), 3500); } catch (e) { toast(e.message, 'bad'); }
+    }));
+  }
+
+  /* ---- 🎙 Ustoz diktanti ---- */
+  const b64url = (b64, m) => 'data:' + (m || 'audio/webm') + ';base64,' + b64;
+  const blobB64 = (blob) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.readAsDataURL(blob); });
+  function pyOf(text) {
+    const map = pyOf.m || (pyOf.m = (() => { const m = new Map(); words.forEach((w) => { if (!m.has(w.hanzi)) m.set(w.hanzi, w.pinyin); }); return m; })());
+    const ch = Array.from(text), out = []; let i = 0;
+    while (i < ch.length) {
+      if (!CJK.test(ch[i])) { if (/[，。！？、,.!?]/.test(ch[i]) && out.length) out[out.length - 1] += ch[i] === '，' || ch[i] === '、' ? ',' : ch[i] === '。' ? '.' : ch[i] === '！' ? '!' : ch[i] === '？' ? '?' : ch[i]; i++; continue; }
+      let hit = null; for (let L = Math.min(5, ch.length - i); L >= 1; L--) { const s = ch.slice(i, i + L).join(''); if (map.has(s)) { hit = [s, L]; break; } }
+      if (hit) { out.push(map.get(hit[0])); i += hit[1]; } else { out.push('?'); i++; }
+    }
+    return out.join(' ').replace(/\s+([,.!?])/g, '$1');
+  }
+  function recorder(maxSec) {
+    let rec = null, chunks = [], stream = null, t0 = 0, timer = null;
+    return {
+      get on() { return !!rec && rec.state === 'recording'; },
+      async start(onStop) {
+        if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Bu brauzerda ovoz yozib bo\'lmaydi — Chrome yoki Safari\'ni yangilang', 'warn'); return false; }
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { toast('⚠️ Mikrofonga ruxsat bering (brauzer sozlamalari)', 'warn'); return false; }
+        const mime = REC_TYPES.find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+        chunks = []; rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
+        rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = () => { clearTimeout(timer); stream.getTracks().forEach((t) => t.stop()); const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' }); onStop(blob, Math.round((Date.now() - t0) / 1000)); };
+        rec.start(); t0 = Date.now(); timer = setTimeout(() => { if (rec && rec.state === 'recording') rec.stop(); }, maxSec * 1000);
+        return true;
+      },
+      stop() { if (rec && rec.state === 'recording') rec.stop(); }
+    };
+  }
+  function tdForm(g, code, done) {
+    const items = [{}];
+    const m = modal('<h2>🎙 Yangi diktant</h2><p class="small muted">Gapni o\'z ovozingiz bilan yozib oling va to\'g\'ri javobni (iyeroglifda) kiriting. O\'quvchi eshitib, iyeroglif yoki pinyinda yozadi — natija panelga keladi.</p>' +
+      '<label class="field">Sarlavha<input class="input" id="tdT" placeholder="Masalan: 5-dars diktanti"></label><div id="tdIt"></div>' +
+      '<button class="btn sm" id="tdAdd" style="margin-top:8px">＋ Gap qo\'shish</button>' +
+      '<div class="actions"><button class="btn" data-a="no">Bekor</button><button class="btn primary" data-a="ok">Saqlash va ulashish</button></div>', { sticky: true });
+    const el = m.el, box = $('#tdIt', el);
+    const draw = () => {
+      box.innerHTML = items.map((it, i) => '<div class="td-item card-ui"><div class="row" style="gap:6px;align-items:center"><b>' + (i + 1) + '.</b><button class="btn sm' + (it.rec ? ' danger' : it.blob ? '' : ' primary') + '" data-r="' + i + '">' + (it.rec ? '⏹ To\'xtatish' : it.blob ? '🎙 Qayta yozish' : '🎙 Ovoz yozish') + '</button>' + (it.blob ? '<button class="btn sm" data-p="' + i + '">▶ ' + (it.secs || 0) + ' s</button>' : '') + '<span style="flex:1"></span>' + (items.length > 1 ? '<button class="icon-btn" data-x="' + i + '" title="O\'chirish">✕</button>' : '') + '</div>' +
+        '<input class="input han" data-h="' + i + '" placeholder="To\'g\'ri javob: 我是学生。" value="' + esc(it.h || '') + '" style="margin-top:8px">' +
+        '<div class="grid2 tight" style="margin-top:6px"><input class="input" data-py="' + i + '" placeholder="pinyin (avtomatik)" value="' + esc(it.p || '') + '"><input class="input" data-t="' + i + '" placeholder="Tarjima (ixtiyoriy)" value="' + esc(it.t || '') + '"></div></div>').join('');
+      $$('[data-h]', box).forEach((x) => { x.oninput = () => (items[+x.dataset.h].h = x.value); x.onblur = () => { const it = items[+x.dataset.h]; if (it.h && (!it.p || it.pAuto)) { it.p = pyOf(it.h); it.pAuto = true; const pi = $('[data-py="' + x.dataset.h + '"]', box); if (pi) pi.value = it.p; } }; });
+      $$('[data-py]', box).forEach((x) => (x.oninput = () => { items[+x.dataset.py].p = x.value; items[+x.dataset.py].pAuto = false; }));
+      $$('[data-t]', box).forEach((x) => (x.oninput = () => (items[+x.dataset.t].t = x.value)));
+      $$('[data-x]', box).forEach((b) => (b.onclick = () => { items.splice(+b.dataset.x, 1); draw(); }));
+      $$('[data-p]', box).forEach((b) => (b.onclick = () => { const it = items[+b.dataset.p]; const a = new Audio(URL.createObjectURL(it.blob)); a.play().catch(() => {}); }));
+      $$('[data-r]', box).forEach((b) => (b.onclick = async () => {
+        const it = items[+b.dataset.r];
+        if (it.rec) { it.r.stop(); return; }
+        if (items.some((x) => x.rec)) return toast('Avval joriy yozuvni to\'xtating', 'warn');
+        it.r = recorder(20);
+        const ok = await it.r.start((blob, secs) => { it.blob = blob; it.secs = secs; it.mime = blob.type; it.rec = false; draw(); });
+        if (ok) { it.rec = true; draw(); }
+      }));
+    };
+    draw();
+    $('#tdAdd', el).onclick = () => { if (items.length >= 15) return toast('Ko\'pi bilan 15 ta gap', 'warn'); items.push({}); draw(); };
+    el.querySelector('[data-a="no"]').onclick = () => { items.forEach((x) => x.rec && x.r.stop()); m.close(); };
+    el.querySelector('[data-a="ok"]').onclick = async (ev) => {
+      if (items.some((x) => x.rec)) return toast('Avval yozuvni to\'xtating', 'warn');
+      for (let i = 0; i < items.length; i++) { const it = items[i]; if (!it.blob) return toast((i + 1) + '-gap: ovoz yozilmagan', 'warn'); if (!CJK.test(it.h || '')) return toast((i + 1) + '-gap: to\'g\'ri javobni iyeroglifda yozing', 'warn'); if (it.blob.size > 280000) return toast((i + 1) + '-gap: yozuv juda uzun', 'warn'); }
+      ev.target.disabled = true;
+      try {
+        const payload = []; for (const it of items) payload.push({ a: await blobB64(it.blob), m: it.mime, h: it.h.trim(), p: (it.p || pyOf(it.h)).trim(), t: (it.t || '').trim() });
+        const c = await sbRpc('t_tdict_create', { p_pin: TP.pin, p_code: code, p_title: ($('#tdT', el).value || '').trim() || 'Diktant', p_items: payload });
+        m.close(); tdShare(c, g); done && done();
+      } catch (e) { ev.target.disabled = false; toast(e.message, 'bad'); }
+    };
+  }
+  function tdShare(c, g) {
+    const url = appUrl('td/' + c);
+    const m2 = modal('<div class="result-top"><div style="font-size:42px">🎙</div><h2>Diktant tayyor</h2><div class="room-code"><span>Kod</span><b>' + c + '</b></div></div><p class="small muted" style="text-align:center">O\'quvchilar bosh sahifada «🎙 Ustoz diktanti» kartasini ko\'radi. Havolani guruhga ham yuborishingiz mumkin.</p><p class="small" style="text-align:center;word-break:break-all">' + esc(url) + '</p><div class="actions"><button class="btn" data-a="cp">🔗 Nusxalash</button><button class="btn" data-a="sh">Ulashish</button><button class="btn primary" data-a="ok">OK</button></div>');
+    m2.el.querySelector('[data-a="cp"]').onclick = () => copyText(url);
+    m2.el.querySelector('[data-a="sh"]').onclick = () => shareLink('🎙 Ustoz diktanti' + (g ? ' — ' + g.name : ''), url);
+    m2.el.querySelector('[data-a="ok"]').onclick = () => m2.close();
+  }
+  async function drawTTd(el, g, code, nSt) {
+    if (!el) return;
+    let L; try { L = await sbRpc('t_tdict_list', { p_pin: TP.pin, p_code: code }); } catch (e) { el.innerHTML = '<span class="small muted">' + esc(e.message) + '</span>'; return; }
+    el.innerHTML = L.length ? '<div class="vlist">' + L.map((d) => { const avg = d.res.length ? Math.round(d.res.reduce((a, r) => a + 100 * r.ok / Math.max(1, r.n), 0) / d.res.length) : null; return '<div class="vrow"><div class="avatar">🎙</div><div class="m"><div class="u"><span data-noi18n>' + esc(d.title) + '</span> <span class="badge gray">' + d.code + '</span></div><div class="e">' + d.n + ' ta gap · ' + d.res.length + '/' + nSt + ' o\'quvchi' + (avg != null ? ' · o\'rtacha ' + avg + '%' : '') + ' · ' + relTime(d.at) + '</div></div><div class="acts"><button class="btn sm" data-tdr="' + d.code + '">📊</button><button class="btn sm" data-tds="' + d.code + '">🔗</button><button class="btn sm ghost" data-tdx="' + d.code + '">🗑</button></div></div>'; }).join('') + '</div>'
+      : '<div class="small muted">Hali diktant yo\'q. «＋ Yangi diktant» — gaplarni o\'z ovozingiz bilan yozib oling.</div>';
+    $$('[data-tds]', el).forEach((b) => (b.onclick = () => tdShare(b.dataset.tds, g)));
+    $$('[data-tdx]', el).forEach((b) => (b.onclick = async () => { if (!(await confirmBox('Diktantni o\'chirish', b.dataset.tdx + ' diktanti va natijalari o\'chiriladi.', 'O\'chirish', true))) return; try { await sbRpc('t_tdict_delete', { p_pin: TP.pin, p_dcode: b.dataset.tdx }); drawTTd(el, g, code, nSt); } catch (e) { toast(e.message, 'bad'); } }));
+    $$('[data-tdr]', el).forEach((b) => (b.onclick = () => {
+      const d = L.find((x) => x.code === b.dataset.tdr);
+      const m = modal('<h2>🎙 <span data-noi18n>' + esc(d.title) + '</span></h2><div class="small muted">' + d.items.map((x, i) => (i + 1) + '. <span class="han">' + esc(x.h) + '</span>').join(' &nbsp; ') + '</div>' +
+        '<div class="rank card-ui" style="margin-top:10px">' + (d.res.length ? d.res.map((r) => { const pc = Math.round(100 * r.ok / Math.max(1, r.n)); return '<div class="rk" data-rs="' + esc(r.sid) + '" style="cursor:pointer"><span>' + (pc >= 90 ? '🟢' : pc >= 60 ? '🟡' : '🔴') + '</span><span class="pa">' + esc(r.avatar || '👤') + '</span><b>' + esc(r.name) + '</b><em>' + (+r.ok) + '/' + r.n + ' · ' + pc + '%</em></div>'; }).join('') : '<div class="small muted">Hali hech kim yozmagan</div>') + '</div><div id="tdAns"></div>' +
+        '<div class="actions"><button class="btn primary" data-a="ok">Yopish</button></div>');
+      m.el.querySelector('[data-a="ok"]').onclick = () => m.close();
+      $$('[data-rs]', m.el).forEach((x) => (x.onclick = () => { const r = d.res.find((y) => y.sid === x.dataset.rs); $('#tdAns', m.el).innerHTML = '<h3 style="margin-top:12px">' + esc(r.name) + '</h3><div class="wordlist">' + d.items.map((it, i) => '<div class="wl-item"><span class="small muted">' + (i + 1) + '</span><div style="flex:1"><div><span class="han">' + esc(it.h) + '</span></div><div class="small">✍️ ' + esc((r.ans || [])[i] || '—') + '</div></div></div>').join('') + '</div>'; }));
+    }));
+  }
+  function tdCardHTML() { return '<div class="install td-card" id="tdCard" style="display:none"></div>'; }
+  function loadTdCard(v) {
+    const p = me(), el = $('#tdCard', v); if (!el || !p || !p.group || navigator.onLine === false) return;
+    sbRpc('my_tdicts', { p_sid: sidOf(p) }).then((L) => {
+      const pend = (L || []).filter((d) => !d.done); if (!pend.length || !$('#tdCard')) return;
+      const d = pend[0]; el.style.display = '';
+      el.innerHTML = '<div class="ic">🎙</div><div><b>Ustoz diktanti: <span data-noi18n>' + esc(d.title) + '</span></b><div class="small muted">' + d.n + ' ta gap · ustozingiz ovozi bilan' + (pend.length > 1 ? ' · yana ' + (pend.length - 1) + ' ta' : '') + '</div></div><button class="btn primary sm" id="tdGo">Boshlash</button>';
+      $('#tdGo', el).onclick = () => go('td', d.code);
+    }).catch(() => {});
+  }
+  async function vTd(v, code) {
+    const p = me();
+    v.innerHTML = '<div class="empty">⏳ Yuklanmoqda…</div>';
+    if (!p || !p.group) { v.innerHTML = '<div class="empty">Diktant guruh o\'quvchilari uchun. Avval guruhga qo\'shiling.</div>'; return; }
+    let d; try { d = await sbRpc('tdict_get', { p_sid: sidOf(p), p_dcode: code || '' }); } catch (e) { v.innerHTML = '<div class="empty">❌ ' + esc(e.message) + '</div>'; return; }
+    if (route().name !== 'td') return;
+    if (!d) { v.innerHTML = '<div class="empty">❌ Bunday diktant topilmadi yoki siz bu guruhda emassiz.</div>'; return; }
+    const ans = d.items.map(() => '');
+    let rate = 1;
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="tdX">' + IC.back + '</button><div class="title"><b>🎙 <span data-noi18n>' + esc(d.title) + '</span></b><span>' + d.items.length + ' ta gap · eshiting va yozing</span></div><button class="btn sm" id="tdSlow">🐢 Sekin</button></div>' +
+      '<div class="card-ui small muted">Har bir gapni tinglang (istalgancha) va <b>iyeroglifda</b> yozing. Iyeroglifni bilmasangiz — <b>pinyin</b> bilan (ohang belgilari bilan to\'liq ball, belgisiz — yarim ball).</div>' +
+      '<div class="vlist" style="margin-top:12px">' + d.items.map((it, i) => '<div class="card-ui td-q"><div class="row" style="gap:8px;align-items:center"><button class="btn primary sm" data-pl="' + i + '">▶ ' + (i + 1) + '</button><span class="small muted">' + it.len + ' ta iyeroglif</span></div><input class="input han" data-a="' + i + '" placeholder="Javob…" autocomplete="off" style="margin-top:8px"></div>').join('') + '</div>' +
+      '<div class="row" style="margin-top:14px"><button class="btn primary lg" id="tdOk" style="flex:1">✅ Tekshirish</button></div><div id="tdRes"></div>';
+    $('#tdX', v).onclick = () => go('home');
+    $('#tdSlow', v).onclick = (e) => { rate = rate === 1 ? 0.75 : 1; e.target.classList.toggle('active', rate !== 1); };
+    let au = null;
+    $$('[data-pl]', v).forEach((b) => (b.onclick = () => { const it = d.items[+b.dataset.pl]; if (au) au.pause(); au = new Audio(b64url(it.a, it.m)); au.playbackRate = rate; au.play().catch(() => toast('Ovoz chiqmadi', 'warn')); }));
+    $$('[data-a]', v).forEach((x) => (x.oninput = () => (ans[+x.dataset.a] = x.value)));
+    $('#tdOk', v).onclick = async (ev) => {
+      const empty = ans.filter((a) => !a.trim()).length;
+      if (empty && !(await confirmBox('Javobsiz savollar', empty + ' ta gapga javob yozilmagan. Baribir tekshirilsinmi?', 'Tekshirish'))) return;
+      ev.target.disabled = true;
+      try {
+        const r = await sbRpc('tdict_check', { p_sid: sidOf(p), p_dcode: d.code, p_answers: ans });
+        const pc = Math.round(100 * r.ok / Math.max(1, r.n));
+        addBones(pc >= 90 ? 10 : 5, 'Ustoz diktanti');
+        $$('[data-a]', v).forEach((x) => (x.disabled = true));
+        $('#tdRes', v).innerHTML = '<div class="result-top" style="margin-top:14px"><div style="font-size:42px">' + (pc >= 90 ? '🏆' : pc >= 60 ? '👍' : '🔁') + '</div><h2>' + (+r.ok) + '/' + r.n + ' · ' + pc + '%</h2><div class="small muted">Natija ustozingizga yuborildi</div></div>' +
+          '<div class="wordlist">' + r.items.map((it, i) => '<div class="wl-item' + (it.s < 1 ? ' miss' : '') + '"><span>' + (it.s >= 1 ? '✅' : it.s > 0 ? '🟡' : '❌') + '</span><div style="flex:1"><div class="han">' + esc(it.h) + '</div><div class="p">' + esc(it.p || '') + '</div>' + (it.t ? '<div class="u">' + esc(it.t) + '</div>' : '') + (it.s < 1 ? '<div class="small">✍️ ' + esc(it.a || '—') + '</div>' : '') + '</div><button class="icon-btn" data-say="' + esc(it.h) + '">' + IC.spk + '</button></div>').join('') + '</div>';
+        $$('[data-say]', v).forEach((b) => (b.onclick = () => speakBtn(b.dataset.say)));
+        const rt = $('#tdRes', v); if (rt) rt.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        ev.target.textContent = '🏠 Bosh sahifa'; ev.target.disabled = false; ev.target.onclick = () => go('home');
+      } catch (e) { ev.target.disabled = false; toast(e.message, 'bad'); }
+    };
+  }
+
+  /* ---- 👪 Ota-ona: Telegramda olish ---- */
+  async function parentTgCard(v, token) {
+    const host = $('.parent', v); if (!host) return;
+    let b; try { b = await sbRpc('bot_info', {}); } catch (e) { return; }
+    if (!b || !b.bot) return;
+    const d = document.createElement('div'); d.className = 'card-ui tg-par'; d.style.marginTop = '14px';
+    d.innerHTML = '<div style="font-size:30px">📲</div><div style="flex:1"><b>Hisobotni har hafta Telegramda oling</b><div class="small muted">Har yakshanba kechqurun farzandingizning haftalik natijasi, uyga vazifalari va xatolari botga o\'zi keladi.</div></div><a class="btn primary" href="https://t.me/' + encodeURIComponent(b.bot) + '?start=p_' + encodeURIComponent(String(token || '').toLowerCase()) + '" target="_blank" rel="noopener">Telegramda ulash</a>';
+    host.insertBefore(d, host.children[1] || null);
+  }
+
   /* ================= Ishga tushirish ================= */
   async function boot() {
     applyTheme(); updateNet();

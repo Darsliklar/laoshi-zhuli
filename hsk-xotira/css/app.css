@@ -908,3 +908,76 @@ body.parent-mode #nav,body.parent-mode #lz-home{display:none}
 .lang-sel{appearance:none;-webkit-appearance:none;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--surface);color:var(--text);font-weight:700;font-size:13px;border-radius:10px;padding:7px 10px;margin-right:6px;min-height:36px;cursor:pointer}
 .lang-sel:focus{outline:2px solid var(--primary);outline-offset:1px}
 #sUi{flex-wrap:wrap}
+
+/* v1.12 — kunlik chellenj */
+.dc-hero{display:flex;gap:14px;align-items:center}
+.dc-big{font-size:46px;line-height:1}
+.dc-q{text-align:center;padding:22px 12px}
+.dc-h{font-size:64px;line-height:1.15}
+.dc-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.dc-opts .opt{border:2px solid var(--line);background:var(--surface);color:var(--text);border-radius:14px;padding:14px 10px;font-weight:600;font-size:15px;min-height:64px;cursor:pointer;box-shadow:var(--shadow)}
+.dc-opts .opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.dc-opts .opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+/* ustoz diktanti */
+.td-item{padding:12px;margin-top:10px}
+.td-q .input{font-size:20px}
+.tg-par{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+/* chop etish qatlami */
+.print-area{display:none}
+body.printing .print-area{display:block;position:fixed;inset:0;z-index:9999;overflow:auto;background:#fff;color:#111;padding:0 0 30px}
+.pa-bar{position:sticky;top:0;display:flex;gap:8px;align-items:center;padding:10px 14px;background:#f5f4fb;border-bottom:1px solid #ddd;z-index:2}
+@media print{
+  body.printing > *:not(.print-area){display:none!important}
+  body.printing .print-area{position:static;overflow:visible;padding:0}
+  .no-print{display:none!important}
+  @page{size:A4;margin:12mm}
+}
+/* hisobot */
+.rep{max-width:190mm;margin:0 auto;padding:14px;font-size:12px;color:#111}
+.rep-h{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #5b4ff0;padding-bottom:8px}
+.rep-h h1{margin:2px 0;font-size:22px}
+.rep-logo{width:48px;height:48px;border-radius:12px;background:#5b4ff0;color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800}
+.rep-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.rep-tiles div{border:1px solid #e4e2f0;border-radius:10px;padding:8px;text-align:center}
+.rep-tiles b{display:block;font-size:18px;color:#5b4ff0}
+.rep-tiles span{font-size:10px;color:#666}
+.rep h3{margin:14px 0 6px;font-size:14px}
+.rep-t{width:100%;border-collapse:collapse;font-size:11px}
+.rep-t th{background:#5b4ff0;color:#fff;padding:5px 4px;text-align:left;font-weight:600}
+.rep-t td{padding:4px;border-bottom:1px solid #eee}
+.rep-t tr:nth-child(even) td{background:#f8f7fd}
+.rep-t tr.off td{color:#999}
+.rep-bars{display:flex;gap:2px;align-items:flex-end;height:90px;border-bottom:1px solid #ccc}
+.rep-bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.rep-bars i{display:block;width:80%;background:#5b4ff0;border-radius:3px 3px 0 0}
+.rep-bars span{font-size:8px;color:#888}
+.rep-miss{display:flex;flex-wrap:wrap;gap:6px}
+.rep-miss span{border:1px solid #e4e2f0;border-radius:8px;padding:3px 7px;display:inline-flex;gap:5px;align-items:baseline}
+.rep-miss b{font-size:16px}.rep-miss small{color:#666}.rep-miss em{font-style:normal;color:#c0392b;font-weight:700}
+/* yozish varag'i (田字格) */
+.ws-preview{overflow:auto;margin-top:14px;background:#fff;color:#111}
+.ws-page{max-width:186mm;margin:0 auto;color:#111;background:#fff;padding:6px}
+.ws-top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #c0392b;padding-bottom:6px;margin-bottom:8px;font-size:13px;gap:10px;flex-wrap:wrap}
+.ws-word{break-inside:avoid;page-break-inside:avoid;margin-bottom:8px}
+.ws-head{font-size:13px;margin:4px 0 2px}
+.ws-head .han{font-size:18px}
+.ws-head .py{color:#c0392b;font-weight:600}
+.ws-head .tr{color:#555}
+.ws-seq{display:flex;gap:2px;align-items:center;flex-wrap:wrap;margin:2px 0}
+.ws-seq svg{width:7mm;height:7mm;border:1px solid #eee}
+.ws-seq path{fill:#bbb}.ws-seq path.cur{fill:#c0392b}
+.ws-seq .small{font-size:9px;color:#888;margin-left:4px}
+.ws-row{display:grid;grid-template-columns:repeat(12,1fr);border-left:1px solid #c0392b;border-top:1px solid #c0392b}
+.tzg{position:relative;aspect-ratio:1;border-right:1px solid #c0392b;border-bottom:1px solid #c0392b;background:
+  linear-gradient(to right,transparent calc(50% - .5px),rgba(192,57,43,.35) calc(50% - .5px),rgba(192,57,43,.35) calc(50% + .5px),transparent calc(50% + .5px)),
+  linear-gradient(to bottom,transparent calc(50% - .5px),rgba(192,57,43,.35) calc(50% - .5px),rgba(192,57,43,.35) calc(50% + .5px),transparent calc(50% + .5px));display:grid;place-items:center;overflow:hidden}
+.tzg svg{width:86%;height:86%}
+.tzg svg.model path{fill:#111}.tzg svg.trace path{fill:#d5d5d5}
+.tzg span.model,.tzg span.trace{font-family:"KaiTi","STKaiti","Kaiti SC","AR PL UKai CN",serif;font-size:min(9vw,40px)}
+.tzg span.trace{color:#d5d5d5}
+.ws-foot{text-align:center;font-size:10px;color:#999;margin-top:10px}
+@media print{.tzg span.model,.tzg span.trace{font-size:11mm}.ws-preview{box-shadow:none}}
+a.btn{text-decoration:none}
+.tg-par > div:nth-child(2){flex:1 1 220px}
+@media (max-width:520px){.tg-par .btn{width:100%;justify-content:center}}
+.rep{overflow-x:auto}

@@ -53,6 +53,7 @@
     [/(\d+) ta o'quvchi\b/g, ['$1 учеников', '$1 students', '$1名学生']],
     [/(\d+) o'quvchi\b/g, ['$1 учеников', '$1 students', '$1名学生']],
     [/(\d+) ta guruh\b/g, ['$1 групп', '$1 groups', '$1个班级']],
+    [/(\d+) savol\b/g, ['$1 вопросов', '$1 questions', '$1道题']],
     [/(\d+) ta\b/g, ['$1', '$1', '$1个']]
   ];
   function rules(s) {
