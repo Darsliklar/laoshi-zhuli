@@ -567,13 +567,17 @@
     {
       id: 'silkroad_participation', name: 'Conference — Participation', fixedText: true, build() { return silkRoad('participation'); },
     },
+    {
+      id: 'silkroad_speaker', name: 'Conference — Speaker (with topic)', fixedText: true, build() { return silkRoad('speaker'); },
+    },
   ];
 
   /* 12th International Conference "The Great Silk Road" — background with Registan (left) and the Oriental Pearl Tower (right) */
   function silkRoad(kind) {
     const wine = '#6e1e28', gold = '#bb8b3b', line = '#b8893b';
     const serif = 'Noto Serif';
-    const appreciation = kind === 'appreciation';
+    const speaker = kind === 'speaker';
+    const appreciation = kind === 'appreciation' || speaker;
     const img = (src, x, y, w, h) => ({ id: U.uid(), type: 'image', role: 'logo', src, x, y, w, h, fit: 'contain', rotation: 0, opacity: 1, locked: false });
     const D = (x, y, s) => R({ x, y, w: s, h: s, rotation: 45, fill: '#c9a96a', stroke: 'transparent', strokeWidth: 0 });
     const dot = (x, y) => R({ x, y, w: 7, h: 7, radius: 3.5, fill: '#c9a96a', stroke: 'transparent', strokeWidth: 0 });
@@ -592,18 +596,32 @@
         T({ x: 211, y: 134, w: 700, h: 24, text: 'Organized by the Conference Organizing Committee', fontFamily: serif, fontSize: 15, color: wine }),
         T({ x: 111, y: 158, w: 900, h: 40, text: 'The 12th International Scientific and Practical Conference', fontFamily: serif, fontSize: 28, bold: true, color: wine }),
         T({ x: 211, y: 198, w: 700, h: 58, text: '“The Great Silk Road: Diverse Values, Language,\nCulture and Education”', fontFamily: serif, fontSize: 22, italic: true, color: wine, lineHeight: 1.2 }),
-        dot(336, 266), L({ x: 352, y: 269, w: 180, stroke: '#c9a96a', strokeWidth: 1.5 }), D(553, 262, 16),
-        L({ x: 590, y: 269, w: 180, stroke: '#c9a96a', strokeWidth: 1.5 }), dot(779, 266),
-        T({ x: 211, y: 286, w: 700, h: 68, text: 'CERTIFICATE', fontFamily: 'Playfair Display', fontSize: 54, bold: true, color: wine, letterSpacing: 1 }),
-        T({ x: 211, y: 354, w: 700, h: 38, text: appreciation ? 'OF APPRECIATION' : 'OF PARTICIPATION', fontFamily: serif, fontSize: 30, color: gold, letterSpacing: 1 }),
-        T({ x: 211, y: 394, w: 700, h: 28, text: 'This certificate is proudly presented to', fontFamily: serif, fontSize: 20, italic: true, color: wine }),
-        T({ x: 161, y: 424, w: 800, h: 50, text: '{{name}}', fontFamily: serif, fontSize: 34, bold: true, color: wine }),
-        L({ x: 256, y: 476, w: 610, stroke: line, strokeWidth: 2 }),
-        T({ x: 161, y: 488, w: 800, h: 54, fontFamily: serif, fontSize: 18, color: wine, lineHeight: 1.35,
-          text: appreciation
-            ? 'in recognition of the distinguished contribution as an invited speaker\nand for the valuable scholarly insights shared with the academic community.'
-            : 'in recognition of active participation and meaningful contribution\nto the academic discussions throughout the Conference.' }),
-        T({ x: 261, y: 546, w: 600, h: 26, text: 'held in Samarkand, Uzbekistan.', fontFamily: serif, fontSize: 17, italic: true, color: wine }),
+        ...(speaker ? [
+          dot(336, 262), L({ x: 352, y: 265, w: 180, stroke: '#c9a96a', strokeWidth: 1.5 }), D(553, 258, 16),
+          L({ x: 590, y: 265, w: 180, stroke: '#c9a96a', strokeWidth: 1.5 }), dot(779, 262),
+          T({ x: 211, y: 276, w: 700, h: 60, text: 'CERTIFICATE', fontFamily: 'Playfair Display', fontSize: 48, bold: true, color: wine, letterSpacing: 1 }),
+          T({ x: 211, y: 334, w: 700, h: 34, text: 'OF APPRECIATION', fontFamily: serif, fontSize: 26, color: gold, letterSpacing: 1 }),
+          T({ x: 211, y: 368, w: 700, h: 26, text: 'This certificate is proudly presented to', fontFamily: serif, fontSize: 18, italic: true, color: wine }),
+          T({ x: 161, y: 396, w: 800, h: 46, text: '{{name}}', fontFamily: serif, fontSize: 32, bold: true, color: wine }),
+          L({ x: 256, y: 444, w: 610, stroke: line, strokeWidth: 2 }),
+          T({ x: 151, y: 452, w: 820, h: 48, text: '{{topic}}', fontFamily: serif, fontSize: 17, bold: true, italic: true, color: '#3f1218', lineHeight: 1.25 }),
+          T({ x: 161, y: 504, w: 800, h: 48, fontFamily: serif, fontSize: 16.5, color: wine, lineHeight: 1.35,
+            text: 'in recognition of the distinguished contribution as an invited speaker\nand for the valuable scholarly insights shared with the academic community.' }),
+          T({ x: 261, y: 554, w: 600, h: 24, text: 'held in Samarkand, Uzbekistan.', fontFamily: serif, fontSize: 16, italic: true, color: wine }),
+        ] : [
+          dot(336, 266), L({ x: 352, y: 269, w: 180, stroke: '#c9a96a', strokeWidth: 1.5 }), D(553, 262, 16),
+          L({ x: 590, y: 269, w: 180, stroke: '#c9a96a', strokeWidth: 1.5 }), dot(779, 266),
+          T({ x: 211, y: 286, w: 700, h: 68, text: 'CERTIFICATE', fontFamily: 'Playfair Display', fontSize: 54, bold: true, color: wine, letterSpacing: 1 }),
+          T({ x: 211, y: 354, w: 700, h: 38, text: appreciation ? 'OF APPRECIATION' : 'OF PARTICIPATION', fontFamily: serif, fontSize: 30, color: gold, letterSpacing: 1 }),
+          T({ x: 211, y: 394, w: 700, h: 28, text: 'This certificate is proudly presented to', fontFamily: serif, fontSize: 20, italic: true, color: wine }),
+          T({ x: 161, y: 424, w: 800, h: 50, text: '{{name}}', fontFamily: serif, fontSize: 34, bold: true, color: wine }),
+          L({ x: 256, y: 476, w: 610, stroke: line, strokeWidth: 2 }),
+          T({ x: 161, y: 488, w: 800, h: 54, fontFamily: serif, fontSize: 18, color: wine, lineHeight: 1.35,
+            text: appreciation
+              ? 'in recognition of the distinguished contribution as an invited speaker\nand for the valuable scholarly insights shared with the academic community.'
+              : 'in recognition of active participation and meaningful contribution\nto the academic discussions throughout the Conference.' }),
+          T({ x: 261, y: 546, w: 600, h: 26, text: 'held in Samarkand, Uzbekistan.', fontFamily: serif, fontSize: 17, italic: true, color: wine }),
+        ]),
         T({ x: 120, y: 596, w: 250, h: 50, text: 'November 27, 2026', fontFamily: 'Great Vibes', fontSize: 34, color: '#1c1917' }),
         L({ x: 130, y: 648, w: 230, stroke: line, strokeWidth: 2 }),
         T({ x: 130, y: 654, w: 230, h: 24, text: 'Date', fontFamily: serif, fontSize: 15, italic: true, color: wine }),
