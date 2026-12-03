@@ -1,6 +1,8 @@
 /* HSK Xotira O'yini — asosiy ilova mantig'i (Vanilla JS, tashqi kutubxonasiz) */
 (function () {
   'use strict';
+  const UIEN = () => !!(window.HSKI18N && window.HSKI18N.lang === 'en');
+  const MN = (w) => (w ? (UIEN() ? (w.en || w.uz) : (w.uz || w.en)) : '');
 
   /* ================= Yordamchi funksiyalar ================= */
   const $ = (s, el = document) => el.querySelector(s);
@@ -357,7 +359,7 @@
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
     const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr }[r.name] || vHome;
-    fn(v, r.arg); bindAccount(v);
+    fn(v, r.arg); bindAccount(v); bindUiLang(v);
     window.scrollTo(0, 0);
   }
 
@@ -574,7 +576,7 @@
     pool = pool.filter((w) => cfg.types[w.type || 'w'] !== false);
     if (cfg.mistakesOnly) pool = pool.filter((w) => ST.mistakes[w.id] > 0);
     if (cfg.mode === 'pinyin') pool = pool.filter((w) => w.pinyin);
-    else pool = pool.filter((w) => w.uz || w.en);
+    else pool = pool.filter((w) => MN(w));
     return pool;
   }
   function vSetup(v, arg) {
@@ -687,7 +689,7 @@
   }
 
   /* ================= O'yin ================= */
-  function cardText(w) { return S.cardLang === 'en' ? (w.en || w.uz) : (w.uz || w.en); }
+  function cardText(w) { return S.cardLang === 'en' || (S.cardLang !== 'both' && UIEN()) ? (w.en || w.uz) : (MN(w)); }
   function pickPairs(pool, n, mode) {
     const out = [], hz = new Set(), mean = new Set(), py = new Set();
     // So'nggi o'yinda chiqqan so'zlarni biroz orqaga suramiz
@@ -916,7 +918,7 @@
     const uniq = Array.from(new Map(sp.found.map((w) => [w.id, w])).values());
     const m = modal('<div class="result-top"><div style="font-size:42px">⚡</div><h2>Vaqt tugadi!</h2>' + (rec ? '<div class="record">🏆 Yangi rekord: ' + sp.score + ' ball</div>' : '<div class="muted small">Rekord: ' + (prev ? prev.score : sp.score) + ' ball</div>') + '</div>' +
       '<div class="res-grid"><div><b>' + sp.score + '</b><span>ball</span></div><div><b>' + sp.total + '</b><span>topilgan juft</span></div><div><b>×' + Math.min(5, sp.maxCombo) + ' (' + sp.maxCombo + ')</b><span>eng uzun kombo</span></div><div><b>' + acc + '%</b><span>aniqlik</span></div></div>' +
-      (uniq.length ? '<h3>Topilgan so\'zlar</h3><div class="wordlist">' + uniq.map((w) => '<div class="wl-item' + (G.missed.has(w.id) ? ' miss' : '') + '"><span class="h">' + esc(w.hanzi) + '</span><div style="flex:1"><div class="p">' + esc(w.pinyin) + '</div><div class="u">' + esc(w.uz || w.en) + '</div></div><button class="icon-btn" data-say="' + esc(w.hanzi) + '">' + IC.spk + '</button></div>').join('') + '</div>' : '') +
+      (uniq.length ? '<h3>Topilgan so\'zlar</h3><div class="wordlist">' + uniq.map((w) => '<div class="wl-item' + (G.missed.has(w.id) ? ' miss' : '') + '"><span class="h">' + esc(w.hanzi) + '</span><div style="flex:1"><div class="p">' + esc(w.pinyin) + '</div><div class="u">' + esc(MN(w)) + '</div></div><button class="icon-btn" data-say="' + esc(w.hanzi) + '">' + IC.spk + '</button></div>').join('') + '</div>' : '') +
       tgLine() +
       '<div class="actions"><button class="btn" data-a="home">Bosh sahifa</button><button class="btn primary" data-a="again">' + IC.refresh + ' Yana 60 soniya</button></div>', { sticky: true });
     $$('[data-say]', m.el).forEach((b) => (b.onclick = () => speakBtn(b.dataset.say)));
@@ -967,7 +969,7 @@
       (isRecord ? '<div class="record">🏆 Yangi rekord: ' + score + ' ball</div>' : '<div class="muted small" style="margin-top:6px">Ball: ' + score + (prev ? ' · rekord: ' + prev.score : '') + '</div>') + '</div>' +
       '<div class="goal-line">' + ring(td.pairs / goal(), 46, 6) + '<div><b>Bugun: ' + td.pairs + ' / ' + goal() + ' juft</b><div class="small muted">+' + (pairs * 10 + bonus) + ' XP · 🔥 ' + streak() + ' kun ketma-ket</div></div></div>' +
       '<div class="res-grid"><div><b>' + moves + '</b><span>yurish</span></div><div><b>' + fmtTime(secs) + '</b><span>vaqt</span></div><div><b>' + pairs + '</b><span>topilgan juft</span></div><div><b>' + acc + '%</b><span>aniqlik</span></div></div>' +
-      '<h3>Shu o\'yindagi so\'zlar</h3><div class="wordlist">' + G.pairs.map((w) => '<div class="wl-item' + (G.missed.has(w.id) ? ' miss' : '') + '"><span class="h">' + esc(w.hanzi) + '</span><div style="flex:1"><div class="p">' + esc(w.pinyin) + '</div><div class="u">' + esc(w.uz || w.en) + '</div></div><button class="icon-btn" data-say="' + esc(w.hanzi) + '" aria-label="Tinglash">' + IC.spk + '</button></div>').join('') + '</div>' +
+      '<h3>Shu o\'yindagi so\'zlar</h3><div class="wordlist">' + G.pairs.map((w) => '<div class="wl-item' + (G.missed.has(w.id) ? ' miss' : '') + '"><span class="h">' + esc(w.hanzi) + '</span><div style="flex:1"><div class="p">' + esc(w.pinyin) + '</div><div class="u">' + esc(MN(w)) + '</div></div><button class="icon-btn" data-say="' + esc(w.hanzi) + '" aria-label="Tinglash">' + IC.spk + '</button></div>').join('') + '</div>' +
       tgLine() +
       '<div class="actions"><button class="btn" data-a="home">Bosh sahifa</button>' + (nextL ? '<button class="btn" data-a="next">HSK ' + nextL + ' ga o\'tish</button>' : '') + '<button class="btn primary" data-a="again">' + IC.refresh + ' Qayta o\'ynash</button></div>', { sticky: true });
     $$('[data-say]', m.el).forEach((b) => (b.onclick = () => speakBtn(b.dataset.say)));
@@ -1069,7 +1071,7 @@
     if (kind === 'chengyu') return chengyuItems();
     if (kind === 'fill') return pool.filter((w) => w.type === 'w' && exFor(w).length).slice(0, 10).map((w) => { const ex = pick(exFor(w)); return { w, ex, opts: shuffle([w].concat(distractors(w, 3, pool).filter((x) => ex[0].indexOf(x.hanzi) < 0))).slice(0, 4).concat([]) }; }).map((it) => { if (it.opts.indexOf(it.w) < 0) it.opts[0] = it.w; it.opts = shuffle(it.opts); return it; });
     if (kind === 'order') { const out = []; for (const w of pool) { if (out.length >= 8) break; const exs = shuffle(exFor(w)); for (const ex of exs) { const tiles = segSent(ex[0]), n = tiles.filter((t) => !t.p).length; if (n >= 3 && n <= 9) { out.push({ w, ex, tiles }); break; } } } return out; }
-    if (kind === 'due') { const ids = shuffle(dueIds()).slice(0, 20), all = ids.map((id) => byId.get(id)); return all.map((w) => ({ w, opts: shuffle([w].concat(distractors(w, 3, all.length > 6 ? all : levelWords(w.level)).filter((x) => (x.uz || x.en)))).slice(0, 4) })).map((it) => { if (it.opts.indexOf(it.w) < 0) it.opts[0] = it.w; it.opts = shuffle(it.opts); return it; }); }
+    if (kind === 'due') { const ids = shuffle(dueIds()).slice(0, 20), all = ids.map((id) => byId.get(id)); return all.map((w) => ({ w, opts: shuffle([w].concat(distractors(w, 3, all.length > 6 ? all : levelWords(w.level)).filter((x) => (MN(x))))).slice(0, 4) })).map((it) => { if (it.opts.indexOf(it.w) < 0) it.opts[0] = it.w; it.opts = shuffle(it.opts); return it; }); }
     return [];
   }
   function drillCount(kind, cfg) {
@@ -1135,7 +1137,7 @@
     const stars = acc >= 90 ? 3 : acc >= 60 ? 2 : 1;
     const m = modal('<div class="result-top"><div class="stars">' + '★'.repeat(stars) + '<span class="off">' + '★'.repeat(3 - stars) + '</span></div><h2>' + A.ic + ' ' + A.name + ': ' + ok + ' / ' + n + '</h2>' +
       (rec ? '<div class="record">🏆 Yangi rekord: ' + acc + '%</div>' : '<div class="muted small" style="margin-top:6px">Aniqlik ' + acc + '%' + (prev ? ' · rekord ' + prev.score + '%' : '') + '</div>') + '</div>' + dogBubble(acc) +
-      '<div class="wordlist" style="margin-top:12px">' + D.res.map((r) => '<div class="wl-item' + (r.good ? '' : ' miss') + '"><span class="h">' + esc(r.w.hanzi) + '</span><div style="flex:1"><div class="p">' + esc(r.w.pinyin) + '</div><div class="u">' + esc(r.w.uz || r.w.en) + (r.note ? ' · <span class="muted">' + esc(r.note) + '</span>' : '') + '</div></div><button class="icon-btn" data-say="' + esc(r.w.hanzi) + '">' + IC.spk + '</button></div>').join('') + '</div>' +
+      '<div class="wordlist" style="margin-top:12px">' + D.res.map((r) => '<div class="wl-item' + (r.good ? '' : ' miss') + '"><span class="h">' + esc(r.w.hanzi) + '</span><div style="flex:1"><div class="p">' + esc(r.w.pinyin) + '</div><div class="u">' + esc(MN(r.w)) + (r.note ? ' · <span class="muted">' + esc(r.note) + '</span>' : '') + '</div></div><button class="icon-btn" data-say="' + esc(r.w.hanzi) + '">' + IC.spk + '</button></div>').join('') + '</div>' +
       tgLine() +
       '<div class="actions"><button class="btn" data-a="home">Bosh sahifa</button><button class="btn primary" data-a="again">' + IC.refresh + ' Yana</button></div>', { sticky: true });
     $$('[data-say]', m.el).forEach((b) => (b.onclick = () => speakBtn(b.dataset.say)));
@@ -1154,7 +1156,7 @@
     const opts = shuffle([d.a, d.b].concat(shuffle(Array.from(pool)).slice(0, 6)));
     const ctx = Array.from(w.hanzi).map((c) => (c === ch ? '<span class="blank">？</span>' : esc(c))).join('');
     const py = (toneSyllables(w) || [])[Array.from(w.hanzi).indexOf(ch)];
-    body.innerHTML = '<div class="card-ui drill-card"><div class="muted small">Qaysi ikki bo\'lakdan iborat?</div><div class="ctx han">' + ctx + '</div><div class="f-py" style="font-size:18px">' + esc(py ? py.sy : d.py || '') + '</div><div class="muted">' + esc(w.uz || w.en) + '</div>' +
+    body.innerHTML = '<div class="card-ui drill-card"><div class="muted small">Qaysi ikki bo\'lakdan iborat?</div><div class="ctx han">' + ctx + '</div><div class="f-py" style="font-size:18px">' + esc(py ? py.sy : d.py || '') + '</div><div class="muted">' + esc(MN(w)) + '</div>' +
       '<div class="slots"><span class="slot" id="s0"></span><span class="plus">+</span><span class="slot" id="s1"></span><span class="plus">=</span><span class="slot res" id="sR">？</span></div></div>' +
       '<div class="tiles-grid">' + opts.map((o) => '<button class="tile-btn han" data-o="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div><div id="bInfo"></div>';
     const picked = [];
@@ -1185,7 +1187,7 @@
     const { w, syl } = it, han = Array.from(w.hanzi).filter((c) => CJK.test(c));
     const ans = syl.map(() => null);
     body.innerHTML = '<div class="card-ui drill-card"><div class="row" style="justify-content:center;gap:10px"><button class="btn primary" id="tPlay">' + IC.spk + ' Tinglash</button><button class="btn" id="tSlow">🐢 Sekin</button></div>' +
-      '<div class="muted small" style="margin-top:10px">' + esc(w.uz || w.en) + '</div>' +
+      '<div class="muted small" style="margin-top:10px">' + esc(MN(w)) + '</div>' +
       '<div class="tone-rows">' + syl.map((s, i) => '<div class="tone-row"><div class="tr-h"><span class="han">' + esc(han[i]) + '</span><span class="tr-p" id="tp' + i + '">' + esc(s.plain.replace(/v/g, 'ü')) + '</span></div><div class="tone-btns">' + TONE_BTN.map(([t, m, n]) => '<button data-i="' + i + '" data-t="' + t + '" title="' + n + '"><b>' + m + '</b><span>' + (t || '0') + '</span></button>').join('') + '</div></div>').join('') + '</div>' +
       '<button class="btn primary lg" id="tChk" style="width:100%;margin-top:14px" disabled>Tekshirish</button><div id="tInfo"></div></div>';
     const play = (slow) => HSKAudio.speak(w.hanzi, { force: true, rate: slow ? 0.6 : S.rate });
@@ -1216,7 +1218,7 @@
   function drawWrite(body, it) {
     const { w } = it, chars = Array.from(w.hanzi);
     let ci = 0, mistakes = 0, writer = null, outline = S.writeOutline !== false;
-    body.innerHTML = '<div class="card-ui drill-card"><div class="f-py" style="font-size:20px">' + esc(w.pinyin) + '</div><div class="muted">' + esc(w.uz || w.en) + '</div>' +
+    body.innerHTML = '<div class="card-ui drill-card"><div class="f-py" style="font-size:20px">' + esc(w.pinyin) + '</div><div class="muted">' + esc(MN(w)) + '</div>' +
       '<div class="w-chars">' + chars.map((c, i) => '<span class="han" id="wc' + i + '">' + (i === 0 ? '✍️' : '·') + '</span>').join('') + '</div>' +
       '<div class="w-pad"><div id="wPad"></div></div>' +
       '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="wAnim">▶ Ko\'rsatish</button><button class="btn" id="wOut">' + (outline ? 'Konturni yashirish' : 'Kontur') + '</button><button class="btn" id="wSay">' + IC.spk + '</button><button class="btn ghost" id="wSkip">O\'tkazib yuborish</button></div>' +
@@ -1426,7 +1428,7 @@
     const kinds = ['h2m', 'm2h', 'a2h'];
     ON.quiz = { list, i: -1, qs: list.map((w, i) => {
       const k = kinds[i % 3];
-      const others = shuffle(pool.filter((x) => x.id !== w.id && x.hanzi !== w.hanzi && fold(x.uz || x.en) !== fold(w.uz || w.en))).slice(0, 3);
+      const others = shuffle(pool.filter((x) => x.id !== w.id && x.hanzi !== w.hanzi && fold(MN(x)) !== fold(MN(w)))).slice(0, 3);
       const opts = shuffle([w].concat(others));
       return { w, k, opts, correct: opts.indexOf(w) };
     }), score: {}, answers: {}, dur: s.qsec * 1000 };
@@ -1436,8 +1438,8 @@
     const Q = ON.quiz; Q.i++;
     if (Q.i >= Q.qs.length) { const board = quizBoard(); ON.phase = 'final'; ON.net.send({ t: 'final', board }); ON.finalBoard = board; addActivity({ games: 1, xp: 10 }); render(); return; }
     const q = Q.qs[Q.i]; Q.answers = {}; Q.sentAt = Date.now();
-    const prompt = q.k === 'h2m' ? { hanzi: q.w.hanzi, pinyin: q.w.pinyin } : q.k === 'm2h' ? { text: q.w.uz || q.w.en } : { say: q.w.hanzi };
-    const opts = q.opts.map((o) => (q.k === 'h2m' ? (o.uz || o.en) : o.hanzi));
+    const prompt = q.k === 'h2m' ? { hanzi: q.w.hanzi, pinyin: q.w.pinyin } : q.k === 'm2h' ? { text: MN(q.w) } : { say: q.w.hanzi };
+    const opts = q.opts.map((o) => (q.k === 'h2m' ? (MN(o)) : o.hanzi));
     const msg = { t: 'q', i: Q.i, n: Q.qs.length, k: q.k, prompt, opts, dur: Q.dur };
     ON.net.send(msg); quizShowQ(msg);
     clearTimeout(ON.qTimer); ON.qTimer = setTimeout(quizClose, Q.dur + 400);
@@ -1468,7 +1470,7 @@
       res[a.pid] = { ok, pts };
     });
     const board = quizBoard();
-    const msg = { t: 'rev', i: Q.i, n: Q.qs.length, correct: q.correct, res, board: board.slice(0, 10), full: board.map((b, i) => ({ pid: b.pid, rank: i + 1, pts: b.pts })), dist, word: { hanzi: q.w.hanzi, pinyin: q.w.pinyin, uz: q.w.uz || q.w.en } };
+    const msg = { t: 'rev', i: Q.i, n: Q.qs.length, correct: q.correct, res, board: board.slice(0, 10), full: board.map((b, i) => ({ pid: b.pid, rank: i + 1, pts: b.pts })), dist, word: { hanzi: q.w.hanzi, pinyin: q.w.pinyin, uz: MN(q.w) } };
     ON.net.send(msg); ON.rev = msg; ON.phase = 'rev'; speak(q.w.hanzi); render();
   }
   function quizReveal(m) {
@@ -1563,7 +1565,7 @@
   function duelFace(c) {
     const w = byId.get(c.w); if (!w) return '?';
     if (c.s === 'a') return '<span class="han dh" style="font-size:' + (w.hanzi.length > 2 ? 15 : 22) + 'cqw">' + esc(w.hanzi) + '</span><small>' + esc(w.pinyin) + '</small>';
-    const t = w.uz || w.en || ''; return '<span class="dt" style="font-size:' + (t.length > 18 ? 9 : t.length > 10 ? 11 : 14) + 'cqw">' + esc(t.split(/[;,]/)[0]) + '</span>';
+    const t = MN(w) || ''; return '<span class="dt" style="font-size:' + (t.length > 18 ? 9 : t.length > 10 ? 11 : 14) + 'cqw">' + esc(t.split(/[;,]/)[0]) + '</span>';
   }
   function drawDuel(el, head, bindX) {
     const s = ON.duel, n = s.cards.length, cur = s.order[s.turn], mine = cur === myPid();
@@ -1573,7 +1575,7 @@
       el.innerHTML = head('⚔️ Duel yakunlandi', 'Xona ' + ON.code) +
         '<div class="podium">' + [1, 0, 2].map((i) => r[i] ? '<div class="pd p' + (i + 1) + '"><span class="pa">' + esc(r[i].who.avatar) + '</span><b>' + esc(r[i].who.name) + '</b><small>' + r[i].pts + ' juft</small><div class="pb">' + (i + 1) + '</div></div>' : '<div></div>').join('') + '</div>' +
         '<div class="card-ui rank">' + r.map((x, i) => '<div class="rk' + (x.pid === myPid() ? ' me' : '') + '"><span>' + (i + 1) + '</span><span class="pa">' + esc(x.who.avatar) + '</span><b>' + esc(x.who.name) + '</b><em>' + x.pts + ' juft · ' + (s.moves[x.pid] || 0) + ' yurish</em></div>').join('') + '</div>' +
-        '<h3>So\'zlar</h3><div class="wordlist">' + s.words.map((w) => '<div class="wl-item"><span class="h">' + esc(w.hanzi) + '</span><div style="flex:1"><div class="p">' + esc(w.pinyin) + '</div><div class="u">' + esc(w.uz || w.en) + '</div></div><button class="icon-btn" data-say="' + esc(w.hanzi) + '">' + IC.spk + '</button></div>').join('') + '</div>' +
+        '<h3>So\'zlar</h3><div class="wordlist">' + s.words.map((w) => '<div class="wl-item"><span class="h">' + esc(w.hanzi) + '</span><div style="flex:1"><div class="p">' + esc(w.pinyin) + '</div><div class="u">' + esc(MN(w)) + '</div></div><button class="icon-btn" data-say="' + esc(w.hanzi) + '">' + IC.spk + '</button></div>').join('') + '</div>' +
         (isHost() ? '<button class="btn primary lg" id="dAgain" style="width:100%;margin-top:14px">' + IC.refresh + ' Yana duel</button>' : '<div class="empty">Xona egasi yangi raund boshlashi mumkin</div>') + tgLine();
       bindX();
       $$('[data-say]', el).forEach((b) => (b.onclick = () => speakBtn(b.dataset.say)));
@@ -1988,7 +1990,7 @@
       '<div class="section-title"><h3>🤖 Avtomatik rag\'bat</h3></div><div class="card-ui" id="tgRules"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🎁 Sovg\'alar va nishonlar</h3></div><div class="card-ui"><div class="row" style="margin-bottom:10px"><button class="btn primary sm" id="tgGiftAll">🎁 Butun guruhga</button><button class="btn sm" id="tgGiftTop">🏆 Haftaning top-3 ni taqdirlash</button></div><div id="tgGifts"><span class="small muted">Yuklanmoqda…</span></div></div>' +
       '<div class="section-title"><h3>❗ Eng ko\'p xato qilingan so\'zlar <span class="small muted">(30 kun)</span></h3>' + (st.missed.length >= 2 ? '<button class="btn sm" id="tgPlay">' + IC.play + ' Shular bilan o\'yin</button>' : '') + '</div>' +
-      '<div class="card-ui">' + (st.missed.length ? '<div class="miss-chips">' + st.missed.map((m) => { const w = words.find((x) => x.hanzi === m.hanzi); return '<span class="mchip" title="' + esc(w ? w.pinyin + ' — ' + (w.uz || w.en) : '') + '"><b class="han">' + esc(m.hanzi) + '</b>' + (w ? '<small>' + esc(w.uz || w.en).slice(0, 24) + '</small>' : '') + '<em>' + m.n + '</em></span>'; }).join('') + '</div>' : '<p class="small muted">Hali ma\'lumot yo\'q</p>') + '</div>' +
+      '<div class="card-ui">' + (st.missed.length ? '<div class="miss-chips">' + st.missed.map((m) => { const w = words.find((x) => x.hanzi === m.hanzi); return '<span class="mchip" title="' + esc(w ? w.pinyin + ' — ' + (MN(w)) : '') + '"><b class="han">' + esc(m.hanzi) + '</b>' + (w ? '<small>' + esc(MN(w)).slice(0, 24) + '</small>' : '') + '<em>' + m.n + '</em></span>'; }).join('') + '</div>' : '<p class="small muted">Hali ma\'lumot yo\'q</p>') + '</div>' +
       '<div class="section-title"><h3>📝 Uyga vazifalar</h3><button class="btn sm primary" id="tgHw">' + IC.plus + ' Yangi vazifa</button></div>' +
       '<div class="vlist">' + (st.homework.length ? st.homework.map((h) => { const full = h.done.filter((d) => d.tasks >= h.tasks.length).length, part = h.done.length; return '<div class="vrow"><div class="avatar">📝</div><div class="m"><div class="u">' + esc(h.title) + ' <span class="badge gray">' + h.code + '</span></div><div class="e">HSK ' + h.level + (h.lessons.length ? ', ' + compactLessons(h.lessons) + '-' + lessonWord(h.level) : '') + ' · ' + h.tasks.map((t) => (ACTS[t.k] || {}).ic || '•').join(' ') + (h.due ? ' · ' + h.due : '') + '<br>✅ to\'liq: <b>' + full + '/' + nSt + '</b> · boshlagan: ' + part + '</div></div><div class="acts"><button data-hwd="' + h.code + '" title="Kim bajardi">👁</button><button data-hwl="' + h.code + '" title="Havola">🔗</button><button data-hwx="' + h.code + '" title="O\'chirish">' + IC.trash + '</button></div></div>'; }).join('') : '<div class="empty">Hali vazifa yo\'q</div>') + '</div>' +
       '<div class="row" style="margin-top:20px;justify-content:space-between"><button class="btn danger sm" id="tgDel">Guruhni o\'chirish</button><span class="small muted">Panel: ' + esc(TP.name) + '</span></div>';
@@ -2178,7 +2180,7 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   function distractors(w, n, pool) {
     const len = Array.from(w.hanzi).length;
-    const base = pool.filter((x) => x.id !== w.id && x.hanzi !== w.hanzi && x.type === w.type && (x.uz || x.en) !== (w.uz || w.en));
+    const base = pool.filter((x) => x.id !== w.id && x.hanzi !== w.hanzi && x.type === w.type && (MN(x)) !== (MN(w)));
     const near = shuffle(base.filter((x) => Math.abs(Array.from(x.hanzi).length - len) <= 1));
     const rest = shuffle(levelWords(w.level).filter((x) => x.id !== w.id && x.hanzi !== w.hanzi && x.type === 'w' && Math.abs(Array.from(x.hanzi).length - len) <= 1));
     const out = []; const seen = new Set([w.hanzi]);
@@ -2196,7 +2198,7 @@
       drillMark(w, good);
       if (navigator.vibrate) try { navigator.vibrate(good ? 12 : [30, 40, 30]); } catch (e) {}
       const info = after ? after(good) : '';
-      $('#chInfo', body).innerHTML = '<p style="text-align:center;font-weight:700;margin:12px 0 0">' + (good ? '✅ To\'g\'ri!' : '❌ To\'g\'risi: <span class="han">' + esc(w.hanzi) + '</span> ' + esc(w.pinyin) + ' — ' + esc(w.uz || w.en)) + '</p>' + (info || '');
+      $('#chInfo', body).innerHTML = '<p style="text-align:center;font-weight:700;margin:12px 0 0">' + (good ? '✅ To\'g\'ri!' : '❌ To\'g\'risi: <span class="han">' + esc(w.hanzi) + '</span> ' + esc(w.pinyin) + ' — ' + esc(MN(w))) + '</p>' + (info || '');
       const nx = $('#chNext', body); nx.classList.remove('hidden'); nx.onclick = () => drillNext(good);
     }));
   }
@@ -2204,7 +2206,7 @@
   function drawSpeak(body, it) {
     const w = it.w;
     let tries = 0, done = false;
-    body.innerHTML = '<div class="card-ui drill-card"><div class="han" style="font-size:64px;line-height:1.1">' + esc(w.hanzi) + '</div><div class="f-py" style="font-size:20px">' + esc(w.pinyin) + '</div><div class="muted">' + esc(w.uz || w.en) + '</div>' +
+    body.innerHTML = '<div class="card-ui drill-card"><div class="han" style="font-size:64px;line-height:1.1">' + esc(w.hanzi) + '</div><div class="f-py" style="font-size:20px">' + esc(w.pinyin) + '</div><div class="muted">' + esc(MN(w)) + '</div>' +
       '<div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="sPlay">' + IC.spk + ' Namuna</button><button class="btn" id="sSlow">🐢</button></div>' +
       (SRec ? '<button class="mic" id="sMic" aria-label="Gapirish">🎤</button><p class="small muted" id="sMsg" style="text-align:center;margin:6px 0 0">Mikrofonni bosing va so\'zni xitoycha ayting</p>'
         : '<p class="small" style="text-align:center;color:var(--warn);margin:14px 0 6px">Bu brauzer nutqni taniy olmaydi (Android/kompyuterda Chrome tavsiya etiladi). Namunani tinglab, o\'zingiz takrorlang va baholang:</p><div class="row" style="justify-content:center"><button class="btn danger" id="sBad">🔁 Qiyin bo\'ldi</button><button class="btn primary" id="sGood">✅ To\'g\'ri aytdim</button></div>') +
@@ -2256,7 +2258,7 @@
     $('#dPlay', body).onclick = () => play(false); $('#dSlow', body).onclick = () => play(true);
     setTimeout(() => { play(false); const i = $('#dIn', body); if (i && innerWidth > 700) i.focus(); }, 250);
     let hinted = false;
-    $('#dHint', body).onclick = () => { hinted = true; $('#dRes', body).innerHTML = '<p class="muted" style="text-align:center">' + esc(w.uz || w.en) + '</p>'; };
+    $('#dHint', body).onclick = () => { hinted = true; $('#dRes', body).innerHTML = '<p class="muted" style="text-align:center">' + esc(MN(w)) + '</p>'; };
     const inp = $('#dIn', body), chk = $('#dChk', body);
     const numToMark = (s) => s.replace(/([a-zü]+)([1-5])/gi, (m, syl, t) => { t = +t; if (t === 5) return syl; const v = syl.match(/a|e|ou|[iouü](?=[^aeiouü]*$)/i); if (!v) return syl; const ch = v[0][0], i = syl.indexOf(v[0]); const marks = { a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', 'ü': 'ǖǘǚǜ' }; return syl.slice(0, i) + marks[ch.toLowerCase()][t - 1] + syl.slice(i + 1); });
     chk.onclick = () => {
@@ -2271,7 +2273,7 @@
       }
       done = true; drillMark(w, good && !hinted);
       chk.dataset.good = good ? '1' : '0'; chk.dataset.note = good ? note : 'xato'; chk.textContent = 'Keyingisi →'; inp.disabled = true;
-      $('#dRes', body).innerHTML = '<div class="verdict ' + (good ? 'ok' : 'bad') + '">' + (good ? (note ? '✅ To\'g\'ri, lekin ohang belgilarini ham yozing' : '✅ Barakalla!') : '❌ Xato') + '<small><span class="han" style="font-size:26px">' + esc(w.hanzi) + '</span> ' + esc(w.pinyin) + ' — ' + esc(w.uz || w.en) + '</small></div>';
+      $('#dRes', body).innerHTML = '<div class="verdict ' + (good ? 'ok' : 'bad') + '">' + (good ? (note ? '✅ To\'g\'ri, lekin ohang belgilarini ham yozing' : '✅ Barakalla!') : '❌ Xato') + '<small><span class="han" style="font-size:26px">' + esc(w.hanzi) + '</span> ' + esc(w.pinyin) + ' — ' + esc(MN(w)) + '</small></div>';
     };
     inp.onkeydown = (e) => { if (e.key === 'Enter') chk.click(); };
   }
@@ -2279,8 +2281,8 @@
   function drawChain(body, it) {
     const { w, prev, opts, fresh } = it, lc = lastCh(prev), pa = Array.from(prev.hanzi);
     choiceUI(body, (fresh && D.i ? '<div class="small muted" style="margin-bottom:6px">🔗 Yangi zanjir</div>' : '') +
-      '<div class="chain-prev"><span class="han">' + esc(pa.slice(0, -1).join('')) + '<b>' + esc(lc) + '</b></span><small>' + esc(prev.pinyin) + ' · ' + esc(prev.uz || prev.en) + '</small></div>' +
-      '<div class="chain-arrow">⬇ <b class="han">' + esc(lc) + '</b> bilan boshlanadigan so\'z:</div><div class="chain-q">«' + esc(w.uz || w.en) + '»</div>',
+      '<div class="chain-prev"><span class="han">' + esc(pa.slice(0, -1).join('')) + '<b>' + esc(lc) + '</b></span><small>' + esc(prev.pinyin) + ' · ' + esc(MN(prev)) + '</small></div>' +
+      '<div class="chain-arrow">⬇ <b class="han">' + esc(lc) + '</b> bilan boshlanadigan so\'z:</div><div class="chain-q">«' + esc(MN(w)) + '»</div>',
       opts, (o) => '<span class="han" style="font-size:26px">' + esc(o.hanzi) + '</span><small>' + esc(o.pinyin) + '</small>', w, () => { speak(w); return ''; });
   }
   /* --- Gapni to'ldirish --- */
@@ -2324,7 +2326,7 @@
   function drawDue(body, it) {
     const { w, opts } = it;
     choiceUI(body, '<div class="han" style="font-size:60px;line-height:1.15">' + esc(w.hanzi) + '</div><div class="f-py" style="font-size:18px">' + (S.showPinyin ? esc(w.pinyin) : '&nbsp;') + '</div><button class="btn sm" id="duSay" style="margin-top:6px">' + IC.spk + '</button>',
-      opts, (o) => '<span>' + esc(o.uz || o.en) + '</span>', w, (good) => { speak(w); return dogImg(w, 'dog-sm') + '<p class="small muted" style="text-align:center">' + (good ? 'Keyingi takrorlash: ' + LEIT_DAYS[Math.min(5, ST.box[w.id] || 1)] + ' kundan keyin' : 'Ertaga yana so\'raladi') + '</p>'; });
+      opts, (o) => '<span>' + esc(MN(o)) + '</span>', w, (good) => { speak(w); return dogImg(w, 'dog-sm') + '<p class="small muted" style="text-align:center">' + (good ? 'Keyingi takrorlash: ' + LEIT_DAYS[Math.min(5, ST.box[w.id] || 1)] + ' kundan keyin' : 'Ertaga yana so\'raladi') + '</p>'; });
     $('#duSay', body).onclick = () => speakBtn(w.hanzi);
     setTimeout(() => speak(w), 200);
   }
@@ -2550,7 +2552,7 @@
       const pool = Object.keys(ST.learned || {}).map((id) => byId.get(+id)).filter((w) => w && w.type !== 'g');
       const lv = (me() || {}).target || 1, src = pool.length >= 5 ? pool : levelWords(lv).filter((w) => w.type !== 'g');
       const w = src[Math.floor(Math.random() * src.length)]; if (!w) return;
-      const say = $('#dgSay', v); if (say) say.innerHTML = '🐾 Bu so\'zni bilasizmi?<div class="dog-word"><b class="han">' + esc(w.hanzi) + '</b><span>' + esc(w.pinyin || '') + '</span><em>' + esc(w.uz || w.en || '') + '</em></div>';
+      const say = $('#dgSay', v); if (say) say.innerHTML = '🐾 Bu so\'zni bilasizmi?<div class="dog-word"><b class="han">' + esc(w.hanzi) + '</b><span>' + esc(w.pinyin || '') + '</span><em>' + esc(MN(w) || '') + '</em></div>';
       big.classList.remove('hop'); void big.offsetWidth; big.classList.add('hop'); speak(w, true);
     };
     $$('[data-feed]', v).forEach((b) => (b.onclick = () => {
@@ -2592,9 +2594,9 @@
   const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const b64d = (s) => { try { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch (e) { return null; } };
   function chItems(cfg) {
-    const pool = selectPool({ level: cfg.level, lessons: cfg.lessons || [], types: { w: true, n: false, g: false }, mode: 'meaning' }).filter((w) => w.uz || w.en).sort((a, b) => a.id - b.id);
+    const pool = selectPool({ level: cfg.level, lessons: cfg.lessons || [], types: { w: true, n: false, g: false }, mode: 'meaning' }).filter((w) => MN(w)).sort((a, b) => a.id - b.id);
     const rnd = seededRng(cfg.seed), pick = sShuffle(pool, rnd).slice(0, 10);
-    return pick.map((w) => { const others = sShuffle(pool.filter((x) => x.id !== w.id && (x.uz || x.en) !== (w.uz || w.en)), rnd).slice(0, 3); return { w, opts: sShuffle([w].concat(others), rnd) }; });
+    return pick.map((w) => { const others = sShuffle(pool.filter((x) => x.id !== w.id && (MN(x)) !== (MN(w))), rnd).slice(0, 3); return { w, opts: sShuffle([w].concat(others), rnd) }; });
   }
   function chStart(c) { startDrill('ch', { level: c.l, lessons: c.ls || [], types: { w: true, n: false, g: false }, mode: 'meaning', seed: c.s, label: '🤝 Chaqiruv', ch: c }); }
   function chFinish(ok, n, secs) {
@@ -2649,7 +2651,7 @@
   const radName = (r) => (window.HSK_RADICALS_UZ || {})[r] || compMeaning(r) || '';
   function familyItems(pool) {
     const fam = new Map();
-    pool.forEach((w) => { if (w.type === 'g' || !(w.uz || w.en)) return; new Set(Array.from(w.hanzi).map(radOf).filter(Boolean)).forEach((r) => { if (!fam.has(r)) fam.set(r, []); fam.get(r).push(w); }); });
+    pool.forEach((w) => { if (w.type === 'g' || !(MN(w))) return; new Set(Array.from(w.hanzi).map(radOf).filter(Boolean)).forEach((r) => { if (!fam.has(r)) fam.set(r, []); fam.get(r).push(w); }); });
     const rads = shuffle(Array.from(fam.keys()).filter((r) => radName(r)));
     const out = [];
     for (const r of rads) {
@@ -2664,7 +2666,7 @@
   function drawFamily(body, it) {
     const { w, r, fam, opts } = it;
     choiceUI(body, '<div class="rad-big han">' + esc(r) + '</div><div class="muted">kalit (部首): <b>' + esc(radName(r)) + '</b></div><div style="font-weight:700;margin-top:8px">Qaysi so\'zda shu kalit bor?</div>',
-      opts, (o) => '<span class="han" style="font-size:26px">' + esc(o.hanzi) + '</span><small>' + esc(o.uz || o.en).slice(0, 26) + '</small>', w,
+      opts, (o) => '<span class="han" style="font-size:26px">' + esc(o.hanzi) + '</span><small>' + esc(MN(o)).slice(0, 26) + '</small>', w,
       () => { speak(w); const chars = Array.from(new Set(fam.reduce((a, x) => a.concat(Array.from(x.hanzi).filter((c) => radOf(c) === r)), []))).slice(0, 12); return '<div class="fam"><div class="small muted">«' + esc(radName(r)) + '» oilasi:</div>' + chars.map((c) => '<span class="han" title="' + esc(compMeaning(c)) + '">' + esc(c) + '</span>').join('') + '</div>'; });
   }
 
@@ -2702,9 +2704,9 @@
   /* ---- 📖 O'qish va 🎧 tinglash ---- */
   const RS = { tab: 'story', lv: 0 };
   function wordLookup(t) {
-    const w = words.find((x) => x.hanzi === t && (x.uz || x.en));
-    if (w) return { py: w.pinyin, uz: w.uz || w.en };
-    const chars = Array.from(t).map((c) => { const x = words.find((y) => y.hanzi === c); const cc = CH()[c]; return { c, py: x ? x.pinyin : cc ? cc[3] : '', uz: x ? (x.uz || x.en) : compMeaning(c) }; });
+    const w = words.find((x) => x.hanzi === t && (MN(x)));
+    if (w) return { py: w.pinyin, uz: MN(w) };
+    const chars = Array.from(t).map((c) => { const x = words.find((y) => y.hanzi === c); const cc = CH()[c]; return { c, py: x ? x.pinyin : cc ? cc[3] : '', uz: x ? (MN(x)) : compMeaning(c) }; });
     return { py: chars.map((x) => x.py).join(' '), uz: chars.map((x) => x.c + ': ' + (x.uz || '—')).join('; ') };
   }
   function vRead(v, id) {
@@ -2968,11 +2970,11 @@
       '</div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>Yodlash qutilari (Leitner)</h3><p class="muted small" style="margin-top:4px">Har to\'g\'ri topilgan so\'z keyingi qutiga o\'tadi, xato qilingani 1-qutiga qaytadi.</p><div class="leit" style="margin-top:10px">' + boxes.map((n, i) => '<div><b>' + n + '</b><span>' + (i + 1) + '-quti</span></div>').join('') + '</div></div>' +
       '<div class="section-title"><h3>Xato so\'zlar ro\'yxati</h3>' + (mids.length ? '<button class="btn sm danger" id="rClr">Ro\'yxatni tozalash</button>' : '') + '</div>' +
-      '<div class="vlist">' + (mids.length ? mids.slice(0, 200).map((id) => { const w = byId.get(id); return '<div class="vrow"><div class="h">' + esc(w.hanzi) + '</div><div class="m"><div><b>' + esc(w.pinyin) + '</b><span class="u">' + esc(w.uz || w.en) + '</span></div><div class="tags"><span class="badge gray">HSK ' + w.level + '</span><span class="badge" style="background:var(--bad-soft);color:var(--bad)">xato: ' + ST.mistakes[id] + '</span></div></div><div class="acts"><button data-say="' + esc(w.hanzi) + '">' + IC.spk + '</button></div></div>'; }).join('') : '<div class="empty">Bo\'sh</div>') + '</div>';
+      '<div class="vlist">' + (mids.length ? mids.slice(0, 200).map((id) => { const w = byId.get(id); return '<div class="vrow"><div class="h">' + esc(w.hanzi) + '</div><div class="m"><div><b>' + esc(w.pinyin) + '</b><span class="u">' + esc(MN(w)) + '</span></div><div class="tags"><span class="badge gray">HSK ' + w.level + '</span><span class="badge" style="background:var(--bad-soft);color:var(--bad)">xato: ' + ST.mistakes[id] + '</span></div></div><div class="acts"><button data-say="' + esc(w.hanzi) + '">' + IC.spk + '</button></div></div>'; }).join('') : '<div class="empty">Bo\'sh</div>') + '</div>';
     $('#rDue', v).onclick = () => startDrill('due', { level: null, label: '📅 Bugungi takrorlash' });
     const rg = $('#rGame', v); rg.onclick = () => startGame({ ids: mids, level: null, lessons: [], types: { w: true, n: true, g: true }, mode: S.mode === 'listen' ? 'meaning' : S.mode, size: S.size, teams: false, mistakesOnly: true, label: 'Xato so\'zlar' });
     $('#rFlash', v).onclick = () => { FL = { list: shuffle(mids).slice(0, 20), i: 0, known: 0, flipped: false, title: 'Xato so\'zlar' }; render(); };
-    $('#rLvGo', v).onclick = () => { const L = +$('#rLv', v).value; FL = { list: shuffle(levelWords(L).filter((w) => w.uz || w.en)).slice(0, 20).map((w) => w.id), i: 0, known: 0, flipped: false, title: 'HSK ' + L }; render(); };
+    $('#rLvGo', v).onclick = () => { const L = +$('#rLv', v).value; FL = { list: shuffle(levelWords(L).filter((w) => MN(w))).slice(0, 20).map((w) => w.id), i: 0, known: 0, flipped: false, title: 'HSK ' + L }; render(); };
     const clr = $('#rClr', v); if (clr) clr.onclick = async () => { if (await confirmBox('Ro\'yxatni tozalash', 'Barcha xato so\'zlar hisobi o\'chiriladi.', 'Tozalash', true)) { ST.mistakes = {}; saveST(); render(); } };
     $$('[data-say]', v).forEach((b) => (b.onclick = () => speakBtn(b.dataset.say)));
   }
@@ -3251,6 +3253,7 @@
       '<div class="section-title" style="margin-top:4px"><h2>Sozlamalar</h2></div>' + accountCardHTML().replace('margin-top:18px', 'margin:0 0 14px') +
       '<div class="grid2">' +
       '<div class="card-ui"><h3>Ko\'rinish</h3>' +
+      '<p class="small muted" style="margin:10px 0 6px">Interfeys tili</p><div class="seg" id="sUi" data-noi18n>' + (window.HSKI18N ? HSKI18N.LANGS : [['uz', 'O\'zbekcha']]).map((l) => '<button data-l="' + l[0] + '">' + l[1] + '</button>').join('') + '</div><p class="small muted" style="margin:6px 0 0">So\'z ma\'nolari o\'zbekcha va inglizcha beriladi; ingliz tilida inglizcha ma\'no ko\'rsatiladi.</p>' +
       '<p class="small muted" style="margin:10px 0 6px">Mavzu</p><div class="seg" id="sTheme"><button data-v="auto">Avto</button><button data-v="light">Yorug\'</button><button data-v="dark">Qorong\'i</button></div>' +
       '<p class="small muted" style="margin:14px 0 6px">Tarjima kartasida</p><div class="seg" id="sLang"><button data-v="both">O\'zbekcha + inglizcha</button><button data-v="uz">O\'zbekcha</button><button data-v="en">Inglizcha</button></div>' +
       '<label class="switch" style="margin-top:8px"><div><div class="t">Pinyinni ko\'rsatish</div><div class="d">O\'yin davomida ham yoqib-o\'chirish mumkin</div></div><span class="toggle"><input type="checkbox" id="sPy"><span></span></span></label></div>' +
@@ -3876,7 +3879,7 @@
       '<div class="card-ui" style="margin-top:14px"><h3>📅 So\'nggi 4 hafta</h3><div class="pcal">' + days.map((k) => { const x = dm[k], lv = !x ? 0 : x.secs < 300 ? 1 : x.secs < 900 ? 2 : 3; return '<i class="h' + lv + (k === dayKey() ? ' today' : '') + '" title="' + k + (x ? ': ' + Math.round(x.secs / 60) + ' daq, ' + x.games + ' mashq' : ': mashq yo\'q') + '"><span>' + +k.slice(8) + '</span></i>'; }).join('') + '</div><p class="small muted" style="margin:8px 0 0">Rang qanchalik to\'q bo\'lsa, shuncha ko\'p mashq qilgan. Kuniga 10–15 daqiqa — eng yaxshi natija beradi.</p></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>📝 Uyga vazifalar</h3>' + ((r.homework || []).length ? '<div class="vlist" style="margin-top:8px">' + r.homework.map((h) => { const ok = h.done >= h.n; return '<div class="vrow"><div class="avatar">' + (ok ? '✅' : h.done ? '⏳' : '❌') + '</div><div class="m"><div class="u">' + esc(h.title) + '</div><div class="e">' + h.done + '/' + h.n + ' topshiriq' + (h.due ? ' · muddat ' + h.due : '') + '</div></div></div>'; }).join('') + '</div>' : '<p class="small muted">Hozircha vazifa berilmagan</p>') + '</div>' +
       ((r.badges || []).length ? '<div class="card-ui" style="margin-top:14px"><h3>🏅 Ustozdan nishonlar</h3><div class="badges" style="margin-top:8px">' + r.badges.map((b) => '<div class="bdg"><b>' + esc(b.b) + '</b><span>' + new Date(b.at).toLocaleDateString() + '</span></div>').join('') + '</div></div>' : '') +
-      (wl.length ? '<div class="card-ui" style="margin-top:14px"><h3>🔁 Uyda takrorlash kerak bo\'lgan so\'zlar</h3><div class="miss-chips" style="margin-top:8px">' + wl.map((h) => { const w = words.find((x) => x.hanzi === h); return '<span class="mchip"><b class="han">' + esc(h) + '</b>' + (w ? '<small>' + esc(w.pinyin) + ' — ' + esc((w.uz || w.en || '').slice(0, 30)) + '</small>' : '') + '</span>'; }).join('') + '</div></div>' : '') +
+      (wl.length ? '<div class="card-ui" style="margin-top:14px"><h3>🔁 Uyda takrorlash kerak bo\'lgan so\'zlar</h3><div class="miss-chips" style="margin-top:8px">' + wl.map((h) => { const w = words.find((x) => x.hanzi === h); return '<span class="mchip"><b class="han">' + esc(h) + '</b>' + (w ? '<small>' + esc(w.pinyin) + ' — ' + esc((MN(w) || '').slice(0, 30)) + '</small>' : '') + '</span>'; }).join('') + '</div></div>' : '') +
       '<p class="small muted" style="text-align:center;margin:16px 0 4px">HSK Xotira · Laoshi Zhuli · Bu sahifa faqat ko\'rish uchun</p></div>';
   }
   async function shareParent(getTok, name) {
@@ -4126,9 +4129,9 @@
     qdDraw();
   }
   function qdMakeQs(o) {
-    const lv = Math.min((me() || {}).target || 1, o.level || 1), pool = levelWords(lv).filter((w) => w.type !== 'g' && (w.uz || w.en));
+    const lv = Math.min((me() || {}).target || 1, o.level || 1), pool = levelWords(lv).filter((w) => w.type !== 'g' && (MN(w)));
     const list = shuffle(pool).slice(0, 10);
-    const qs = list.map((w) => { const others = shuffle(pool.filter((x) => x.hanzi !== w.hanzi && fold(x.uz || x.en) !== fold(w.uz || w.en))).slice(0, 3); const opts = shuffle([w].concat(others)); return { h: w.hanzi, py: w.pinyin, o: opts.map((x) => (x.uz || x.en).split(/[;,]/)[0].trim()), c: opts.indexOf(w) }; });
+    const qs = list.map((w) => { const others = shuffle(pool.filter((x) => x.hanzi !== w.hanzi && fold(MN(x)) !== fold(MN(w)))).slice(0, 3); const opts = shuffle([w].concat(others)); return { h: w.hanzi, py: w.pinyin, o: opts.map((x) => (MN(x)).split(/[;,]/)[0].trim()), c: opts.indexOf(w) }; });
     QD.qs = qs; QD.lv = lv; setTimeout(() => { QD && QD.net.send({ t: 'qs', qs, lv }); qdGo(); }, 600);
   }
   function qdMsg(m) {
@@ -4199,7 +4202,7 @@
   /* ---- 🧰 Kunlik so'z sandig'i ---- */
   function chestWords() {
     const p = me(), lv = (p && p.target) || 1, rnd = seededRng(strSeed('chest' + dayKey() + (p ? p.id : '')));
-    const pool = levelWords(lv).filter((w) => w.type !== 'g' && (w.uz || w.en) && Array.from(w.hanzi).length <= 3);
+    const pool = levelWords(lv).filter((w) => w.type !== 'g' && (MN(w)) && Array.from(w.hanzi).length <= 3);
     const notL = pool.filter((w) => !ST.learned[w.id]), src = notL.length >= 6 ? notL : pool;
     return sShuffle(src, rnd).slice(0, 3);
   }
@@ -4208,7 +4211,7 @@
     const C = ST.chest && ST.chest.d === dayKey() ? ST.chest : null, ws = chestWords();
     if (ws.length < 3) return '';
     return '<div class="card-ui chest-card' + (C && C.open ? ' opened' : '') + '"><div class="chest-ic">' + (C && C.open ? '🎁' : '🧰') + '</div><div style="flex:1;min-width:0"><b>Kunlik so\'z sandig\'i' + (ST.chestStreak > 1 ? ' · 🔥' + ST.chestStreak : '') + '</b>' +
-      (C && C.open ? '<div class="small muted">Bugun ochildi ✅ Ertaga yangi 3 so\'z!</div>' : '<div class="chest-words">' + ws.map((w) => '<span class="cw" data-cw="' + esc(w.hanzi) + '"><b class="han">' + esc(w.hanzi) + '</b><small>' + esc(w.pinyin) + '</small><em>' + esc((w.uz || w.en).split(/[;,]/)[0]) + '</em></span>').join('') + '</div><div class="small muted">Shu 3 so\'zni yodlang, keyin to\'g\'ri ayting — sandiq ochiladi!</div>') + '</div>' +
+      (C && C.open ? '<div class="small muted">Bugun ochildi ✅ Ertaga yangi 3 so\'z!</div>' : '<div class="chest-words">' + ws.map((w) => '<span class="cw" data-cw="' + esc(w.hanzi) + '"><b class="han">' + esc(w.hanzi) + '</b><small>' + esc(w.pinyin) + '</small><em>' + esc((MN(w)).split(/[;,]/)[0]) + '</em></span>').join('') + '</div><div class="small muted">Shu 3 so\'zni yodlang, keyin to\'g\'ri ayting — sandiq ochiladi!</div>') + '</div>' +
       (C && C.open ? '' : '<button class="btn primary sm" id="chGo">🔓 Ochish</button>') + '</div>';
   }
   function bindChest(v) {
@@ -4220,10 +4223,10 @@
     const m = modal('<div class="chest-test"><div class="small muted" id="ctN"></div><div id="ctBody"></div><div class="actions"><button class="btn" data-a="c">Yopish</button></div></div>');
     m.el.querySelector('[data-a="c"]').onclick = () => m.close();
     const body = $('#ctBody', m.el);
-    const fail = () => { body.innerHTML = '<div style="text-align:center"><div style="font-size:48px">🔒</div><h3>Sandiq ochilmadi</h3><p class="small muted">So\'zlarni yana bir bor ko\'rib, takrorlang va qayta urining!</p><div class="chest-words">' + ws.map((w) => '<span class="cw"><b class="han">' + esc(w.hanzi) + '</b><small>' + esc(w.pinyin) + '</small><em>' + esc((w.uz || w.en).split(/[;,]/)[0]) + '</em></span>').join('') + '</div><button class="btn primary" id="ctRe" style="margin-top:10px">🔁 Qayta urinish</button></div>'; $('#ctRe', body).onclick = () => { i = 0; tries = 0; step(); }; };
+    const fail = () => { body.innerHTML = '<div style="text-align:center"><div style="font-size:48px">🔒</div><h3>Sandiq ochilmadi</h3><p class="small muted">So\'zlarni yana bir bor ko\'rib, takrorlang va qayta urining!</p><div class="chest-words">' + ws.map((w) => '<span class="cw"><b class="han">' + esc(w.hanzi) + '</b><small>' + esc(w.pinyin) + '</small><em>' + esc((MN(w)).split(/[;,]/)[0]) + '</em></span>').join('') + '</div><button class="btn primary" id="ctRe" style="margin-top:10px">🔁 Qayta urinish</button></div>'; $('#ctRe', body).onclick = () => { i = 0; tries = 0; step(); }; };
     const next = () => { i++; tries = 0; if (i >= ws.length) win(); else setTimeout(step, 700); };
     const step = () => {
-      const w = ws[i], mean = (w.uz || w.en).split(/[;,]/)[0];
+      const w = ws[i], mean = (MN(w)).split(/[;,]/)[0];
       $('#ctN', m.el).textContent = (i + 1) + '/3';
       if (SRec) {
         body.innerHTML = '<div style="text-align:center"><p>Xitoychasini ayting:</p><h2>«' + esc(mean) + '»</h2><button class="mic" id="ctMic">🎤</button><p class="small muted" id="ctMsg">Mikrofonni bosing</p><button class="btn sm ghost" id="ctMc">Mikrofon ishlamayaptimi? Tanlab javob berish</button></div>';
@@ -4242,7 +4245,7 @@
     };
     const mc = (w) => {
       const lv = (me() || {}).target || 1, others = shuffle(levelWords(lv).filter((x) => x.hanzi !== w.hanzi && x.type !== 'g')).slice(0, 3), opts = shuffle([w].concat(others));
-      body.innerHTML = '<div style="text-align:center"><p>Qaysi biri «<b>' + esc((w.uz || w.en).split(/[;,]/)[0]) + '</b>»?</p><div class="qd-opts">' + opts.map((o, k) => '<button class="qd-o han" data-k="' + k + '" style="font-size:24px">' + esc(o.hanzi) + '</button>').join('') + '</div></div>';
+      body.innerHTML = '<div style="text-align:center"><p>Qaysi biri «<b>' + esc((MN(w)).split(/[;,]/)[0]) + '</b>»?</p><div class="qd-opts">' + opts.map((o, k) => '<button class="qd-o han" data-k="' + k + '" style="font-size:24px">' + esc(o.hanzi) + '</button>').join('') + '</div></div>';
       $$('.qd-o', body).forEach((b) => (b.onclick = () => { const o = opts[+b.dataset.k]; $$('.qd-o', body).forEach((x) => (x.disabled = true)); if (o === w) { b.classList.add('right'); speak(w); next(); } else { b.classList.add('wrong'); setTimeout(fail, 1200); } }));
     };
     const win = () => {
@@ -4380,6 +4383,16 @@
     m.el.querySelector('[data-a="ok"]').onclick = () => { const v = chipVals(m.el); if (!v.length) return toast('Kamida bitta daraja', 'warn'); save(v); };
   }
 
+  function bindUiLang(v) {
+    const box = v.querySelector('#sUi'); if (!box || !window.HSKI18N) return;
+    const mark = () => box.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.l === HSKI18N.lang));
+    mark();
+    box.addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (!b) return; HSKI18N.set(b.dataset.l); mark(); });
+  }
+  window.addEventListener('ci:lang', () => {
+    const r = route().name;
+    if (['home', 'vocab', 'review', 'profile', 'settings', 'data', 'dog', 'gifts', 'house', 'friends', 'map', 'zt', 'hw', 'read', 'teacher', 'setup'].indexOf(r) >= 0 && !(r === 'review' && FL)) render();
+  });
   /* ================= Ishga tushirish ================= */
   async function boot() {
     applyTheme(); updateNet();

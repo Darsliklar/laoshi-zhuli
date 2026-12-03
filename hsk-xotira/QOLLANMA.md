@@ -189,3 +189,9 @@ Panel → «Telegram xabarnomalari». Xabar keladi: o'quvchi uyga vazifani to'li
 - Darajadagi so'zlarning kamida 90% i o'rganilganda Profil → "Darajalar bo'yicha" qatorida 🎓 tugmasi chiqadi. Sertifikatda ism, daraja, natija, sana, raqam (masalan HX1-AB12CD) va QR bor; QR yoki `#cert/RAQAM` havolasi orqali sertifikat bazadan tekshiriladi. "Chop etish / PDF" bilan A4 ga chiqariladi.
 
 Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan faqat profil ismi va avatari olinadi.
+
+## v1.11 — 4 tilli interfeys (O'zbekcha · Русский · English · 中文)
+- Yuqori paneldagi **UZ/RU/EN/中文** tanlagichi yoki **Sozlamalar → Ko'rinish → Interfeys tili**.
+- Til Laoshi Zhuli bilan umumiy (`ci.lang`): Zhuli'da tanlangan til HSK Xotira'da ham ochiladi va aksincha. `?lang=ru` havolasi ham ishlaydi.
+- Ingliz tilida so'z ma'nolari inglizcha ko'rsatiladi; boshqa tillarda — o'zbekcha (lug'atda ruscha/xitoycha ma'no yo'q).
+- Matnlar va o'qish bo'limidagi hikoyalar, chengyu hikoyalari o'zbekcha qoladi.
