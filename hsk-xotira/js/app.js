@@ -2141,8 +2141,8 @@
   /* ================= Yangi mashqlar: talaffuz, diktant, zanjir, gap to'ldirish, gap tuzish, kunlik takrorlash ================= */
   const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const exFor = (w) => ((window.HSK_EX || {})[w.hanzi] || []).filter((e) => e[0].indexOf(w.hanzi) >= 0);
-  const plainPy = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ü|v/g, 'u').replace(/[^a-z]/g, '');
   const tonePy = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/v/g, 'ü').replace(/[^a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/g, '');
+  const plainPy = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ü|v/g, 'u').replace(/[^a-z]/g, '');
   const cjkOnly = (s) => Array.from(String(s || '')).filter((c) => CJK.test(c)).join('');
   function hanPy(s) { const C = CH(); return Array.from(s).map((c) => { const x = C[c]; if (x && x[3]) return x[3].split(/[,\s]/)[0]; const w = words.find((y) => y.hanzi === c); return w ? w.pinyin : ''; }).join(''); }
   /* Gapni so'zlarga ajratish (lug'at bo'yicha eng uzun moslik) */
@@ -2222,7 +2222,7 @@
     const play = (slow) => HSKAudio.speak(w.hanzi, { force: true, rate: slow ? 0.6 : S.rate });
     $('#sPlay', body).onclick = () => play(false); $('#sSlow', body).onclick = () => play(true);
     setTimeout(() => play(false), 250);
-    const end = (good, note) => { if (done) return; done = true; drillMark(w, good); const sk = $('#sSkip', body); sk.textContent = 'Keyingisi →'; sk.className = 'btn primary lg'; sk.onclick = () => drillNext(good, note); const m = $('#sMic', body); if (m) m.disabled = true; };
+    const end = (good, note) => { if (done) return; done = true; drillMark(w, good); const sk = $('#sSkip', body); sk.textContent = 'Keyingisi →'; sk.className = 'btn primary lg'; sk.onclick = () => drillNext(good, note); const m = $('#sMic', body); if (m) m.disabled = true; const sf = $('#sSelf', body); if (sf) sf.remove(); const sm = $('#sMsg', body); if (sm) sm.textContent = ''; };
     $('#sSkip', body).onclick = () => { if (!done) { drillMark(w, false); drillNext(false, 'o\'tkazildi'); } };
     if (!SRec) { $('#sGood', body).onclick = () => { end(true, 'o\'zi baholadi'); drillNext(true, 'o\'zi baholadi'); }; $('#sBad', body).onclick = () => { end(false); drillNext(false, 'qiyin'); }; return; }
     const mic = $('#sMic', body), msg = $('#sMsg', body), res = $('#sRes', body);
@@ -2240,12 +2240,14 @@
     const fail = (t) => { fails++; msg.textContent = t; if (fails >= 2) { selfRate(); msg.textContent = t + ' · Namunani tinglab, o\'zingiz ham baholashingiz mumkin 👇'; } };
     const evaluate = (alts) => {
       const tgt = cjkOnly(w.hanzi), tp = plainPy(w.pinyin);
-      let good = alts.some((a) => cjkOnly(a).indexOf(tgt) >= 0), soft = false;
-      if (!good) soft = alts.some((a) => { const c = cjkOnly(a); return c && plainPy(hanPy(c)).indexOf(tp) >= 0; });
+      const tq = tonePy(w.pinyin);
+      let good = alts.some((a) => cjkOnly(a).indexOf(tgt) >= 0), homo = null, soft = false;
+      if (!good && tq) homo = alts.find((a) => { const c = cjkOnly(a); return c && tonePy(hanPy(c)).indexOf(tq) >= 0; }) || null;
+      if (!good && !homo) soft = alts.some((a) => { const c = cjkOnly(a); return c && plainPy(hanPy(c)).indexOf(tp) >= 0; });
       tries++;
-      const said = alts[0] || '—';
-      if (good || soft) {
-        res.innerHTML = '<div class="verdict ok">✅ ' + (good ? 'Ajoyib! Aniq tanildi' : 'Yaxshi! Tovushlar to\'g\'ri, ohanglarga e\'tibor bering') + '<small>Siz aytdingiz: <span class="han">' + esc(said) + '</span></small></div>';
+      const said = (good ? alts.find((a) => cjkOnly(a).indexOf(tgt) >= 0) : homo) || alts[0] || '—';
+      if (good || homo || soft) {
+        res.innerHTML = '<div class="verdict ok">✅ ' + (good ? 'Ajoyib! Aniq tanildi' : homo ? 'To\'g\'ri! Talaffuz va ohang aniq' : 'Yaxshi! Tovushlar to\'g\'ri, ohanglarga e\'tibor bering') + '<small>' + (homo ? 'Telefon <span class="han">' + esc(cjkOnly(said)) + '</span> deb yozdi — u ham <b>' + esc(w.pinyin) + '</b> deb o\'qiladi (bir xil talaffuzli so\'z)' : 'Siz aytdingiz: <span class="han">' + esc(said) + '</span>' + (soft ? ' (' + esc(hanPy(cjkOnly(said))) + ')' : '')) + '</small></div>';
         end(true, soft ? 'ohang?' : '');
       } else if (tries >= 3) {
         res.innerHTML = '<div class="verdict bad">❌ Tanilmadi<small>Siz aytdingiz: <span class="han">' + esc(said) + '</span> (' + esc(hanPy(cjkOnly(said))) + ')</small></div>';
