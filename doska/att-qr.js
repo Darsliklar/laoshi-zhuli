@@ -1,17 +1,17 @@
 /* TeachBoard → Laoshi Zhuli tugmalari (doskaning chap pastki burchagi):
      ✓ Davomat  (Alt+D) — davomat doska ichida ochiladi, oxirgi guruh uchun QR darhol tayyorlanadi
-     🎲 Asboblar (Alt+T) — tasodifiy o'quvchi g'ildiragi, taymer, guruhlarga bo'lish, tasodifiy tartib
+     🎲 Tanlov va taymer (Alt+T) — tasodifiy o'quvchi g'ildiragi, taymer, guruhlarga bo'lish, tasodifiy tartib
    Oyna doska ustida ochiladi; yopilganda doska o'z holatida qoladi. To'liq ekranda ham ishlaydi. */
 (function () {
   'use strict';
   if (window.LZ_ATT_QR) return; window.LZ_ATT_QR = true;
   var lang = ''; try { lang = localStorage.getItem('ci.lang') || ''; } catch (e) {}
   var TX = {
-    uz: { att: 'Davomat', attT: 'Davomat QR (Alt+D)', tl: 'Asboblar', tlT: "G'ildirak, taymer, guruhlar (Alt+T)", back: 'Doskaga qaytish' },
-    ru: { att: 'Посещаемость', attT: 'QR посещаемости (Alt+D)', tl: 'Инструменты', tlT: 'Колесо, таймер, команды (Alt+T)', back: 'Вернуться к доске' },
-    en: { att: 'Attendance', attT: 'Attendance QR (Alt+D)', tl: 'Tools', tlT: 'Wheel, timer, teams (Alt+T)', back: 'Back to the board' },
-    zh: { att: '考勤', attT: '考勤二维码 (Alt+D)', tl: '工具', tlT: '转盘、计时器、分组 (Alt+T)', back: '返回白板' }
-  }[lang] || { att: 'Davomat', attT: 'Davomat QR (Alt+D)', tl: 'Asboblar', tlT: "G'ildirak, taymer, guruhlar (Alt+T)", back: 'Doskaga qaytish' };
+    uz: { att: 'Davomat', attT: 'Davomat QR (Alt+D)', tl: 'Tanlov va taymer', tlT: "Tasodifiy o'quvchi, taymer, guruhlarga bo'lish (Alt+T)", back: 'Doskaga qaytish' },
+    ru: { att: 'Посещаемость', attT: 'QR посещаемости (Alt+D)', tl: 'Выбор и таймер', tlT: 'Колесо, таймер, команды (Alt+T)', back: 'Вернуться к доске' },
+    en: { att: 'Attendance', attT: 'Attendance QR (Alt+D)', tl: 'Picker & timer', tlT: 'Wheel, timer, teams (Alt+T)', back: 'Back to the board' },
+    zh: { att: '考勤', attT: '考勤二维码 (Alt+D)', tl: '点名与计时', tlT: '转盘、计时器、分组 (Alt+T)', back: '返回白板' }
+  }[lang] || { att: 'Davomat', attT: 'Davomat QR (Alt+D)', tl: 'Tanlov va taymer', tlT: "Tasodifiy o'quvchi, taymer, guruhlarga bo'lish (Alt+T)", back: 'Doskaga qaytish' };
   var BASE = (document.currentScript && document.currentScript.src) || location.href;
   var SRC = { att: new URL('../davomat/?embed=1&qr=1', BASE).href, tl: new URL('../asboblar/?embed=1', BASE).href };
   var css =

@@ -13,6 +13,7 @@ const G = CI.G = { groups:{}, students:{}, teachers:{}, loaded:false, subs:[], o
 
 CI.add({
 uz:{
+  'g.merge':"Takror yozuvni birlashtirish", 'g.mergeT':"🔗 {name} — birlashtirish", 'g.mergeWith':"Qaysi yozuv bilan? (bir odamning ikkinchi nusxasi)", 'g.mergeKeep':"Qaysi kod qolsin? (o'quvchi hozir qaysi kod bilan kiryapti — o'shani qoldiring)", 'g.mergeHint':"Ikkinchi yozuvning test natijalari, davomati, to'lovlari, HSK Xotira XP, sovg'a va nishonlari qoldiriladigan yozuvga o'tkaziladi, keyin ikkinchisi o'chiriladi. Qaytarib bo'lmaydi.", 'g.mergeNone':"Guruhda birlashtirish uchun boshqa o'quvchi yo'q.", 'g.merging':"Birlashtirilmoqda…", 'g.merged':"✅ Birlashtirildi: {r} ta natija, {a} ta davomat, HSK Xotira: {x}", 'g.mergeBtn':"🔗 Birlashtirish",
   'g.bday':"Tug'ilgan kun", 'g.bdayDay':'Kun', 'g.bdayMonth':'Oy', 'g.bdayHint':"Shu kuni ertalab o'quvchiga (botga ulangan bo'lsa) va ota-onasiga xitoycha tabrik, HSK Xotira'da 🎁 sovg'a, sizga esa eslatma keladi. Yil kerak emas.", 'g.bdayClear':"O'chirish", 'g.bdayToday':"🎉 Bugun {name}ning tug'ilgan kuni!",
   'g.move':"Boshqa guruhga o'tkazish", 'g.moveTo':"{name} qaysi guruhga o'tkazilsin?", 'g.moveHint':"Shaxsiy kodi, test natijalari va HSK Xotira'dagi yutuqlari saqlanadi. Eski guruhdagi davomat va to'lov yozuvlari o'sha guruhda qoladi.", 'g.moved':"{name} → {group} ga o'tkazildi", 'g.noOther':"O'tkazish uchun boshqa guruh yo'q.",
   'g.title':"Guruhlar va o'quvchilar", 'g.new':'Yangi guruh', 'g.namePh':'Masalan: HSK1-A (dushanba, 14:00)', 'g.create':'Guruh yaratish',
@@ -31,6 +32,7 @@ uz:{
   'g.addMember':"Laoshi qo'shish", 'g.removeMember':'Olib tashlash', 'g.count':'Guruhlar', 'g.search':"Guruh yoki o'quvchi…"
 },
 ru:{
+  'g.merge':'Объединить дубликат', 'g.mergeT':'🔗 {name} — объединение', 'g.mergeWith':'С какой записью? (второй экземпляр того же ученика)', 'g.mergeKeep':'Какой код оставить? (оставьте тот, которым ученик сейчас входит)', 'g.mergeHint':'Результаты тестов, посещаемость, оплаты, XP, подарки и значки HSK Xotira второй записи перейдут в оставляемую, затем вторая удалится. Отменить нельзя.', 'g.mergeNone':'В группе нет другого ученика для объединения.', 'g.merging':'Объединение…', 'g.merged':'✅ Объединено: результатов {r}, посещаемость {a}, HSK Xotira: {x}', 'g.mergeBtn':'🔗 Объединить',
   'g.bday':'День рождения', 'g.bdayDay':'День', 'g.bdayMonth':'Месяц', 'g.bdayHint':'В этот день утром ученику (если подключён к боту) и родителям придёт поздравление на китайском, в HSK Xotira — 🎁 подарок, а вам — напоминание. Год не нужен.', 'g.bdayClear':'Удалить', 'g.bdayToday':'🎉 Сегодня день рождения: {name}!',
   'g.move':'Перевести в другую группу', 'g.moveTo':'В какую группу перевести {name}?', 'g.moveHint':'Личный код, результаты тестов и достижения в HSK Xotira сохранятся. Посещаемость и оплаты в старой группе останутся там.', 'g.moved':'{name} → {group}: переведён(а)', 'g.noOther':'Нет другой группы для перевода.',
   'g.title':'Группы и ученики', 'g.new':'Новая группа', 'g.namePh':'Например: HSK1-A (понедельник, 14:00)', 'g.create':'Создать группу',
@@ -49,6 +51,7 @@ ru:{
   'g.addMember':'Добавить преподавателя', 'g.removeMember':'Убрать', 'g.count':'Группы', 'g.search':'Группа или ученик…'
 },
 en:{
+  'g.merge':'Merge duplicate', 'g.mergeT':'🔗 {name} — merge', 'g.mergeWith':'Merge with which record? (the same student entered twice)', 'g.mergeKeep':'Which code should stay? (keep the one the student signs in with now)', 'g.mergeHint':'Test results, attendance, payments, HSK Memory XP, gifts and badges of the other record move to the kept one, then the other is deleted. This cannot be undone.', 'g.mergeNone':'No other student in this group to merge with.', 'g.merging':'Merging…', 'g.merged':'✅ Merged: {r} results, {a} attendance marks, HSK Memory: {x}', 'g.mergeBtn':'🔗 Merge',
   'g.bday':'Birthday', 'g.bdayDay':'Day', 'g.bdayMonth':'Month', 'g.bdayHint':'On that morning the student (if linked to the bot) and parents get a greeting in Chinese, a 🎁 gift in HSK Memory, and you get a reminder. No year needed.', 'g.bdayClear':'Clear', 'g.bdayToday':'🎉 Today is {name}’s birthday!',
   'g.move':'Move to another group', 'g.moveTo':'Move {name} to which group?', 'g.moveHint':'The personal code, test results and HSK Memory progress are kept. Attendance and payments stay with the old group.', 'g.moved':'{name} moved to {group}', 'g.noOther':'There is no other group to move to.',
   'g.title':'Groups & students', 'g.new':'New group', 'g.namePh':'e.g. HSK1-A (Monday, 14:00)', 'g.create':'Create group',
@@ -67,6 +70,7 @@ en:{
   'g.addMember':'Add teacher', 'g.removeMember':'Remove', 'g.count':'Groups', 'g.search':'Group or student…'
 },
 zh:{
+  'g.merge':'合并重复记录', 'g.mergeT':'🔗 {name}——合并', 'g.mergeWith':'与哪条记录合并？（同一学生的第二条记录）', 'g.mergeKeep':'保留哪个代码？（请保留学生现在使用的代码）', 'g.mergeHint':'另一条记录的测验成绩、考勤、缴费以及 HSK 记忆的 XP、礼物和徽章将转入保留的记录，然后删除另一条。此操作无法撤销。', 'g.mergeNone':'本班没有可合并的其他学生。', 'g.merging':'正在合并…', 'g.merged':'✅ 已合并：成绩 {r} 条，考勤 {a} 条，HSK 记忆：{x}', 'g.mergeBtn':'🔗 合并',
   'g.bday':'生日', 'g.bdayDay':'日', 'g.bdayMonth':'月', 'g.bdayHint':'当天早上，学生（如已连接机器人）和家长会收到中文祝福，HSK 记忆中会收到 🎁 礼物，您也会收到提醒。无需填写年份。', 'g.bdayClear':'清除', 'g.bdayToday':'🎉 今天是 {name} 的生日！',
   'g.move':'转到其他班级', 'g.moveTo':'把 {name} 转到哪个班级？', 'g.moveHint':'个人代码、测验成绩和 HSK 记忆进度都会保留。原班级的考勤和缴费记录留在原班级。', 'g.moved':'{name} 已转到 {group}', 'g.noOther':'没有可转入的其他班级。',
   'g.title':'班级与学生', 'g.new':'新建班级', 'g.namePh':'例如：HSK1-A（周一 14:00）', 'g.create':'创建班级',
@@ -298,6 +302,7 @@ function groupCard(gid, g){
             <button class="btn-ghost btn-xs" title="${esc(t('g.newCode'))}" onclick="CI.G.uiNewCode('${gid}','${sid}')">🔁</button>
             <button class="btn-ghost btn-xs" title="${esc(t('g.bday'))}" onclick="CI.G.uiBday('${gid}','${sid}')">🎂</button>
             <button class="btn-ghost btn-xs" title="${esc(t('g.move'))}" onclick="CI.G.uiMoveSt('${gid}','${sid}')">↪️</button>
+            <button class="btn-ghost btn-xs" title="${esc(t('g.merge'))}" onclick="CI.G.uiMerge('${gid}','${sid}')">🔗</button>
             <button class="btn-ghost btn-xs" title="${esc(t('c.delete'))}" onclick="CI.G.uiRemoveSt('${gid}','${sid}')">🗑</button></td></tr>`).join('')}
         </table></div>`}
       <label>${t('g.addStudents')} <span class="muted" style="font-weight:400">— ${t('g.addHint')}</span></label>
@@ -341,6 +346,68 @@ G.uiBday = (gid, sid) => { const s = G.students[gid][sid]; const cur = s.bday ||
         if(d > new Date(2000, m, 0).getDate()) { CI.toast('✗ ' + d + '/' + m, 'err'); return false; }
         const v = String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
         G.setBday(gid, sid, v).then(() => CI.toast(t('c.saved'), 'ok'), e => CI.toast(CI.errMsg(e), 'err')); } }] });
+};
+/* Bir o'quvchining ikki yozuvini birlashtirish (keep qoladi, drop o'chadi). Natijalar results/{tid}/{sid}-n — qayta nomlanadi;
+   sessions (urinish tarixi) Firebase qoidalari sababli ko'chmaydi — o'qituvchi hisobotlari natijalardan hisoblanadi. */
+G.mergeStudents = async (gid, keep, drop, onStep) => {
+  const S = G.students[gid] || {}; if(!S[keep] || !S[drop] || keep === drop) throw new Error('?');
+  let nRes = 0, nAtt = 0;
+  const tests = (await CI.db.ref('tests').once('value')).val() || {};
+  const tids = Object.keys(tests);
+  for(let i = 0; i < tids.length; i++){
+    const tid = tids[i]; onStep && onStep(i + 1, tids.length);
+    let res; try{ res = (await CI.db.ref('results/' + tid).once('value')).val(); }catch(e){ continue; }
+    if(!res) continue;
+    const dk = Object.keys(res).filter(k => k.replace(/-\d+$/, '') === drop); if(!dk.length) continue;
+    let n = Math.max(0, ...Object.keys(res).filter(k => k.replace(/-\d+$/, '') === keep).map(k => +(k.match(/-(\d+)$/) || [0, 0])[1]));
+    const up = {};
+    dk.sort().forEach(k => { n++; const v = Object.assign({}, res[k]); if('studentId' in v) v.studentId = keep; up[keep + '-' + n] = v; up[k] = null; nRes++; });
+    try{ await CI.db.ref('results/' + tid).update(up); }catch(e){ console.warn('merge results', tid, e.message); nRes -= dk.length; }
+  }
+  try{
+    const att = (await CI.db.ref('attendance/' + gid).once('value')).val() || {};
+    const up = {};
+    for(const [k, s] of Object.entries(att)){ const rec = (s && s.rec) || {}; if(rec[drop]){ if(!rec[keep]){ up[k + '/rec/' + keep] = rec[drop]; nAtt++; } up[k + '/rec/' + drop] = null; } }
+    if(Object.keys(up).length) await CI.db.ref('attendance/' + gid).update(up);
+  }catch(e){ console.warn('merge att', e.message); }
+  if(CI.isAdmin()){ try{
+    const pay = (await CI.db.ref('payments').once('value')).val() || {}; const up = {};
+    for(const [m, gs] of Object.entries(pay)){ const p = (gs || {})[gid] || {}; if(p[drop]){ if(!p[keep]) up[m + '/' + gid + '/' + keep] = p[drop]; up[m + '/' + gid + '/' + drop] = null; } }
+    if(Object.keys(up).length) await CI.db.ref('payments').update(up);
+  }catch(e){ console.warn('merge pay', e.message); } }
+  let sx = null;
+  try{ if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js'); sx = await CI.sbRpc('t_merge_students', { p_keep_zsid: keep, p_drop_zsid: drop }); }catch(e){ console.warn('merge sb', e.message); sx = { error: e.message }; }
+  if(!S[keep].bday && S[drop].bday) await CI.db.ref('groupStudents/' + gid + '/' + keep + '/bday').set(S[drop].bday).catch(() => {});
+  await G.removeStudent(gid, drop);
+  CI.log('group.studentMerge', { targetName: S[keep].name, groupId: gid, note: drop + ' → ' + keep });
+  return { nRes, nAtt, sx };
+};
+G.uiMerge = (gid, sid) => {
+  const S = G.students[gid] || {}, me0 = S[sid];
+  const norm = x => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const others = G.sortedStudents(gid).filter(([id]) => id !== sid);
+  if(!others.length) return CI.toast(t('g.mergeNone'), 'err');
+  const pre = (others.find(([, s]) => norm(s.name) === norm(me0.name)) || others[0])[0];
+  const m = CI.modal({ title: t('g.mergeT', { name: esc(me0.name) }), html: `
+    <label>${t('g.mergeWith')}</label><select id="g-mo">${others.map(([id, s]) => `<option value="${id}" ${id === pre ? 'selected' : ''}>${esc(s.name)} · ${esc(s.code)}</option>`).join('')}</select>
+    <label class="mt">${t('g.mergeKeep')}</label><div id="g-mk" class="mt"></div>
+    <div class="note mt" style="font-size:13px">${t('g.mergeHint')}</div><div id="g-mp" class="muted mt" style="font-size:13px"></div>`,
+    actions: [{ label: t('c.cancel'), cls: 'btn-ghost' }, { label: t('g.mergeBtn'), cls: 'btn-red', keep: true, fn: (close, bg) => { run(close, bg); return false; } }] });
+  const el = m.el;
+  const drawKeep = () => { const o = CI.$('#g-mo', el).value;
+    CI.$('#g-mk', el).innerHTML = [[sid, me0], [o, S[o]]].map(([id, s], i) => `<label class="chk" style="margin:4px 0"><input type="radio" name="g-keep" value="${id}" ${i === 0 ? 'checked' : ''}> <b class="code">${esc(s.code)}</b> — ${esc(s.name)}</label>`).join(''); };
+  drawKeep(); CI.$('#g-mo', el).onchange = drawKeep;
+  async function run(close, bg){
+    const o = CI.$('#g-mo', el).value, keep = (el.querySelector('input[name="g-keep"]:checked') || {}).value || sid, drop = keep === sid ? o : sid;
+    if(!(await CI.confirm(t('g.mergeHint'), { danger: true }))) return;
+    bg.querySelectorAll('.m-act button').forEach(b => b.disabled = true);
+    try{
+      const r = await G.mergeStudents(gid, keep, drop, (i, n) => { const p = CI.$('#g-mp', el); if(p) p.textContent = t('g.merging') + ' ' + i + '/' + n; });
+      close();
+      const x = r.sx && !r.sx.error ? (r.sx.note === 'drop_not_synced' ? '—' : '✓ ' + (r.sx.moved || 0)) : '⚠️ ' + ((r.sx && r.sx.error) || '');
+      CI.toast(t('g.merged', { r: r.nRes, a: r.nAtt, x }), 'ok');
+    }catch(e){ bg.querySelectorAll('.m-act button').forEach(b => b.disabled = false); CI.toast(CI.errMsg(e), 'err'); }
+  }
 };
 G.uiMoveSt = (gid, sid) => { const s = G.students[gid][sid];
   const others = Object.entries(G.groups).filter(([id, g]) => id !== gid && !g.archived && G.canManage(g)).sort((a,b) => String(a[1].name).localeCompare(String(b[1].name), undefined, {numeric:true}));
