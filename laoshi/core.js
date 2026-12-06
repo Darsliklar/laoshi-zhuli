@@ -41,6 +41,7 @@ document.addEventListener('ci:lang', () => { if(L.started) draw(); });
 function start(){
   L.started = true;
   L.view = location.hash.replace('#','') || CI.ls.get('l.view') || 'tests';
+  if(/^live\/./.test(L.view)){ L.liveId = L.view.slice(5); L.view = 'live'; }   // hisobot sahifasidan: #live/<testId>
   attach();
   CI.G.listen(() => { if(['tests','editor','live'].includes(L.view)) draw(); });
   recordLogin();

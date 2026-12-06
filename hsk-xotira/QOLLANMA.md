@@ -219,3 +219,9 @@ Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan fa
 - **🎯 Test xatolari:** dars testida noto'g'ri javob berilgan savollar avtomatik yig'iladi. «Dars testlari» sahifasining tepasida «Test xatolari: N ta savol» kartasi, har dars tugmasida qizil son. Test natijasida «🎯 Xatolar ustida ishlash». To'g'ri topilgan savol ro'yxatdan chiqadi (+🦴1, +2 XP), test qayta yechilganda ham to'g'ri javob berilganlari o'chadi.
 - **📲 O'quvchi boti:** Profil → «Telegram bot» → «Ulash» → botda Start. Keladi: kechki eslatma (19:00 dan keyin, o'sha kuni mashq qilinmagan bo'lsa; o'chirsa bo'ladi), ustoz sovg'asi (shaxsiy va guruhga), yangi ustoz diktanti, yangi uyga vazifa, kunlik chellenj natijasi va o'rni (21:00). O'chirish — botga /stop yoki profildagi «Uzish».
 - Ota-onaga hisobot ulashganda xabarga botning to'g'ridan-to'g'ri havolasi ham qo'shiladi.
+
+## v1.16 — Promokodlar
+- 🎁 Sovg'alarim sahifasida «🎟 Promokod» maydoni: o'quvchi kanaldagi (#bayram, #yangiyil…) yoki ustoz bergan kodni yozadi va sovg'ani darhol ochadi. Har kod har o'quvchiga bir marta.
+- Havola bilan ham ochiladi: `…/hsk-xotira/#gifts/KOD` — kod maydonga o'zi yoziladi.
+- Promokodlarni admin Laoshi Zhuli → Hisobotlar → «Promokod va a'lochilar» bo'limida yaratadi (sovg'a turi, limit, muddat, heshteglar) va bir tugma bilan kanalga e'lon qiladi.
+- Har yakshanba 20:05 da «Haftaning a'lochilari» (har guruhdan top-N, XP bo'yicha) kanalga avtomatik chiqadi; o'sha bo'limda o'chirish/yoqish va «Hozir yuborish».

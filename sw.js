@@ -1,6 +1,6 @@
 /* Laoshi Zhuli — yengil service worker: umumiy fayllarni keshlaydi, Firebase so'rovlariga tegmaydi.
    Strategiya: "avval tarmoq, bo'lmasa kesh" — yangilanishlar darhol ko'rinadi, internet uzilsa ham sahifa ochiladi. */
-const CACHE = 'lz-v3';
+const CACHE = 'lz-v4';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

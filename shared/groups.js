@@ -13,6 +13,7 @@ const G = CI.G = { groups:{}, students:{}, teachers:{}, loaded:false, subs:[], o
 
 CI.add({
 uz:{
+  'g.move':"Boshqa guruhga o'tkazish", 'g.moveTo':"{name} qaysi guruhga o'tkazilsin?", 'g.moveHint':"Shaxsiy kodi, test natijalari va HSK Xotira'dagi yutuqlari saqlanadi. Eski guruhdagi davomat va to'lov yozuvlari o'sha guruhda qoladi.", 'g.moved':"{name} → {group} ga o'tkazildi", 'g.noOther':"O'tkazish uchun boshqa guruh yo'q.",
   'g.title':"Guruhlar va o'quvchilar", 'g.new':'Yangi guruh', 'g.namePh':'Masalan: HSK1-A (dushanba, 14:00)', 'g.create':'Guruh yaratish',
   'g.none':"Hali guruh yo'q. Birinchi guruhni yarating.", 'g.students':"{n} o'quvchi", 'g.addStudents':"O'quvchilarni qo'shish",
   'g.addHint':"Har qatorga bitta ism-familiya. Har biriga avtomatik 6 belgili shaxsiy kod beriladi.", 'g.addBtn':"Qo'shish va kod berish",
@@ -29,6 +30,7 @@ uz:{
   'g.addMember':"Laoshi qo'shish", 'g.removeMember':'Olib tashlash', 'g.count':'Guruhlar', 'g.search':"Guruh yoki o'quvchi…"
 },
 ru:{
+  'g.move':'Перевести в другую группу', 'g.moveTo':'В какую группу перевести {name}?', 'g.moveHint':'Личный код, результаты тестов и достижения в HSK Xotira сохранятся. Посещаемость и оплаты в старой группе останутся там.', 'g.moved':'{name} → {group}: переведён(а)', 'g.noOther':'Нет другой группы для перевода.',
   'g.title':'Группы и ученики', 'g.new':'Новая группа', 'g.namePh':'Например: HSK1-A (понедельник, 14:00)', 'g.create':'Создать группу',
   'g.none':'Групп пока нет. Создайте первую группу.', 'g.students':'учеников: {n}', 'g.addStudents':'Добавить учеников',
   'g.addHint':'По одному имени на строку. Каждому автоматически выдаётся личный код из 6 символов.', 'g.addBtn':'Добавить и выдать коды',
@@ -45,6 +47,7 @@ ru:{
   'g.addMember':'Добавить преподавателя', 'g.removeMember':'Убрать', 'g.count':'Группы', 'g.search':'Группа или ученик…'
 },
 en:{
+  'g.move':'Move to another group', 'g.moveTo':'Move {name} to which group?', 'g.moveHint':'The personal code, test results and HSK Memory progress are kept. Attendance and payments stay with the old group.', 'g.moved':'{name} moved to {group}', 'g.noOther':'There is no other group to move to.',
   'g.title':'Groups & students', 'g.new':'New group', 'g.namePh':'e.g. HSK1-A (Monday, 14:00)', 'g.create':'Create group',
   'g.none':'No groups yet. Create your first group.', 'g.students':'{n} students', 'g.addStudents':'Add students',
   'g.addHint':'One full name per line. Each student automatically gets a personal 6-character code.', 'g.addBtn':'Add and assign codes',
@@ -61,6 +64,7 @@ en:{
   'g.addMember':'Add teacher', 'g.removeMember':'Remove', 'g.count':'Groups', 'g.search':'Group or student…'
 },
 zh:{
+  'g.move':'转到其他班级', 'g.moveTo':'把 {name} 转到哪个班级？', 'g.moveHint':'个人代码、测验成绩和 HSK 记忆进度都会保留。原班级的考勤和缴费记录留在原班级。', 'g.moved':'{name} 已转到 {group}', 'g.noOther':'没有可转入的其他班级。',
   'g.title':'班级与学生', 'g.new':'新建班级', 'g.namePh':'例如：HSK1-A（周一 14:00）', 'g.create':'创建班级',
   'g.none':'还没有班级，请创建第一个班级。', 'g.students':'{n} 名学生', 'g.addStudents':'添加学生',
   'g.addHint':'每行一个姓名。系统会自动为每位学生生成 6 位个人代码。', 'g.addBtn':'添加并生成代码',
@@ -160,6 +164,25 @@ G.removeStudent = async (gid, sid) => {
   await CI.db.ref().update({ ['groupStudents/' + gid + '/' + sid]: null, ['roster/' + gid + '/' + (await CI.codeHash(gid, s.code))]: null,
     ['codes/' + (await CI.codeIdx(s.code))]: null });
   CI.log('group.studentRemove', { targetName: s.name, groupId: gid, note: (G.groups[gid]||{}).name });
+};
+/* O'quvchini boshqa guruhga o'tkazish: sid va kod o'zgarmaydi → natijalar (results/{tid}/{sid}-n) va HSK Xotira yutuqlari saqlanadi */
+G.moveStudent = async (gid, sid, to) => {
+  const s = (G.students[gid] || {})[sid]; if(!s || !to || to === gid) return;
+  await G.loadStudents(to);
+  let code = s.code;
+  const used = new Set(Object.values(G.students[to] || {}).map(x => x.code));
+  if(used.has(code)) code = await uniqueCode(to);
+  const up = {
+    ['groupStudents/' + to + '/' + sid]: { name: s.name, code, addedAt: Date.now(), movedFrom: gid, movedAt: Date.now() },
+    ['roster/' + to + '/' + (await CI.codeHash(to, code))]: { s: sid, n: s.name },
+    ['codes/' + (await CI.codeIdx(code))]: { g: to },
+    ['groupStudents/' + gid + '/' + sid]: null,
+    ['roster/' + gid + '/' + (await CI.codeHash(gid, s.code))]: null
+  };
+  if(code !== s.code) up['codes/' + (await CI.codeIdx(s.code))] = null;
+  await CI.db.ref().update(up);
+  CI.log('group.studentMove', { targetName: s.name, groupId: to, note: (G.groups[gid]||{}).name + ' → ' + (G.groups[to]||{}).name });
+  return code;
 };
 G.remove = async gid => {
   const g = G.groups[gid]; await G.loadStudents(gid);
@@ -267,6 +290,7 @@ function groupCard(gid, g){
           <td class="nowrap" style="text-align:right">
             <button class="btn-ghost btn-xs" title="${esc(t('g.renameStudent'))}" onclick="CI.G.uiRenameSt('${gid}','${sid}')">✏️</button>
             <button class="btn-ghost btn-xs" title="${esc(t('g.newCode'))}" onclick="CI.G.uiNewCode('${gid}','${sid}')">🔁</button>
+            <button class="btn-ghost btn-xs" title="${esc(t('g.move'))}" onclick="CI.G.uiMoveSt('${gid}','${sid}')">↪️</button>
             <button class="btn-ghost btn-xs" title="${esc(t('c.delete'))}" onclick="CI.G.uiRemoveSt('${gid}','${sid}')">🗑</button></td></tr>`).join('')}
         </table></div>`}
       <label>${t('g.addStudents')} <span class="muted" style="font-weight:400">— ${t('g.addHint')}</span></label>
@@ -289,6 +313,14 @@ G.uiNewCode = async (gid, sid) => { const s = G.students[gid][sid];
   if(await CI.confirm(t('g.newCodeQ', {name: esc(s.name), code: s.code}))) G.newCode(gid, sid).then(c => CI.toast(s.name + ': ' + c, 'ok'), e => CI.toast(CI.errMsg(e),'err')); };
 G.uiRemoveSt = async (gid, sid) => { const s = G.students[gid][sid];
   if(await CI.confirm(t('g.removeQ', {name: esc(s.name)}), {danger:true})) G.removeStudent(gid, sid).catch(e => CI.toast(CI.errMsg(e),'err')); };
+G.uiMoveSt = (gid, sid) => { const s = G.students[gid][sid];
+  const others = Object.entries(G.groups).filter(([id, g]) => id !== gid && !g.archived && G.canManage(g)).sort((a,b) => String(a[1].name).localeCompare(String(b[1].name), undefined, {numeric:true}));
+  if(!others.length) return CI.toast(t('g.noOther'), 'err');
+  CI.modal({ title: '↪️ ' + t('g.move'), html: `<p>${t('g.moveTo', {name: '<b>' + esc(s.name) + '</b>'})}</p>
+    <select id="g-mv">${others.map(([id, g]) => `<option value="${id}">${esc(g.name)}</option>`).join('')}</select><p class="muted mt" style="font-size:13px">${t('g.moveHint')}</p>`,
+    actions: [{ label: t('c.cancel'), cls: 'btn-ghost' }, { label: '↪️ ' + t('g.move'), cls: 'btn-brand', fn: () => { const to = CI.$('#g-mv').value;
+      G.moveStudent(gid, sid, to).then(code => CI.toast(t('g.moved', {name: s.name, group: G.groups[to].name}) + (code !== s.code ? ' · ' + t('g.code') + ': ' + code : ''), 'ok'), e => CI.toast(CI.errMsg(e), 'err')); } }] });
+};
 G.uiDelete = async gid => { if(await CI.confirm(t('g.deleteQ', {name: esc(G.groups[gid].name)}), {danger:true})) G.remove(gid).catch(e => CI.toast(CI.errMsg(e),'err')); };
 G.uiPortal = gid => { const link = G.portalLink(gid);
   CI.modal({ title: '🔗 ' + t('g.portal') + ' — ' + esc(G.groups[gid].name), html: `<p class="muted">${t('g.portalHint')}</p>

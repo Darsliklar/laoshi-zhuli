@@ -3721,6 +3721,7 @@
     v.innerHTML = '<div class="game-head"><button class="icon-btn" id="gfBack">' + IC.back + '</button><div class="title"><b>🎁 Mening sovg\'alarim</b><span>ustozlardan va bonuslar</span></div><button class="icon-btn" id="gfRe" title="Yangilash">' + IC.refresh + '</button></div>' +
       '<div class="gl-sum"><div><b>🦴 ' + sum('bones') + '</b><span>suyak</span></div><div><b>⭐ ' + sum('xp') + '</b><span>XP</span></div><div><b>👕 ' + nItems + '</b><span>buyum</span></div><div><b>🏅 ' + nBadges + '</b><span>nishon</span></div></div>' +
       (notifSupported() ? '<div class="install notif-card" style="margin-top:12px"><div class="ic">🔔</div><div><b>Eslatma bonusi: ' + (notifOn() ? '✅ faol' : '⛔ o\'chiq') + '</b><div class="small muted">' + (notifOn() ? 'Oltin qo\'ng\'iroqcha va Pochtachi kaptar sizda. Eslatmani o\'chirsangiz — olib qo\'yiladi.' : 'Eslatmani yoqsangiz Doggy\'ga Oltin qo\'ng\'iroqcha va Pochtachi kaptar beriladi.') + '</div></div>' + (notifOn() ? '' : '<button class="btn primary sm" data-notif="1">Yoqish</button>') + '</div>' : '') +
+      '<div class="card-ui promo-card"><div><b>🎟 Promokod</b><div class="small muted">Kanaldagi #bayram, #yangiyil e\'lonlaridagi yoki ustoz bergan kodni yozing</div></div><div class="promo-row"><input class="input" id="gfPc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="YANGIYIL2027" value="' + esc(String(route().arg || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '')) + '"><button class="btn primary" id="gfPcGo">🎁 Olish</button></div></div>' +
       badgesHTML() +
       '<div class="section-title"><h2>Tarix</h2><span class="muted small">' + L.length + ' ta sovg\'a</span></div>' +
       (L.length ? '<div class="card-ui gl-list">' + L.map(giftLineHTML).join('') + '</div>' : '<div class="empty">🎁 Hali sovg\'a yo\'q.<br><span class="small">Har kuni mashq qiling, uyga vazifani bajaring — ustozingiz sovg\'a yuborishi mumkin. Haftaning eng faol 3 o\'quvchisi ham taqdirlanadi! 🏆</span></div>') +
@@ -3728,6 +3729,23 @@
     $('#gfBack', v).onclick = () => history.length > 1 ? history.back() : go('profile');
     $('#gfRe', v).onclick = () => { giftAt = 0; checkGifts(true).then(() => render()); };
     $('#gfDog', v).onclick = () => go('dog');
+    const pcGo = async () => {
+      const code = $('#gfPc', v).value.trim().toUpperCase().replace(/[\s#]/g, ''), p = me();
+      if (code.length < 3) { toast('Promokodni yozing', 'warn'); return; }
+      if (!p || !p.group) { toast('Promokod uchun avval guruhga ulaning: Profil → Zhuli kodi bilan kirish', 'warn'); return; }
+      const b = $('#gfPcGo', v); b.disabled = true;
+      try {
+        const g = await sbRpc('promo_redeem', { p_sid: sidOf(p), p_code: code });
+        $('#gfPc', v).value = '';
+        await openGift(g, p);
+        render();
+      } catch (e) {
+        const m = String(e.message || e);
+        toast(/used/.test(m) ? 'Bu promokodni allaqachon ishlatgansiz 🙂' : /expired/.test(m) ? 'Promokod muddati tugagan ⏰' : /not_started/.test(m) ? 'Bu promokod hali faol emas' : /limit/.test(m) ? 'Afsus, promokod limiti tugadi — boshqalar tezroq bo\'ldi 🏃' : /bad_code/.test(m) ? 'Bunday promokod yo\'q. Harflarni tekshiring.' : /no_student/.test(m) ? 'Avval guruhga ulaning' : 'Xatolik: ' + m, 'bad');
+      } finally { b.disabled = false; }
+    };
+    $('#gfPcGo', v).onclick = pcGo;
+    $('#gfPc', v).onkeydown = (e) => { if (e.key === 'Enter') pcGo(); };
     $$('[data-notif]', v).forEach((b) => (b.onclick = enableNotif));
     if (L.length) { ST.giftSeen = Date.now(); saveST(); }
     if (!vGifts.bf) { vGifts.bf = 1; giftBackfill().then((n) => { if (n && route().name === 'gifts') render(); setTimeout(() => (vGifts.bf = 0), 3000); }); }
@@ -4899,7 +4917,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.15';
+  const APP_VER = '1.16';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }

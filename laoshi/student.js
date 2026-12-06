@@ -408,13 +408,21 @@ S.portal = async gid => {
         if(last && last.status === 'done'){ try{ res = (await CI.db.ref('results/' + tid + '/' + r.s + '-' + n).once('value')).val(); }catch(e){} }
         return { tid, x, last, n, res };
       }));
-      $('#p-list').innerHTML = `<div class="card"><h2>👋 ${esc(r.n)}</h2>${!rows.length ? `<div class="empty"><span class="ico">📭</span>${t('pt.none')}</div>` :
+      const pctOf = o => o.res ? (o.res.percent != null ? Math.round(o.res.percent) : o.res.maxScore ? Math.round(o.res.score / o.res.maxScore * 100) : null) : null;
+      const pcCls = p => p == null ? '' : p >= 86 ? 'g5' : p >= 71 ? 'g4' : p >= 56 ? 'g3' : 'g2';
+      const lesN = s => { const m = String(s||'').match(/(\d{1,2})\s*[-–]?\s*dars/i); return m ? +m[1] : 999; };
+      const doneRows = rows.filter(o => o.last && o.last.status === 'done').sort((a,b) => lesN(a.x.title) - lesN(b.x.title) || String(a.x.title).localeCompare(String(b.x.title), undefined, {numeric:true}));
+      const pv = doneRows.map(pctOf).filter(p => p != null); const avgP = pv.length ? Math.round(pv.reduce((a,b) => a+b, 0) / pv.length) : null;
+      const summary = doneRows.length ? `<div class="card"><h2>📊 ${t('pt.myRes')}</h2>
+        <div class="pt-kpi"><div><b>${doneRows.length}/${rows.length}</b><small>${t('pt.solved')}</small></div><div><b class="pc ${pcCls(avgP)}">${avgP == null ? '—' : avgP + '%'}</b><small>${t('pt.avg')}</small></div></div>
+        <div class="tbl mt"><table>${doneRows.map(o => { const p = pctOf(o); return `<tr><td>${esc(o.x.title)}</td><td style="text-align:right;white-space:nowrap">${p == null ? `<span class="muted" style="font-size:12.5px">🔒 ${t('pt.later')}</span>` : `<span class="pc ${pcCls(p)}">${p}%</span> <small class="muted">${o.res.score}/${o.res.maxScore}</small>`}</td><td style="width:1%"><a class="btn btn-ghost btn-xs" href="?t=${o.tid}">${t('pt.view')}</a></td></tr>`; }).join('')}</table></div></div>` : '';
+      $('#p-list').innerHTML = summary + `<div class="card"><h2>👋 ${esc(r.n)}</h2>${!rows.length ? `<div class="empty"><span class="ico">📭</span>${t('pt.none')}</div>` :
         rows.map(o => { const st = o.last ? (o.last.review && o.last.review.status === 'needs_revision' ? 'rev' : o.last.status) : 'new';
           const pill = st === 'done' ? CI.pill('p-green', '✓ ' + t('pt.done')) : st === 'rev' ? CI.pill('p-yellow', '✍️ ' + t('pt.revise')) : st === 'active' || st === 'locked' ? CI.pill('p-blue', t('pt.inProgress')) :
             o.x.status === 'closed' ? CI.pill('p-gray', t('l.st.closed')) : CI.pill('p-red', t('pt.new'));
           const btn = o.x.status !== 'open' && st !== 'done' ? '' : `<a class="btn btn-sm ${st === 'done' ? 'btn-ghost' : 'btn-red'}" href="?t=${o.tid}">${st === 'done' ? t('pt.view') : st === 'new' ? t('st.start') : t('pt.continue')}</a>`;
           return `<div class="lrow"><div class="lrow-main"><div class="lrow-title">${esc(o.x.title)} ${pill}</div>
-            <div class="lrow-sub">${L.qOrder(o.x).length} ${t('st.r.questions')}${o.res ? ` · <b>${o.res.score}/${o.res.maxScore}</b>${o.res.grade != null ? ' · ' + esc(o.res.grade) : ''}` : ''}
+            <div class="lrow-sub">${L.qOrder(o.x).length} ${t('st.r.questions')}${o.res ? ` · <span class="pc ${pcCls(pctOf(o))}">${pctOf(o)}%</span> <b>${o.res.score}/${o.res.maxScore}</b>${o.res.grade != null ? ' · ' + esc(o.res.grade) : ''}` : st === 'done' ? ` · <span class="muted">🔒 ${t('pt.later')}</span>` : ''}
             ${o.x.endAt ? ' · ⏰ ' + CI.fmtDT(o.x.endAt) : ''}</div></div><div class="lrow-act">${btn}</div></div>`; }).join('')}</div>
         <p class="center muted"><a href="#" onclick="CI.ls.del('${codeKey(g)}');CI.ls.del('ci.lastCode');location.reload();return false">${t('pt.logout')}</a></p>`;
       // Shu qurilmada test davom ettirilganda to'g'ri sessiya topilishi uchun
@@ -442,6 +450,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .qnav button.ok{background:var(--jade-soft);border-color:#BFE0CF;color:var(--jade)}.qnav button.cur{border-color:var(--ink);color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
 .stamp{width:120px;height:120px;border:5px solid var(--red);border-radius:14px;color:var(--red);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:18px auto;font-family:var(--serif);transform:rotate(-6deg)}
 .stamp b{font-size:40px;font-weight:900;line-height:1}.stamp span{font-size:12px;font-weight:700;letter-spacing:.1em}.stamp.pass{border-color:var(--jade);color:var(--jade)}
+.pc{display:inline-block;min-width:44px;text-align:center;padding:2px 7px;border-radius:7px;font-weight:700;font-variant-numeric:tabular-nums}
+.pc.g5{background:#DDF2E6;color:#0b6b45}.pc.g4{background:#EAF5D9;color:#4d6b12}.pc.g3{background:#FBF1DC;color:#96650a}.pc.g2{background:#F7E8E5;color:#BE3A2B}
+.pt-kpi{display:flex;gap:12px}.pt-kpi>div{flex:1;background:#FBFAF6;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+.pt-kpi b{display:block;font-family:var(--serif);font-size:24px}.pt-kpi b.pc{display:inline-block;font-size:22px}.pt-kpi small{color:var(--ink-soft);font-size:12.5px}
 @media(max-width:640px){.timerbar{margin:0 -10px 14px}.q-card{padding:14px}}
 </style>`);
 })();
