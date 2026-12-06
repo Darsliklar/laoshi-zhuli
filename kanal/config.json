@@ -1,0 +1,14 @@
+{
+  "app": "ci-channel-manager",
+  "v": 1,
+  "channel": "@samarkand_confucius_institute",
+  "tzOffset": 300,
+  "vault": {
+    "v": 1,
+    "kdf": "PBKDF2-SHA256",
+    "iter": 600000,
+    "salt": "e8Iuooxwnl5yqi4KBk0SGg==",
+    "wrapped": "Q0NNMeMm7F0Z8Cx6jHcarNHbiDdpgeH2c/ZcKzoencVdJfKsiHXYNlBTgYT06Ex2SeGutGO9NMvHU+9MuVTKOw=="
+  },
+  "created": "2026-12-06T08:50:08.985Z"
+}
