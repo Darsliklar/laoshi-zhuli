@@ -242,3 +242,8 @@ Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan fa
 - «Avval shu mashq» yoqilgan bo'lsa: mashq tugaguncha ilovaning boshqa bo'limlari yopiq — ilova ochilishi bilan mashqqa olib boradi.
 - O'qituvchi «👂 Tinglash»: o'quvchini tanlaydi, har yozuvni ▶ tinglab ⭐1–5 va izoh qo'yadi; o'quvchi bahoni o'sha zahoti ko'radi. Hamma so'zni topshirgan o'quvchi haqida laoshiga Telegram xabar keladi.
 - ⚙: majburiylikni yoqish/o'chirish, yopish, havola, o'chirish.
+
+## v1.20 — Telegram botga ulanishni ko'paytirish
+- Botga ulanmagan o'quvchi bosh sahifada ko'k «📲 Telegram botga ulaning — 🎁 50 suyak + nishon» bannerini ko'radi; kuniga bir marta katta oyna ham chiqadi («Keyinroq» bilan yopiladi).
+- «Ulash» → Telegram ochiladi → «Start». Ilova ulanishni o'zi tekshiradi va 🎁 sovg'ani ko'rsatadi.
+- Sovg'a server tomonida beriladi (har o'quvchiga bir marta): 50 🦴 + «📲 Telegram do'sti» nishoni. Oldin ulanganlar ham shu sovg'ani oldi.

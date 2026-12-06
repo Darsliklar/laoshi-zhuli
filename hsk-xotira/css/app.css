@@ -1043,3 +1043,12 @@ a.btn{text-decoration:none}
 .pr-stars button{background:none;border:0;font-size:24px;color:#d6d6d6;cursor:pointer;padding:0 2px}
 .pr-stars button.on{color:#F5A623}
 .pr-stars input{flex:1;min-width:140px;margin-left:6px;padding:6px 10px;font-size:13px}
+
+/* v1.20: Telegram botga ulanish taklifi */
+.tg-ask{border:1.5px solid #29A9EA;background:linear-gradient(90deg,rgba(41,169,234,.12),rgba(41,169,234,.02))}
+.tg-ask-img{width:46px;height:46px;border-radius:50%;flex:none}
+.tg-modal{text-align:center}
+.tg-modal-img{width:110px;height:110px;border-radius:50%;margin:0 auto 6px;display:block;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.tg-gift{background:#FFF6D8;border:1px solid #F0D27A;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
+.tg-list{text-align:left;margin:8px auto;padding-left:4px;list-style:none;max-width:360px}
+.tg-list li{padding:4px 0;font-size:14.5px}

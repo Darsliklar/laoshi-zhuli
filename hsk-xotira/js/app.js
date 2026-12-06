@@ -388,7 +388,7 @@
       '<div class="goal-ring" title="Bugungi maqsad">' + ring(td.pairs / g, 92, 9, Math.min(999, td.pairs) + '/' + g) + '<span>bugun</span></div></div>' +
       '<div class="xpbar"><div class="xpbar-t"><span>XP ' + ST.xp + '</span><span>' + L.cur + ' / ' + L.need + ' → ' + (L.l + 1) + '-daraja</span></div><div class="xpbar-b"><i style="width:' + L.pct + '%"></i></div></div>' +
       '<div class="row" style="margin-top:16px"><button class="btn lg hero-btn" id="hGo">' + IC.play + ' Davom ettirish · HSK ' + target + '</button>' + '<button class="btn lg hero-btn2" id="hOn">👥 Onlayn</button>' + (mist ? '<button class="btn lg hero-btn2" id="hMis">' + IC.target + ' ' + mist + '</button>' : '') + '</div>' +
-      '</section>' +
+      '</section>' + '<div class="install tg-ask" id="tgAsk" style="display:none"></div>' +
       (remDue() ? '<div class="install remind"><div class="ic">🔔</div><div><b>Bugun hali mashq qilmadingiz</b><div class="small muted">5 daqiqa ajrating — ' + goal() + ' juftlik maqsad sizni kutmoqda' + (st ? ', 🔥 ' + st + ' kunlik seriyani uzmang' : '') + '</div></div><button class="btn primary sm" id="remGo">Boshlash</button></div>' : '') +
       (due ? '<div class="install due"><div class="ic">📅</div><div><b>Bugungi takrorlash: ' + due + ' ta so\'z</b><div class="small muted">Unutishdan oldin takrorlang — Leitner usuli (1, 2, 4, 7, 15 kun)</div></div><button class="btn primary sm" id="dueGo">Boshlash</button></div>' : '') +
       (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
@@ -452,7 +452,7 @@
     const nb = $('#nfGo', v); if (nb) nb.onclick = enableNotif;
     const eg = $('#evGo', v); if (eg) eg.onclick = openEnvelope;
     bindChest(v); fetchAccess(false);
-    loadVoiceCard(v); loadTdCard(v); loadPrCard(v);
+    loadVoiceCard(v); loadTdCard(v); loadPrCard(v); tgAsk(v);
     const nx = $('#nfX', v); if (nx) nx.onclick = () => { LS.set('hskm_nonotif', dayKey()); render(); };
     checkGifts(false);
   }
@@ -4933,7 +4933,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.19';
+  const APP_VER = '1.20';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
@@ -5011,6 +5011,37 @@
 
 
   /* ---- 📲 O'quvchining o'zi Telegram botga ulanishi ---- */
+  /* v1.20: Telegram botga ulanish — ulanmaganlarga bosh sahifada banner + kuniga bir marta oyna; ulanganda 🎁 50 suyak + nishon (server trigger) */
+  function tgLink(r) { return 'https://t.me/' + encodeURIComponent(r.bot) + '?start=s_' + encodeURIComponent(r.code); }
+  function tgWatch(p, onDone) {
+    let n = 0; clearInterval(tgWatch.t);
+    tgWatch.t = setInterval(async () => {
+      if (++n > 40) { clearInterval(tgWatch.t); return; }
+      if (document.hidden) return;
+      try { const r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); if (r && r.linked) { clearInterval(tgWatch.t); toast('✅ Telegram bot ulandi! 🎁 Sovg\'angiz keldi', 'ok'); LS.set('hskm_tg_ok_' + sidOf(p), 1); onDone && onDone(); setTimeout(() => checkGifts(true), 800); } } catch (e) {}
+    }, 3000);
+  }
+  async function tgAsk(v) {
+    const p = me(), el = $('#tgAsk', v); if (!el || !p || !p.group || navigator.onLine === false || LS.get('hskm_tg_ok_' + sidOf(p), 0)) return;
+    if (prGate()) return;
+    let r; try { r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); } catch (e) { return; }
+    if (!r || !r.bot || !document.body.contains(el)) return;
+    if (r.linked) { LS.set('hskm_tg_ok_' + sidOf(p), 1); return; }
+    const go1 = () => { window.open(tgLink(r), '_blank', 'noopener'); toast('Telegram\'da «Start» (Запустить) tugmasini bosing 👆', 'ok'); tgWatch(p, () => { el.remove(); }); };
+    el.style.display = '';
+    el.innerHTML = '<img src="icons/kanal-logo.webp" alt="" class="tg-ask-img"><div style="flex:1"><b>Telegram botga ulaning — 🎁 50 suyak + nishon!</b><div class="small muted">Eslatmalar, ustoz sovg\'alari, yangi vazifa va diktantlar to\'g\'ridan-to\'g\'ri Telegramingizga keladi.</div></div><button class="btn primary sm" id="tgAskGo">📲 Ulash</button>';
+    $('#tgAskGo', el).onclick = go1;
+    const k = 'hskm_tgask_' + dayKey();
+    if (LS.get(k, 0) || openModals.length) return;
+    LS.set(k, 1);
+    const m = modal('<div class="tg-modal"><img src="icons/kanal-logo.webp" alt="" class="tg-modal-img"><h2>Telegram botga ulaning!</h2>' +
+      '<div class="tg-gift">🎁 Ulanganingiz zahoti: <b>50 🦴 suyak</b> + <b>«📲 Telegram do\'sti»</b> nishoni</div>' +
+      '<ul class="tg-list"><li>🔔 Mashq qilishni unutsangiz — kechqurun eslatma</li><li>🎁 Ustozingiz sovg\'a yuborsa — darhol xabar</li><li>📝 Yangi uyga vazifa, 🎙 diktant va 🎤 talaffuz mashqi</li><li>🎂 Tug\'ilgan kuningizda tabrik</li></ul>' +
+      '<p class="small muted">Bir marta bosish kifoya: Telegram ochiladi → «Start» tugmasini bosasiz. Telefon raqamingiz so\'ralmaydi.</p>' +
+      '<div class="actions"><button class="btn" data-a="no">Keyinroq</button><button class="btn primary" data-a="ok">📲 Ulash va sovg\'a olish</button></div></div>');
+    m.el.querySelector('[data-a="no"]').onclick = () => m.close();
+    m.el.querySelector('[data-a="ok"]').onclick = () => { m.close(); go1(); };
+  }
   async function loadStgCard(v) {
     const el = $('#stgCard', v), p = me(); if (!el || !p) return;
     let r; try { r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); } catch (e) { el.remove(); return; }
@@ -5020,7 +5051,7 @@
         (r.linked ? 'Kechki eslatma, ustoz sovg\'alari, yangi diktant va vazifalar, chellenj natijasi Telegramga keladi.' : 'Eslatma, sovg\'a, yangi diktant va chellenj natijangiz to\'g\'ridan-to\'g\'ri Telegramingizga kelsin.') + '</div>' +
         (r.linked ? '<label class="small" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="stgRem"' + (r.remind ? ' checked' : '') + '> Kechki eslatma (19:00 dan keyin, mashq qilinmagan kunlari)</label>' : '') + '</div>' +
         (r.linked ? '<button class="btn sm ghost" id="stgOff">Uzish</button>' : '<a class="btn primary sm" id="stgOn" href="https://t.me/' + encodeURIComponent(r.bot) + '?start=s_' + encodeURIComponent(r.code) + '" target="_blank" rel="noopener">Ulash</a>');
-      const on = $('#stgOn', el); if (on) on.onclick = () => { toast('Telegram\'da «Start» ni bosing', 'ok'); setTimeout(async () => { try { r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); if (document.body.contains(el)) draw(); } catch (e) {} }, 15000); };
+      const on = $('#stgOn', el); if (on) on.onclick = () => { toast('Telegram\'da «Start» ni bosing', 'ok'); tgWatch(p, () => { r.linked = true; if (document.body.contains(el)) draw(); }); setTimeout(async () => { try { r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); if (document.body.contains(el)) draw(); } catch (e) {} }, 15000); };
       const off = $('#stgOff', el); if (off) off.onclick = async () => { if (!(await confirmBox('Telegram botni uzish', 'Endi botga xabarlar kelmaydi. Keyin qayta ulashingiz mumkin.', 'Uzish', true))) return; try { await sbRpc('student_tg_set', { p_sid: sidOf(p), p_remind: null, p_unlink: true }); r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); draw(); } catch (e) { toast(e.message, 'bad'); } };
       const rem = $('#stgRem', el); if (rem) rem.onchange = async () => { try { await sbRpc('student_tg_set', { p_sid: sidOf(p), p_remind: rem.checked, p_unlink: false }); r.remind = rem.checked; toast(rem.checked ? '🔔 Eslatma yoqildi' : '🔕 Eslatma o\'chirildi', 'ok'); } catch (e) { rem.checked = !rem.checked; toast(e.message, 'bad'); } };
     };
