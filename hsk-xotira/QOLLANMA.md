@@ -225,3 +225,7 @@ Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan fa
 - Havola bilan ham ochiladi: `…/hsk-xotira/#gifts/KOD` — kod maydonga o'zi yoziladi.
 - Promokodlarni admin Laoshi Zhuli → Hisobotlar → «Promokod va a'lochilar» bo'limida yaratadi (sovg'a turi, limit, muddat, heshteglar) va bir tugma bilan kanalga e'lon qiladi.
 - Har yakshanba 20:05 da «Haftaning a'lochilari» (har guruhdan top-N, XP bo'yicha) kanalga avtomatik chiqadi; o'sha bo'limda o'chirish/yoqish va «Hozir yuborish».
+
+## v1.17 — Tug'ilgan kun
+- Profil → «🎂 Tug'ilgan kunim»: o'quvchi kun va oyni kiritadi (yil so'ralmaydi). Laoshi ham Zhuli → Guruhlar → 🎂 tugmasi bilan kiritishi mumkin.
+- Shu kuni soat 08:00 da: o'quvchiga (botga ulangan bo'lsa) va ota-onasiga xitoycha tabrik (生日快乐), HSK Xotira'da 🎁 sirli quti + «🎂 Tug'ilgan kun» nishoni, guruh laoshisiga eslatma.

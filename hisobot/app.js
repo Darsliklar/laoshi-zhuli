@@ -32,26 +32,8 @@ const groupsList = () => G.mine(false);
 const gName = gid => (G.groups[gid] || {}).name || '—';
 H.toast = (m, k) => CI.toast(m, k);
 
-/* Supabase (arizalar, promokodlar): Firebase kirishi orqali teacher-auth sessiyasi */
-const SB = 'https://tpxxsijbrgmtjjynzkqs.supabase.co', SBK = 'sb_publishable_9EhZ28gunFg3RWcOyOmkIg_j5jPHttj';
-H.pin = null;
-H.sbSession = async (force) => {
-  if(H.pin && !force) return H.pin;
-  if(!force){ try{ const c = JSON.parse(sessionStorage.getItem('hb.pin') || 'null'); if(c && c.u === CI.me() && Date.now() - c.at < 20 * 3600e3){ H.pin = c.p; return H.pin; } }catch(e){} }
-  const idToken = await CI.user.getIdToken(true);
-  const r = await fetch(SB + '/functions/v1/teacher-auth', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SBK, Authorization: 'Bearer ' + SBK }, body: JSON.stringify({ idToken }) });
-  const d = await r.json().catch(() => ({}));
-  if(!r.ok || !d.token) throw new Error(d.error || ('HTTP ' + r.status));
-  H.pin = d.token; try{ sessionStorage.setItem('hb.pin', JSON.stringify({ u: CI.me(), p: d.token, at: Date.now() })); }catch(e){}
-  return H.pin;
-};
-H.rpc = async (fn, args, retry) => {
-  const pin = await H.sbSession(retry);
-  const r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SBK, Authorization: 'Bearer ' + SBK }, body: JSON.stringify(Object.assign({ p_pin: pin }, args || {})) });
-  const d = await r.json().catch(() => null);
-  if(!r.ok){ const msg = (d && (d.message || d.hint)) || ('HTTP ' + r.status); if(/bad_session/.test(msg) && !retry){ H.pin = null; return H.rpc(fn, args, true); } throw new Error(msg); }
-  return d;
-};
+/* Supabase (arizalar, promokodlar): shared/sb.js — Firebase kirishi orqali teacher-auth sessiyasi */
+H.rpc = (fn, args) => CI.sbRpc(fn, args);
 
 /* ---------------------------------------------------------------- karkas */
 CI.requireTeacher(app, () => { G.listen(() => draw()); draw(); }, { onProfile: () => draw() });

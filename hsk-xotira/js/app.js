@@ -527,6 +527,7 @@
       '<div class="card-ui" style="margin-top:14px"><h3>Darajalar bo\'yicha</h3>' + LEVELS.filter((x) => levelWords(x).length).map((x) => { const ws = levelWords(x), n = ws.filter((w) => ST.learned[w.id]).length, pc = Math.round((n / ws.length) * 100); return '<div class="lvrow"><b>HSK ' + x + '</b><div class="bar"><i style="width:' + pc + '%"></i></div><span class="small muted">' + n + '/' + ws.length + '</span>' + (pc >= 90 ? '<button class="btn sm primary" data-cert="' + x + '">🎓</button>' : '') + '</div>'; }).join('') + '<p class="small muted" style="margin:8px 0 0">🎓 Darajadagi so\'zlarning 90% ini o\'rgansangiz — QR kodli sertifikat olasiz.</p></div>' +
       groupCardHTML() + backupCardHTML() + '<div class="install gift-link" style="margin-top:14px;cursor:pointer" data-q="gifts"><div class="ic">🎁</div><div><b>Mening sovg\'alarim</b><div class="small muted">' + ((ST.giftLog || []).length ? ST.giftLog.length + ' ta sovg\'a · ' + (ST.badges || []).length + ' ta nishon' + (giftNew() ? ' · <b>' + giftNew() + ' yangi</b>' : '') : 'Ustozlardan kelgan sovg\'alar va nishonlar shu yerda') + '</div></div><button class="btn sm">Ochish</button></div>' + (p.group ? '<div class="install" style="margin-top:10px"><div class="ic">👪</div><div><b>Ota-onamga ko\'rsatish</b><div class="small muted">Qancha mashq qilganingiz, vazifalar va nishonlar — havola orqali</div></div><button class="btn sm" id="pParent">Ulashish</button></div>' : '') +
       (p.group ? '<div class="install stg-card" id="stgCard" style="margin-top:10px"><div class="ic">📲</div><div><b>Telegram bot</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
+      (p.group ? '<div class="install bd-card" id="bdCard" style="margin-top:10px"><div class="ic">🎂</div><div><b>Tug\'ilgan kunim</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
       '<div class="section-title"><h2>Yutuqlar</h2><span class="muted small">' + Object.keys(ST.ach).length + ' / ' + ACH.length + '</span></div>' +
       '<div class="ach">' + ACH.map(([id, ic, name, desc]) => '<div class="a' + (ST.ach[id] ? ' on' : '') + '" title="' + esc(desc) + '"><div class="ai">' + ic + '</div><b>' + esc(name) + '</b><span>' + esc(desc) + '</span></div>').join('') + '</div>' +
       (isStudentAuth() ? accountCardHTML() : '<div class="section-title"><h2>O\'quvchilar</h2><button class="btn sm primary" id="pNew">' + IC.plus + ' Yangi</button></div>' +
@@ -536,7 +537,7 @@
     bindGroupCard(v); bindBackupCard(v); bindAccount(v);
     $$('[data-q="gifts"]', v).forEach((c) => (c.onclick = () => go('gifts')));
     const pp = $('#pParent', v); if (pp) pp.onclick = () => shareParent(() => sbRpc('parent_link_self', { p_sid: sidOf(p) }), p.name);
-    loadStgCard(v);
+    loadStgCard(v); loadBdCard(v);
     if (isStudentAuth()) { $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); }; $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert))); return; }
     $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert)));
     $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); };
@@ -4917,7 +4918,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.16';
+  const APP_VER = '1.17';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
@@ -5009,6 +5010,30 @@
       const rem = $('#stgRem', el); if (rem) rem.onchange = async () => { try { await sbRpc('student_tg_set', { p_sid: sidOf(p), p_remind: rem.checked, p_unlink: false }); r.remind = rem.checked; toast(rem.checked ? '🔔 Eslatma yoqildi' : '🔕 Eslatma o\'chirildi', 'ok'); } catch (e) { rem.checked = !rem.checked; toast(e.message, 'bad'); } };
     };
     draw();
+  }
+
+  /* v1.17: tug'ilgan kun — shu kuni ertalab tabrik + 🎁 sovg'a (server: _birthday_run) */
+  const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+  async function loadBdCard(v) {
+    const el = $('#bdCard', v), p = me(); if (!el || !p) return;
+    let b = null; try { b = (await sbRpc('student_bday', { p_sid: sidOf(p) })).bday; } catch (e) { el.remove(); return; }
+    if (!document.body.contains(el)) return;
+    const draw = (edit) => {
+      const d = b ? +b.slice(3) : 0, m = b ? +b.slice(0, 2) : 0;
+      el.innerHTML = '<div class="ic">🎂</div><div style="flex:1"><b>Tug\'ilgan kunim' + (b && !edit ? ': ' + d + '-' + UZ_MONTHS[m - 1] : '') + '</b><div class="small muted">' +
+        (edit ? '' : b ? 'Shu kuni sizni xitoycha tabrik va 🎁 sovg\'a kutadi!' : 'Kiriting — tug\'ilgan kuningizda xitoycha tabrik va 🎁 sovg\'a olasiz. Yil kerak emas.') + '</div>' +
+        (edit ? '<div class="row" style="gap:6px;margin-top:6px"><select class="input" id="bdD" style="width:auto">' + Array.from({ length: 31 }, (_, i) => '<option' + (i + 1 === d ? ' selected' : '') + '>' + (i + 1) + '</option>').join('') + '</select>' +
+          '<select class="input" id="bdM" style="width:auto">' + UZ_MONTHS.map((x, i) => '<option value="' + (i + 1) + '"' + (i + 1 === m ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>' : '') + '</div>' +
+        (edit ? '<button class="btn primary sm" id="bdSave">Saqlash</button>' : '<button class="btn sm' + (b ? ' ghost' : ' primary') + '" id="bdEdit">' + (b ? 'O\'zgartirish' : 'Kiritish') + '</button>');
+      const e1 = $('#bdEdit', el); if (e1) e1.onclick = () => draw(true);
+      const sv = $('#bdSave', el); if (sv) sv.onclick = async () => {
+        const dd = +$('#bdD', el).value, mm = +$('#bdM', el).value;
+        if (dd > new Date(2000, mm, 0).getDate()) { toast('Bunday sana yo\'q', 'warn'); return; }
+        const val = String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+        try { b = (await sbRpc('student_bday', { p_sid: sidOf(p), p_bday: val, p_set: true })).bday; toast('🎂 Saqlandi', 'ok'); draw(false); } catch (e) { toast('Xatolik: ' + e.message, 'bad'); }
+      };
+    };
+    draw(false);
   }
 
   /* ================= Ishga tushirish ================= */

@@ -13,6 +13,7 @@ const G = CI.G = { groups:{}, students:{}, teachers:{}, loaded:false, subs:[], o
 
 CI.add({
 uz:{
+  'g.bday':"Tug'ilgan kun", 'g.bdayDay':'Kun', 'g.bdayMonth':'Oy', 'g.bdayHint':"Shu kuni ertalab o'quvchiga (botga ulangan bo'lsa) va ota-onasiga xitoycha tabrik, HSK Xotira'da 🎁 sovg'a, sizga esa eslatma keladi. Yil kerak emas.", 'g.bdayClear':"O'chirish", 'g.bdayToday':"🎉 Bugun {name}ning tug'ilgan kuni!",
   'g.move':"Boshqa guruhga o'tkazish", 'g.moveTo':"{name} qaysi guruhga o'tkazilsin?", 'g.moveHint':"Shaxsiy kodi, test natijalari va HSK Xotira'dagi yutuqlari saqlanadi. Eski guruhdagi davomat va to'lov yozuvlari o'sha guruhda qoladi.", 'g.moved':"{name} → {group} ga o'tkazildi", 'g.noOther':"O'tkazish uchun boshqa guruh yo'q.",
   'g.title':"Guruhlar va o'quvchilar", 'g.new':'Yangi guruh', 'g.namePh':'Masalan: HSK1-A (dushanba, 14:00)', 'g.create':'Guruh yaratish',
   'g.none':"Hali guruh yo'q. Birinchi guruhni yarating.", 'g.students':"{n} o'quvchi", 'g.addStudents':"O'quvchilarni qo'shish",
@@ -30,6 +31,7 @@ uz:{
   'g.addMember':"Laoshi qo'shish", 'g.removeMember':'Olib tashlash', 'g.count':'Guruhlar', 'g.search':"Guruh yoki o'quvchi…"
 },
 ru:{
+  'g.bday':'День рождения', 'g.bdayDay':'День', 'g.bdayMonth':'Месяц', 'g.bdayHint':'В этот день утром ученику (если подключён к боту) и родителям придёт поздравление на китайском, в HSK Xotira — 🎁 подарок, а вам — напоминание. Год не нужен.', 'g.bdayClear':'Удалить', 'g.bdayToday':'🎉 Сегодня день рождения: {name}!',
   'g.move':'Перевести в другую группу', 'g.moveTo':'В какую группу перевести {name}?', 'g.moveHint':'Личный код, результаты тестов и достижения в HSK Xotira сохранятся. Посещаемость и оплаты в старой группе останутся там.', 'g.moved':'{name} → {group}: переведён(а)', 'g.noOther':'Нет другой группы для перевода.',
   'g.title':'Группы и ученики', 'g.new':'Новая группа', 'g.namePh':'Например: HSK1-A (понедельник, 14:00)', 'g.create':'Создать группу',
   'g.none':'Групп пока нет. Создайте первую группу.', 'g.students':'учеников: {n}', 'g.addStudents':'Добавить учеников',
@@ -47,6 +49,7 @@ ru:{
   'g.addMember':'Добавить преподавателя', 'g.removeMember':'Убрать', 'g.count':'Группы', 'g.search':'Группа или ученик…'
 },
 en:{
+  'g.bday':'Birthday', 'g.bdayDay':'Day', 'g.bdayMonth':'Month', 'g.bdayHint':'On that morning the student (if linked to the bot) and parents get a greeting in Chinese, a 🎁 gift in HSK Memory, and you get a reminder. No year needed.', 'g.bdayClear':'Clear', 'g.bdayToday':'🎉 Today is {name}’s birthday!',
   'g.move':'Move to another group', 'g.moveTo':'Move {name} to which group?', 'g.moveHint':'The personal code, test results and HSK Memory progress are kept. Attendance and payments stay with the old group.', 'g.moved':'{name} moved to {group}', 'g.noOther':'There is no other group to move to.',
   'g.title':'Groups & students', 'g.new':'New group', 'g.namePh':'e.g. HSK1-A (Monday, 14:00)', 'g.create':'Create group',
   'g.none':'No groups yet. Create your first group.', 'g.students':'{n} students', 'g.addStudents':'Add students',
@@ -64,6 +67,7 @@ en:{
   'g.addMember':'Add teacher', 'g.removeMember':'Remove', 'g.count':'Groups', 'g.search':'Group or student…'
 },
 zh:{
+  'g.bday':'生日', 'g.bdayDay':'日', 'g.bdayMonth':'月', 'g.bdayHint':'当天早上，学生（如已连接机器人）和家长会收到中文祝福，HSK 记忆中会收到 🎁 礼物，您也会收到提醒。无需填写年份。', 'g.bdayClear':'清除', 'g.bdayToday':'🎉 今天是 {name} 的生日！',
   'g.move':'转到其他班级', 'g.moveTo':'把 {name} 转到哪个班级？', 'g.moveHint':'个人代码、测验成绩和 HSK 记忆进度都会保留。原班级的考勤和缴费记录留在原班级。', 'g.moved':'{name} 已转到 {group}', 'g.noOther':'没有可转入的其他班级。',
   'g.title':'班级与学生', 'g.new':'新建班级', 'g.namePh':'例如：HSK1-A（周一 14:00）', 'g.create':'创建班级',
   'g.none':'还没有班级，请创建第一个班级。', 'g.students':'{n} 名学生', 'g.addStudents':'添加学生',
@@ -175,7 +179,7 @@ G.moveStudent = async (gid, sid, to) => {
   const used = new Set(Object.values(G.students[to] || {}).map(x => x.code));
   if(used.has(code)) code = await uniqueCode(to);
   const up = {
-    ['groupStudents/' + to + '/' + sid]: { name: s.name, code, addedAt: Date.now(), movedFrom: gid, movedAt: Date.now() },
+    ['groupStudents/' + to + '/' + sid]: Object.assign({ name: s.name, code, addedAt: Date.now(), movedFrom: gid, movedAt: Date.now() }, s.bday ? { bday: s.bday } : {}),
     ['roster/' + to + '/' + (await CI.codeHash(to, code))]: { s: sid, n: s.name },
     ['codes/' + (await CI.codeIdx(code))]: { g: to },
     ['groupStudents/' + gid + '/' + sid]: null,
@@ -288,10 +292,11 @@ function groupCard(gid, g){
       ${members.length?`<p class="muted">🤝 ${t('g.members')}: ${members.map(u => esc((G.teachers[u]||{}).name || u)).join(', ')}</p>`:''}
       ${!st ? `<p class="muted">${t('c.loading')}</p>` : !n ? `<p class="muted">${t('g.noStudents')}</p>` :
         `<div class="tbl"><table><tr><th>#</th><th>${t('g.student')}</th><th>${t('g.code')}</th><th></th></tr>
-        ${G.sortedStudents(gid).map(([sid,s],i) => `<tr><td class="muted">${i+1}</td><td>${esc(s.name)}</td><td><b class="code" style="font-size:14px">${esc(s.code)}</b></td>
+        ${G.sortedStudents(gid).map(([sid,s],i) => `<tr><td class="muted">${i+1}</td><td>${esc(s.name)}${s.bday ? ` <span class="muted" style="font-size:12px;white-space:nowrap" title="${esc(t('g.bday'))}">${G.isBdayToday(s.bday) ? '🎉' : '🎂'} ${esc(s.bday.slice(3) + '.' + s.bday.slice(0, 2))}</span>` : ''}</td><td><b class="code" style="font-size:14px">${esc(s.code)}</b></td>
           <td class="nowrap" style="text-align:right">
             <button class="btn-ghost btn-xs" title="${esc(t('g.renameStudent'))}" onclick="CI.G.uiRenameSt('${gid}','${sid}')">✏️</button>
             <button class="btn-ghost btn-xs" title="${esc(t('g.newCode'))}" onclick="CI.G.uiNewCode('${gid}','${sid}')">🔁</button>
+            <button class="btn-ghost btn-xs" title="${esc(t('g.bday'))}" onclick="CI.G.uiBday('${gid}','${sid}')">🎂</button>
             <button class="btn-ghost btn-xs" title="${esc(t('g.move'))}" onclick="CI.G.uiMoveSt('${gid}','${sid}')">↪️</button>
             <button class="btn-ghost btn-xs" title="${esc(t('c.delete'))}" onclick="CI.G.uiRemoveSt('${gid}','${sid}')">🗑</button></td></tr>`).join('')}
         </table></div>`}
@@ -315,6 +320,28 @@ G.uiNewCode = async (gid, sid) => { const s = G.students[gid][sid];
   if(await CI.confirm(t('g.newCodeQ', {name: esc(s.name), code: s.code}))) G.newCode(gid, sid).then(c => CI.toast(s.name + ': ' + c, 'ok'), e => CI.toast(CI.errMsg(e),'err')); };
 G.uiRemoveSt = async (gid, sid) => { const s = G.students[gid][sid];
   if(await CI.confirm(t('g.removeQ', {name: esc(s.name)}), {danger:true})) G.removeStudent(gid, sid).catch(e => CI.toast(CI.errMsg(e),'err')); };
+/* Tug'ilgan kun ('MM-DD', yilsiz). Firebase'ga yoziladi va HSK Xotira serveriga darhol yuboriladi (tabrik u yerdan ketadi). */
+G.isBdayToday = b => { const d = new Date(); return b === String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+G.setBday = async (gid, sid, bday) => {
+  await CI.db.ref('groupStudents/' + gid + '/' + sid + '/bday').set(bday || null);
+  try{
+    if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js');
+    await CI.sbRpc('t_set_bday', { p_zsid: sid, p_bday: bday || null });
+  }catch(e){ console.warn('bday sync', e.message); }   // keyingi sinxronda baribir yetib boradi
+};
+G.uiBday = (gid, sid) => { const s = G.students[gid][sid]; const cur = s.bday || '';
+  const months = Array.from({length: 12}, (_, i) => { try{ return new Date(2000, i, 1).toLocaleString(CI.lang === 'uz' ? 'uz-UZ' : CI.lang, { month: 'long' }); }catch(e){ return String(i + 1); } });
+  CI.modal({ title: '🎂 ' + t('g.bday') + ' — ' + esc(s.name), html: `<div class="row">
+      <div style="flex:0 0 110px"><label>${t('g.bdayDay')}</label><select id="g-bd">${Array.from({length: 31}, (_, i) => `<option ${+cur.slice(3) === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></div>
+      <div><label>${t('g.bdayMonth')}</label><select id="g-bm">${months.map((m, i) => `<option value="${i + 1}" ${+cur.slice(0, 2) === i + 1 ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div></div>
+    <p class="muted mt" style="font-size:13px">${t('g.bdayHint')}</p>`,
+    actions: [cur ? { label: t('g.bdayClear'), cls: 'btn-ghost', fn: () => { G.setBday(gid, sid, null).catch(e => CI.toast(CI.errMsg(e), 'err')); } } : { label: t('c.cancel'), cls: 'btn-ghost' },
+      { label: '💾 ' + t('c.save'), cls: 'btn-brand', fn: () => {
+        const d = +CI.$('#g-bd').value, m = +CI.$('#g-bm').value;
+        if(d > new Date(2000, m, 0).getDate()) { CI.toast('✗ ' + d + '/' + m, 'err'); return false; }
+        const v = String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        G.setBday(gid, sid, v).then(() => CI.toast(t('c.saved'), 'ok'), e => CI.toast(CI.errMsg(e), 'err')); } }] });
+};
 G.uiMoveSt = (gid, sid) => { const s = G.students[gid][sid];
   const others = Object.entries(G.groups).filter(([id, g]) => id !== gid && !g.archived && G.canManage(g)).sort((a,b) => String(a[1].name).localeCompare(String(b[1].name), undefined, {numeric:true}));
   if(!others.length) return CI.toast(t('g.noOther'), 'err');
