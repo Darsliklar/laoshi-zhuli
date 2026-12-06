@@ -25,7 +25,15 @@ const app = $('#app');
 if(params.get('g') && params.get('k')){ studentPage(); return; }
 
 /* ======================================================================= LAOSHI */
-CI.requireTeacher(app, () => { G.listen(() => { if(A.view !== 'groups') draw(); }); draw(); }, { onProfile: () => draw() });
+// TeachBoard (doska) ichidan ochilganda: ?embed=1 — bosh sahifa tugmasisiz; ?qr=1 — oxirgi guruh uchun QR darhol tayyorlanadi
+if(params.get('embed')){ window.LZ_NO_HOME = true; document.documentElement.classList.add('lz-embed'); }
+const wantQr = !!params.get('qr');
+CI.requireTeacher(app, () => { G.listen(() => { if(A.view !== 'groups') draw(); autoQr(); }); if(wantQr) A.view = 'lesson'; draw(); }, { onProfile: () => draw() });
+function autoQr(){
+  if(!wantQr || A._qrAuto || !G.loaded) return;
+  A._qrAuto = true;
+  if(A.gid && G.groups[A.gid] && G.canManage(G.groups[A.gid])) setTimeout(() => { if(!document.getElementById('att-pres')) A.qrSetup(); }, 500);
+}
 document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); });
 
 function shell(inner){

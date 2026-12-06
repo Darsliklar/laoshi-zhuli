@@ -215,4 +215,29 @@ H.promoPost = code => {
       const tx = $('#pp-tx').value.trim();
       H.rpc('t_promo_post', { p_code: code, p_text: tx }).then(() => CI.toast('📣 ' + T('queued'), 'ok'), e => CI.toast(e.message, 'err')); } }] });
 };
+
+/* ================================================================ ZAXIRA NUSXA */
+H.drawBackup = async body => {
+  body.innerHTML = `<div class="card"><h2 style="margin-top:0">🗄 ${T('bk.title')}</h2><p class="muted">${T('bk.hint')}</p><div id="bk-box"><p class="muted">${CI.t('hb.load')}</p></div></div>
+    <div class="card"><h2 style="margin-top:0;font-size:17px">🔑 ${T('bk.setup')}</h2><ol style="line-height:1.75;padding-left:20px;margin:6px 0">${[1, 2, 3, 4, 5].map(i => `<li>${T('bk.s' + i)}</li>`).join('')}</ol>
+      <p class="muted" style="font-size:13px">${T('bk.safe')}</p></div>
+    <div class="card"><h2 style="margin-top:0;font-size:17px">♻️ ${T('bk.restore')}</h2><p class="muted" style="margin:0">${T('bk.restoreHint')}</p></div>`;
+  const draw = r => {
+    const l = r.last;
+    const fbOk = l && l.firebase === 'ok';
+    $('#bk-box').innerHTML = `<div class="hb-kpis">
+        <div class="hb-kpi"><b style="font-size:18px">${l ? fmt(l.at) : '—'}</b><small>${T('bk.last')}</small></div>
+        <div class="hb-kpi"><b style="font-size:18px">${l ? (l.ok ? '✅' : '❌') + ' ' + (l.bytes ? Math.round(l.bytes / 1024) + ' KB' : '') : '—'}</b><small>${T('bk.state')}</small></div>
+        <div class="hb-kpi"><b style="font-size:18px">${l ? (fbOk ? '✅ ' + T('bk.full') : '⚠️ ' + T('bk.partial')) : '—'}</b><small>Firebase</small></div></div>
+      ${l && l.error ? `<div class="note red">${esc(l.error === 'no_admin_chat' ? T('bk.noChat') : l.error)}</div>` : ''}
+      ${!r.linked ? `<div class="note">${T('bk.noChat')}</div>` : ''}
+      <div class="flex mt"><button class="btn-brand" id="bk-now">📤 ${T('bk.now')}</button><span class="muted" style="font-size:13px">${T('bk.when')}</span></div>`;
+    $('#bk-now').onclick = async e => {
+      e.currentTarget.disabled = true;
+      try{ await H.rpc('t_backup', { p_now: true }); CI.toast('📤 ' + T('bk.sent'), 'ok'); setTimeout(() => H.rpc('t_backup', {}).then(draw).catch(() => {}), 9000); }
+      catch(err){ CI.toast(err.message, 'err'); e.currentTarget.disabled = false; }
+    };
+  };
+  try{ draw(await H.rpc('t_backup', {})); }catch(e){ $('#bk-box').innerHTML = errBox(e); }
+};
 })();
