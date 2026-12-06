@@ -11,7 +11,7 @@ window.CI_MODULES = [
   { id:'jadval',  path:'jadval/',  icon:'表', color:'#3D6B8E', tags:['offline','schedule'] },
   { id:'hsk',     path:'hsk-xotira/', icon:'记', color:'#5B4FF0', tags:['game','hanzi','offline'] },
   { id:'hisobot', path:'hisobot/', icon:'报', color:'#8A5A00', tags:['test','report'] },
-  { id:'kanal',   path:'kanal/',   icon:'孔', color:'#C8102E', tags:['tg','admin'] }
+  { id:'kanal',   path:'kanal/',   icon:'孔', color:'#C8102E', tags:['tg','admin'], admin:true }   // faqat admin kirgan qurilmada ko'rinadi
 ];
 
 CI.add({

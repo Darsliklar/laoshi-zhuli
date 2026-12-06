@@ -349,12 +349,13 @@ CI.requireTeacher = (el, ok, opts) => {
   CI.auth.onAuthStateChanged(user => {
     if(profRef){ profRef.off(); profRef = null; }
     CI.user = user; CI.profile = null;
-    if(!user){ started = false; el.innerHTML = `<p class="muted center mt2">${CI.t('c.loading')}</p>`; showLogin(); opts.onLogout && opts.onLogout(); return; }
+    if(!user){ try{ localStorage.removeItem('ci.admin'); }catch(e){} started = false; el.innerHTML = `<p class="muted center mt2">${CI.t('c.loading')}</p>`; showLogin(); opts.onLogout && opts.onLogout(); return; }
     profRef = CI.db.ref('teachers/' + user.uid);
     profRef.on('value', s => {
       const p = s.val();
       if(!p){ if(!started) draw('noprofile'); return; }
       CI.profile = p;
+      try{ localStorage.setItem('ci.admin', p.role === 'admin' && p.active !== false ? '1' : '0'); }catch(e){}   // portalda admin bo'limlarini ko'rsatish uchun
       if(p.active === false){ started = false; draw('restricted'); return; }
       if(!started){ started = true; ok(user, p); } else if(opts.onProfile) opts.onProfile(p);
     }, err => { el.innerHTML = `<div class="card narrow mt2"><div class="note red">${CI.errMsg(err)}</div><button class="btn-ghost" onclick="CI.logout()">${CI.t('auth.logout')}</button></div>`; });
