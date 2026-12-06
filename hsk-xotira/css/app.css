@@ -1023,3 +1023,23 @@ a.btn{text-decoration:none}
 .wrap-prev{display:flex;justify-content:center}
 .wrap-prev canvas{width:min(420px,92vw);height:auto;aspect-ratio:1080/1350;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .wrap-ban{border:1.5px solid #E7B0A8;background:linear-gradient(90deg,rgba(198,40,40,.08),rgba(255,213,79,.12))}
+
+/* v1.19: talaffuz mashqi */
+.pr-card.req{border:1.5px solid #E7A33A;background:linear-gradient(90deg,rgba(231,163,58,.12),transparent)}
+.pr-req{border-left:4px solid #E7A33A}
+.pr-bar{height:8px;border-radius:99px;background:var(--line,#e6e6e6);overflow:hidden;margin:10px 0}
+.pr-bar i{display:block;height:100%;background:linear-gradient(90deg,#5B4FF0,#00b37e);transition:width .4s}
+.pr-item{display:flex;gap:12px;align-items:center}
+.pr-item.ok{border-color:#9be3c4}
+.pr-item.rec{border-color:#e74c3c;box-shadow:0 0 0 3px rgba(231,76,60,.18);animation:prpulse 1.2s infinite}
+.pr-item.off{opacity:.6}
+@keyframes prpulse{50%{box-shadow:0 0 0 7px rgba(231,76,60,.08)}}
+.pr-n{width:28px;height:28px;border-radius:50%;background:var(--line,#eee);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.pr-w{flex:1;min-width:0}.pr-w .han{font-size:26px;line-height:1.2}.pr-w .p{color:var(--muted,#888)}
+.pr-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pr-score{color:#F5A623;font-size:18px;margin-top:4px}.pr-score span{color:var(--line,#ddd)}.pr-score i{font-size:13px;color:inherit;opacity:.85}
+.pr-sent{color:#00a36c;margin-top:4px}
+.pr-stars{display:flex;gap:2px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.pr-stars button{background:none;border:0;font-size:24px;color:#d6d6d6;cursor:pointer;padding:0 2px}
+.pr-stars button.on{color:#F5A623}
+.pr-stars input{flex:1;min-width:140px;margin-left:6px;padding:6px 10px;font-size:13px}

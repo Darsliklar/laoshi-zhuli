@@ -235,3 +235,10 @@ Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan fa
 - «Ulashish» (telefon: Telegram/Instagram'ga to'g'ridan-to'g'ri) yoki «Yuklab olish». Ismni ko'rsatish ixtiyoriy.
 - Bosh sahifada oyning oxirgi 3 kuni «Oy yakuni», 15-dekabrdan 15-yanvargacha «Yil yakuni» banneri chiqadi.
 - So'z o'rganilgan kun endi saqlanadi (oy/yil uchun «yangi so'z» shu versiyadan hisoblanadi).
+
+## v1.19 — Talaffuz mashqlari
+- O'qituvchi paneli → guruh → «🎤 Talaffuz mashqlari» → «＋ Yangi mashq»: so'z/gaplarni yozasiz yoki darsdan olasiz (HSK daraja + dars), muddat, **«Avval shu mashq»** belgisi.
+- O'quvchi bosh sahifada «🎤 Talaffuz mashqi» kartasini ko'radi (botga ulangan bo'lsa Telegram'ga ham xabar keladi). Har so'zni 🔊 tinglab, 🎙 yozadi — yozuv darhol ustozga yuboriladi; qayta yozish mumkin.
+- «Avval shu mashq» yoqilgan bo'lsa: mashq tugaguncha ilovaning boshqa bo'limlari yopiq — ilova ochilishi bilan mashqqa olib boradi.
+- O'qituvchi «👂 Tinglash»: o'quvchini tanlaydi, har yozuvni ▶ tinglab ⭐1–5 va izoh qo'yadi; o'quvchi bahoni o'sha zahoti ko'radi. Hamma so'zni topshirgan o'quvchi haqida laoshiga Telegram xabar keladi.
+- ⚙: majburiylikni yoqish/o'chirish, yopish, havola, o'chirish.

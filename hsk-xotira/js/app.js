@@ -354,6 +354,8 @@
     }
     document.body.classList.toggle('parent-mode', r.name === 'parent');
     if (!P.active && r.name !== 'teacher' && r.name !== 'cert' && r.name !== 'parent' && r.name !== 'dc') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
+    // Majburiy talaffuz mashqi: tugamaguncha boshqa bo'limlar yopiq (faqat mashq, sozlamalar, o'qituvchi paneli)
+    { const gt = prGate(); if (gt && ['pron', 'settings', 'teacher', 'parent', 'cert'].indexOf(r.name) < 0) { if (!prGate.warned || Date.now() - prGate.warned > 4000) { toast('🎤 Avval ustoz bergan majburiy talaffuz mashqini bajaring', 'warn'); prGate.warned = Date.now(); } go('pron', gt.code); return; } }
     if (r.name !== 'qd' && typeof QD !== 'undefined' && QD && QD.phase !== 'wait') qdLeave();
     if (lastRoute && lastRoute !== r.name) openModals.slice().forEach((m) => { try { m.close(); } catch (e) {} });
     lastRoute = r.name; document.body.dataset.route = r.name;
@@ -365,7 +367,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v); bindUiLang(v);
     window.scrollTo(0, 0);
   }
@@ -390,7 +392,7 @@
       (remDue() ? '<div class="install remind"><div class="ic">🔔</div><div><b>Bugun hali mashq qilmadingiz</b><div class="small muted">5 daqiqa ajrating — ' + goal() + ' juftlik maqsad sizni kutmoqda' + (st ? ', 🔥 ' + st + ' kunlik seriyani uzmang' : '') + '</div></div><button class="btn primary sm" id="remGo">Boshlash</button></div>' : '') +
       (due ? '<div class="install due"><div class="ic">📅</div><div><b>Bugungi takrorlash: ' + due + ' ta so\'z</b><div class="small muted">Unutishdan oldin takrorlang — Leitner usuli (1, 2, 4, 7, 15 kun)</div></div><button class="btn primary sm" id="dueGo">Boshlash</button></div>' : '') +
       (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
-      wrapBannerHTML() + eventBannerHTML() + dailyCardHTML() + chestHTML() + tdCardHTML() + voiceCardHTML() + notifBannerHTML() +
+      wrapBannerHTML() + eventBannerHTML() + dailyCardHTML() + chestHTML() + prCardHTML() + tdCardHTML() + voiceCardHTML() + notifBannerHTML() +
       (!ST.games && !ST.xp && !(p && p.backup) ? '<div class="install"><div class="ic">📱</div><div><b>Telefon almashtirdingizmi?</b><div class="small muted">Eski natijalaringizni tiklash kodi bilan qaytaring</div></div><button class="btn sm" id="hRestore">Tiklash</button></div>' : '') +
       installBanner() +
       '<div class="section-title"><h2>HSK darajasini tanlang</h2></div>' +
@@ -450,7 +452,7 @@
     const nb = $('#nfGo', v); if (nb) nb.onclick = enableNotif;
     const eg = $('#evGo', v); if (eg) eg.onclick = openEnvelope;
     bindChest(v); fetchAccess(false);
-    loadVoiceCard(v); loadTdCard(v);
+    loadVoiceCard(v); loadTdCard(v); loadPrCard(v);
     const nx = $('#nfX', v); if (nx) nx.onclick = () => { LS.set('hskm_nonotif', dayKey()); render(); };
     checkGifts(false);
   }
@@ -2008,6 +2010,7 @@
       '<div class="section-title"><h3>❗ Eng ko\'p xato qilingan so\'zlar <span class="small muted">(30 kun)</span></h3>' + (st.missed.length >= 2 ? '<button class="btn sm" id="tgPlay">' + IC.play + ' Shular bilan o\'yin</button>' : '') + '</div>' +
       '<div class="card-ui">' + (st.missed.length ? '<div class="miss-chips">' + st.missed.map((m) => { const w = words.find((x) => x.hanzi === m.hanzi); return '<span class="mchip" title="' + esc(w ? w.pinyin + ' — ' + (MN(w)) : '') + '"><b class="han">' + esc(m.hanzi) + '</b>' + (w ? '<small>' + esc(MN(w)).slice(0, 24) + '</small>' : '') + '<em>' + m.n + '</em></span>'; }).join('') + '</div>' : '<p class="small muted">Hali ma\'lumot yo\'q</p>') + '</div>' +
       '<div class="section-title"><h3>🎙 Ustoz diktanti</h3><button class="btn sm primary" id="tgTd">' + IC.plus + ' Yangi diktant</button></div><div class="card-ui" id="tgTdL"><span class="small muted">Yuklanmoqda…</span></div>' +
+      '<div class="section-title"><h3>🎤 Talaffuz mashqlari</h3><button class="btn sm primary" id="tgPr">' + IC.plus + ' Yangi mashq</button></div><div class="card-ui" id="tgPrL"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>📝 Uyga vazifalar</h3><div class="row" style="gap:6px"><button class="btn sm" id="tgSheet">🖨 Yozish varag\'i</button><button class="btn sm primary" id="tgHw">' + IC.plus + ' Yangi vazifa</button></div></div>' +
       '<div class="vlist">' + (st.homework.length ? st.homework.map((h) => { const full = h.done.filter((d) => d.tasks >= h.tasks.length).length, part = h.done.length; return '<div class="vrow"><div class="avatar">📝</div><div class="m"><div class="u">' + esc(h.title) + ' <span class="badge gray">' + h.code + '</span></div><div class="e">HSK ' + h.level + (h.lessons.length ? ', ' + compactLessons(h.lessons) + '-' + lessonWord(h.level) : '') + ' · ' + h.tasks.map((t) => (ACTS[t.k] || {}).ic || '•').join(' ') + (h.due ? ' · ' + h.due : '') + '<br>✅ to\'liq: <b>' + full + '/' + nSt + '</b> · boshlagan: ' + part + '</div></div><div class="acts"><button data-hwd="' + h.code + '" title="Kim bajardi">👁</button><button data-hwl="' + h.code + '" title="Havola">🔗</button><button data-hwx="' + h.code + '" title="O\'chirish">' + IC.trash + '</button></div></div>'; }).join('') : '<div class="empty">Hali vazifa yo\'q</div>') + '</div>' +
       '<div class="row" style="margin-top:20px;justify-content:space-between"><button class="btn danger sm" id="tgDel">Guruhni o\'chirish</button><span class="small muted">Panel: ' + esc(TP.name) + '</span></div>';
@@ -2037,6 +2040,8 @@
     $('#tgSheet', v).onclick = () => go('sheet', g.level);
     const tdRef = () => drawTTd($('#tgTdL'), g, code, nSt); tdRef();
     $('#tgTd', v).onclick = () => tdForm(g, code, tdRef);
+    const prRef = () => drawTPr($('#tgPrL'), g, code); prRef();
+    $('#tgPr', v).onclick = () => prForm(g, code, prRef);
     $('#tgDel', v).onclick = async () => { if (!(await confirmBox('Guruhni o\'chirish', '«' + g.name + '» guruhi, uning vazifalari va natijalari o\'chiriladi. Bu amalni qaytarib bo\'lmaydi.', 'O\'chirish', true))) return; try { await sbRpc('t_delete_group', { p_pin: TP.pin, p_code: code }); go('teacher'); } catch (e) { toast(e.message, 'bad'); } };
   }
   async function tStudent(s, code) {
@@ -4928,7 +4933,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.18';
+  const APP_VER = '1.19';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
@@ -5044,6 +5049,176 @@
       };
     };
     draw(false);
+  }
+
+  /* ================= v1.19: TALAFFUZ MASHQLARI (laoshi guruhga beradi, o'quvchi ovoz yozadi, laoshi baholaydi) ================= */
+  const prKey = () => { const p = me(); return p && p.group ? 'hskm_prgate_' + sidOf(p) : null; };
+  function prGate() { const k = prKey(); if (!k) return null; const g = LS.get(k, null); return g && g.code && g.left > 0 ? g : null; }
+  function prSetGate(list) {
+    const k = prKey(); if (!k) return;
+    const req = (list || []).find((t) => t.required && t.mine < t.n);
+    LS.set(k, req ? { code: req.code, title: req.title, left: req.n - req.mine, at: Date.now() } : null);
+  }
+  async function prRefresh() { const p = me(); if (!p || !p.group || navigator.onLine === false) return null; try { const L = await sbRpc('my_pron', { p_sid: sidOf(p) }); prSetGate(L); return L; } catch (e) { return null; } }
+  function prCardHTML() { return '<div class="install pr-card" id="prCard" style="display:none"></div>'; }
+  function loadPrCard(v) {
+    const el = $('#prCard', v); if (!el) return;
+    prRefresh().then((L) => {
+      const gt = prGate(); if (gt && route().name === 'home') { toast('🎤 Avval ustoz bergan majburiy talaffuz mashqini bajaring', 'warn'); prGate.warned = Date.now(); go('pron', gt.code); return; }
+      const pend = (L || []).filter((t) => t.mine < t.n), graded = (L || []).filter((t) => t.mine >= t.n && t.graded);
+      const t = pend[0]; if (!$('#prCard')) return;
+      if (!t && !graded.length) { el.style.display = 'none'; return; }
+      el.style.display = '';
+      if (t) {
+        el.classList.toggle('req', !!t.required);
+        el.innerHTML = '<div class="ic">🎤</div><div><b>' + (t.required ? '⚠️ Majburiy: ' : 'Talaffuz mashqi: ') + '<span data-noi18n>' + esc(t.title) + '</span></b><div class="small muted">' + t.mine + '/' + t.n + ' yozildi' + (t.due ? ' · muddat ' + t.due.slice(8, 10) + '.' + t.due.slice(5, 7) : '') + (pend.length > 1 ? ' · yana ' + (pend.length - 1) + ' ta' : '') + '</div></div><button class="btn primary sm" id="prGo">' + (t.mine ? 'Davom etish' : 'Boshlash') + '</button>';
+        $('#prGo', el).onclick = () => go('pron', t.code);
+      } else {
+        const g = graded[0]; el.classList.remove('req');
+        el.innerHTML = '<div class="ic">⭐</div><div><b>Ustoz talaffuzingizni baholadi</b><div class="small muted"><span data-noi18n>' + esc(g.title) + '</span> · ' + g.graded + '/' + g.n + ' ta baholandi</div></div><button class="btn sm" id="prGo">Ko\'rish</button>';
+        $('#prGo', el).onclick = () => go('pron', g.code);
+      }
+    });
+  }
+  async function vPron(v, code) {
+    const p = me();
+    v.innerHTML = '<div class="empty">⏳ Yuklanmoqda…</div>';
+    if (!p || !p.group) { v.innerHTML = '<div class="empty">Talaffuz mashqi guruh o\'quvchilari uchun. Avval guruhga qo\'shiling.</div>'; return; }
+    let d;
+    try { d = code ? await sbRpc('pron_get', { p_sid: sidOf(p), p_task: code }) : null; } catch (e) { v.innerHTML = '<div class="empty">❌ ' + esc(e.message) + '<div style="margin-top:12px"><button class="btn" id="prRetry">↻ Qayta urinish</button></div></div>'; $('#prRetry', v).onclick = () => vPron(v, code); return; }
+    if (route().name !== 'pron') return;
+    if (!d) { await prRefresh(); const gt = prGate(); if (gt && gt.code !== code) { go('pron', gt.code); return; } v.innerHTML = '<div class="empty">❌ Bunday mashq topilmadi yoki siz bu guruhda emassiz.<div style="margin-top:12px"><button class="btn" id="prHome">🏠 Bosh sahifa</button></div></div>'; $('#prHome', v).onclick = () => go('home'); return; }
+    const S2 = {}; d.subs.forEach((x) => (S2[x.i] = x));
+    const local = {}; let recIdx = -1, R = null, au = null, busy = {};
+    const done = () => d.items.filter((_, i) => S2[i]).length;
+    const draw = () => {
+      const n = done(), all = n >= d.items.length;
+      v.innerHTML = '<div class="game-head"><button class="icon-btn" id="prX">' + IC.back + '</button><div class="title"><b>🎤 <span data-noi18n>' + esc(d.title) + '</span></b><span>' + n + '/' + d.items.length + ' yozildi' + (d.required ? ' · majburiy' : '') + '</span></div><span></span></div>' +
+        (d.required && !all ? '<div class="card-ui pr-req small">⚠️ Bu mashq <b>majburiy</b>: barcha so\'zlarni yozib bo\'lmaguningizcha ilovaning boshqa bo\'limlari yopiq turadi.</div>' : '') +
+        '<div class="card-ui small muted">Har bir so\'zni avval 🔊 tinglang, so\'ng 🎙 bosib baland va aniq ayting. Yozuv ustozingizga yuboriladi, u baho va izoh qoldiradi. Qayta yozsangiz, eskisi almashadi.</div>' +
+        '<div class="pr-bar"><i style="width:' + Math.round(100 * n / d.items.length) + '%"></i></div>' +
+        '<div class="vlist">' + d.items.map((it, i) => { const sb = S2[i], rec = recIdx === i;
+          return '<div class="card-ui pr-item' + (sb ? ' ok' : '') + (rec ? ' rec' : '') + '"><div class="pr-n">' + (i + 1) + '</div><div class="pr-w"><div class="han" data-noi18n>' + esc(it.h || '') + '</div><div class="p">' + esc(it.p || (it.h ? pyOf(it.h) : '')) + '</div>' + (it.t ? '<div class="small muted">' + esc(it.t) + '</div>' : '') +
+            (sb && sb.score ? '<div class="pr-score">' + '★'.repeat(sb.score) + '<span>' + '★'.repeat(5 - sb.score) + '</span>' + (sb.comment ? ' <i>«' + esc(sb.comment) + '»</i>' : '') + '</div>' : sb ? '<div class="small pr-sent">✅ yuborildi · baho kutilmoqda</div>' : '') + '</div>' +
+            '<div class="pr-act"><button class="btn sm" data-ref="' + i + '" title="Namunani tinglash">🔊</button>' +
+            (local[i] ? '<button class="btn sm" data-me="' + i + '" title="Mening ovozim">▶</button>' : '') +
+            '<button class="btn sm ' + (rec ? 'danger' : sb ? '' : 'primary') + '" data-rec="' + i + '"' + (busy[i] ? ' disabled' : '') + '>' + (busy[i] ? '⏳' : rec ? '⏹ To\'xtatish' : sb ? '🎙 Qayta' : '🎙 Yozish') + '</button></div></div>'; }).join('') + '</div>' +
+        (all ? '<div class="result-top" style="margin-top:14px"><div style="font-size:42px">🎉</div><h2>Barakalla! Hammasi yuborildi</h2><div class="small muted">Ustozingiz baholagach, shu yerda va bosh sahifada ko\'rinadi.</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" id="prDone">🏠 Bosh sahifa</button></div></div>' : '');
+      $('#prX', v).onclick = () => { if (prGate() && d.required && !all) { toast('Avval mashqni tugating 🎤', 'warn'); return; } go('home'); };
+      const pd = $('#prDone', v); if (pd) pd.onclick = () => go('home');
+      $$('[data-ref]', v).forEach((b) => (b.onclick = () => { const it = d.items[+b.dataset.ref]; if (au) au.pause(); if (it.a) { au = new Audio(b64url(it.a, it.m)); au.play().catch(() => speak(it.h)); } else speak(it.h || it.p, true); }));
+      $$('[data-me]', v).forEach((b) => (b.onclick = () => { if (au) au.pause(); au = new Audio(URL.createObjectURL(local[+b.dataset.me])); au.play().catch(() => {}); }));
+      $$('[data-rec]', v).forEach((b) => (b.onclick = async () => {
+        const i = +b.dataset.rec;
+        if (recIdx === i) { R.stop(); return; }
+        if (recIdx >= 0) { toast('Avval joriy yozuvni to\'xtating', 'warn'); return; }
+        if (au) au.pause();
+        R = recorder(15);
+        const ok = await R.start(async (blob, secs) => {
+          recIdx = -1;
+          if (blob.size < 1500 || secs < 1) { toast('Yozuv juda qisqa — qaytadan urinib ko\'ring', 'warn'); draw(); return; }
+          if (blob.size > 280000) { toast('Yozuv juda uzun — qisqaroq ayting', 'warn'); draw(); return; }
+          local[i] = blob; busy[i] = true; draw();
+          try {
+            const r = await sbRpc('pron_submit', { p_sid: sidOf(p), p_task: d.code, p_idx: i, p_audio: await blobB64(blob), p_mime: blob.type || 'audio/webm', p_secs: secs });
+            S2[i] = { i, secs }; busy[i] = false;
+            if (r.mine >= r.n) { prSetGate((await sbRpc('my_pron', { p_sid: sidOf(p) }).catch(() => [])) || []); if (!LS.get('hskm_prdone_' + d.code, 0)) { LS.set('hskm_prdone_' + d.code, 1); addBones(15, 'Talaffuz mashqi'); } }
+            else { const gt = prGate(); if (gt && gt.code === d.code) LS.set(prKey(), Object.assign(gt, { left: r.n - r.mine })); }
+            draw();
+            if (r.mine < r.n) { const nx = d.items.findIndex((_, j) => !S2[j]); const el = nx >= 0 ? $$('.pr-item', v)[nx] : null; if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+          } catch (e) { busy[i] = false; draw(); toast('Yuborilmadi: ' + e.message + ' — internetni tekshirib qayta yozing', 'bad'); }
+        });
+        if (ok) { recIdx = i; draw(); }
+      }));
+    };
+    draw();
+  }
+  // ---- laoshi tomoni
+  function prForm(g, code, done) {
+    const f = { level: g.level || 1, lesson: 0 };
+    const d3 = new Date(); d3.setDate(d3.getDate() + 3);
+    const m = modal('<h2>🎤 Yangi talaffuz mashqi</h2><p class="small muted">O\'quvchilar har bir so\'z yoki gapni o\'z ovozi bilan yozib yuboradi, siz tinglab ⭐ baho va izoh qoldirasiz.</p>' +
+      '<label class="field">Sarlavha<input class="input" id="pfT" placeholder="Masalan: 5-dars so\'zlari talaffuzi"></label>' +
+      '<div class="grid2 tight"><label class="field">Darsdan olish<select class="input" id="pfL">' + LEVELS.filter((L) => levelWords(L).length).map((L) => '<option value="' + L + '"' + (L === f.level ? ' selected' : '') + '>HSK ' + L + '</option>').join('') + '</select></label>' +
+      '<label class="field">&nbsp;<select class="input" id="pfLs"></select></label></div>' +
+      '<label class="field">So\'z va gaplar <span class="small muted">(har qatorga bittasi: <span class="han">你好</span> yoki <span class="han">你好</span> | nǐ hǎo | salom)</span><textarea class="input" id="pfI" rows="8" placeholder="我是学生。\n你叫什么名字？\n谢谢 | xièxie | rahmat"></textarea></label>' +
+      '<div class="grid2 tight"><label class="field">Muddat<input class="input" type="date" id="pfD" value="' + dayKey(d3) + '"></label>' +
+      '<label class="field" style="display:flex;gap:8px;align-items:flex-start;margin-top:24px"><input type="checkbox" id="pfR" style="margin-top:3px"><span><b>Avval shu mashq</b><br><span class="small muted">O\'quvchi mashqni tugatmaguncha ilovaning boshqa bo\'limlari yopiq turadi</span></span></label></div>' +
+      '<div class="actions"><button class="btn" data-a="no">Bekor</button><button class="btn primary" data-a="ok">Yaratish va yuborish</button></div>', { sticky: true });
+    const el = m.el;
+    const fillLs = () => { $('#pfLs', el).innerHTML = '<option value="0">— dars tanlang —</option>' + lessonsOf(f.level).map(([l, n]) => '<option value="' + l + '">' + l + '-dars (' + n + ' so\'z)</option>').join(''); };
+    fillLs();
+    $('#pfL', el).onchange = (e) => { f.level = +e.target.value; fillLs(); };
+    $('#pfLs', el).onchange = (e) => {
+      const l = +e.target.value; if (!l) return;
+      const ws = words.filter((w) => w.level === f.level && w.lessons.indexOf(l) >= 0).slice(0, 30);
+      const ta = $('#pfI', el); ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + ws.map((w) => w.hanzi + ' | ' + w.pinyin + ' | ' + (w.uz || '')).join('\n');
+      if (!$('#pfT', el).value.trim()) $('#pfT', el).value = 'HSK ' + f.level + ' · ' + l + '-dars talaffuzi';
+    };
+    el.querySelector('[data-a="no"]').onclick = () => m.close();
+    el.querySelector('[data-a="ok"]').onclick = async (ev) => {
+      const items = $('#pfI', el).value.split('\n').map((x) => x.trim()).filter(Boolean).map((line) => { const [h, py, t] = line.split('|').map((x) => (x || '').trim()); return { h, p: py || (CJK.test(h) ? pyOf(h) : ''), t: t || '' }; });
+      if (!items.length) return toast('Kamida bitta so\'z yoki gap yozing', 'warn');
+      if (items.length > 30) return toast('Ko\'pi bilan 30 ta', 'warn');
+      ev.target.disabled = true;
+      try {
+        const c = await sbRpc('t_pron_create', { p_pin: TP.pin, p_code: code, p_title: ($('#pfT', el).value || '').trim() || 'Talaffuz mashqi', p_items: items, p_required: $('#pfR', el).checked, p_due: $('#pfD', el).value || null });
+        m.close(); toast('🎤 Mashq yuborildi — o\'quvchilar bosh sahifada ko\'radi', 'ok');
+        const url = appUrl('pron/' + c); shareLink('🎤 Talaffuz mashqi' + (g ? ' — ' + g.name : ''), url); done && done();
+      } catch (e) { ev.target.disabled = false; toast(e.message, 'bad'); }
+    };
+  }
+  async function drawTPr(el, g, code) {
+    if (!el) return;
+    let L; try { L = await sbRpc('t_pron_list', { p_pin: TP.pin, p_code: code }); } catch (e) { el.innerHTML = '<span class="small muted">' + esc(e.message) + '</span>'; return; }
+    el.innerHTML = L.length ? '<div class="vlist">' + L.map((t) => '<div class="vrow"><div class="avatar">🎤</div><div class="m"><div class="u"><span data-noi18n>' + esc(t.title) + '</span> ' + (t.required ? '<span class="pill warn">majburiy</span> ' : '') + (t.closed ? '<span class="pill">yopiq</span>' : '') + '</div><div class="small muted">' + t.n + ' ta · ✅ ' + t.done + ' tugatdi · ⏳ ' + (t.started - t.done) + ' boshladi' + (t.ungraded ? ' · <b>' + t.ungraded + ' ta baholanmagan</b>' : '') + (t.due ? ' · ' + t.due.slice(8, 10) + '.' + t.due.slice(5, 7) : '') + '</div></div>' +
+      '<button class="btn sm primary" data-prv="' + t.code + '">👂 Tinglash</button><button class="btn sm" data-prs="' + t.code + '" title="Sozlash">⚙</button></div>').join('') + '</div>'
+      : '<div class="small muted">Hali mashq yo\'q. «＋ Yangi mashq» — darsdan so\'zlarni tanlang yoki o\'zingiz yozing.</div>';
+    $$('[data-prv]', el).forEach((b) => (b.onclick = () => prReview(b.dataset.prv, () => drawTPr(el, g, code))));
+    $$('[data-prs]', el).forEach((b) => (b.onclick = () => {
+      const t = L.find((x) => x.code === b.dataset.prs);
+      const m = modal('<h2>⚙ <span data-noi18n>' + esc(t.title) + '</span></h2>' +
+        '<label class="field" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="psR"' + (t.required ? ' checked' : '') + '> Majburiy (avval shu mashq)</label>' +
+        '<label class="field" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="psC"' + (t.closed ? ' checked' : '') + '> Yopish (o\'quvchilar endi ko\'rmaydi)</label>' +
+        '<div class="actions"><button class="btn danger" data-a="del">🗑 O\'chirish</button><button class="btn" data-a="sh">🔗 Havola</button><button class="btn primary" data-a="ok">Saqlash</button></div>');
+      m.el.querySelector('[data-a="sh"]').onclick = () => shareLink('🎤 Talaffuz mashqi — ' + t.title, appUrl('pron/' + t.code));
+      m.el.querySelector('[data-a="ok"]').onclick = async () => { try { await sbRpc('t_pron_set', { p_pin: TP.pin, p_task: t.code, p_required: $('#psR', m.el).checked, p_closed: $('#psC', m.el).checked, p_delete: false }); m.close(); drawTPr(el, g, code); } catch (e) { toast(e.message, 'bad'); } };
+      m.el.querySelector('[data-a="del"]').onclick = async () => { if (!(await confirmBox('Mashqni o\'chirish', 'Mashq va o\'quvchilarning barcha yozuvlari o\'chiriladi. Qaytarib bo\'lmaydi.', 'O\'chirish', true))) return; try { await sbRpc('t_pron_set', { p_pin: TP.pin, p_task: t.code, p_required: null, p_closed: null, p_delete: true }); m.close(); drawTPr(el, g, code); } catch (e) { toast(e.message, 'bad'); } };
+    }));
+  }
+  async function prReview(code, onClose) {
+    let d; try { d = await sbRpc('t_pron_get', { p_pin: TP.pin, p_task: code }); } catch (e) { toast(e.message, 'bad'); return; }
+    let au = null, sel = null;
+    const m = modal('<h2>👂 <span data-noi18n>' + esc(d.title) + '</span></h2><div id="prvBox"></div><div class="actions"><button class="btn primary" data-a="ok">Yopish</button></div>', { sticky: true });
+    const box = $('#prvBox', m.el);
+    const play = async (id, b) => { try { if (au) au.pause(); b && (b.textContent = '⏳'); const r = await sbRpc('t_pron_audio', { p_pin: TP.pin, p_id: id }); au = new Audio(b64url(r.a, r.m)); au.play().catch(() => toast('Ovoz chiqmadi', 'warn')); b && (b.textContent = '▶'); } catch (e) { toast(e.message, 'bad'); } };
+    const draw = () => {
+      const N = d.items.length;
+      if (!sel) {
+        box.innerHTML = '<div class="small muted" style="margin-bottom:8px">O\'quvchini tanlang — har bir yozuvni tinglab ⭐ qo\'ying (1–5). Baho o\'quvchiga darhol ko\'rinadi.</div><div class="rank card-ui">' +
+          d.students.map((s) => { const n = s.subs.length, gr = s.subs.filter((x) => x.score).length, avg = gr ? (s.subs.reduce((a, x) => a + (x.score || 0), 0) / gr).toFixed(1) : null;
+            return '<div class="rk" data-st="' + esc(s.sid) + '" style="cursor:pointer"><span>' + (n >= N ? (gr >= n ? '✅' : '🟡') : n ? '⏳' : '❌') + '</span><span class="pa">' + esc(s.avatar || '🐼') + '</span><span class="nm">' + esc(s.name) + '</span><span class="small muted">' + n + '/' + N + (avg ? ' · ⭐' + avg : '') + (n > gr ? ' · ' + (n - gr) + ' yangi' : '') + '</span></div>'; }).join('') + '</div>';
+        $$('[data-st]', box).forEach((x) => (x.onclick = () => { sel = x.dataset.st; draw(); }));
+        return;
+      }
+      const s = d.students.find((x) => x.sid === sel), sm = {}; s.subs.forEach((x) => (sm[x.i] = x));
+      box.innerHTML = '<button class="btn sm ghost" id="prvBk">‹ Ro\'yxat</button> <b>' + esc(s.name) + '</b>' +
+        '<div class="vlist" style="margin-top:8px">' + d.items.map((it, i) => { const x = sm[i];
+          return '<div class="card-ui pr-item' + (x ? '' : ' off') + '"><div class="pr-n">' + (i + 1) + '</div><div class="pr-w"><div class="han" data-noi18n>' + esc(it.h || '') + '</div><div class="p">' + esc(it.p || '') + '</div>' +
+            (x ? '<div class="pr-stars" data-sid="' + x.id + '">' + [1, 2, 3, 4, 5].map((k) => '<button class="' + (x.score >= k ? 'on' : '') + '" data-sc="' + k + '">★</button>').join('') + '<input class="input" data-cm="' + x.id + '" placeholder="Izoh (ixtiyoriy): 3-ton past" value="' + esc(x.comment || '') + '"></div>' : '<div class="small muted">yozilmagan</div>') + '</div>' +
+            '<div class="pr-act"><button class="btn sm" data-tts="' + i + '" title="Namuna">🔊</button>' + (x ? '<button class="btn sm primary" data-pl="' + x.id + '">▶</button>' : '') + '</div></div>'; }).join('') + '</div>';
+      $('#prvBk', box).onclick = () => { sel = null; draw(); };
+      $$('[data-tts]', box).forEach((b) => (b.onclick = () => speak(d.items[+b.dataset.tts].h, true)));
+      $$('[data-pl]', box).forEach((b) => (b.onclick = () => play(+b.dataset.pl, b)));
+      const save = async (id, score, comment) => { const x = s.subs.find((y) => y.id === id); try { await sbRpc('t_pron_grade', { p_pin: TP.pin, p_id: id, p_score: score, p_comment: comment }); x.score = score; x.comment = comment; } catch (e) { toast(e.message, 'bad'); } };
+      $$('.pr-stars', box).forEach((w) => {
+        const id = +w.dataset.sid;
+        $$('[data-sc]', w).forEach((b) => (b.onclick = async () => { const k = +b.dataset.sc; $$('[data-sc]', w).forEach((z) => z.classList.toggle('on', +z.dataset.sc <= k)); await save(id, k, $('[data-cm]', w).value.trim()); }));
+        $('[data-cm]', w).onchange = (e) => { const x = s.subs.find((y) => y.id === id); save(id, x.score || null, e.target.value.trim()); };
+      });
+    };
+    draw();
+    m.el.querySelector('[data-a="ok"]').onclick = () => { if (au) au.pause(); m.close(); onClose && onClose(); };
   }
 
   /* ================= v1.18: YAKUN KARTASI (boshlaganimdan beri / shu oy / shu yil) ================= */
