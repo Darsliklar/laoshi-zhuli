@@ -25,6 +25,9 @@ uz:{
   'hb.tmenu':'Test: {t}', 'hb.forGroup':'Hozir ochiq guruh: {g}', 'hb.noGroup':'guruhga biriktirilmagan',
   'hb.openHere':'✅ «{g}» guruhiga ochish', 'hb.openHereQ':"Test «{g}» guruhiga ochiladi.{prev}",
   'hb.prevGroup':" Diqqat: hozir u «{p}» guruhiga ochiq — o'sha guruh o'quvchilari endi bu testni yangidan boshlay olmaydi (eski natijalari saqlanadi).",
+  'hb.copyHere':'📄 «{g}» guruhiga nusxa olib ochish', 'hb.moveHere':"↪ Testni shu guruhga ko'chirish",
+  'hb.copyHint':"«Nusxa olib ochish» — test shu guruh uchun alohida nusxa bo'lib ochiladi. Boshqa guruhlar o'z testini yechishda davom etadi, jadvalda esa ikkalasi bitta dars ustunida ko'rinadi.",
+  'hb.copied':"Nusxa «{g}» guruhiga ochildi ✅", 'hb.noKeys':"Bu testning javob kalitlarini o'qishga ruxsat yo'q — test egasi yoki admin nusxa olishi kerak.",
   'hb.close':'⏸ Yopish', 'hb.reopen':'▶️ Qayta ochish', 'hb.openTest':'↗ Testni ochish', 'hb.noRight':"Bu testni faqat egasi yoki admin o'zgartira oladi.",
   'hb.saved':'Saqlandi', 'hb.month':'Oy', 'hb.lessons':'Darslar', 'hb.hours':'Soat', 'hb.att':'Davomat', 'hb.tests':'Testlar',
   'hb.pay':"To'lov", 'hb.teacher':'Laoshi', 'hb.students':"O'quvchilar", 'hb.present':'Keldi', 'hb.late':'Kechikdi', 'hb.absent':'Kelmadi', 'hb.excused':'Sababli',
@@ -146,14 +149,20 @@ async function drawRes(body){
   try{
     const [tests] = await Promise.all([loadTests(), G.loadStudents(gid)]);
     if(gid !== H.gid || H.tab !== 'res') return;
-    let cols = tests.filter(o => H.sec === 'ALL' || o.sec === H.sec);
-    // Bo'lim tanlanmagan holatda faqat shu guruhga tegishli yoki shu guruh o'quvchilari yechgan testlar qoladi
-    await Promise.all(cols.map(o => loadRes(o.tid)));
+    const inst = tests.filter(o => H.sec === 'ALL' || o.sec === H.sec);
+    await Promise.all(inst.map(o => loadRes(o.tid)));
     if(gid !== H.gid || H.tab !== 'res') return;
+    // Bir testning nusxalari (sourceId) bitta ustunga birlashadi: har guruh o'z nusxasini yechadi, jadvalda bitta dars bo'lib ko'rinadi
+    const byId = {}; tests.forEach(o => { byId[o.tid] = o; });
+    const rootOf = o => { let r = o, n = 0; while(r.x.sourceId && byId[r.x.sourceId] && n++ < 10) r = byId[r.x.sourceId]; return r.tid; };
+    const cmap = {}; let cols = [];
+    inst.forEach(o => { const k = rootOf(o); if(!cmap[k]){ cmap[k] = { tid: k, inst: [], sec: o.sec, les: o.les, x: (byId[k] || o).x }; cols.push(cmap[k]); } cmap[k].inst.push(o); });
+    cols.forEach(c => { c.rep = c.inst.find(o => o.x.groupId === gid) || c.inst.find(o => o.tid === c.tid) || c.inst[0]; c.x = c.rep.x; c.err = c.inst.every(o => H.resErr[o.tid]); });
     const studs = G.sortedStudents(gid);
     const sids = new Set(studs.map(([sid]) => sid));
-    const best = {}; cols.forEach(o => { best[o.tid] = bestBy(H.res[o.tid]); });
-    if(H.sec === 'ALL') cols = cols.filter(o => o.x.groupId === gid || Object.keys(best[o.tid]).some(s => sids.has(s)));
+    const best = {}; cols.forEach(c => { const m = {}; c.inst.forEach(o => { const b = bestBy(H.res[o.tid]); for(const [sid, v] of Object.entries(b)) if(!m[sid] || v.p > m[sid].p) m[sid] = v; }); best[c.tid] = m; });
+    // Bo'lim «Hammasi» bo'lsa faqat shu guruhga tegishli yoki shu guruh o'quvchilari yechgan testlar qoladi
+    if(H.sec === 'ALL') cols = cols.filter(c => c.inst.some(o => o.x.groupId === gid) || Object.keys(best[c.tid]).some(s => sids.has(s)));
     H._cur = { gid, cols, studs, best };
     const box = $('#hb-mx');
     if(!cols.length){ box.innerHTML = `<div class="card center muted">${t('hb.noTests')}</div>`; return; }
@@ -163,7 +172,7 @@ async function drawRes(body){
       const ps = cols.map(o => (best[o.tid][sid] || {}).p);
       const done = ps.filter(p => p != null); const avg = done.length ? Math.round(done.reduce((a, b) => a + b, 0) / done.length) : null;
       return `<tr><td class="nm" title="${esc(s.name)}">${i + 1}. ${esc(s.name)}</td>${cols.map((o, j) => {
-        const p = ps[j]; if(p == null) return `<td><span class="sc ${H.resErr[o.tid] ? 'lk' : 'na'}">${H.resErr[o.tid] ? '🔒' : '—'}</span></td>`;
+        const p = ps[j]; if(p == null) return `<td><span class="sc ${o.err ? 'lk' : 'na'}">${o.err ? '🔒' : '—'}</span></td>`;
         const b = best[o.tid][sid]; return `<td><span class="sc ${H.cls(p)}" title="${b.n > 1 ? b.n + '-urinish · ' : ''}${b.at ? CI.fmtDT(b.at) : ''}">${p}%</span></td>`; }).join('')}
         <td><span class="sc ${H.cls(avg)}">${avg == null ? '—' : avg + '%'}</span></td><td>${done.length}/${cols.length}</td></tr>`; }).join('');
     const totDone = studs.reduce((a, [sid]) => a + cols.filter(o => best[o.tid][sid]).length, 0);
@@ -174,12 +183,12 @@ async function drawRes(body){
         <div class="hb-kpi"><b>${allAvg == null ? '—' : allAvg + '%'}</b><small>${t('hb.avg')}</small></div>
         <div class="hb-kpi"><b>${Math.round(totDone / Math.max(1, studs.length * cols.length) * 100)}%</b><small>${t('hb.done')}</small></div></div>
       <div class="mx"><table><thead><tr><th class="nm">${t('hb.student')}</th>${cols.map((o, j) => `<th><div class="th-t" onclick="HB.testMenu('${o.tid}')" title="${esc(o.x.title)}">
-          <span class="st-dot ${o.x.status === 'open' ? 'open' : o.x.status === 'closed' ? 'closed' : 'draft'}"></span><b>${o.les != null ? o.les : j + 1}</b><small>${esc(o.les != null ? o.sec.replace('UZ', "O'zb") : o.x.title)}</small></div></th>`).join('')}
+          <span class="st-dot ${o.x.status === 'open' && o.x.groupId === gid ? 'open' : o.x.status === 'closed' || o.x.status === 'open' ? 'closed' : 'draft'}"></span><b>${o.les != null ? o.les : j + 1}</b><small>${esc(o.les != null ? o.sec.replace('UZ', "O'zb") : o.x.title)}</small></div></th>`).join('')}
         <th>${t('hb.avg')}</th><th>${t('hb.done')}</th></tr></thead><tbody>${rows}</tbody>
         <tfoot><tr><td class="nm">${t('hb.avg')}</td>${colAvg.map(p => `<td><span class="sc ${H.cls(p)}">${p == null ? '—' : p + '%'}</span></td>`).join('')}<td><span class="sc ${H.cls(allAvg)}">${allAvg == null ? '—' : allAvg + '%'}</span></td><td></td></tr></tfoot></table></div>
       <div class="hb-legend"><span><span class="sc g5">86+</span></span><span><span class="sc g4">71–85</span></span><span><span class="sc g3">56–70</span></span><span><span class="sc g2">0–55</span></span>
         <span>${t('hb.legend.na')}</span>${Object.keys(H.resErr).length ? `<span>${t('hb.legend.lk')}</span>` : ''}
-        <span><span class="st-dot open"></span> ${t('hb.open')}</span><span><span class="st-dot closed"></span> ${t('hb.closed')}</span><span>👆 ustun raqamini bosing — testni ochish/yopish</span></div>`;
+        <span><span class="st-dot open"></span> ${t('hb.open')}</span><span><span class="st-dot closed"></span> ${t('hb.closed')}</span><span>👆 ustun raqamini bosing — testni shu guruhga ochish yoki yopish</span></div>`;
     $('#hb-xl').onclick = resExcel;
   }catch(e){ const b = $('#hb-mx'); if(b) b.innerHTML = `<div class="note red">${esc(CI.errMsg(e))}</div>`; }
 }
@@ -193,29 +202,51 @@ function resExcel(){
     rows.push([i + 1, s.name].concat(ps.map(p => p == null ? '' : p), [done.length ? Math.round(done.reduce((a, b) => a + b, 0) / done.length) : '', done.length + '/' + c.cols.length]));
   });
   rows.push(['', t('hb.avg')].concat(c.cols.map(o => { const v = c.studs.map(([sid]) => (c.best[o.tid][sid] || {}).p).filter(p => p != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : ''; }), ['', '']));
-  const links = [['#', 'Test', 'Holati', 'Havola']].concat(c.cols.map((o, i) => [i + 1, o.x.title, o.x.status, CI.siteRoot() + 'laoshi/?t=' + o.tid]));
+  const links = [['#', 'Test', 'Holati', 'Havola']].concat(c.cols.map((o, i) => [i + 1, o.x.title, o.x.status, CI.siteRoot() + 'laoshi/?t=' + o.rep.tid]));
   CI.downloadXlsx(CI.safeName(gName(c.gid) + '_' + secName(H.sec) + '_natijalar') + '.xlsx', [
     { name: 'Natijalar (%)', rows, cols: [4, 28].concat(c.cols.map(() => 14), [12, 10]) },
     { name: 'Testlar', rows: links, cols: [4, 40, 10, 60] }]);
 }
 
-H.testMenu = async tid => {
-  const o = (H.tests || []).find(z => z.tid === tid); if(!o) return;
-  const x = o.x, gid = H.gid, can = canEditTest(x);
+H.testMenu = async key => {
+  const col = ((H._cur || {}).cols || []).find(c => c.tid === key); if(!col) return;
+  const o = col.rep, x = o.x, gid = H.gid, can = canEditTest(x);
+  const mine = col.inst.find(z => z.x.groupId === gid);           // shu guruhning o'z nusxasi
+  const busy = !mine && x.groupId && x.groupId !== gid && x.status === 'open';   // boshqa guruh hozir yechyapti
   const acts = [];
-  if(can && (x.groupId !== gid || x.status !== 'open')) acts.push({ label: t('hb.openHere', { g: esc(gName(gid)) }), cls: 'btn-brand', fn: () => { openHere(o); } });
-  if(can && x.status === 'open') acts.push({ label: t('hb.close'), cls: 'btn-ghost', fn: () => { setStatus(o, 'closed'); } });
-  if(can && x.status === 'closed' && x.groupId === gid) acts.push({ label: t('hb.reopen'), cls: 'btn-ghost', fn: () => { setStatus(o, 'open'); } });
-  acts.push({ label: t('hb.openTest'), cls: 'btn-ghost', fn: () => { window.open(CI.siteRoot() + 'laoshi/#live/' + tid, '_blank'); } });
+  if(mine){
+    if(mine.x.status !== 'open' && canEditTest(mine.x)) acts.push({ label: t('hb.reopen'), cls: 'btn-brand', fn: () => { setStatus(mine, 'open'); } });
+    if(mine.x.status === 'open' && canEditTest(mine.x)) acts.push({ label: t('hb.close'), cls: 'btn-ghost', fn: () => { setStatus(mine, 'closed'); } });
+  } else {
+    acts.push({ label: t('hb.copyHere', { g: esc(gName(gid)) }), cls: 'btn-brand', fn: () => { copyHere(col); } });
+    if(can && !busy) acts.push({ label: t('hb.moveHere'), cls: 'btn-ghost', fn: () => { openHere(o); } });
+  }
+  const link = CI.siteRoot() + 'laoshi/?t=' + (mine || o).tid;
+  acts.push({ label: t('hb.openTest'), cls: 'btn-ghost', fn: () => { window.open(CI.siteRoot() + 'laoshi/#live/' + (mine || o).tid, '_blank'); } });
   acts.push({ label: t('c.close'), cls: 'btn-ghost' });
-  CI.modal({ title: esc(x.title), html: `<p>${CI.pill(x.status === 'open' ? 'p-green' : 'p-gray', x.status === 'open' ? t('hb.open') : x.status === 'closed' ? t('hb.closed') : t('hb.draft'))}
-     · ${t('hb.forGroup', { g: esc(x.groupId ? gName(x.groupId) : t('hb.noGroup')) })}</p>
-     <div class="linkbox mt"><input readonly value="${esc(CI.siteRoot() + 'laoshi/?t=' + tid)}"><button class="btn-ghost btn-sm" onclick="CI.copy(${CI.jsq(CI.siteRoot() + 'laoshi/?t=' + tid)}, this)">${t('c.copy')}</button></div>
-     ${can ? '' : `<div class="note mt">${t('hb.noRight')}</div>`}`, actions: acts });
+  const where = col.inst.map(z => `${esc(z.x.groupId ? gName(z.x.groupId) : t('hb.noGroup'))} ${CI.pill(z.x.status === 'open' ? 'p-green' : 'p-gray', z.x.status === 'open' ? t('hb.open') : z.x.status === 'closed' ? t('hb.closed') : t('hb.draft'))}`).join('<br>');
+  CI.modal({ title: esc(x.title), html: `<p style="line-height:1.9">${where}</p>
+     ${mine ? `<div class="linkbox mt"><input readonly value="${esc(link)}"><button class="btn-ghost btn-sm" onclick="CI.copy(${CI.jsq(link)}, this)">${t('c.copy')}</button></div>`
+       : `<div class="note mt">${t('hb.copyHint', { g: esc(gName(gid)) })}</div>`}`, actions: acts });
 };
+async function copyHere(col){
+  const src = col.inst.find(z => z.tid === col.tid) || col.rep, gid = H.gid;
+  try{
+    let keys = null;
+    for(const z of [src].concat(col.inst)){ try{ keys = (await CI.db.ref('testKeys/' + z.tid).once('value')).val(); }catch(e){} if(keys) break; }
+    if(!keys){ try{ keys = (await CI.db.ref('libKeys/' + src.tid).once('value')).val(); }catch(e){} }
+    if(!keys || !keys.answers) return CI.toast(t('hb.noKeys'), 'err');
+    const nid = CI.rid(10), copy = JSON.parse(JSON.stringify(src.x));
+    ['shared', 'updatedBy', 'startAt', 'endAt'].forEach(k => delete copy[k]);
+    Object.assign(copy, { ownerUid: CI.me(), ownerName: CI.myName(), createdAt: Date.now(), updatedAt: Date.now(), status: 'open', sourceId: src.tid, groupId: gid });
+    await CI.db.ref().update({ ['tests/' + nid]: copy, ['testKeys/' + nid]: { answers: keys.answers, pin: String(Math.floor(1000 + Math.random() * 9000)) } });
+    CI.log('test.copy', { targetName: copy.title, testId: nid, groupId: gid, note: gName(gid) });
+    H.tests = null; CI.toast(t('hb.copied', { g: gName(gid) }), 'ok'); draw();
+  }catch(e){ CI.toast(CI.errMsg(e), 'err'); }
+}
 async function openHere(o){
-  const gid = H.gid, prev = o.x.groupId && o.x.groupId !== gid && o.x.status === 'open' ? t('hb.prevGroup', { p: esc(gName(o.x.groupId)) }) : '';
-  if(!(await CI.confirm(t('hb.openHereQ', { g: esc(gName(gid)), prev })))) return;
+  const gid = H.gid;
+  if(!(await CI.confirm(t('hb.openHereQ', { g: esc(gName(gid)), prev: '' })))) return;
   try{ await CI.db.ref('tests/' + o.tid).update({ groupId: gid, status: 'open' }); o.x.groupId = gid; o.x.status = 'open';
     CI.log('test.open', { targetName: o.x.title, groupId: gid, note: gName(gid) }); CI.toast(t('hb.saved'), 'ok'); draw(); }
   catch(e){ CI.toast(CI.errMsg(e), 'err'); }
