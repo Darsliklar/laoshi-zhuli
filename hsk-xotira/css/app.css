@@ -1015,3 +1015,11 @@ a.btn{text-decoration:none}
 .promo-card{margin-top:12px;display:flex;flex-direction:column;gap:10px;border:1.5px dashed var(--accent,#5B4FF0)}
 .promo-row{display:flex;gap:8px}
 .promo-row .input{flex:1;font-family:ui-monospace,monospace;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+
+/* v1.18: yakun kartasi */
+.wrap-seg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 12px}
+.wrap-seg button{padding:8px 14px;border-radius:99px;border:1.5px solid var(--line,#e3e3e3);background:var(--card,#fff);font-weight:700;color:inherit;cursor:pointer}
+.wrap-seg button.on{background:#B71C1C;border-color:#B71C1C;color:#fff}
+.wrap-prev{display:flex;justify-content:center}
+.wrap-prev canvas{width:min(420px,92vw);height:auto;aspect-ratio:1080/1350;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.wrap-ban{border:1.5px solid #E7B0A8;background:linear-gradient(90deg,rgba(198,40,40,.08),rgba(255,213,79,.12))}

@@ -69,10 +69,16 @@
     ST = Object.assign(freshStats(), P.active ? LS.get('hskm_stats_' + P.active, {}) : {});
     ['learned', 'best', 'mistakes', 'box', 'days', 'ach', 'lvPlayed', 'due'].forEach((k) => { if (!ST[k] || typeof ST[k] !== 'object') ST[k] = {}; });
     if (!Array.isArray(ST.history)) ST.history = [];
+    // v1.18: yakun kartasi uchun so'z o'rganilgan kun (eski so'zlar 0 = sanasi noma'lum)
+    if (!ST.lrnAt || typeof ST.lrnAt !== 'object') { ST.lrnAt = {}; Object.keys(ST.learned).forEach((id) => { ST.lrnAt[id] = 0; }); }
   }
   let ST; loadST();
   const saveS = () => LS.set('hskm_settings', S);
-  const saveST = () => { if (P.active) LS.set('hskm_stats_' + P.active, ST); };
+  const saveST = () => {
+    if (!P.active) return;
+    if (ST.lrnAt) { const d = dayKey(); for (const id in ST.learned) if (!(id in ST.lrnAt)) ST.lrnAt[id] = d; }
+    LS.set('hskm_stats_' + P.active, ST);
+  };
   HSKAudio.setSettingsGetter(() => S);
 
   const SIZES = {
@@ -359,7 +365,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v); bindUiLang(v);
     window.scrollTo(0, 0);
   }
@@ -384,7 +390,7 @@
       (remDue() ? '<div class="install remind"><div class="ic">🔔</div><div><b>Bugun hali mashq qilmadingiz</b><div class="small muted">5 daqiqa ajrating — ' + goal() + ' juftlik maqsad sizni kutmoqda' + (st ? ', 🔥 ' + st + ' kunlik seriyani uzmang' : '') + '</div></div><button class="btn primary sm" id="remGo">Boshlash</button></div>' : '') +
       (due ? '<div class="install due"><div class="ic">📅</div><div><b>Bugungi takrorlash: ' + due + ' ta so\'z</b><div class="small muted">Unutishdan oldin takrorlang — Leitner usuli (1, 2, 4, 7, 15 kun)</div></div><button class="btn primary sm" id="dueGo">Boshlash</button></div>' : '') +
       (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
-      eventBannerHTML() + dailyCardHTML() + chestHTML() + tdCardHTML() + voiceCardHTML() + notifBannerHTML() +
+      wrapBannerHTML() + eventBannerHTML() + dailyCardHTML() + chestHTML() + tdCardHTML() + voiceCardHTML() + notifBannerHTML() +
       (!ST.games && !ST.xp && !(p && p.backup) ? '<div class="install"><div class="ic">📱</div><div><b>Telefon almashtirdingizmi?</b><div class="small muted">Eski natijalaringizni tiklash kodi bilan qaytaring</div></div><button class="btn sm" id="hRestore">Tiklash</button></div>' : '') +
       installBanner() +
       '<div class="section-title"><h2>HSK darajasini tanlang</h2></div>' +
@@ -426,6 +432,7 @@
       lv.appendChild(b);
     });
     $$('[data-q]', v).forEach((c) => (c.onclick = () => go(c.dataset.q)));
+    $$('[data-wrap]', v).forEach((c) => (c.onclick = () => { LS.set(c.dataset.k, 1); go('wrap', c.dataset.wrap); }));
     $('#hAv', v).onclick = () => go('profile');
     $('#hGo', v).onclick = () => {
       const ls = (S.lastLessons[target] || []).filter((x) => lessonsOf(target).some((l) => l[0] === x));
@@ -525,7 +532,8 @@
       '</div><p class="small muted" style="margin:8px 0 0">Chiziq — kunlik maqsad (' + goal() + ' juft). Yashil ustun — maqsad bajarilgan kun.</p></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>So\'nggi 12 hafta</h3><div class="heat">' + heat.join('') + '</div></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>Darajalar bo\'yicha</h3>' + LEVELS.filter((x) => levelWords(x).length).map((x) => { const ws = levelWords(x), n = ws.filter((w) => ST.learned[w.id]).length, pc = Math.round((n / ws.length) * 100); return '<div class="lvrow"><b>HSK ' + x + '</b><div class="bar"><i style="width:' + pc + '%"></i></div><span class="small muted">' + n + '/' + ws.length + '</span>' + (pc >= 90 ? '<button class="btn sm primary" data-cert="' + x + '">🎓</button>' : '') + '</div>'; }).join('') + '<p class="small muted" style="margin:8px 0 0">🎓 Darajadagi so\'zlarning 90% ini o\'rgansangiz — QR kodli sertifikat olasiz.</p></div>' +
-      groupCardHTML() + backupCardHTML() + '<div class="install gift-link" style="margin-top:14px;cursor:pointer" data-q="gifts"><div class="ic">🎁</div><div><b>Mening sovg\'alarim</b><div class="small muted">' + ((ST.giftLog || []).length ? ST.giftLog.length + ' ta sovg\'a · ' + (ST.badges || []).length + ' ta nishon' + (giftNew() ? ' · <b>' + giftNew() + ' yangi</b>' : '') : 'Ustozlardan kelgan sovg\'alar va nishonlar shu yerda') + '</div></div><button class="btn sm">Ochish</button></div>' + (p.group ? '<div class="install" style="margin-top:10px"><div class="ic">👪</div><div><b>Ota-onamga ko\'rsatish</b><div class="small muted">Qancha mashq qilganingiz, vazifalar va nishonlar — havola orqali</div></div><button class="btn sm" id="pParent">Ulashish</button></div>' : '') +
+      groupCardHTML() + backupCardHTML() + '<div class="install wrap-link" style="margin-top:14px;cursor:pointer" data-q="wrap"><div class="ic">🎉</div><div><b>Mening yakun kartam</b><div class="small muted">Boshlaganimdan beri / shu oy / shu yil — chiroyli rasm, do\'stlarga ulashing</div></div><button class="btn sm primary">Ochish</button></div>' +
+      '<div class="install gift-link" style="margin-top:10px;cursor:pointer" data-q="gifts"><div class="ic">🎁</div><div><b>Mening sovg\'alarim</b><div class="small muted">' + ((ST.giftLog || []).length ? ST.giftLog.length + ' ta sovg\'a · ' + (ST.badges || []).length + ' ta nishon' + (giftNew() ? ' · <b>' + giftNew() + ' yangi</b>' : '') : 'Ustozlardan kelgan sovg\'alar va nishonlar shu yerda') + '</div></div><button class="btn sm">Ochish</button></div>' + (p.group ? '<div class="install" style="margin-top:10px"><div class="ic">👪</div><div><b>Ota-onamga ko\'rsatish</b><div class="small muted">Qancha mashq qilganingiz, vazifalar va nishonlar — havola orqali</div></div><button class="btn sm" id="pParent">Ulashish</button></div>' : '') +
       (p.group ? '<div class="install stg-card" id="stgCard" style="margin-top:10px"><div class="ic">📲</div><div><b>Telegram bot</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
       (p.group ? '<div class="install bd-card" id="bdCard" style="margin-top:10px"><div class="ic">🎂</div><div><b>Tug\'ilgan kunim</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
       '<div class="section-title"><h2>Yutuqlar</h2><span class="muted small">' + Object.keys(ST.ach).length + ' / ' + ACH.length + '</span></div>' +
@@ -536,6 +544,7 @@
       '<p class="small muted">Eksport — o\'quvchining natijalarini faylga saqlaydi. Shu faylni boshqa qurilmada import qilib, davom ettirish mumkin.</p>');
     bindGroupCard(v); bindBackupCard(v); bindAccount(v);
     $$('[data-q="gifts"]', v).forEach((c) => (c.onclick = () => go('gifts')));
+    $$('[data-q="wrap"]', v).forEach((c) => (c.onclick = () => go('wrap')));
     const pp = $('#pParent', v); if (pp) pp.onclick = () => shareParent(() => sbRpc('parent_link_self', { p_sid: sidOf(p) }), p.name);
     loadStgCard(v); loadBdCard(v);
     if (isStudentAuth()) { $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); }; $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert))); return; }
@@ -4418,6 +4427,7 @@
     ZT.res = r;
     const acc = Math.round((r.ok / r.n) * 100), k = t.level + '-' + t.lesson, secs = Math.round((Date.now() - ZT.t0) / 1000);
     ST.ztBest = ST.ztBest || {}; const prev = ST.ztBest[k]; ST.ztBest[k] = Math.max(prev || 0, acc);
+    ST.ztLog = (ST.ztLog || []).concat([{ k, a: acc, d: dayKey() }]).slice(-300);
     ST.ztDay = ST.ztDay && ST.ztDay.d === dayKey() ? ST.ztDay : { d: dayKey(), done: {} };
     ZT.xp = 10 + r.ok * 2; ZT.bones = 0;
     if (!ST.ztDay.done[k]) { ST.ztDay.done[k] = 1; ZT.bones = acc >= 90 ? 15 : acc >= 70 ? 8 : 3; dogState().bones = (dogState().bones || 0) + ZT.bones; }
@@ -4918,7 +4928,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.17';
+  const APP_VER = '1.18';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
@@ -5034,6 +5044,111 @@
       };
     };
     draw(false);
+  }
+
+  /* ================= v1.18: YAKUN KARTASI (boshlaganimdan beri / shu oy / shu yil) ================= */
+  const UZM = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+  function wrapBannerHTML() {
+    const d = new Date(), m = d.getMonth(), day = d.getDate(), last = new Date(d.getFullYear(), m + 1, 0).getDate();
+    if (!ST.xp) return '';
+    const yr = (m === 11 && day >= 15) || (m === 0 && day <= 15), mo = day >= last - 2;
+    if (!yr && !mo) return '';
+    const per = yr ? 'year' : 'month', key = 'wrapSeen_' + per + '_' + (yr ? (m === 0 ? d.getFullYear() - 1 : d.getFullYear()) : d.getFullYear() + '-' + m);
+    if (LS.get(key, 0)) return '';
+    return '<div class="install wrap-ban" data-wrap="' + per + '" data-k="' + key + '"><div class="ic">🎉</div><div><b>' + (yr ? (m === 0 ? d.getFullYear() - 1 : d.getFullYear()) + '-yil yakuni tayyor!' : UZM[m][0].toUpperCase() + UZM[m].slice(1) + ' oyi yakuni tayyor!') + '</b><div class="small muted">Qancha so\'z, XP va kun — chiroyli kartada. Do\'stlarga ulashing!</div></div><button class="btn sm primary">Ko\'rish</button></div>';
+  }
+  function wrapRange(per) {
+    const now = new Date(), to = dayKey(now);
+    if (per === 'month') return { from: dayKey(new Date(now.getFullYear(), now.getMonth(), 1)), to, label: UZM[now.getMonth()][0].toUpperCase() + UZM[now.getMonth()].slice(1) + ' ' + now.getFullYear(), zh: now.getMonth() + 1 + '月' };
+    if (per === 'year') { const y = now.getMonth() === 0 && now.getDate() <= 15 ? now.getFullYear() - 1 : now.getFullYear(); return { from: y + '-01-01', to: y === now.getFullYear() ? to : y + '-12-31', label: y + '-yil', zh: y + '年' }; }
+    const p = me(), keys = Object.keys(ST.days).filter((k) => (ST.days[k].pairs || ST.days[k].xp)).sort();
+    let from = keys[0] || to; if (p && p.created > 1.6e12) { const c = dayKey(new Date(p.created)); if (c < from) from = c; }
+    return { from, to, label: 'Boshlaganimdan beri', zh: '我的汉语之路', all: true };
+  }
+  function wrapStats(per) {
+    const R = wrapRange(per), inR = (k) => k && k >= R.from && k <= R.to;
+    const dk = Object.keys(ST.days).filter(inR).sort();
+    let act = 0, xp = 0, secs = 0, games = 0, pairs = 0, best = 0, run = 0, prev = null;
+    dk.forEach((k) => { const d = ST.days[k] || {}; xp += d.xp || 0; secs += d.secs || 0; games += d.games || 0; pairs += d.pairs || 0;
+      if ((d.pairs || 0) > 0) { act++; const t = new Date(k + 'T12:00:00').getTime(); run = prev && t - prev < 1.5 * 864e5 ? run + 1 : 1; prev = t; best = Math.max(best, run); } });
+    const words = R.all ? learnedCount() : Object.values(ST.lrnAt || {}).filter((d) => d && inR(d)).length;
+    let test = 0;
+    if (R.all) Object.values(ST.ztBest || {}).forEach((a) => { test = Math.max(test, a || 0); });
+    (ST.ztLog || []).forEach((z) => { if (inR(z.d)) test = Math.max(test, z.a || 0); });
+    const badges = (ST.badges || []).filter((b) => R.all || inR(String(b.at || '').slice(0, 10))).length;
+    const lessons = (ST.ztLog || []).filter((z) => R.all || inR(z.d)).reduce((m, z) => (m.add(z.k), m), new Set()).size || (R.all ? Object.keys(ST.ztBest || {}).length : 0);
+    return { R, act, xp: R.all ? Math.max(ST.xp || 0, xp) : xp, mins: Math.round(secs / 60), games: R.all ? Math.max(ST.games || 0, games) : games, pairs, words, best: R.all ? Math.max(ST.bestStreak || 0, best) : best, test: Math.round(test), badges, lessons };
+  }
+  const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const fmtDay = (k) => { const d = new Date(k + 'T12:00:00'); return d.getDate() + '-' + UZM[d.getMonth()] + ' ' + d.getFullYear(); };
+  function wrapTiles(W) {
+    const t = [];
+    t.push(W.words ? ['📚', fmtN(W.words), W.R.all ? 'so\'z o\'rgandim' : 'yangi so\'z'] : ['🧠', fmtN(W.pairs), 'so\'z mashqi']);
+    t.push(['⭐', fmtN(W.xp), 'XP to\'pladim']);
+    t.push(['📅', W.act, 'kun mashq qildim']);
+    t.push(W.mins >= 60 ? ['⏱', Math.round(W.mins / 6) / 10 + ' soat', 'o\'qishga vaqt'] : ['⏱', W.mins + ' daq', 'o\'qishga vaqt']);
+    t.push(W.test ? ['🏆', W.test + '%', 'eng yaxshi dars testim'] : ['🎮', fmtN(W.games), 'o\'yin o\'ynadim']);
+    t.push(['🔥', W.best, 'kun ketma-ket (rekord)']);
+    return t;
+  }
+  async function drawWrap(cv, W, showName) {
+    const p = me(), X = cv.getContext('2d'), w = 1080, h = 1350; cv.width = w; cv.height = h;
+    const g = X.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#C62828'); g.addColorStop(.55, '#8E0E0E'); g.addColorStop(1, '#4A0606'); X.fillStyle = g; X.fillRect(0, 0, w, h);
+    X.globalAlpha = .08; X.strokeStyle = '#FFD54F'; X.lineWidth = 3; for (let i = 0; i < 7; i++) { X.beginPath(); X.arc(w + 40, -40, 160 + i * 90, 0, 7); X.stroke(); X.beginPath(); X.arc(-60, h + 60, 140 + i * 80, 0, 7); X.stroke(); } X.globalAlpha = 1;
+    X.fillStyle = '#FFD54F'; X.font = '900 58px "Noto Serif SC","Songti SC",serif'; X.textAlign = 'left'; X.fillText(W.R.zh, 70, 120);
+    X.fillStyle = '#fff'; X.font = '800 64px system-ui,-apple-system,"Segoe UI",sans-serif'; X.fillText(W.R.label, 70, 205);
+    X.fillStyle = 'rgba(255,255,255,.75)'; X.font = '500 32px system-ui,sans-serif'; X.fillText(W.R.all ? fmtDay(W.R.from) + ' dan bugungacha' : 'HSK Xotira · xitoy tili', 70, 255);
+    // avatar + ism
+    X.fillStyle = 'rgba(255,255,255,.14)'; X.beginPath(); X.arc(950, 170, 84, 0, 7); X.fill();
+    X.fillStyle = '#fff'; X.font = '96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; X.textAlign = 'center'; X.fillText(p ? p.avatar : '🐼', 950, 205);
+    if (showName && p) { X.fillStyle = '#fff'; X.font = '700 40px system-ui,sans-serif'; X.textAlign = 'left'; X.fillText(String(p.name).slice(0, 26), 70, 330); }
+    // plitkalar
+    const T = wrapTiles(W), top = showName ? 372 : 322, tw = 455, th = 215, gx = 30, gy = 22;
+    T.forEach((tl, i) => {
+      const x = 70 + (i % 2) * (tw + gx), y = top + Math.floor(i / 2) * (th + gy);
+      X.fillStyle = '#FFFDF7'; X.beginPath(); X.roundRect ? X.roundRect(x, y, tw, th, 30) : X.rect(x, y, tw, th); X.fill();
+      X.textAlign = 'left'; X.fillStyle = '#000'; X.font = '50px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; X.fillText(tl[0], x + 30, y + 70);
+      X.fillStyle = '#B71C1C'; let fs = 92; X.font = '900 ' + fs + 'px system-ui,-apple-system,sans-serif'; while (X.measureText(String(tl[1])).width > tw - 60 && fs > 40) { fs -= 6; X.font = '900 ' + fs + 'px system-ui,sans-serif'; } X.fillText(String(tl[1]), x + 30, y + 158);
+      X.fillStyle = '#5b5f66'; X.font = '600 30px system-ui,sans-serif'; X.fillText(tl[2], x + 30, y + 196);
+    });
+    // pastki qism: QR + institut
+    const by = h - 215;
+    X.fillStyle = 'rgba(255,255,255,.12)'; X.beginPath(); X.roundRect ? X.roundRect(70, by, w - 140, 165, 26) : X.rect(70, by, w - 140, 165); X.fill();
+    try {
+      await loadScript('js/vendor/qrcode.js'); const q = window.qrcode(0, 'M'); q.addData(new URL('./', location.href).href); q.make();
+      const n = q.getModuleCount(), sz = 135, c = sz / (n + 2), qx = 95, qy = by + 15; X.fillStyle = '#fff'; X.fillRect(qx, qy, sz, sz); X.fillStyle = '#111';
+      for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) X.fillRect(qx + (k + 1) * c, qy + (r + 1) * c, Math.ceil(c), Math.ceil(c));
+    } catch (e) {}
+    X.textAlign = 'left'; X.fillStyle = '#FFD54F'; X.font = '800 40px system-ui,sans-serif'; X.fillText('加油！ Sen ham qo\'shil!', 260, by + 68);
+    X.fillStyle = '#fff'; X.font = '600 28px system-ui,sans-serif'; X.fillText('HSK Xotira — xitoy tili so\'zlarini o\'yin bilan o\'rgan', 260, by + 110);
+    X.fillStyle = 'rgba(255,255,255,.75)'; X.font = '500 24px system-ui,sans-serif'; X.fillText('Samarqand Konfutsiy instituti · @xiaogou_hsk', 260, by + 146);
+  }
+  let WRAP = { per: 'all', name: true };
+  function vWrap(v, arg) {
+    const p = me(); if (!p) { go('home'); return; }
+    if (arg && /^(all|month|year)$/.test(arg)) WRAP.per = arg;
+    const W = wrapStats(WRAP.per);
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="wBack">' + IC.back + '</button><div class="title"><b>🎉 Yakun kartam</b><span>ulashish uchun rasm</span></div><span></span></div>' +
+      '<div class="seg wrap-seg">' + [['all', 'Boshlaganimdan beri'], ['month', 'Shu oy'], ['year', 'Shu yil']].map(([k, t]) => '<button class="' + (WRAP.per === k ? 'on' : '') + '" data-per="' + k + '">' + t + '</button>').join('') + '</div>' +
+      '<div class="wrap-prev"><canvas id="wCv"></canvas></div>' +
+      '<label class="small" style="display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0"><input type="checkbox" id="wName"' + (WRAP.name ? ' checked' : '') + '> Kartada ismim ko\'rinsin</label>' +
+      '<div class="row" style="justify-content:center;gap:10px"><button class="btn primary lg" id="wShare">📤 Ulashish</button><button class="btn lg" id="wDl">⬇ Yuklab olish</button></div>' +
+      '<p class="small muted center" style="margin-top:12px">' + (WRAP.per === 'all' ? 'Boshlagan kuningiz: ' + fmtDay(W.R.from) + '. ' : '') +
+      (!W.R.all && !W.words ? 'Yangi so\'zlar soni shu oydan boshlab hisoblanadi — hozircha so\'z mashqlari ko\'rsatilgan. ' : '') + 'Rasm Instagram/Telegram storis o\'lchamida (1080×1350).</p>';
+    const cv = $('#wCv', v);
+    drawWrap(cv, W, WRAP.name);
+    $('#wBack', v).onclick = () => history.length > 1 ? history.back() : go('profile');
+    $$('[data-per]', v).forEach((b) => (b.onclick = () => { WRAP.per = b.dataset.per; vWrap(v); }));
+    $('#wName', v).onchange = (e) => { WRAP.name = e.target.checked; drawWrap(cv, W, WRAP.name); };
+    const blob = () => new Promise((res) => cv.toBlob(res, 'image/png'));
+    const fname = () => 'hsk-xotira-' + (WRAP.per === 'all' ? 'yolim' : WRAP.per === 'month' ? 'oy' : 'yil') + '-' + dayKey() + '.png';
+    $('#wDl', v).onclick = async () => { const b = await blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+    $('#wShare', v).onclick = async () => {
+      const b = await blob(), f = new File([b], fname(), { type: 'image/png' });
+      const txt = 'Men HSK Xotira\'da ' + (W.words ? W.words + ' ta so\'z o\'rgandim' : W.xp + ' XP to\'pladim') + ' 🎉 加油！ ' + new URL('./', location.href).href + ' #HSKXotira #xitoytili';
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      $('#wDl', v).click(); toast('Rasm yuklandi — Telegram yoki Instagram\'ga joylang 📲', 'ok');
+    };
   }
 
   /* ================= Ishga tushirish ================= */

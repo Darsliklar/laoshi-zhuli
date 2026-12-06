@@ -229,3 +229,9 @@ Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan fa
 ## v1.17 — Tug'ilgan kun
 - Profil → «🎂 Tug'ilgan kunim»: o'quvchi kun va oyni kiritadi (yil so'ralmaydi). Laoshi ham Zhuli → Guruhlar → 🎂 tugmasi bilan kiritishi mumkin.
 - Shu kuni soat 08:00 da: o'quvchiga (botga ulangan bo'lsa) va ota-onasiga xitoycha tabrik (生日快乐), HSK Xotira'da 🎁 sirli quti + «🎂 Tug'ilgan kun» nishoni, guruh laoshisiga eslatma.
+
+## v1.18 — Yakun kartasi
+- Profil → «🎉 Mening yakun kartam»: «Boshlaganimdan beri» / «Shu oy» / «Shu yil» — 1080×1350 rasm (so'zlar, XP, faol kunlar, vaqt, eng yaxshi dars testi yoki o'yinlar, rekord seriya), QR va institut nomi bilan.
+- «Ulashish» (telefon: Telegram/Instagram'ga to'g'ridan-to'g'ri) yoki «Yuklab olish». Ismni ko'rsatish ixtiyoriy.
+- Bosh sahifada oyning oxirgi 3 kuni «Oy yakuni», 15-dekabrdan 15-yanvargacha «Yil yakuni» banneri chiqadi.
+- So'z o'rganilgan kun endi saqlanadi (oy/yil uchun «yangi so'z» shu versiyadan hisoblanadi).
