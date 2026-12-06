@@ -5098,10 +5098,14 @@
     X.fillStyle = '#FFD54F'; X.font = '900 58px "Noto Serif SC","Songti SC",serif'; X.textAlign = 'left'; X.fillText(W.R.zh, 70, 120);
     X.fillStyle = '#fff'; X.font = '800 64px system-ui,-apple-system,"Segoe UI",sans-serif'; X.fillText(W.R.label, 70, 205);
     X.fillStyle = 'rgba(255,255,255,.75)'; X.font = '500 32px system-ui,sans-serif'; X.fillText(W.R.all ? fmtDay(W.R.from) + ' dan bugungacha' : 'HSK Xotira · xitoy tili', 70, 255);
+    // Doggy (kanal maskoti — o'quvchining o'z kiyimlari bilan)
+    const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+    const svgUrl = (sv) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+    X.fillStyle = 'rgba(255,213,79,.16)'; X.beginPath(); X.arc(925, 150, 118, 0, 7); X.fill();
+    const dg = await img(svgUrl(doggy('cheer', 240))); if (dg) X.drawImage(dg, 805, 30, 240, 240);
     // avatar + ism
-    X.fillStyle = 'rgba(255,255,255,.14)'; X.beginPath(); X.arc(950, 170, 84, 0, 7); X.fill();
-    X.fillStyle = '#fff'; X.font = '96px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; X.textAlign = 'center'; X.fillText(p ? p.avatar : '🐼', 950, 205);
-    if (showName && p) { X.fillStyle = '#fff'; X.font = '700 40px system-ui,sans-serif'; X.textAlign = 'left'; X.fillText(String(p.name).slice(0, 26), 70, 330); }
+    if (showName && p) { X.fillStyle = '#fff'; X.textAlign = 'left'; X.font = '44px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; X.fillText(p.avatar || '🐼', 70, 334);
+      X.font = '700 40px system-ui,sans-serif'; X.fillText(String(p.name).slice(0, 24), 128, 330); }
     // plitkalar
     const T = wrapTiles(W), top = showName ? 372 : 322, tw = 455, th = 215, gx = 30, gy = 22;
     T.forEach((tl, i) => {
@@ -5119,9 +5123,12 @@
       const n = q.getModuleCount(), sz = 135, c = sz / (n + 2), qx = 95, qy = by + 15; X.fillStyle = '#fff'; X.fillRect(qx, qy, sz, sz); X.fillStyle = '#111';
       for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) X.fillRect(qx + (k + 1) * c, qy + (r + 1) * c, Math.ceil(c), Math.ceil(c));
     } catch (e) {}
-    X.textAlign = 'left'; X.fillStyle = '#FFD54F'; X.font = '800 40px system-ui,sans-serif'; X.fillText('加油！ Sen ham qo\'shil!', 260, by + 68);
-    X.fillStyle = '#fff'; X.font = '600 28px system-ui,sans-serif'; X.fillText('HSK Xotira — xitoy tili so\'zlarini o\'yin bilan o\'rgan', 260, by + 110);
-    X.fillStyle = 'rgba(255,255,255,.75)'; X.font = '500 24px system-ui,sans-serif'; X.fillText('Samarqand Konfutsiy instituti · @xiaogou_hsk', 260, by + 146);
+    X.textAlign = 'left'; X.fillStyle = '#FFD54F'; X.font = '800 40px system-ui,sans-serif'; X.fillText('加油！ Sen ham qo\'shil!', 255, by + 64);
+    X.fillStyle = '#fff'; X.font = '600 26px system-ui,sans-serif'; X.fillText('HSK Xotira — so\'zlarni o\'yin bilan o\'rgan', 255, by + 104);
+    X.fillStyle = 'rgba(255,255,255,.8)'; X.font = '500 23px system-ui,sans-serif'; X.fillText('Samarqand Konfutsiy instituti · @xiaogou_hsk', 255, by + 140);
+    // Konfutsiy instituti logosi
+    X.fillStyle = '#fff'; X.beginPath(); X.arc(w - 150, by + 82, 64, 0, 7); X.fill();
+    const ci = await img('icons/ci-logo.svg'); if (ci) X.drawImage(ci, w - 204, by + 28, 108, 108);
   }
   let WRAP = { per: 'all', name: true };
   function vWrap(v, arg) {

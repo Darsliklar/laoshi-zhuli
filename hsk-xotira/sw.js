@@ -62,7 +62,7 @@ async function checkReminder() {
   const now = new Date(), today = dk(now), [h, m] = String(d.time || '19:00').split(':').map(Number);
   if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) return;
   if (d.active === today || d.notified === today) return;
-  await self.registration.showNotification('HSK Xotira — eslatma', { body: (d.name ? d.name + ', b' : 'B') + 'ugun hali mashq qilmadingiz. Kunlik maqsad: ' + d.goal + ' juft. 🔥', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'hskm-daily' });
+  await self.registration.showNotification('HSK Xotira — eslatma', { body: (d.name ? d.name + ', b' : 'B') + 'ugun hali mashq qilmadingiz. Kunlik maqsad: ' + d.goal + ' juft. 🔥', icon: 'icons/icon-192.png', 'icons/ci-logo.svg', badge: 'icons/icon-192.png', tag: 'hskm-daily' });
   d.notified = today;
   await c.put('./__reminder.json', new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } }));
 }
