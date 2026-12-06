@@ -5101,8 +5101,9 @@
     // Doggy (kanal maskoti — o'quvchining o'z kiyimlari bilan)
     const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
     const svgUrl = (sv) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
-    X.fillStyle = 'rgba(255,213,79,.16)'; X.beginPath(); X.arc(925, 150, 118, 0, 7); X.fill();
-    const dg = await img(svgUrl(doggy('cheer', 240))); if (dg) X.drawImage(dg, 805, 30, 240, 240);
+    // @xiaogou_hsk kanali logosi (Doggy)
+    X.fillStyle = '#fff'; X.beginPath(); X.arc(920, 160, 122, 0, 7); X.fill();
+    const dg = (await img('icons/kanal-logo.webp')) || (await img(svgUrl(doggy('cheer', 240)))); if (dg) X.drawImage(dg, 802, 42, 236, 236);
     // avatar + ism
     if (showName && p) { X.fillStyle = '#fff'; X.textAlign = 'left'; X.font = '44px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; X.fillText(p.avatar || '🐼', 70, 334);
       X.font = '700 40px system-ui,sans-serif'; X.fillText(String(p.name).slice(0, 24), 128, 330); }
