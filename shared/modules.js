@@ -9,11 +9,13 @@ window.CI_MODULES = [
   { id:'davomat', path:'davomat/', icon:'✓',  color:'#00865A', tags:['qr','online'] },
   { id:'doska',   path:'doska/',   icon:'板', color:'#1f2124', tags:['offline','board'] },
   { id:'jadval',  path:'jadval/',  icon:'表', color:'#3D6B8E', tags:['offline','schedule'] },
-  { id:'hsk',     path:'hsk-xotira/', icon:'记', color:'#5B4FF0', tags:['game','hanzi','offline'] }
+  { id:'hsk',     path:'hsk-xotira/', icon:'记', color:'#5B4FF0', tags:['game','hanzi','offline'] },
+  { id:'kanal',   path:'kanal/',   icon:'孔', color:'#C8102E', tags:['tg','admin'] }
 ];
 
 CI.add({
 uz:{
+  'mod.kanal.t':'Kanal menejeri', 'mod.kanal.d':"@samarkand_confucius_institute kanali uchun post tayyorlash, rejalashtirish va yuborish: rasm/video albomlar, shablonlar, tugmalar, Telegram ko'rinishi. Parol bilan himoyalangan, hamma narsa shifrlangan.", 'tag.tg':'Telegram', 'tag.admin':'Faqat admin',
   'mod.hsk.t':'HSK Xotira', 'mod.hsk.d':"HSK 1–6 so'zlari uchun o'yinlar: xotira kartalari, talaffuz, diktant, gap tuzish, onlayn duel va sinf viktorinasi. O'qituvchi paneli va uyga vazifalar.", 'tag.game':"O'yin",
   'mod.laoshi.t':'Testlar va Hanzi', 'mod.laoshi.d':"Test va ieroglif topshiriqlari: yozish, pinyin, tarjima, diktant. Jonli natijalar, antichit sozlamalari, guruhlar va o'quvchi kodlari.",
   'mod.davomat.t':'Davomat', 'mod.davomat.d':"O'quvchi QR kodni skanerlab o'zini belgilaydi yoki laoshi qo'lda kiritadi. Guruh va sana bo'yicha hisobot, Excel.",
@@ -25,6 +27,7 @@ uz:{
   'portal.studentBtn':"Kod bilan kirish", 'portal.guide':"Qo'llanma"
 },
 ru:{
+  'mod.kanal.t':'Менеджер канала', 'mod.kanal.d':'Подготовка, планирование и отправка постов в канал @samarkand_confucius_institute: альбомы фото/видео, шаблоны, кнопки, предпросмотр Telegram. Защищён паролем, всё зашифровано.', 'tag.tg':'Telegram', 'tag.admin':'Только админ',
   'mod.hsk.t':'HSK Память', 'mod.hsk.d':'Игры для слов HSK 1–6: карточки на память, произношение, диктант, составление фраз, онлайн-дуэль и викторина для класса. Панель преподавателя и домашние задания.', 'tag.game':'Игра',
   'mod.laoshi.t':'Тесты и Ханьцзы', 'mod.laoshi.d':'Тесты и задания по иероглифам: письмо, пиньинь, перевод, диктант. Живые результаты, настройки античита, группы и коды учеников.',
   'mod.davomat.t':'Посещаемость', 'mod.davomat.d':'Ученик отмечается, отсканировав QR-код, или преподаватель вносит вручную. Отчёты по группам и датам, Excel.',
@@ -36,6 +39,7 @@ ru:{
   'portal.studentBtn':'Войти по коду', 'portal.guide':'Инструкция'
 },
 en:{
+  'mod.kanal.t':'Channel manager', 'mod.kanal.d':'Prepare, schedule and send posts to the @samarkand_confucius_institute channel: photo/video albums, templates, buttons, Telegram preview. Password-protected, everything encrypted.', 'tag.tg':'Telegram', 'tag.admin':'Admin only',
   'mod.hsk.t':'HSK Memory', 'mod.hsk.d':'Games for HSK 1–6 vocabulary: memory cards, pronunciation, dictation, sentence building, online duel and class quiz. Teacher dashboard and homework.', 'tag.game':'Game',
   'mod.laoshi.t':'Tests & Hanzi', 'mod.laoshi.d':'Tests and character tasks: writing, pinyin, translation, dictation. Live results, anti-cheat settings, groups and student codes.',
   'mod.davomat.t':'Attendance', 'mod.davomat.d':'Students check in by scanning a QR code, or the teacher marks them manually. Reports by group and date, Excel.',
@@ -47,6 +51,7 @@ en:{
   'portal.studentBtn':'Enter with a code', 'portal.guide':'Guide'
 },
 zh:{
+  'mod.kanal.t':'频道管理', 'mod.kanal.d':'为 @samarkand_confucius_institute 频道撰写、定时和发布帖子：图片/视频相册、模板、按钮、Telegram 预览。密码保护，全部加密。', 'tag.tg':'Telegram', 'tag.admin':'仅限管理员',
   'mod.hsk.t':'HSK 记忆', 'mod.hsk.d':'HSK 1–6 词汇游戏：记忆卡片、发音、听写、连词成句、在线对战和课堂抢答。教师面板与家庭作业。', 'tag.game':'游戏',
   'mod.laoshi.t':'测验与汉字', 'mod.laoshi.d':'测验和汉字作业：书写、拼音、翻译、听写。实时成绩、防作弊设置、班级和学生代码。',
   'mod.davomat.t':'考勤', 'mod.davomat.d':'学生扫描二维码自行签到，或由老师手动记录。按班级和日期统计，可导出 Excel。',

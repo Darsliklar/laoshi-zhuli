@@ -1,0 +1,9 @@
+{
+  "name": "Kanal menejeri · Samarqand Konfutsiy instituti",
+  "short_name": "Kanal menejeri",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F6F5F3",
+  "theme_color": "#C8102E",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
