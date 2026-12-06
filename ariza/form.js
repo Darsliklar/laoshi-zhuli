@@ -9,20 +9,7 @@ const CI = window.CI, esc = CI.esc, $ = CI.$;
 const SB = 'https://tpxxsijbrgmtjjynzkqs.supabase.co', SBK = 'sb_publishable_9EhZ28gunFg3RWcOyOmkIg_j5jPHttj';
 const t = (k, v) => CI.t(k, v);
 
-/* Variantlar: [qiymat (adminga shu ko'rinadi), uz, ru, en, zh] */
-const OPT = {
-  course: [["Xitoy tili", "Xitoy tili", "Китайский язык", "Chinese", "汉语"], ["Xitoy tili (bolalar uchun)", "Xitoy tili — bolalar uchun", "Китайский для детей", "Chinese for kids", "少儿汉语"], ["O'zbek tili (chet elliklar uchun)", "O'zbek tili (chet elliklar uchun)", "Узбекский язык (для иностранцев)", "Uzbek (for foreigners)", "乌兹别克语（外国人）"]],
-  age: [["14 yoshgacha", "14 gacha", "до 14", "under 14", "14岁以下"], ["14–17", "14–17", "14–17", "14–17", "14–17"], ["18–25", "18–25", "18–25", "18–25", "18–25"], ["26–35", "26–35", "26–35", "26–35", "26–35"], ["36+", "36+", "36+", "36+", "36+"]],
-  studied: [["Yo'q, noldan", "Yo'q, noldan boshlayman", "Нет, с нуля", "No, from zero", "没有，零基础"], ["Mustaqil", "O'zim mustaqil", "Самостоятельно", "On my own", "自学"], ["Kursda / repetitor", "Kursda yoki repetitor bilan", "На курсах / с репетитором", "Course / tutor", "培训班/家教"], ["Maktab / universitet", "Maktab yoki universitetda", "В школе / вузе", "School / university", "学校/大学"], ["Xitoyda", "Xitoyda", "В Китае", "In China", "在中国"]],
-  duration: [["3 oydan kam", "3 oydan kam", "менее 3 мес.", "under 3 months", "不到3个月"], ["3–6 oy", "3–6 oy", "3–6 мес.", "3–6 months", "3–6个月"], ["6–12 oy", "6–12 oy", "6–12 мес.", "6–12 months", "6–12个月"], ["1–2 yil", "1–2 yil", "1–2 года", "1–2 years", "1–2年"], ["2 yildan ko'p", "2 yildan ko'p", "более 2 лет", "over 2 years", "2年以上"]],
-  level: [["Bilmayman", "Bilmayman / noldan", "Не знаю / с нуля", "Not sure / beginner", "不清楚/零基础"], ["HSK 1", "HSK 1", "HSK 1", "HSK 1", "HSK 1"], ["HSK 2", "HSK 2", "HSK 2", "HSK 2", "HSK 2"], ["HSK 3", "HSK 3", "HSK 3", "HSK 3", "HSK 3"], ["HSK 4", "HSK 4", "HSK 4", "HSK 4", "HSK 4"], ["HSK 5+", "HSK 5 va yuqori", "HSK 5+", "HSK 5+", "HSK 5及以上"]],
-  hsk_cert: [["Yo'q", "Yo'q", "Нет", "No", "没有"], ["HSK 1", "HSK 1", "HSK 1", "HSK 1", "HSK 1"], ["HSK 2", "HSK 2", "HSK 2", "HSK 2", "HSK 2"], ["HSK 3", "HSK 3", "HSK 3", "HSK 3", "HSK 3"], ["HSK 4", "HSK 4", "HSK 4", "HSK 4", "HSK 4"], ["HSK 5–6", "HSK 5–6", "HSK 5–6", "HSK 5–6", "HSK 5–6"]],
-  target: [["HSK 1", "HSK 1", "HSK 1", "HSK 1", "HSK 1"], ["HSK 2", "HSK 2", "HSK 2", "HSK 2", "HSK 2"], ["HSK 3", "HSK 3", "HSK 3", "HSK 3", "HSK 3"], ["HSK 4", "HSK 4", "HSK 4", "HSK 4", "HSK 4"], ["HSK 5–6", "HSK 5–6", "HSK 5–6", "HSK 5–6", "HSK 5–6"], ["So'zlashuv", "So'zlashuv (imtihonsiz)", "Разговорный", "Speaking only", "口语"]],
-  goal: [["HSK imtihoni", "HSK imtihoni / sertifikat", "Экзамен HSK", "HSK exam", "HSK考试"], ["Xitoyda o'qish (grant)", "Xitoyda o'qish, grant", "Учёба в Китае (грант)", "Study in China (scholarship)", "留学/奖学金"], ["Ish / biznes", "Ish yoki biznes", "Работа / бизнес", "Work / business", "工作/商务"], ["Sayohat", "Sayohat", "Путешествия", "Travel", "旅游"], ["Qiziqish", "Shunchaki qiziqaman", "Интерес", "Just interested", "兴趣"]],
-  time_pref: [["Ertalab (9–12)", "Ertalab (9:00–12:00)", "Утро (9–12)", "Morning (9–12)", "上午（9–12）"], ["Kunduzi (12–16)", "Kunduzi (12:00–16:00)", "День (12–16)", "Afternoon (12–16)", "中午（12–16）"], ["Kechqurun (16–19)", "Kechqurun (16:00–19:00)", "Вечер (16–19)", "Evening (16–19)", "傍晚（16–19）"], ["Farqi yo'q", "Farqi yo'q", "Не важно", "Any time", "都可以"]],
-  days: [["Se–Pa–Sha", "Seshanba, payshanba, shanba", "Вт, Чт, Сб", "Tue, Thu, Sat", "周二、四、六"], ["Du–Chor–Ju", "Dushanba, chorshanba, juma", "Пн, Ср, Пт", "Mon, Wed, Fri", "周一、三、五"], ["Dam olish kunlari", "Faqat shanba-yakshanba", "Только выходные", "Weekends only", "仅周末"], ["Farqi yo'q", "Farqi yo'q", "Не важно", "Any", "都可以"]],
-  source: [["Telegram", "Telegram", "Telegram", "Telegram", "Telegram"], ["Instagram", "Instagram", "Instagram", "Instagram", "Instagram"], ["Tanishlar", "Do'st yoki tanishdan", "От знакомых", "Friends", "朋友介绍"], ["Universitet / maktab", "Universitet yoki maktabda", "В вузе / школе", "University / school", "学校"], ["Boshqa", "Boshqa", "Другое", "Other", "其他"]]
-};
+const OPT = window.ARIZA_OPT;
 const LI = { uz: 1, ru: 2, en: 3, zh: 4 };
 const lbl = o => o[LI[CI.lang] || 1];
 

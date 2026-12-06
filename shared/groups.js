@@ -129,15 +129,17 @@ G.addStudents = async (gid, names) => {
   names = names.map(s => s.trim().replace(/\s+/g,' ')).filter(s => s.length >= 2);
   if(!names.length) throw new Error(t('g.e.students'));
   await G.loadStudents(gid);
-  const up = {}; const used = new Set(Object.values(G.students[gid] || {}).map(s => s.code));
+  const up = {}, added = []; const used = new Set(Object.values(G.students[gid] || {}).map(s => s.code));
   for(const name of names){
     const code = await freeCode(used);
     const sid = CI.rid(10);
     up['groupStudents/' + gid + '/' + sid] = { name, code, addedAt: Date.now() };
     up['roster/' + gid + '/' + (await CI.codeHash(gid, code))] = { s: sid, n: name };
     up['codes/' + (await CI.codeIdx(code))] = { g: gid };
+    added.push({ sid, name, code });
   }
   await CI.db.ref().update(up);
+  G.lastAdded = added;
   CI.log('group.students', { targetName: (G.groups[gid]||{}).name, groupId: gid, note: '+' + names.length });
   return names.length;
 };

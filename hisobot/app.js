@@ -13,36 +13,7 @@ const app = $('#app');
 const H = window.HB = { tab: CI.ls.get('hb.tab') || 'res', gid: CI.ls.get('hb.gid') || '', sec: CI.ls.get('hb.sec') || 'HSK 3',
   month: CI.dayKey().slice(0, 7), tests: null, res: {}, resErr: {} };
 
-CI.add({
-uz:{
-  'hb.title':'Hisobotlar', 'hb.sub':"Natijalar, oylik hisobot, arizalar",
-  'hb.tab.res':'📊 Test natijalari', 'hb.tab.month':'🗓 Oylik hisobot', 'hb.tab.apps':'📝 Arizalar', 'hb.tab.promo':"🎁 Promokod va a'lochilar",
-  'hb.group':'Guruh', 'hb.section':"Bo'lim", 'hb.all':'Hammasi', 'hb.other':'Boshqa', 'hb.uz':"O'zbek tili",
-  'hb.load':'Yuklanmoqda…', 'hb.noTests':"Bu bo'limda test yo'q.", 'hb.noStudents':"Guruhda o'quvchi yo'q.",
-  'hb.student':"O'quvchi", 'hb.avg':"O'rtacha", 'hb.done':'Yechgan', 'hb.excel':'Excel', 'hb.print':'Chop etish',
-  'hb.legend.na':'— yechmagan', 'hb.legend.lk':"🔒 natijani ko'rishga ruxsat yo'q (boshqa laoshining testi)",
-  'hb.open':'Ochiq', 'hb.closed':'Yopiq', 'hb.draft':'Qoralama',
-  'hb.tmenu':'Test: {t}', 'hb.forGroup':'Hozir ochiq guruh: {g}', 'hb.noGroup':'guruhga biriktirilmagan',
-  'hb.openHere':'✅ «{g}» guruhiga ochish', 'hb.openHereQ':"Test «{g}» guruhiga ochiladi.{prev}",
-  'hb.prevGroup':" Diqqat: hozir u «{p}» guruhiga ochiq — o'sha guruh o'quvchilari endi bu testni yangidan boshlay olmaydi (eski natijalari saqlanadi).",
-  'hb.copyHere':'📄 «{g}» guruhiga nusxa olib ochish', 'hb.moveHere':"↪ Testni shu guruhga ko'chirish",
-  'hb.copyHint':"«Nusxa olib ochish» — test shu guruh uchun alohida nusxa bo'lib ochiladi. Boshqa guruhlar o'z testini yechishda davom etadi, jadvalda esa ikkalasi bitta dars ustunida ko'rinadi.",
-  'hb.copied':"Nusxa «{g}» guruhiga ochildi ✅", 'hb.noKeys':"Bu testning javob kalitlarini o'qishga ruxsat yo'q — test egasi yoki admin nusxa olishi kerak.",
-  'hb.close':'⏸ Yopish', 'hb.reopen':'▶️ Qayta ochish', 'hb.openTest':'↗ Testni ochish', 'hb.noRight':"Bu testni faqat egasi yoki admin o'zgartira oladi.",
-  'hb.saved':'Saqlandi', 'hb.month':'Oy', 'hb.lessons':'Darslar', 'hb.hours':'Soat', 'hb.att':'Davomat', 'hb.tests':'Testlar',
-  'hb.pay':"To'lov", 'hb.teacher':'Laoshi', 'hb.students':"O'quvchilar", 'hb.present':'Keldi', 'hb.late':'Kechikdi', 'hb.absent':'Kelmadi', 'hb.excused':'Sababli',
-  'hb.sum':'Jami', 'hb.mGroups':'Guruhlar', 'hb.mHint':"Darslar davomat yozuvlaridan sanaladi (1 dars = 90 daqiqa). Test o'rtachasi — shu oyda baholangan natijalar.",
-  'hb.none':"Ma'lumot yo'q", 'hb.pick':'Guruhni tanlang', 'hb.adminOnly':"Bu bo'lim faqat administrator uchun.",
-  'hb.p.paid':"To'lagan", 'hb.p.part':'Qisman', 'hb.p.none':"To'lamagan", 'hb.p.free':'Ozod',
-  'hb.sbErr':"Server bilan ulanib bo'lmadi: {e}"
-},
-ru:{ 'hb.title':'Отчёты', 'hb.sub':'Результаты, месячный отчёт, заявки', 'hb.tab.res':'📊 Результаты тестов', 'hb.tab.month':'🗓 Месячный отчёт', 'hb.tab.apps':'📝 Заявки', 'hb.tab.promo':'🎁 Промокоды и лучшие',
-  'hb.group':'Группа', 'hb.section':'Раздел', 'hb.all':'Все', 'hb.student':'Ученик', 'hb.avg':'Среднее', 'hb.month':'Месяц', 'hb.lessons':'Уроки', 'hb.hours':'Часы', 'hb.att':'Посещаемость' },
-en:{ 'hb.title':'Reports', 'hb.sub':'Results, monthly report, applications', 'hb.tab.res':'📊 Test results', 'hb.tab.month':'🗓 Monthly report', 'hb.tab.apps':'📝 Applications', 'hb.tab.promo':'🎁 Promo codes & top students',
-  'hb.group':'Group', 'hb.section':'Section', 'hb.all':'All', 'hb.student':'Student', 'hb.avg':'Average', 'hb.month':'Month', 'hb.lessons':'Lessons', 'hb.hours':'Hours', 'hb.att':'Attendance' },
-zh:{ 'hb.title':'报表', 'hb.sub':'成绩、月报、报名', 'hb.tab.res':'📊 测验成绩', 'hb.tab.month':'🗓 月度报告', 'hb.tab.apps':'📝 报名申请', 'hb.tab.promo':'🎁 优惠码与优秀学生',
-  'hb.group':'班级', 'hb.section':'类别', 'hb.all':'全部', 'hb.student':'学生', 'hb.avg':'平均', 'hb.month':'月份', 'hb.lessons':'课次', 'hb.hours':'课时', 'hb.att':'出勤' }
-});
+/* Matnlar: i18n.js (hb.*) */
 
 /* ---------------------------------------------------------------- yordamchi */
 const SECS = ['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'UZ', 'OTHER', 'ALL'];
@@ -173,7 +144,7 @@ async function drawRes(body){
       const done = ps.filter(p => p != null); const avg = done.length ? Math.round(done.reduce((a, b) => a + b, 0) / done.length) : null;
       return `<tr><td class="nm" title="${esc(s.name)}">${i + 1}. ${esc(s.name)}</td>${cols.map((o, j) => {
         const p = ps[j]; if(p == null) return `<td><span class="sc ${o.err ? 'lk' : 'na'}">${o.err ? '🔒' : '—'}</span></td>`;
-        const b = best[o.tid][sid]; return `<td><span class="sc ${H.cls(p)}" title="${b.n > 1 ? b.n + '-urinish · ' : ''}${b.at ? CI.fmtDT(b.at) : ''}">${p}%</span></td>`; }).join('')}
+        const b = best[o.tid][sid]; return `<td><span class="sc ${H.cls(p)}" title="${b.n > 1 ? t('hb.try', { n: b.n }) + ' · ' : ''}${b.at ? CI.fmtDT(b.at) : ''}">${p}%</span></td>`; }).join('')}
         <td><span class="sc ${H.cls(avg)}">${avg == null ? '—' : avg + '%'}</span></td><td>${done.length}/${cols.length}</td></tr>`; }).join('');
     const totDone = studs.reduce((a, [sid]) => a + cols.filter(o => best[o.tid][sid]).length, 0);
     const allV = []; studs.forEach(([sid]) => cols.forEach(o => { const b = best[o.tid][sid]; if(b) allV.push(b.p); }));
@@ -183,12 +154,12 @@ async function drawRes(body){
         <div class="hb-kpi"><b>${allAvg == null ? '—' : allAvg + '%'}</b><small>${t('hb.avg')}</small></div>
         <div class="hb-kpi"><b>${Math.round(totDone / Math.max(1, studs.length * cols.length) * 100)}%</b><small>${t('hb.done')}</small></div></div>
       <div class="mx"><table><thead><tr><th class="nm">${t('hb.student')}</th>${cols.map((o, j) => `<th><div class="th-t" onclick="HB.testMenu('${o.tid}')" title="${esc(o.x.title)}">
-          <span class="st-dot ${o.x.status === 'open' && o.x.groupId === gid ? 'open' : o.x.status === 'closed' || o.x.status === 'open' ? 'closed' : 'draft'}"></span><b>${o.les != null ? o.les : j + 1}</b><small>${esc(o.les != null ? o.sec.replace('UZ', "O'zb") : o.x.title)}</small></div></th>`).join('')}
+          <span class="st-dot ${o.x.status === 'open' && o.x.groupId === gid ? 'open' : o.x.status === 'closed' || o.x.status === 'open' ? 'closed' : 'draft'}"></span><b>${o.les != null ? o.les : j + 1}</b><small>${esc(o.les != null ? o.sec.replace('UZ', t('hb.uzShort')) : o.x.title)}</small></div></th>`).join('')}
         <th>${t('hb.avg')}</th><th>${t('hb.done')}</th></tr></thead><tbody>${rows}</tbody>
         <tfoot><tr><td class="nm">${t('hb.avg')}</td>${colAvg.map(p => `<td><span class="sc ${H.cls(p)}">${p == null ? '—' : p + '%'}</span></td>`).join('')}<td><span class="sc ${H.cls(allAvg)}">${allAvg == null ? '—' : allAvg + '%'}</span></td><td></td></tr></tfoot></table></div>
       <div class="hb-legend"><span><span class="sc g5">86+</span></span><span><span class="sc g4">71–85</span></span><span><span class="sc g3">56–70</span></span><span><span class="sc g2">0–55</span></span>
         <span>${t('hb.legend.na')}</span>${Object.keys(H.resErr).length ? `<span>${t('hb.legend.lk')}</span>` : ''}
-        <span><span class="st-dot open"></span> ${t('hb.open')}</span><span><span class="st-dot closed"></span> ${t('hb.closed')}</span><span>👆 ustun raqamini bosing — testni shu guruhga ochish yoki yopish</span></div>`;
+        <span><span class="st-dot open"></span> ${t('hb.open')}</span><span><span class="st-dot closed"></span> ${t('hb.closed')}</span><span>👆 ${t('hb.legendClick')}</span></div>`;
     $('#hb-xl').onclick = resExcel;
   }catch(e){ const b = $('#hb-mx'); if(b) b.innerHTML = `<div class="note red">${esc(CI.errMsg(e))}</div>`; }
 }
@@ -202,10 +173,10 @@ function resExcel(){
     rows.push([i + 1, s.name].concat(ps.map(p => p == null ? '' : p), [done.length ? Math.round(done.reduce((a, b) => a + b, 0) / done.length) : '', done.length + '/' + c.cols.length]));
   });
   rows.push(['', t('hb.avg')].concat(c.cols.map(o => { const v = c.studs.map(([sid]) => (c.best[o.tid][sid] || {}).p).filter(p => p != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : ''; }), ['', '']));
-  const links = [['#', 'Test', 'Holati', 'Havola']].concat(c.cols.map((o, i) => [i + 1, o.x.title, o.x.status, CI.siteRoot() + 'laoshi/?t=' + o.rep.tid]));
-  CI.downloadXlsx(CI.safeName(gName(c.gid) + '_' + secName(H.sec) + '_natijalar') + '.xlsx', [
-    { name: 'Natijalar (%)', rows, cols: [4, 28].concat(c.cols.map(() => 14), [12, 10]) },
-    { name: 'Testlar', rows: links, cols: [4, 40, 10, 60] }]);
+  const links = [['#', t('hb.xTest'), t('hb.xStatus'), t('hb.xLink')]].concat(c.cols.map((o, i) => [i + 1, o.x.title, o.x.status, CI.siteRoot() + 'laoshi/?t=' + o.rep.tid]));
+  CI.downloadXlsx(CI.safeName(gName(c.gid) + '_' + secName(H.sec) + '_' + t('hb.xRes')) + '.xlsx', [
+    { name: t('hb.xRes'), rows, cols: [4, 28].concat(c.cols.map(() => 14), [12, 10]) },
+    { name: t('hb.tests'), rows: links, cols: [4, 40, 10, 60] }]);
 }
 
 H.testMenu = async key => {
@@ -326,15 +297,15 @@ async function drawMonth(body){
 
 function monthExcel(){
   const data = H._month || []; const admin = CI.isAdmin();
-  const sum = [[t('hb.group'), t('hb.teacher'), t('hb.lessons'), t('hb.hours'), t('hb.students'), t('hb.att') + ' %', t('hb.tests') + ' %'].concat(admin ? ["To'lagan", "Tushum (so'm)"] : [])];
+  const sum = [[t('hb.group'), t('hb.teacher'), t('hb.lessons'), t('hb.hours'), t('hb.students'), t('hb.att') + ' %', t('hb.tests') + ' %'].concat(admin ? [t('hb.xPaid'), t('hb.xIncome')] : [])];
   data.forEach(d => sum.push([d.name, d.owner, d.lessons, d.hours, d.per.length, d.attAvg == null ? '' : d.attAvg, d.testAvg == null ? '' : d.testAvg].concat(admin ? [d.paid + '/' + d.per.length, d.sum || 0] : [])));
   sum.push([t('hb.sum'), '', data.reduce((a, d) => a + d.lessons, 0), data.reduce((a, d) => a + d.hours, 0), data.reduce((a, d) => a + d.per.length, 0), '', ''].concat(admin ? ['', data.reduce((a, d) => a + (d.sum || 0), 0)] : []));
-  const sheets = [{ name: H.month + ' umumiy', rows: sum, cols: [30, 20, 10, 8, 12, 14, 12, 12, 16] }];
+  const sheets = [{ name: H.month + ' ' + t('hb.xSummary'), rows: sum, cols: [30, 20, 10, 8, 12, 14, 12, 12, 16] }];
   data.forEach(d => {
-    const rows = [[t('hb.student'), t('hb.present'), t('hb.late'), t('hb.absent'), t('hb.excused'), t('hb.att') + ' %', t('hb.tests') + ' (soni)', t('hb.tests') + ' %'].concat(admin ? [t('hb.pay'), "Miqdor"] : [])];
+    const rows = [[t('hb.student'), t('hb.present'), t('hb.late'), t('hb.absent'), t('hb.excused'), t('hb.att') + ' %', t('hb.tests') + ' (' + t('hb.xCount') + ')', t('hb.tests') + ' %'].concat(admin ? [t('hb.pay'), t('hb.xAmount')] : [])];
     d.per.forEach(r => rows.push([r.name, r.c.p, r.c.l, r.c.a, r.c.e, r.attPct == null ? '' : r.attPct, r.testN, r.testAvg == null ? '' : r.testAvg].concat(admin ? [r.pay ? t('hb.p.' + r.pay.st) : '', r.pay && r.pay.amt ? +r.pay.amt : ''] : [])));
     sheets.push({ name: d.name, rows, cols: [28, 8, 10, 9, 9, 12, 12, 10, 12, 12] });
   });
-  CI.downloadXlsx('Oylik_hisobot_' + H.month + '.xlsx', sheets);
+  CI.downloadXlsx(CI.safeName(t('hb.tab.month').replace(/^\S+\s/, '')) + '_' + H.month + '.xlsx', sheets);
 }
 })();

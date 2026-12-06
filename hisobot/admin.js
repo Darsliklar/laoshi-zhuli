@@ -1,19 +1,27 @@
 /* ============================================================================
    HISOBOTLAR — faqat administrator:
-     • Arizalar: «Kursga yozilish» formasidan kelganlar (ariza/), holati, izoh, Excel, forma QR kodi
+     • Arizalar: «Kursga yozilish» formasidan kelganlar (ariza/), holati, izoh, Excel, forma QR kodi,
+       «Guruhga qo'shish» — ariza egasi bir bosishda Zhuli guruhiga kod bilan qo'shiladi, unga tayyor xabar
      • Promokodlar: #bayram #yangiyil kabi heshteglar bilan kodlar; o'quvchi HSK Xotira → Sovg'alarim'da kiritadi
      • Haftaning a'lochilari: har yakshanba kanalga avtomatik post (sozlama, ko'rib chiqish, hozir yuborish)
-   Ma'lumot Supabase'da (HB.rpc → teacher-auth sessiyasi).
+   Ma'lumot Supabase'da (HB.rpc → teacher-auth sessiyasi). Matnlar — i18n.js (ha.*).
    ============================================================================ */
 (function(){
 'use strict';
-const CI = window.CI, H = window.HB, esc = CI.esc, $ = CI.$;
+const CI = window.CI, G = CI.G, H = window.HB, esc = CI.esc, $ = CI.$;
+const T = (k, v) => CI.t('ha.' + k, v);
 const FORM = () => CI.siteRoot() + 'ariza/';
-const STS = [['new', '🆕 Yangi', 'p-red'], ['called', "📞 Bog'lanildi", 'p-blue'], ['waiting', '⏳ Kutmoqda', 'p-yellow'], ['enrolled', '✅ Guruhga qo\'shildi', 'p-green'], ['declined', '✗ Rad etdi', 'p-gray']];
-const stOf = k => STS.find(s => s[0] === k) || STS[0];
-const LBL = { phone: '📞 Telefon', tg: '✈️ Telegram', age: 'Yoshi', course: 'Kurs', target: 'Maqsad daraja', studied: "Oldin o'qiganmi", duration: 'Qancha muddat',
-  level: 'Hozirgi daraja', hsk_cert: 'HSK sertifikati', goal: 'Nima uchun', time_pref: 'Qulay vaqt', days: 'Kunlar', source: "Qayerdan eshitdi", note: 'Izoh', lang: 'Til' };
-const fmt = s => { try{ return new Date(s).toLocaleString('uz', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }catch(e){ return s; } };
+const STS = [['new', '🆕', 'p-red'], ['called', '📞', 'p-blue'], ['waiting', '⏳', 'p-yellow'], ['enrolled', '✅', 'p-green'], ['declined', '✗', 'p-gray']];
+const stName = k => { const s = STS.find(x => x[0] === k) || STS[0]; return s[1] + ' ' + T('st.' + s[0]); };
+const stCls = k => (STS.find(x => x[0] === k) || STS[0])[2];
+const LK = ['phone', 'tg', 'age', 'course', 'target', 'studied', 'duration', 'level', 'hsk_cert', 'goal', 'time_pref', 'days', 'source', 'note', 'lang'];
+const lbl = k => (k === 'phone' ? '📞 ' : k === 'tg' ? '✈️ ' : '') + T('l.' + k);
+const LOC = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-GB', zh: 'zh-CN' };
+const fmt = s => { try{ return new Date(s).toLocaleString(LOC[CI.lang] || 'uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }catch(e){ return s; } };
+/* Forma javoblari o'zbekcha saqlanadi — panel tiliga o'giriladi (ariza/options.js) */
+const LI = { uz: 1, ru: 2, en: 3, zh: 4 };
+const ansTr = (k, v) => { const O = (window.ARIZA_OPT || {})[k]; if(!O || !v) return v;
+  return String(v).split(', ').map(x => { const o = O.find(z => z[0] === x); return o ? o[LI[CI.lang] || 1] : x; }).join(', '); };
 const errBox = e => `<div class="note red">${esc(CI.t('hb.sbErr', { e: e.message || e }))}</div>`;
 
 /* ================================================================ ARIZALAR */
@@ -22,69 +30,115 @@ H.apps = null;
 H.drawApps = async body => {
   const link = FORM();
   body.innerHTML = `<div class="card no-print"><div class="qr-box"><div class="qr" id="ap-qr">${CI.qrSvg(link, { margin: 1 })}</div>
-      <div style="flex:1;min-width:240px"><h2 style="margin-top:0">📝 Kursga yozilish formasi</h2>
-      <p class="muted" style="margin:4px 0 8px">Hali o'qishni boshlamaganlar shu havola yoki QR orqali ariza qoldiradi. Har bir ariza shu yerga va sizning Telegram botingizga keladi.</p>
+      <div style="flex:1;min-width:240px"><h2 style="margin-top:0">📝 ${T('form')}</h2>
+      <p class="muted" style="margin:4px 0 8px">${T('formHint')}</p>
       <div class="linkbox"><input readonly value="${esc(link)}"><button class="btn-ghost btn-sm" onclick="CI.copy(${CI.jsq(link)}, this)">${CI.t('c.copy')}</button></div>
-      <div class="flex mt"><a class="btn btn-ghost btn-sm" href="${esc(link)}" target="_blank">↗ Ochish</a><button class="btn-ghost btn-sm" onclick="HB.qrDl()">⬇ QR (PNG)</button><button class="btn-ghost btn-sm" onclick="HB.qrPrint()">🖨 QR e'lon</button></div></div></div></div>
-    <div class="hb-bar no-print"><div><label>Ko'rsatish</label><select onchange="HB.setAppF(this.value)">
-      ${[['open', 'Ishlanmaganlar (yangi, bog\'lanildi, kutmoqda)'], ['all', 'Hammasi']].concat(STS.map(s => [s[0], s[1]])).map(([v, n]) => `<option value="${v}" ${v === H.appF ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+      <div class="flex mt"><a class="btn btn-ghost btn-sm" href="${esc(link)}" target="_blank">↗ ${CI.t('c.open')}</a><button class="btn-ghost btn-sm" onclick="HB.qrDl()">⬇ QR (PNG)</button><button class="btn-ghost btn-sm" onclick="HB.qrPrint()">🖨 ${T('qrPrint')}</button></div></div></div></div>
+    <div class="hb-bar no-print"><div><label>${T('show')}</label><select onchange="HB.setAppF(this.value)">
+      ${[['open', T('f.open')], ['all', T('f.all')]].concat(STS.map(s => [s[0], stName(s[0])])).map(([v, n]) => `<option value="${v}" ${v === H.appF ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
       <div style="flex:1"></div><div><button class="btn-ghost btn-sm" onclick="HB.appsReload()">↻</button> <button class="btn-brand btn-sm" onclick="HB.appsXl()">⬇ Excel</button></div></div>
     <div id="ap-list"><p class="muted center">${CI.t('hb.load')}</p></div>`;
   try{
     if(!H.apps) H.apps = await H.rpc('t_apps', { p_status: null });
     const list = H.apps.filter(a => H.appF === 'all' || (H.appF === 'open' ? ['new', 'called', 'waiting'].includes(a.status) : a.status === H.appF));
     const cnt = k => H.apps.filter(a => a.status === k).length;
-    $('#ap-list').innerHTML = `<div class="hb-kpis">${STS.map(s => `<div class="hb-kpi"><b>${cnt(s[0])}</b><small>${esc(s[1])}</small></div>`).join('')}</div>` +
-      (list.length ? list.map(appCard).join('') : `<div class="card center muted">Ariza yo'q</div>`);
+    $('#ap-list').innerHTML = `<div class="hb-kpis">${STS.map(s => `<div class="hb-kpi"><b>${cnt(s[0])}</b><small>${esc(stName(s[0]))}</small></div>`).join('')}</div>` +
+      (list.length ? list.map(appCard).join('') : `<div class="card center muted">${T('none')}</div>`);
   }catch(e){ $('#ap-list').innerHTML = errBox(e); }
 };
 function appCard(a){
-  const s = stOf(a.status);
-  const rows = Object.keys(LBL).filter(k => a[k]).map(k => `<dt>${LBL[k]}</dt><dd>${k === 'phone' ? `<a href="tel:${esc(a.phone)}">${esc(a.phone)}</a>` : k === 'tg' ? `<a href="https://t.me/${esc(String(a.tg).replace(/^@/, ''))}" target="_blank">${esc(a.tg)}</a>` : esc(a[k])}</dd>`).join('');
-  return `<div class="app-card"><h3>#${a.id} ${esc(a.name)} ${CI.pill(s[2], esc(s[1]))}</h3><div class="muted" style="font-size:12.5px">${fmt(a.created_at)}${a.handled_by ? ' · ' + esc(a.handled_by) + ' — ' + fmt(a.handled_at) : ''}</div>
-    <dl>${rows}${a.admin_note ? `<dt>📌 Admin izohi</dt><dd>${esc(a.admin_note)}</dd>` : ''}</dl>
-    <div class="act no-print"><select id="ap-s-${a.id}">${STS.map(x => `<option value="${x[0]}" ${x[0] === a.status ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select>
-      <input id="ap-n-${a.id}" placeholder="Izoh (masalan: HSK1-B ga yozildi)" value="${esc(a.admin_note || '')}" style="flex:1;min-width:180px">
-      <button class="btn-p btn-sm" onclick="HB.appSave(${a.id})">Saqlash</button><button class="btn-ghost btn-sm" title="O'chirish" onclick="HB.appDel(${a.id})">🗑</button></div></div>`;
+  const rows = LK.filter(k => a[k]).map(k => `<dt>${lbl(k)}</dt><dd>${k === 'phone' ? `<a href="tel:${esc(a.phone)}">${esc(a.phone)}</a>` : k === 'tg' ? `<a href="https://t.me/${esc(String(a.tg).replace(/^@/, ''))}" target="_blank">${esc(a.tg)}</a>` : k === 'lang' ? esc(String(a.lang).toUpperCase()) : esc(ansTr(k, a[k]))}</dd>`).join('');
+  return `<div class="app-card"><h3>#${a.id} ${esc(a.name)} ${CI.pill(stCls(a.status), esc(stName(a.status)))}</h3><div class="muted" style="font-size:12.5px">${fmt(a.created_at)}${a.handled_by ? ' · ' + esc(a.handled_by) + ' — ' + fmt(a.handled_at) : ''}</div>
+    <dl>${rows}${a.admin_note ? `<dt>📌 ${T('adminNote')}</dt><dd>${esc(a.admin_note)}</dd>` : ''}</dl>
+    <div class="act no-print">${a.status !== 'enrolled' ? `<button class="btn-brand btn-sm" onclick="HB.appEnroll(${a.id})">➕ ${T('enroll')}</button>` : ''}
+      <select id="ap-s-${a.id}">${STS.map(x => `<option value="${x[0]}" ${x[0] === a.status ? 'selected' : ''}>${esc(stName(x[0]))}</option>`).join('')}</select>
+      <input id="ap-n-${a.id}" placeholder="${esc(T('notePh'))}" value="${esc(a.admin_note || '')}" style="flex:1;min-width:180px">
+      <button class="btn-p btn-sm" onclick="HB.appSave(${a.id})">${CI.t('c.save')}</button><button class="btn-ghost btn-sm" title="${esc(CI.t('c.delete'))}" onclick="HB.appDel(${a.id})">🗑</button></div></div>`;
 }
 H.setAppF = v => { H.appF = v; CI.ls.set('hb.appF', v); H.draw(); };
 H.appsReload = () => { H.apps = null; H.draw(); };
+async function setApp(id, st, note){
+  await H.rpc('t_app_set', { p_id: id, p_status: st, p_note: note });
+  const a = H.apps.find(z => z.id === id); if(a){ a.status = st; a.admin_note = note; a.handled_by = CI.myName(); a.handled_at = new Date().toISOString(); }
+}
 H.appSave = async id => {
-  try{ const st = $('#ap-s-' + id).value, note = $('#ap-n-' + id).value.trim();
-    await H.rpc('t_app_set', { p_id: id, p_status: st, p_note: note });
-    const a = H.apps.find(z => z.id === id); if(a){ a.status = st; a.admin_note = note; a.handled_by = CI.myName(); a.handled_at = new Date().toISOString(); }
-    CI.toast(CI.t('hb.saved'), 'ok'); H.draw(); }catch(e){ CI.toast(e.message, 'err'); }
+  try{ await setApp(id, $('#ap-s-' + id).value, $('#ap-n-' + id).value.trim()); CI.toast(CI.t('hb.saved'), 'ok'); H.draw(); }catch(e){ CI.toast(e.message, 'err'); }
 };
 H.appDel = async id => {
-  if(!(await CI.confirm('Ariza #' + id + " butunlay o'chirilsinmi? Uni qaytarib bo'lmaydi.", { danger: true }))) return;
+  if(!(await CI.confirm(T('delQ', { id }), { danger: true }))) return;
   try{ await H.rpc('t_app_delete', { p_id: id }); H.apps = H.apps.filter(a => a.id !== id); H.draw(); }catch(e){ CI.toast(e.message, 'err'); }
 };
-H.appsXl = () => {
-  const keys = ['phone', 'tg', 'age', 'course', 'target', 'studied', 'duration', 'level', 'hsk_cert', 'goal', 'time_pref', 'days', 'source', 'note'];
-  const rows = [['#', 'Sana', 'Ism', 'Holati'].concat(keys.map(k => LBL[k].replace(/^\S+ /, '')), ['Admin izohi'])];
-  (H.apps || []).forEach(a => rows.push([a.id, fmt(a.created_at), a.name, stOf(a.status)[1].replace(/^\S+ /, '')].concat(keys.map(k => a[k] || ''), [a.admin_note || ''])));
-  CI.downloadXlsx('Arizalar_' + CI.dayKey() + '.xlsx', [{ name: 'Arizalar', rows, cols: [5, 16, 24, 14, 16, 16, 8, 14, 12, 14, 14, 14, 12, 22, 14, 14, 14, 30, 30] }]);
+
+/* ---- Arizadan guruhga bir bosishda ---- */
+H.appEnroll = id => {
+  const a = (H.apps || []).find(z => z.id === id); if(!a) return;
+  const gs = G.mine(false); if(!gs.length) return CI.toast(CI.t('g.none'), 'err');
+  // Ariza darajasiga mos guruhni oldindan tanlash (masalan «HSK 1» → nomida HSK1/HSK 1 bo'lgan guruh)
+  const want = String(a.level && !/bilmay/i.test(a.level) ? a.level : (/noldan/i.test(a.studied || '') ? 'HSK 1' : a.target || '')).match(/hsk\s*([1-6])/i);
+  const pre = want ? (gs.find(([, g]) => new RegExp('hsk\\s*-?\\s*' + want[1], 'i').test(g.name)) || [])[0] : null;
+  CI.modal({ title: '➕ ' + T('enroll'), html: `
+    <label>${T('enrollName')}</label><input id="en-name" maxlength="80" value="${esc(a.name)}">
+    <label>${T('enrollGroup')}</label><select id="en-g">${gs.map(([gid, g]) => `<option value="${gid}" ${gid === pre ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
+    <p class="muted mt" style="font-size:13px">${T('enrollHint')}</p>`,
+    actions: [{ label: CI.t('c.cancel'), cls: 'btn-ghost' }, { label: '➕ ' + T('enroll'), cls: 'btn-brand', keep: true, fn: (close, bg) => { go(close, bg); return false; } }] });
+  async function go(close, bg){
+    const name = $('#en-name', bg).value.trim().replace(/\s+/g, ' '), gid = $('#en-g', bg).value;
+    if(name.length < 2) return CI.toast(CI.t('g.e.students'), 'err');
+    try{
+      bg.querySelectorAll('.m-act button').forEach(b => b.disabled = true);
+      await G.addStudents(gid, [name]);
+      const st = (G.lastAdded || [])[0]; if(!st) throw new Error('?');
+      const gname = (G.groups[gid] || {}).name || '';
+      await setApp(id, 'enrolled', ((a.admin_note ? a.admin_note + ' · ' : '') + gname + ' · ' + st.code).slice(0, 500)).catch(() => {});
+      close(); H.draw(); showMsg(a, st, gid);
+    }catch(e){ bg.querySelectorAll('.m-act button').forEach(b => b.disabled = false); CI.toast(CI.errMsg(e), 'err'); }
+  }
 };
-H.qrDl = async () => { const png = await CI.qrPng(FORM(), 1024); const a = document.createElement('a'); a.href = png; a.download = 'Kursga-yozilish-QR.png'; a.click(); };
+function showMsg(a, st, gid){
+  const lang = ['uz', 'ru', 'en', 'zh'].includes(a.lang) ? a.lang : 'uz';
+  const tr = (k, v) => { let s = (CI.D[lang] || {})['ha.' + k] || CI.D.uz['ha.' + k] || k; if(v) s = s.replace(/\{(\w+)\}/g, (m, x) => v[x] != null ? v[x] : m); return s; };
+  const msg = tr('welcome', { name: st.name, group: (G.groups[gid] || {}).name || '', code: st.code, portal: G.portalLink(gid), hsk: CI.siteRoot() + 'hsk-xotira/', inst: (CI.D[lang] || CI.D.uz)['inst.name'] || CI.t('inst.name') });
+  const tg = a.tg ? String(a.tg).replace(/^@/, '').replace(/[^\w]/g, '') : '';
+  const phone = String(a.phone || '').replace(/[^\d+]/g, '');
+  CI.modal({ title: '✅ ' + T('enrolledT'), wide: true, html: `<p>${T('enrolled', { name: '<b>' + esc(st.name) + '</b>', group: '<b>' + esc((G.groups[gid] || {}).name || '') + '</b>', code: '<b class="code">' + esc(st.code) + '</b>' })}</p>
+    <label>${T('msgTitle')} <span class="muted" style="font-weight:400">(${lang.toUpperCase()})</span></label><textarea id="en-msg" rows="9" style="width:100%">${esc(msg)}</textarea>
+    <p class="muted" style="font-size:13px">${T('msgHint')}</p>
+    <div class="flex mt" style="flex-wrap:wrap"><button class="btn-brand btn-sm" id="en-copy">📋 ${T('copyMsg')}</button>
+      ${tg ? `<a class="btn btn-ghost btn-sm" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">✈️ ${T('openTg', { tg: '@' + esc(tg) })}</a>` : ''}
+      ${phone ? `<a class="btn btn-ghost btn-sm" id="en-sms" href="#">💬 SMS</a>` : ''}
+      <button class="btn-ghost btn-sm" onclick="CI.G.printCodes('${gid}')">🖨 ${CI.t('g.print')}</button></div>` });
+  $('#en-copy').onclick = e => CI.copy($('#en-msg').value, e.currentTarget);
+  const sms = $('#en-sms'); if(sms) sms.onclick = e => { e.preventDefault(); location.href = 'sms:' + phone + '?body=' + encodeURIComponent($('#en-msg').value); };
+}
+
+H.appsXl = () => {
+  const keys = LK.filter(k => k !== 'lang');
+  const rows = [['#', T('date'), CI.t('hb.student'), T('status')].concat(keys.map(k => T('l.' + k)), [T('adminNote')])];
+  (H.apps || []).forEach(a => rows.push([a.id, fmt(a.created_at), a.name, T('st.' + a.status)].concat(keys.map(k => ansTr(k, a[k]) || ''), [a.admin_note || ''])));
+  CI.downloadXlsx(CI.safeName(T('sheet')) + '_' + CI.dayKey() + '.xlsx', [{ name: T('sheet'), rows, cols: [5, 16, 24, 14, 16, 16, 8, 14, 12, 14, 14, 14, 12, 22, 14, 14, 14, 30, 30] }]);
+};
+H.qrDl = async () => { const png = await CI.qrPng(FORM(), 1024); const a = document.createElement('a'); a.href = png; a.download = 'ariza-QR.png'; a.click(); };
 H.qrPrint = () => {
   const w = window.open('', '_blank'); if(!w) return;
-  w.document.write(`<!doctype html><meta charset="utf-8"><title>Kursga yozilish</title><style>body{font-family:Inter,Arial,sans-serif;text-align:center;padding:40px}h1{font-size:40px;margin:0 0 6px}h2{font-weight:500;color:#555;margin:0 0 24px}.q{width:420px;height:420px;margin:0 auto}.q svg{width:100%;height:100%}p{font-size:20px}</style>
-    <h1>🇨🇳 Xitoy tili kurslariga yoziling!</h1><h2>${esc(CI.t('inst.name'))}</h2><div class="q">${CI.qrSvg(FORM(), { margin: 1 })}</div>
-    <p>Telefon kamerasi bilan QR kodni skanerlang va qisqa formani to'ldiring.<br>Biz siz bilan bog'lanamiz.</p><p style="font-size:14px;color:#777">${esc(FORM())}</p><script>setTimeout(()=>print(),300)<\/script>`);
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(T('form'))}</title><style>body{font-family:Inter,Arial,sans-serif;text-align:center;padding:40px}h1{font-size:40px;margin:0 0 6px}h2{font-weight:500;color:#555;margin:0 0 24px}.q{width:420px;height:420px;margin:0 auto}.q svg{width:100%;height:100%}p{font-size:20px}</style>
+    <h1>${esc(T('posterH'))}</h1><h2>${esc(CI.t('inst.name'))}</h2><div class="q">${CI.qrSvg(FORM(), { margin: 1 })}</div>
+    <p>${esc(T('posterP'))}</p><p style="font-size:14px;color:#777">${esc(FORM())}</p><script>setTimeout(()=>print(),300)<\/script>`);
   w.document.close();
 };
 
 /* ================================================================ PROMOKODLAR + A'LOCHILAR */
 const TAGS = ['bayram', 'yangiyil', 'navruz', 'hsk', 'chellenj', 'kanal', 'mustaqillik', '8mart', 'bahor'];
-const KINDS = [['bones', '🦴 Suyak'], ['xp', '⭐ XP ball'], ['box', '📦 Sirli quti'], ['item', '👕 Doggy buyumi'], ['badge', '🏅 Faqat nishon']];
-const ITEMS = [['laurel', 'Dafna gulchambari'], ['star', 'Laoshi yulduzi'], ['trophy', 'Chempion kubogi'], ['bg_gold', 'Oltin nur (fon)'], ['fur_gold', 'Oltin rang'], ['emperor', 'Imperator toji 皇冠']];
+const KINDS = ['bones', 'xp', 'box', 'item', 'badge'];
+const KIC = { bones: '🦴', xp: '⭐', box: '📦', item: '👕', badge: '🏅' };
+const ITEMS = ['laurel', 'star', 'trophy', 'bg_gold', 'fur_gold', 'emperor'];
+const ITEM_UZ = { laurel: 'Dafna gulchambari', star: 'Laoshi yulduzi', trophy: 'Chempion kubogi', bg_gold: 'Oltin nur', fur_gold: 'Oltin rang', emperor: 'Imperator toji 皇冠' };
 H.promos = null; H.honor = null;
 H.drawPromo = async body => {
-  body.innerHTML = `<div class="card"><h2 style="margin-top:0">🏆 Haftaning a'lochilari</h2>
-      <p class="muted" style="margin-top:4px">Har yakshanba soat 20:05 da HSK Xotira'da eng ko'p XP to'plagan o'quvchilar kanalga e'lon qilinadi (ism + familiyaning bosh harfi). Har guruhdan top-N; ularga avtomatik sovg'a guruh qoidalarida (HSK Xotira → o'qituvchi paneli → Qoidalar → «Haftaning top-3») yoqiladi.</p>
+  body.innerHTML = `<div class="card"><h2 style="margin-top:0">🏆 ${T('honor')}</h2>
+      <p class="muted" style="margin-top:4px">${T('honorHint')}</p>
       <div id="hn-box"><p class="muted">${CI.t('hb.load')}</p></div></div>
-    <div class="card"><div class="flex" style="justify-content:space-between"><h2 style="margin:0">🎟 Promokodlar</h2><button class="btn-brand btn-sm" onclick="HB.promoEdit()">➕ Yangi promokod</button></div>
-      <p class="muted" style="margin-top:6px">O'quvchi kodni HSK Xotira → 🎁 Sovg'alarim → «Promokod» ga yozadi va sovg'ani darhol oladi (har o'quvchi bir marta). Kodni #bayram, #yangiyil kabi heshteglar bilan kanalga e'lon qilishingiz mumkin.</p>
+    <div class="card"><div class="flex" style="justify-content:space-between"><h2 style="margin:0">🎟 ${T('promos')}</h2><button class="btn-brand btn-sm" onclick="HB.promoEdit()">➕ ${T('pNew')}</button></div>
+      <p class="muted" style="margin-top:6px">${T('promoHint')}</p>
       <div id="pr-list"><p class="muted">${CI.t('hb.load')}</p></div></div>`;
   try{
     const [hn, pr] = await Promise.all([H.rpc('t_honor', {}), H.promos ? Promise.resolve(H.promos) : H.rpc('t_promos', {})]);
@@ -94,45 +148,46 @@ H.drawPromo = async body => {
 function drawHonor(){
   const h = H.honor; const b = $('#hn-box'); if(!b || !h) return;
   b.innerHTML = `<div class="flex" style="gap:14px;flex-wrap:wrap;align-items:center">
-      <label class="chk" style="margin:0"><input type="checkbox" ${h.on ? 'checked' : ''} onchange="HB.honorSet({p_on:this.checked})"> Har yakshanba avtomatik yuborish</label>
-      <label style="margin:0;display:flex;gap:6px;align-items:center">Har guruhdan <select style="width:auto" onchange="HB.honorSet({p_top:+this.value})">${[1, 2, 3, 4, 5].map(n => `<option ${n === h.top ? 'selected' : ''}>${n}</option>`).join('')}</select> kishi</label>
-      <button class="btn-p btn-sm" onclick="HB.honorPost()" ${h.preview ? '' : 'disabled'}>📣 Hozir kanalga yuborish</button></div>
-    <div class="mt"><b style="font-size:13px">Ko'rinishi (shu daqiqadagi holat, oxirgi 7 kun):</b><div class="honor-pre mt">${h.preview ? h.preview.replace(/<(\/?)b>/g, '<$1b>').replace(/\n/g, '<br>') : "Bu hafta hali hech kim XP to'plamagan."}</div></div>`;
+      <label class="chk" style="margin:0"><input type="checkbox" ${h.on ? 'checked' : ''} onchange="HB.honorSet({p_on:this.checked})"> ${T('honorAuto')}</label>
+      <label style="margin:0;display:flex;gap:6px;align-items:center">${T('honorPer')} <select style="width:auto" onchange="HB.honorSet({p_top:+this.value})">${[1, 2, 3, 4, 5].map(n => `<option ${n === h.top ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <button class="btn-p btn-sm" onclick="HB.honorPost()" ${h.preview ? '' : 'disabled'}>📣 ${T('honorPost')}</button></div>
+    <div class="mt"><b style="font-size:13px">${T('honorPrev')}</b><div class="honor-pre mt">${h.preview ? h.preview.replace(/\n/g, '<br>') : esc(T('honorEmpty'))}</div></div>`;
 }
 H.honorSet = async args => { try{ H.honor = await H.rpc('t_honor', args); drawHonor(); CI.toast(CI.t('hb.saved'), 'ok'); }catch(e){ CI.toast(e.message, 'err'); } };
 H.honorPost = async () => {
-  if(!(await CI.confirm("A'lochilar ro'yxati hozir @xiaogou_hsk kanaliga yuborilsinmi?"))) return;
-  try{ H.honor = await H.rpc('t_honor', { p_post: true }); drawHonor(); CI.toast('📣 Navbatga qo\'yildi — 1 daqiqada kanalda', 'ok'); }catch(e){ CI.toast(e.message, 'err'); }
+  if(!(await CI.confirm(T('honorPostQ')))) return;
+  try{ H.honor = await H.rpc('t_honor', { p_post: true }); drawHonor(); CI.toast('📣 ' + T('queued'), 'ok'); }catch(e){ CI.toast(e.message, 'err'); }
 };
-const kindTxt = p => p.kind === 'item' ? '👕 ' + ((ITEMS.find(i => i[0] === p.item) || [0, p.item])[1]) : p.kind === 'badge' ? '🏅 nishon' : p.kind === 'box' ? '📦 Sirli quti' : (p.kind === 'xp' ? '⭐ ' : '🦴 ') + (p.amount || 0);
+const kindTxt = p => KIC[p.kind] + ' ' + (p.kind === 'item' ? T('i.' + p.item) : p.kind === 'badge' ? T('k.badge') : p.kind === 'box' ? T('k.box') : (p.amount || 0) + ' ' + T('k.' + p.kind));
+const kindUz = p => p.kind === 'item' ? '👕 ' + (ITEM_UZ[p.item] || p.item) : p.kind === 'badge' ? '🏅 nishon' : p.kind === 'box' ? '📦 Sirli quti' : (p.kind === 'xp' ? '⭐ ' + (p.amount || 0) + ' XP' : '🦴 ' + (p.amount || 0) + ' suyak');
 function drawPromos(){
   const b = $('#pr-list'); if(!b) return;
   const now = Date.now();
-  b.innerHTML = (H.promos || []).length ? `<div class="tbl"><table><thead><tr><th>Kod</th><th>Heshteglar</th><th>Sovg'a</th><th>Ishlatildi</th><th>Muddat</th><th>Holat</th><th></th></tr></thead><tbody>
+  b.innerHTML = (H.promos || []).length ? `<div class="tbl"><table><thead><tr><th>${T('pCode')}</th><th>${T('pTags')}</th><th>${T('pGift')}</th><th>${T('pUsed')}</th><th>${T('pUntil')}</th><th>${T('status')}</th><th></th></tr></thead><tbody>
     ${H.promos.map(p => { const exp = p.ends_at && new Date(p.ends_at).getTime() < now; const full = p.max_uses && p.uses >= p.max_uses;
       return `<tr><td><b style="font-family:ui-monospace,monospace;letter-spacing:1px">${esc(p.code)}</b></td><td>${(p.tags || []).map(x => '#' + esc(x)).join(' ')}</td>
       <td>${esc(kindTxt(p))}${p.badge ? '<br><small>' + esc(p.badge) + '</small>' : ''}</td><td>${p.uses}${p.max_uses ? ' / ' + p.max_uses : ''}</td>
-      <td>${p.ends_at ? fmt(p.ends_at) : '∞'}</td><td>${!p.active ? CI.pill('p-gray', "o'chiq") : exp ? CI.pill('p-gray', 'tugagan') : full ? CI.pill('p-yellow', 'limit') : CI.pill('p-green', 'faol')}</td>
-      <td class="nowrap"><button class="btn-ghost btn-xs" title="Kanalga e'lon" onclick="HB.promoPost(${CI.jsq(p.code)})">📣</button><button class="btn-ghost btn-xs" onclick="HB.promoEdit(${CI.jsq(p.code)})">✏️</button><button class="btn-ghost btn-xs" onclick="HB.promoDel(${CI.jsq(p.code)})">🗑</button></td></tr>`; }).join('')}</tbody></table></div>` : `<p class="muted center">Hali promokod yo'q.</p>`;
+      <td>${p.ends_at ? fmt(p.ends_at) : '∞'}</td><td>${!p.active ? CI.pill('p-gray', T('pOff')) : exp ? CI.pill('p-gray', T('pExp')) : full ? CI.pill('p-yellow', T('pLimit')) : CI.pill('p-green', T('pOn'))}</td>
+      <td class="nowrap"><button class="btn-ghost btn-xs" title="${esc(T('pPost'))}" onclick="HB.promoPost(${CI.jsq(p.code)})">📣</button><button class="btn-ghost btn-xs" title="${esc(CI.t('c.edit'))}" onclick="HB.promoEdit(${CI.jsq(p.code)})">✏️</button><button class="btn-ghost btn-xs" title="${esc(CI.t('c.delete'))}" onclick="HB.promoDel(${CI.jsq(p.code)})">🗑</button></td></tr>`; }).join('')}</tbody></table></div>` : `<p class="muted center">${T('pNone')}</p>`;
 }
 const genCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 H.promoEdit = code => {
   const p = (H.promos || []).find(z => z.code === code) || { code: '', tags: ['bayram'], kind: 'bones', amount: 50, active: true };
   const tags = new Set(p.tags || []);
   const dt = s => s ? new Date(new Date(s).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
-  const m = CI.modal({ title: code ? '✏️ ' + esc(code) : '🎟 Yangi promokod', html: `
-    <label>Kod (lotin harflari va raqamlar)</label><div class="flex"><input id="pe-code" value="${esc(p.code)}" ${code ? 'readonly' : ''} maxlength="24" style="font-family:ui-monospace,monospace;letter-spacing:2px;text-transform:uppercase;flex:1" placeholder="YANGIYIL2027">${code ? '' : `<button class="btn-ghost btn-sm" id="pe-gen">🎲</button>`}</div>
-    <label>Heshteglar</label><div class="tagchips" id="pe-tags">${TAGS.map(x => `<button type="button" data-t="${x}" class="${tags.has(x) ? 'on' : ''}">#${x}</button>`).join('')}</div>
-    <input id="pe-tag2" class="mt" placeholder="Boshqa heshteg (vergul bilan): masalan  qish, sovg'a" value="${esc([...tags].filter(x => !TAGS.includes(x)).join(', '))}">
-    <div class="grid2"><div><label>Sovg'a turi</label><select id="pe-kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === p.kind ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div id="pe-amw"><label>Miqdor</label><input id="pe-am" type="number" min="1" max="1000" value="${p.amount || 50}"></div>
-      <div id="pe-itw"><label>Buyum</label><select id="pe-it">${ITEMS.map(([k, n]) => `<option value="${k}" ${k === p.item ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
-    <label>Nishon (ixtiyoriy)</label><input id="pe-badge" maxlength="36" value="${esc(p.badge || '')}" placeholder="🎄 Yangi yil 2027">
-    <label>Xabar</label><input id="pe-msg" maxlength="200" value="${esc(p.msg || '')}" placeholder="Yangi yilingiz bilan! 新年快乐！">
-    <div class="grid2"><div><label>Necha kishi ishlata oladi (bo'sh = cheksiz)</label><input id="pe-max" type="number" min="0" value="${p.max_uses || ''}"></div>
-      <div><label>Amal qilish muddati (bo'sh = cheksiz)</label><input id="pe-end" type="datetime-local" value="${dt(p.ends_at)}"></div></div>
-    <label class="chk mt"><input type="checkbox" id="pe-act" ${p.active !== false ? 'checked' : ''}> Faol</label>`,
-    actions: [{ label: CI.t('c.cancel'), cls: 'btn-ghost' }, { label: '💾 Saqlash', cls: 'btn-brand', keep: true, fn: (close) => { save(close); return false; } }] });
+  const m = CI.modal({ title: code ? '✏️ ' + esc(code) : '🎟 ' + T('pNew'), html: `
+    <label>${T('pCodeL')}</label><div class="flex"><input id="pe-code" value="${esc(p.code)}" ${code ? 'readonly' : ''} maxlength="24" style="font-family:ui-monospace,monospace;letter-spacing:2px;text-transform:uppercase;flex:1" placeholder="YANGIYIL2027">${code ? '' : `<button class="btn-ghost btn-sm" id="pe-gen">🎲</button>`}</div>
+    <label>${T('pTags')}</label><div class="tagchips" id="pe-tags">${TAGS.map(x => `<button type="button" data-t="${x}" class="${tags.has(x) ? 'on' : ''}">#${x}</button>`).join('')}</div>
+    <input id="pe-tag2" class="mt" placeholder="${esc(T('pTagsPh'))}" value="${esc([...tags].filter(x => !TAGS.includes(x)).join(', '))}">
+    <div class="grid2"><div><label>${T('pKind')}</label><select id="pe-kind">${KINDS.map(k => `<option value="${k}" ${k === p.kind ? 'selected' : ''}>${KIC[k]} ${T('k.' + k)}</option>`).join('')}</select></div>
+      <div id="pe-amw"><label>${T('pAmount')}</label><input id="pe-am" type="number" min="1" max="1000" value="${p.amount || 50}"></div>
+      <div id="pe-itw"><label>${T('pItem')}</label><select id="pe-it">${ITEMS.map(k => `<option value="${k}" ${k === p.item ? 'selected' : ''}>${T('i.' + k)}</option>`).join('')}</select></div></div>
+    <label>${T('pBadge')}</label><input id="pe-badge" maxlength="36" value="${esc(p.badge || '')}" placeholder="🎄 Yangi yil 2027">
+    <label>${T('pMsg')}</label><input id="pe-msg" maxlength="200" value="${esc(p.msg || '')}" placeholder="Yangi yilingiz bilan! 新年快乐！">
+    <div class="grid2"><div><label>${T('pMax')}</label><input id="pe-max" type="number" min="0" value="${p.max_uses || ''}"></div>
+      <div><label>${T('pEnd')}</label><input id="pe-end" type="datetime-local" value="${dt(p.ends_at)}"></div></div>
+    <label class="chk mt"><input type="checkbox" id="pe-act" ${p.active !== false ? 'checked' : ''}> ${T('pOn')}</label>`,
+    actions: [{ label: CI.t('c.cancel'), cls: 'btn-ghost' }, { label: '💾 ' + CI.t('c.save'), cls: 'btn-brand', keep: true, fn: (close) => { save(close); return false; } }] });
   const el = m.el, kindSync = () => { const k = $('#pe-kind', el).value; $('#pe-amw', el).style.display = (k === 'bones' || k === 'xp') ? '' : 'none'; $('#pe-itw', el).style.display = k === 'item' ? '' : 'none'; };
   kindSync(); $('#pe-kind', el).onchange = kindSync;
   if($('#pe-gen', el)) $('#pe-gen', el).onclick = () => { $('#pe-code', el).value = genCode(); };
@@ -143,20 +198,21 @@ H.promoEdit = code => {
     const end = $('#pe-end', el).value;
     const body = { code: $('#pe-code', el).value.trim().toUpperCase(), tags: all, kind: $('#pe-kind', el).value, amount: +$('#pe-am', el).value || 0, item: $('#pe-it', el).value,
       badge: $('#pe-badge', el).value.trim(), msg: $('#pe-msg', el).value.trim(), max_uses: +$('#pe-max', el).value || 0, ends_at: end ? new Date(end).toISOString() : '', active: $('#pe-act', el).checked };
-    if(!/^[A-Z0-9_-]{3,24}$/.test(body.code)) return CI.toast("Kod 3–24 belgi: lotin harflari, raqam, - yoki _", 'err');
+    if(!/^[A-Z0-9_-]{3,24}$/.test(body.code)) return CI.toast(T('pBadCode'), 'err');
     try{ await H.rpc('t_promo_save', { p: body }); H.promos = await H.rpc('t_promos', {}); drawPromos(); close(); CI.toast(CI.t('hb.saved'), 'ok'); }catch(e){ CI.toast(e.message, 'err'); }
   }
 };
 H.promoDel = async code => {
-  if(!(await CI.confirm('Promokod ' + esc(code) + " o'chirilsinmi? Uni ishlatganlarning sovg'alari o'zida qoladi.", { danger: true }))) return;
+  if(!(await CI.confirm(T('pDelQ', { code: esc(code) }), { danger: true }))) return;
   try{ await H.rpc('t_promo_delete', { p_code: code }); H.promos = H.promos.filter(p => p.code !== code); drawPromos(); }catch(e){ CI.toast(e.message, 'err'); }
 };
 H.promoPost = code => {
   const p = H.promos.find(z => z.code === code); if(!p) return;
-  const def = `🎁 Sovg'a kodi!\n\nHSK Xotira'ni oching → 🎁 Sovg'alarim → «Promokod» ga yozing:\n\n👉 ${p.code} 👈\n\nSovg'a: ${kindTxt(p)}${p.badge ? ' + ' + p.badge : ''}${p.max_uses ? '\nFaqat birinchi ' + p.max_uses + ' kishi uchun!' : ''}${p.ends_at ? '\n⏰ ' + fmt(p.ends_at) + ' gacha' : ''}\n\n${(p.tags || []).map(x => '#' + x).join(' ')}`;
-  CI.modal({ title: "📣 Kanalga e'lon", html: `<p class="muted">@xiaogou_hsk kanaliga «🎁 Kodni kiritish» tugmasi bilan yuboriladi. Matnni o'zgartirishingiz mumkin.</p><textarea id="pp-tx" rows="11" style="width:100%">${esc(def)}</textarea>`,
-    actions: [{ label: CI.t('c.cancel'), cls: 'btn-ghost' }, { label: '📣 Yuborish', cls: 'btn-brand', fn: () => {
+  // Kanal o'zbek tilida — e'lon matni o'zbekcha (tahrirlash mumkin)
+  const def = `🎁 Sovg'a kodi!\n\nHSK Xotira'ni oching → 🎁 Sovg'alarim → «Promokod» ga yozing:\n\n👉 ${p.code} 👈\n\nSovg'a: ${kindUz(p)}${p.badge ? ' + ' + p.badge : ''}${p.max_uses ? '\nFaqat birinchi ' + p.max_uses + ' kishi uchun!' : ''}${p.ends_at ? '\n⏰ ' + new Date(p.ends_at).toLocaleString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' gacha' : ''}\n\n${(p.tags || []).map(x => '#' + x).join(' ')}`;
+  CI.modal({ title: '📣 ' + T('pPost'), html: `<p class="muted">${T('pPostHint')}</p><textarea id="pp-tx" rows="11" style="width:100%">${esc(def)}</textarea>`,
+    actions: [{ label: CI.t('c.cancel'), cls: 'btn-ghost' }, { label: '📣 ' + T('send'), cls: 'btn-brand', fn: () => {
       const tx = $('#pp-tx').value.trim();
-      H.rpc('t_promo_post', { p_code: code, p_text: tx }).then(() => CI.toast("📣 Navbatga qo'yildi — 1 daqiqada kanalda", 'ok'), e => CI.toast(e.message, 'err')); } }] });
+      H.rpc('t_promo_post', { p_code: code, p_text: tx }).then(() => CI.toast('📣 ' + T('queued'), 'ok'), e => CI.toast(e.message, 'err')); } }] });
 };
 })();
