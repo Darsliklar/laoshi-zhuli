@@ -73,6 +73,7 @@
     if (!ST.lrnAt || typeof ST.lrnAt !== 'object') { ST.lrnAt = {}; Object.keys(ST.learned).forEach((id) => { ST.lrnAt[id] = 0; }); }
   }
   let ST; loadST();
+  let HW_TEST = null;
   const saveS = () => LS.set('hskm_settings', S);
   const saveST = () => {
     if (!P.active) return;
@@ -334,7 +335,8 @@
   /* ================= Marshrutlash ================= */
   function route() {
     const h = (location.hash || '#home').slice(1).split('/');
-    return { name: h[0] || 'home', arg: h[1] };
+    let a = h[1]; if (a != null) { try { a = decodeURIComponent(a); } catch (e) {} a = a.split(/\s/)[0]; }
+    return { name: h[0] || 'home', arg: a };
   }
   function go(name, arg) {
     const h = '#' + name + (arg != null ? '/' + arg : '');
@@ -346,6 +348,7 @@
   let lastRoute = '', npBusy = false;
   function render() {
     const r = route();
+    if (HW_TEST && ['hw', 'game', 'drill'].indexOf(r.name) < 0) { hwTestRestore(); HW_TEST = null; }
     if (!authed() && OPEN_ROUTES.indexOf(r.name) < 0) {
       if (r.name !== 'home') { try { sessionStorage.setItem('hskm_after', location.hash); } catch (e) {} }
       openModals.slice().forEach((m) => { try { m.close(); } catch (e) {} });
@@ -1759,7 +1762,7 @@
     const d = Math.round(s / 86400); return d === 1 ? 'kecha' : d + ' kun oldin';
   }
   async function copyText(t) { try { await navigator.clipboard.writeText(t); toast('Nusxa olindi', 'ok'); } catch (e) { prompt('Nusxa oling:', t); } }
-  async function shareLink(title, url) { if (navigator.share) { try { await navigator.share({ title, text: title, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } copyText(url); }
+  async function shareLink(title, url) { if (navigator.share) { try { await navigator.share({ title, text: title + '\n' + url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } copyText(url); }
 
   /* ---- Guruhga qo'shilish ---- */
   async function joinGroup(code) {
@@ -1786,6 +1789,7 @@
   let XP0 = 0, flushing = false;
   function report(item) {
     const p = me(); if (!p) return;
+    if (HW_TEST) { hwTestRestore(); XP0 = ST.xp || 0; return; }
     try { advOnReport(item); } catch (e) { console.warn(e); }
     if (item.hw) { const d = LS.get('hskm_hwdone', {}); const k = p.id + ':' + item.hw; d[k] = d[k] || {}; d[k][item.task] = 1; LS.set('hskm_hwdone', d); }
     scheduleBackup();
@@ -1881,29 +1885,34 @@
     const ids = hwWordIds(h);
     return { k, cfg: { ids: ids || undefined, level: h.level, lessons: ids ? [] : (h.lessons || []).slice(), types: { w: true, n: ids ? true : !!t.names, g: !!ids }, mode: t.mode || 'meaning', size: t.size || 'medium', teams: false, mistakesOnly: false, hw: h.code, task: i, label: '📝 ' + h.title } };
   }
+  function hwTestRestore() { if (HW_TEST && HW_TEST.snap) { ST = JSON.parse(HW_TEST.snap); saveST(); } }
   async function vHw(v, code) {
+    const isTest = /~test$/i.test(String(code || ''));
+    code = (String(code || '').toUpperCase().match(/[A-Z0-9]{6}/) || [''])[0];
+    if (isTest) { if (HW_TEST && HW_TEST.code === code) hwTestRestore(); HW_TEST = { code, snap: JSON.stringify(ST) }; } else if (HW_TEST) { hwTestRestore(); HW_TEST = null; }
     v.innerHTML = '<div class="empty">⏳ Vazifa yuklanmoqda…</div>';
     let h;
     try { h = await sbRpc('get_homework', { p_hw: code }); } catch (e) { v.innerHTML = '<div class="empty">❌ ' + esc(e.message) + '</div>'; return; }
     if (route().name !== 'hw') return;
     if (!h) { v.innerHTML = '<div class="empty">❌ Bunday vazifa topilmadi (' + esc(code) + ')</div>'; return; }
-    const p = me(), inGroup = p && p.group && p.group.code === h.group;
+    const p = me(), inGroup = !isTest && p && p.group && p.group.code === h.group;
     let srv = [];
     if (inGroup) { try { srv = (await sbRpc('my_homework_done', { p_sid: sidOf(p) })).filter((d) => d.hw === h.code).map((d) => d.task); } catch (e) {} }
-    const loc = hwDone(h.code);
+    const loc = isTest ? {} : hwDone(h.code);
     const isDone = (i) => loc[i] || srv.indexOf(i) >= 0;
     const nDone = h.tasks.filter((t, i) => isDone(i)).length;
     const ls = (h.words || []).length ? 'zaif so\'zlar: ' + h.words.length + ' ta' : (h.lessons || []).length ? compactLessons(h.lessons) + '-' + lessonWord(h.level) : 'butun daraja';
     v.innerHTML = '<div class="game-head"><button class="icon-btn" id="hwX">' + IC.back + '</button><div class="title"><b>📝 ' + esc(h.title) + '</b><span>' + esc(h.group_name || '') + ' · HSK ' + h.level + ', ' + ls + '</span></div></div>' +
       '<div class="card-ui hw-head"><div>' + ring(nDone / h.tasks.length, 74, 8, nDone + '/' + h.tasks.length) + '</div><div><b>' + (nDone >= h.tasks.length ? '🎉 Barcha topshiriqlar bajarildi!' : 'Topshiriqlarni bajaring') + '</b><div class="small muted">' + (h.due ? 'Muddat: ' + h.due + (h.due < dayKey() ? ' (o\'tib ketdi)' : '') : 'Muddatsiz') + '</div>' +
-      (!inGroup ? '<div class="small" style="color:var(--warn);margin-top:6px">⚠️ Siz bu guruhda emassiz — natija o\'qituvchiga bormaydi. <button class="btn sm" id="hwJoin">' + esc(h.group) + ' ga qo\'shilish</button></div>' : '') + '</div></div>' +
+      (isTest ? '<div class="small" style="color:var(--primary);margin-top:6px">🧪 <b>Sinov rejimi</b> — topshiriqlarni o\'zingiz bajarib ko\'ring. Natija, XP va vazifa holati hech qayerga yozilmaydi.</div>' : !inGroup ? '<div class="small" style="color:var(--warn);margin-top:6px">⚠️ Siz bu guruhda emassiz — natija o\'qituvchiga bormaydi. <button class="btn sm" id="hwJoin">' + esc(h.group) + ' ga qo\'shilish</button></div>' : '') + '</div></div>' +
       ((h.words || []).length ? '<div class="card-ui" style="margin-top:12px"><div class="small muted" style="margin-bottom:6px">Guruh ko\'p xato qilgan so\'zlar:</div><div class="miss-chips">' + h.words.map((hz) => { const w = words.find((y) => y.hanzi === hz); return '<span class="mchip" data-say="' + esc(hz) + '" style="cursor:pointer"><b class="han">' + esc(hz) + '</b>' + (w ? '<small>' + esc(w.pinyin) + ' · ' + esc(MN(w)).slice(0, 18) + '</small>' : '') + '</span>'; }).join('') + '</div></div>' : '') +
       '<div class="vlist" style="margin-top:12px">' + h.tasks.map((t, i) => { const A = ACTS[t.k] || ACTS.memory; return '<div class="vrow' + (isDone(i) ? ' cur' : '') + '"><div class="avatar">' + A.ic + '</div><div class="m"><div class="u">' + (i + 1) + '. ' + esc(A.name) + '</div><div class="e">' + (isDone(i) ? '✅ bajarildi' : 'bajarilmagan') + '</div></div><div class="acts"><button class="btn sm ' + (isDone(i) ? '' : 'primary') + '" data-t="' + i + '">' + (isDone(i) ? 'Qayta' : 'Boshlash') + '</button></div></div>'; }).join('') + '</div>';
-    $('#hwX', v).onclick = () => go(p && p.group ? 'profile' : 'home');
+    $('#hwX', v).onclick = () => { if (isTest) { hwTestRestore(); HW_TEST = null; go('teacher', h.group); } else go(p && p.group ? 'profile' : 'home'); };
     $$('.mchip[data-say]', v).forEach((b) => (b.onclick = () => speakBtn(b.dataset.say)));
     const hj = $('#hwJoin', v); if (hj) hj.onclick = async () => { if (await joinGroup(h.group)) render(); };
     $$('[data-t]', v).forEach((b) => (b.onclick = () => {
       const { k, cfg } = hwCfg(h, +b.dataset.t);
+      if (isTest) { cfg.hw = null; cfg.label = '🧪 ' + cfg.label; }
       if (k === 'memory') startGame(cfg);
       else if (k === 'speed') startGame(Object.assign(cfg, { speed: true, size: 'easy' }));
       else startDrill(k, cfg);
@@ -2019,7 +2028,7 @@
       '<div class="section-title"><h3>🎙 Ustoz diktanti</h3><button class="btn sm primary" id="tgTd">' + IC.plus + ' Yangi diktant</button></div><div class="card-ui" id="tgTdL"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🎤 Talaffuz mashqlari</h3><button class="btn sm primary" id="tgPr">' + IC.plus + ' Yangi mashq</button></div><div class="card-ui" id="tgPrL"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>📝 Uyga vazifalar</h3><div class="row" style="gap:6px"><button class="btn sm" id="tgSheet">🖨 Yozish varag\'i</button><button class="btn sm primary" id="tgHw">' + IC.plus + ' Yangi vazifa</button></div></div>' +
-      '<div class="vlist">' + (st.homework.length ? st.homework.map((h) => { const full = h.done.filter((d) => d.tasks >= h.tasks.length).length, part = h.done.length; return '<div class="vrow"><div class="avatar">📝</div><div class="m"><div class="u">' + esc(h.title) + ' <span class="badge gray">' + h.code + '</span></div><div class="e">HSK ' + h.level + (h.lessons.length ? ', ' + compactLessons(h.lessons) + '-' + lessonWord(h.level) : '') + ' · ' + h.tasks.map((t) => (ACTS[t.k] || {}).ic || '•').join(' ') + (h.due ? ' · ' + h.due : '') + '<br>✅ to\'liq: <b>' + full + '/' + nSt + '</b> · boshlagan: ' + part + '</div></div><div class="acts"><button data-hwd="' + h.code + '" title="Kim bajardi">👁</button><button data-hwl="' + h.code + '" title="Havola">🔗</button><button data-hwx="' + h.code + '" title="O\'chirish">' + IC.trash + '</button></div></div>'; }).join('') : '<div class="empty">Hali vazifa yo\'q</div>') + '</div>' +
+      '<div class="vlist">' + (st.homework.length ? st.homework.map((h) => { const full = h.done.filter((d) => d.tasks >= h.tasks.length).length, part = h.done.length; return '<div class="vrow"><div class="avatar">📝</div><div class="m"><div class="u">' + esc(h.title) + ' <span class="badge gray">' + h.code + '</span></div><div class="e">HSK ' + h.level + (h.lessons.length ? ', ' + compactLessons(h.lessons) + '-' + lessonWord(h.level) : '') + ' · ' + h.tasks.map((t) => (ACTS[t.k] || {}).ic || '•').join(' ') + (h.due ? ' · ' + h.due : '') + '<br>✅ to\'liq: <b>' + full + '/' + nSt + '</b> · boshlagan: ' + part + '</div></div><div class="acts"><button data-hwp="' + h.code + '" title="Sinab ko\'rish (natija saqlanmaydi)">▶</button><button data-hwd="' + h.code + '" title="Kim bajardi">👁</button><button data-hwl="' + h.code + '" title="Havola">🔗</button><button data-hwx="' + h.code + '" title="O\'chirish">' + IC.trash + '</button></div></div>'; }).join('') : '<div class="empty">Hali vazifa yo\'q</div>') + '</div>' +
       '<div class="row" style="margin-top:20px;justify-content:space-between"><button class="btn danger sm" id="tgDel">Guruhni o\'chirish</button><span class="small muted">Panel: ' + esc(TP.name) + '</span></div>';
     $('#tgX', v).onclick = () => go('teacher');
     $('#tgR', v).onclick = () => render();
@@ -2037,6 +2046,7 @@
       if (!(await confirmBox('🏆 Haftaning top-3', 'So\'nggi 7 kunda eng ko\'p XP to\'plagan 3 o\'quvchiga 🦴100 / 🦴60 / 🦴30 va «🥇 Haftaning yulduzi» kabi nishonlar yuboriladi.', 'Taqdirlash'))) return;
       try { const r = await sbRpc('t_gift_top', { p_pin: TP.pin, p_group: code }); toast(r.n ? '🏆 Taqdirlandi: ' + r.names.join(', ') : 'Bu hafta hali hech kim XP to\'plamagan', r.n ? 'ok' : 'warn'); gRef(); } catch (e) { toast(e.message, 'bad'); }
     };
+    $$('[data-hwp]', v).forEach((b) => (b.onclick = () => go('hw', b.dataset.hwp + '~test')));
     $$('[data-hwl]', v).forEach((b) => (b.onclick = () => { const h = st.homework.find((x) => x.code === b.dataset.hwl); shareLink('📝 Uyga vazifa: ' + h.title, appUrl('hw/' + h.code)); }));
     $$('[data-hwx]', v).forEach((b) => (b.onclick = async () => { if (!(await confirmBox('Vazifani o\'chirish', b.dataset.hwx + ' vazifasi o\'chiriladi.', 'O\'chirish', true))) return; try { await sbRpc('t_delete_homework', { p_pin: TP.pin, p_hw: b.dataset.hwx }); render(); } catch (e) { toast(e.message, 'bad'); } }));
     $$('[data-hwd]', v).forEach((b) => (b.onclick = () => {
@@ -2859,7 +2869,7 @@
   function backupWanted(p) { return p && (p.group || (p.backup && p.backup.on)); }
   function scheduleBackup() { const p = me(); if (!backupWanted(p)) return; clearTimeout(bkTimer); bkTimer = setTimeout(() => backupNow(false), 6000); }
   async function backupNow(loud) {
-    const p = me(); if (!p) return false;
+    const p = me(); if (!p || HW_TEST) return false;
     if (navigator.onLine === false) { if (loud) toast('Internet yo\'q — keyinroq saqlanadi', 'warn'); return false; }
     try {
       const prof = { name: p.name, avatar: p.avatar, goal: p.goal, target: p.target, group: p.group || null, certs: p.certs || null, created: p.created };
@@ -4942,7 +4952,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.21';
+  const APP_VER = '1.21.1';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
