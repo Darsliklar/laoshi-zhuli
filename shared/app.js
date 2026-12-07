@@ -6,6 +6,8 @@
 'use strict';
 const CI = window.CI;
 const CFG = CI.cfg = window.CI_CONFIG || {};
+/* Katta ekranda <html> zoom qilinadi (core.css). Koordinatalarni CSS px ga o'tkazish uchun. */
+CI.zf = () => { const z = parseFloat(getComputedStyle(document.documentElement).zoom); return z > 0 ? z : 1; };
 CI.root = (document.currentScript && document.currentScript.src || '').replace(/shared\/app\.js.*$/, '');
 if(CFG.institute) Object.keys(CFG.institute).forEach(l => { if(CFG.institute[l] && CI.D[l]) CI.D[l]['inst.name'] = CFG.institute[l]; });
 
@@ -128,9 +130,10 @@ CI.toggleMenu = (ev, id) => {
   el.classList.remove('hidden');
   const r = ev.currentTarget.getBoundingClientRect();
   el.style.position = 'fixed'; el.style.left = 'auto'; el.style.bottom = 'auto';
-  el.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
-  const h = el.offsetHeight, below = window.innerHeight - r.bottom;
-  el.style.top = (below < h + 12 && r.top > h + 12 ? r.top - h - 6 : r.bottom + 6) + 'px';
+  const z = CI.zf();
+  el.style.right = Math.max(8, (window.innerWidth - r.right) / z) + 'px';
+  const h = el.offsetHeight * z, below = window.innerHeight - r.bottom;
+  el.style.top = (below < h + 12 && r.top > h + 12 ? r.top - h - 6 : r.bottom + 6) / z + 'px';
   if(el.getBoundingClientRect().left < 8){ el.style.right = 'auto'; el.style.left = '8px'; }
 };
 window.addEventListener('scroll', () => CI.closeMenus(), true);

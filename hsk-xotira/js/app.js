@@ -762,8 +762,9 @@
     const ml = main.length;
     return kind + '<div class="f-uz" style="--us:' + (ml > 34 ? 8.5 : ml > 22 ? 10 : ml > 12 ? 12 : 14) + 'cqw">' + esc(main) + '</div>' + (sub ? '<div class="f-en">' + esc(sub) + '</div>' : '');
   }
+  function zf() { const z = parseFloat(getComputedStyle(document.documentElement).zoom); return z > 0 ? z : 1; }
   function layoutBoard(board) {
-    const n = G.cards.length, W = innerWidth, H = innerHeight, narrow = W < 600, land = W > H && H < 520;
+    const ZF = zf(), n = G.cards.length, W = innerWidth / ZF, H = innerHeight / ZF, narrow = W < 600, land = W > H && H < 520;
     let cols;
     if (land) cols = n <= 8 ? n / 2 : n <= 12 ? 6 : n <= 16 ? 8 : 8;
     else if (n <= 6) cols = 3;
@@ -773,7 +774,7 @@
     else if (n <= 20) cols = narrow ? 4 : 5;
     else cols = narrow ? 4 : 6;
     const rows = Math.ceil(n / cols);
-    const top = board.getBoundingClientRect().top + window.scrollY;
+    const top = (board.getBoundingClientRect().top + window.scrollY) / ZF;
     const availH = Math.max(land ? 200 : 320, H - Math.min(top, 300) - (land ? 10 : 24));
     const gap = Math.max(7, Math.min(14, W * 0.014));
     const ratio = land ? 0.8 : narrow && rows >= 5 ? 0.82 : 0.75;
@@ -2825,7 +2826,7 @@
         e.stopPropagation(); $$('.tk-pop').forEach((x) => x.remove());
         const L = wordLookup(t.textContent), pop = document.createElement('div'); pop.className = 'tk-pop';
         pop.innerHTML = '<b class="han">' + esc(t.textContent) + '</b> <span class="f-py">' + esc(L.py) + '</span><div>' + esc(L.uz || '—') + '</div>';
-        const rc = t.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(innerWidth - 240, rc.left + scrollX - 20)) + 'px'; pop.style.top = (rc.bottom + scrollY + 6) + 'px';
+        const rc = t.getBoundingClientRect(), z = zf(); pop.style.left = Math.max(8, Math.min(innerWidth / z - 240, (rc.left + scrollX) / z - 20)) + 'px'; pop.style.top = ((rc.bottom + scrollY) / z + 6) + 'px';
         document.body.appendChild(pop); HSKAudio.speak(t.textContent, { force: true });
         setTimeout(() => document.addEventListener('click', () => pop.remove(), { once: true }), 0);
       }));
@@ -4954,7 +4955,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.22';
+  const APP_VER = '1.22.1';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }

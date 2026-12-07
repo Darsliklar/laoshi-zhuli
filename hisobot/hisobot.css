@@ -1,7 +1,7 @@
 .hb-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
 .hb-bar>div{flex:0 1 auto;min-width:150px}
 .hb-bar label{margin-top:0}
-.mx{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.mx{overflow:auto;max-height:calc(72vh / var(--z, 1));border:1px solid var(--line);border-radius:var(--r);background:#fff}
 .mx table{border-collapse:separate;border-spacing:0;font-size:13px;width:auto;min-width:100%}
 .mx th,.mx td{border-bottom:1px solid var(--line);border-right:1px solid #F0EEE8;padding:6px 8px;text-align:center;white-space:nowrap}
 .mx thead th{position:sticky;top:0;background:#FBFBF9;z-index:2;font-weight:600;vertical-align:bottom}
@@ -38,5 +38,5 @@
 .tagchips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .honor-pre{white-space:pre-wrap;background:#FBFAF6;border:1px dashed var(--line);border-radius:10px;padding:12px;font-size:13.5px;max-height:320px;overflow:auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:640px){.grid2{grid-template-columns:1fr}.mx{max-height:64vh}}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.mx{max-height:calc(64vh / var(--z, 1))}}
 @media print{.no-print,.ci-bg,.topbar .tb-act{display:none!important}.mx{max-height:none;overflow:visible;border:none}.wrap{max-width:none}}

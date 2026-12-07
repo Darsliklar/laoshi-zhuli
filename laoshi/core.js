@@ -222,7 +222,7 @@ L.share = id => {
 L.bigQr = (link, title) => {
   const el = document.createElement('div');
   el.style.cssText = 'position:fixed;inset:0;z-index:250;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:pointer';
-  el.innerHTML = `<h1>${esc(title)}</h1><div style="width:min(80vh,90vw)">${CI.qrSvg(link)}</div><div class="muted" style="font-size:18px">${esc(link)}</div>`;
+  el.innerHTML = `<h1>${esc(title)}</h1><div style="width:min(calc(80vh / var(--z, 1)),calc(90vw / var(--z, 1)))">${CI.qrSvg(link)}</div><div class="muted" style="font-size:18px">${esc(link)}</div>`;
   el.onclick = () => el.remove(); document.body.appendChild(el);
 };
 L.preview = id => window.open(L.link(id) + '&preview=1', '_blank');
