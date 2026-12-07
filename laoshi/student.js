@@ -17,6 +17,8 @@ const codeKey = gid => 'ci.code.' + gid;
 const online = () => { try{ CI.db.goOnline(); }catch(e){} };
 const offline = () => { try{ CI.db.goOffline(); }catch(e){} };
 
+/* Tarmoq osilib qolsa sahifa abadiy «Yuborilmoqda…» bo'lib qolmasin — har bir kutish uchun vaqt chegarasi */
+const withTO = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('timeout'), { code: 'timeout' })), ms))]);
 function page(inner, sub){
   app().innerHTML = `<div class="ptop" style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:8px">
     <a href="${CI.root}index.html" class="flex" style="text-decoration:none;color:inherit"><img src="${CI.root}shared/logo.svg" width="36" height="36" alt="">
@@ -307,26 +309,39 @@ async function finish(timeout){
   if(R.finished) return; R.finished = true;
   Object.keys(txtT).forEach(id => { clearTimeout(txtT[id]); });
   if(R.preview){ cleanup(); offline(); return previewResult(); }
-  page(`<div class="card center"><p class="muted">${t('st.sending')}</p></div>`);
+  page(`<div class="card center"><p class="muted">${t('st.sending')}</p><div class="muted" id="snd-slow" style="font-size:13px;margin-top:8px"></div></div>`);
+  const slow = setTimeout(() => { const el = $('#snd-slow'); if(el) el.textContent = t('st.slowNet'); }, 6000);
   try{
     const up = {}; R.order.forEach(id => { if(R.answers[id] && R.answers[id].text != null) up['answers/' + id] = R.answers[id]; });
-    if(Object.keys(up).length) await R.ref.update(up).catch(() => {});
-    await R.ref.update({ status: 'done', finishedAt: CI.serverNow() });
-  }catch(e){ if(!timeout){ R.finished = false; CI.toast(CI.errMsg(e), 'err'); return draw(); } }
+    if(Object.keys(up).length) await withTO(R.ref.update(up), 20000).catch(e => { if(e.code === 'timeout') throw e; });
+    await withTO(R.ref.update({ status: 'done', finishedAt: CI.serverNow() }), 20000);
+  }catch(e){
+    clearTimeout(slow);
+    if(e.code === 'timeout'){ R.finished = false; return sendStuck(timeout); }
+    if(!timeout){ R.finished = false; CI.toast(CI.errMsg(e), 'err'); return draw(); }
+  }
+  clearTimeout(slow);
   cleanup();
   showResult();
+}
+/* Internet yo'q / juda sekin: javoblar qurilmada turibdi, Firebase ulanish tiklanganda o'zi yuboradi — sahifani yopmaslik kerak */
+function sendStuck(byTimer){
+  S._redraw = () => sendStuck(byTimer);
+  page(`<div class="card center"><div style="font-size:48px">📡</div><h2 style="justify-content:center">${t('st.stuckT')}</h2>
+    <p class="muted">${t('st.stuckX')}</p><button class="btn-red btn-lg mt" id="snd-re">🔄 ${t('st.stuckRe')}</button></div>`);
+  $('#snd-re').onclick = () => { online(); finish(byTimer); };
 }
 function cleanup(){ if(!R) return; clearInterval(R.tick); clearInterval(R.hb); R.unguard && R.unguard(); if(R.ref){ R.ref.child('status').off(); R.ref.child('review').off(); }
   if(document.fullscreenElement) document.exitFullscreen().catch(() => {}); CI.$$('.modal-bg').forEach(m => m.remove()); }
 
 async function showResult(){
   S._redraw = showResult;
-  page(`<div class="card center"><p class="muted">${t('st.sending')}</p></div>`);
+  page(`<div class="card center"><p class="muted">${t('st.checking')}</p></div>`);
   let res = null, hidden = false, key = null;
   if(CI.cfg.appsScriptUrl){
-    try{ const r = await L.gas({ action: 'grade', tid: R.tid, sid: R.sid }); if(r && r.ok){ res = r.result; hidden = !!(res && res.hidden); key = res && res.key; } }catch(e){}
+    try{ const r = await withTO(L.gas({ action: 'grade', tid: R.tid, sid: R.sid }), 30000); if(r && r.ok){ res = r.result; hidden = !!(res && res.hidden); key = res && res.key; } }catch(e){}
   }
-  if(!res){ try{ res = (await CI.db.ref('results/' + R.tid + '/' + R.sid).once('value')).val(); }catch(e){ hidden = true; } }
+  if(!res){ try{ res = (await withTO(CI.db.ref('results/' + R.tid + '/' + R.sid).once('value'), 12000)).val(); }catch(e){ if(e.code !== 'timeout') hidden = true; } }
   renderResult(res, hidden, key);
   if(!res && !hidden){   // laoshi baholaguncha kutish (3 daqiqa), keyin ulanishni bo'shatamiz — "Yangilash" tugmasi qoladi
     R.resRef = CI.db.ref('results/' + R.tid + '/' + R.sid);
