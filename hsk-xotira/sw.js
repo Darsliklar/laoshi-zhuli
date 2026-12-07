@@ -1,6 +1,6 @@
 /* HSK Xotira O'yini — Service Worker: ilova qobig'i va lug'atni oflayn keshlash,
    Google/Youdao talaffuz fayllarini birinchi eshitilganda saqlab qo'yish. */
-const VERSION = 'hskm-v1.21.1';
+const VERSION = 'hskm-v1.22.0';
 const SHELL = VERSION + '-shell', AUDIO = 'hskm-audio-v1', IMG = 'hskm-img-v1';
 const FILES = ['./', './index.html', './css/app.css', './js/data.js', './js/db.js', './js/audio.js', './js/app.js', './js/i18n.js', './js/i18n-dict.js', './js/chars.js', './js/examples.js', './js/reading.js', './js/strokes-1.js', './js/strokes-2.js', './js/vendor/hanzi-writer.min.js', './js/vendor/supabase.js', './js/vendor/qrcode.js',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];

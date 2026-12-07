@@ -370,7 +370,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron, cnname: vCnName }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v); bindUiLang(v);
     window.scrollTo(0, 0);
   }
@@ -395,7 +395,7 @@
       (remDue() ? '<div class="install remind"><div class="ic">🔔</div><div><b>Bugun hali mashq qilmadingiz</b><div class="small muted">5 daqiqa ajrating — ' + goal() + ' juftlik maqsad sizni kutmoqda' + (st ? ', 🔥 ' + st + ' kunlik seriyani uzmang' : '') + '</div></div><button class="btn primary sm" id="remGo">Boshlash</button></div>' : '') +
       (due ? '<div class="install due"><div class="ic">📅</div><div><b>Bugungi takrorlash: ' + due + ' ta so\'z</b><div class="small muted">Unutishdan oldin takrorlang — Leitner usuli (1, 2, 4, 7, 15 kun)</div></div><button class="btn primary sm" id="dueGo">Boshlash</button></div>' : '') +
       (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
-      pollCardHTML() + wrapBannerHTML() + eventBannerHTML() + dailyCardHTML() + chestHTML() + prCardHTML() + tdCardHTML() + voiceCardHTML() + battleCardHTML() + predMiniHTML() + notifBannerHTML() +
+      annCardHTML() + pollCardHTML() + wrapBannerHTML() + eventBannerHTML() + dailyCardHTML() + chestHTML() + prCardHTML() + tdCardHTML() + voiceCardHTML() + battleCardHTML() + predMiniHTML() + notifBannerHTML() +
       (!ST.games && !ST.xp && !(p && p.backup) ? '<div class="install"><div class="ic">📱</div><div><b>Telefon almashtirdingizmi?</b><div class="small muted">Eski natijalaringizni tiklash kodi bilan qaytaring</div></div><button class="btn sm" id="hRestore">Tiklash</button></div>' : '') +
       installBanner() +
       '<div class="section-title"><h2>HSK darajasini tanlang</h2></div>' +
@@ -455,7 +455,7 @@
     const nb = $('#nfGo', v); if (nb) nb.onclick = enableNotif;
     const eg = $('#evGo', v); if (eg) eg.onclick = openEnvelope;
     bindChest(v); fetchAccess(false);
-    loadVoiceCard(v); loadTdCard(v); loadPrCard(v); tgAsk(v); loadPollCard(v); loadBattle(v);
+    loadVoiceCard(v); loadTdCard(v); loadPrCard(v); tgAsk(v); loadPollCard(v); loadBattle(v); loadAnn(v);
     $$('[data-pred]', v).forEach((c) => (c.onclick = () => { window.__predGo = 1; go('profile'); }));
     const nx = $('#nfX', v); if (nx) nx.onclick = () => { LS.set('hskm_nonotif', dayKey()); render(); };
     checkGifts(false);
@@ -525,7 +525,7 @@
     const heat = []; const start = new Date(); start.setDate(start.getDate() - 83 - ((start.getDay() + 6) % 7 === 6 ? 0 : 0));
     for (let i = 83; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const n = (ST.days[dayKey(d)] || {}).pairs || 0; heat.push('<i class="h' + (n === 0 ? 0 : n < goal() / 3 ? 1 : n < goal() ? 2 : 3) + '" title="' + dayKey(d) + ': ' + n + ' juft"></i>'); }
     v.innerHTML =
-      '<div class="card-ui prof-head"><div class="avatar xl">' + esc(p.avatar) + '</div><div style="flex:1;min-width:0"><h2>' + esc(p.name) + '</h2><div class="muted small">HSK ' + p.target + ' o\'quvchisi · kunlik maqsad ' + p.goal + ' juft · ' + new Date(p.created || Date.now()).toLocaleDateString() + ' dan beri</div>' +
+      '<div class="card-ui prof-head"><div class="avatar xl">' + esc(p.avatar) + '</div><div style="flex:1;min-width:0"><h2>' + esc(p.name) + '</h2>' + (p.cn ? '<div class="cn-tag" data-q="cnname">🏮 <b data-noi18n>' + esc(p.cn.s + p.cn.g) + '</b> ' + esc(p.cn.sp + ' ' + p.cn.gp) + '</div>' : '') + '<div class="muted small">HSK ' + p.target + ' o\'quvchisi · kunlik maqsad ' + p.goal + ' juft · ' + new Date(p.created || Date.now()).toLocaleDateString() + ' dan beri</div>' +
       '<div class="xpbar" style="margin-top:10px"><div class="xpbar-t"><span><b>' + L.l + '-daraja</b> · ' + ST.xp + ' XP</span><span>' + L.cur + '/' + L.need + '</span></div><div class="xpbar-b"><i style="width:' + L.pct + '%"></i></div></div></div>' +
       '<button class="icon-btn" id="pEd" aria-label="Tahrirlash">' + IC.edit + '</button></div>' +
       '<div class="tiles">' +
@@ -538,7 +538,7 @@
       '</div><p class="small muted" style="margin:8px 0 0">Chiziq — kunlik maqsad (' + goal() + ' juft). Yashil ustun — maqsad bajarilgan kun.</p></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>So\'nggi 12 hafta</h3><div class="heat">' + heat.join('') + '</div></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>Darajalar bo\'yicha</h3>' + LEVELS.filter((x) => levelWords(x).length).map((x) => { const ws = levelWords(x), n = ws.filter((w) => ST.learned[w.id]).length, pc = Math.round((n / ws.length) * 100); return '<div class="lvrow"><b>HSK ' + x + '</b><div class="bar"><i style="width:' + pc + '%"></i></div><span class="small muted">' + n + '/' + ws.length + '</span>' + (pc >= 90 ? '<button class="btn sm primary" data-cert="' + x + '">🎓</button>' : '') + '</div>'; }).join('') + '<p class="small muted" style="margin:8px 0 0">🎓 Darajadagi so\'zlarning 90% ini o\'rgansangiz — QR kodli sertifikat olasiz.</p></div>' +
-      predSectionHTML() + groupCardHTML() + backupCardHTML() + '<div class="install wrap-link" style="margin-top:14px;cursor:pointer" data-q="wrap"><div class="ic">🎉</div><div><b>Mening yakun kartam</b><div class="small muted">Boshlaganimdan beri / shu oy / shu yil — chiroyli rasm, do\'stlarga ulashing</div></div><button class="btn sm primary">Ochish</button></div>' +
+      predSectionHTML() + groupCardHTML() + backupCardHTML() + '<div class="install cn-link" style="margin-top:14px;cursor:pointer" data-q="cnname"><div class="ic">🏮</div><div><b>' + (p.cn ? 'Xitoycha ismim: <span data-noi18n>' + esc(p.cn.s + p.cn.g) + '</span>' : 'Xitoycha ism tanlang') + '</b><div class="small muted">' + (p.cn ? esc(p.cn.sp + ' ' + p.cn.gp) + ' · kartani ulashing' : 'Qizlar va o\'g\'il bolalar uchun ma\'noli ismlar — haqiqiy ismingiz o\'zgarmaydi') + '</div></div><button class="btn sm' + (p.cn ? '' : ' primary') + '">' + (p.cn ? 'Ochish' : 'Tanlash') + '</button></div>' + '<div class="install wrap-link" style="margin-top:14px;cursor:pointer" data-q="wrap"><div class="ic">🎉</div><div><b>Mening yakun kartam</b><div class="small muted">Boshlaganimdan beri / shu oy / shu yil — chiroyli rasm, do\'stlarga ulashing</div></div><button class="btn sm primary">Ochish</button></div>' +
       '<div class="install gift-link" style="margin-top:10px;cursor:pointer" data-q="gifts"><div class="ic">🎁</div><div><b>Mening sovg\'alarim</b><div class="small muted">' + ((ST.giftLog || []).length ? ST.giftLog.length + ' ta sovg\'a · ' + (ST.badges || []).length + ' ta nishon' + (giftNew() ? ' · <b>' + giftNew() + ' yangi</b>' : '') : 'Ustozlardan kelgan sovg\'alar va nishonlar shu yerda') + '</div></div><button class="btn sm">Ochish</button></div>' + (p.group ? '<div class="install" style="margin-top:10px"><div class="ic">👪</div><div><b>Ota-onamga ko\'rsatish</b><div class="small muted">Qancha mashq qilganingiz, vazifalar va nishonlar — havola orqali</div></div><button class="btn sm" id="pParent">Ulashish</button></div>' : '') +
       (p.group ? '<div class="install stg-card" id="stgCard" style="margin-top:10px"><div class="ic">📲</div><div><b>Telegram bot</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
       (p.group ? '<div class="install bd-card" id="bdCard" style="margin-top:10px"><div class="ic">🎂</div><div><b>Tug\'ilgan kunim</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
@@ -2008,7 +2008,7 @@
     const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(dayKey(d)); }
     const dmap = {}; st.daily.forEach((d) => (dmap[d.day] = d));
     const nSt = st.students.length;
-    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="tgX">' + IC.back + '</button><div class="title"><b>' + esc(g.name) + '</b><span>HSK ' + g.level + ' · ' + nSt + ' o\'quvchi</span></div><button class="icon-btn" id="tgR" title="Yangilash">' + IC.refresh + '</button></div>' +
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="tgX">' + IC.back + '</button><div class="title"><b>' + esc(g.name) + '</b><span>HSK ' + g.level + ' · ' + nSt + ' o\'quvchi</span></div><button class="icon-btn" id="tgAnnTop" title="Tezkor e\'lon">📢</button><button class="icon-btn" id="tgR" title="Yangilash">' + IC.refresh + '</button></div>' +
       '<div class="grid2"><div class="card-ui" style="text-align:center"><div class="room-code"><span>' + (g.zhuli ? 'Laoshi Zhuli guruhi' : 'Guruh kodi') + '</span><b' + (g.zhuli ? ' style="font-size:24px;letter-spacing:0"' : '') + '>' + (g.zhuli ? '🔗 Laoshi Zhuli' : code) + '</b></div><div class="qr" style="max-width:170px;margin:6px auto">' + qrSVG(link) + '</div><div class="row" style="justify-content:center"><button class="btn sm" id="tgCopy">🔗 Havolani nusxalash</button><button class="btn sm" id="tgShare">Ulashish</button></div><p class="small muted" style="margin:8px 0 0">' + (g.zhuli ? 'O\'quvchilar ilovaga Laoshi Zhuli\'dagi <b>shaxsiy kodi</b> bilan kiradi — guruhga avtomatik tushadi. QR — ilova havolasi.' : 'O\'quvchilar QR ni skanerlaydi yoki ilovada Profil → Guruh ga kodni kiritadi.') + '</p></div>' +
       '<div class="card-ui"><h3>📈 So\'nggi 14 kun</h3><div class="tbars">' + days.map((d) => { const x = dmap[d]; return '<div title="' + d + ': ' + (x ? x.games + ' mashq, ' + x.students + ' o\'quvchi' : '0') + '"><i style="height:' + (x ? Math.max(6, Math.round((x.games / maxG) * 100)) : 0) + '%"></i><span>' + d.slice(8) + '</span></div>'; }).join('') + '</div>' +
       '<div class="tiles" style="margin-top:10px"><div class="tile"><b>' + st.students.filter((s) => s.week_xp > 0).length + '/' + nSt + '</b><span>7 kunda faol</span></div><div class="tile"><b>' + Math.round(st.students.reduce((a, s) => a + s.week_secs, 0) / 60) + '</b><span>daqiqa (7 kun)</span></div></div></div></div>' +
@@ -2019,6 +2019,7 @@
       (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + (s.joined === false ? '<span class="small muted">📵 kirmagan</span>' : relTime(s.last_result)) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
       '<div class="section-title"><h3>📚 Darajalar va dars testlari</h3></div><div class="card-ui" id="tgAcc"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🎤 Talaffuz chempionati <span class="small muted">(shu hafta)</span></h3></div><div class="card-ui" id="tgVoice"><span class="small muted">Yuklanmoqda…</span></div>' +
+      '<div class="section-title"><h3>📢 E\'lonlar</h3><button class="btn sm primary" id="tgAnn">📢 Tezkor e\'lon</button></div><div class="card-ui" id="tgAnnL"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>📝 Dars bahosi <span class="small muted">(anonim)</span></h3></div><div class="card-ui" id="tgPoll"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>⚔️ Guruhlar bellashuvi</h3></div><div class="card-ui" id="tgBattle"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🤖 Avtomatik rag\'bat</h3></div><div class="card-ui" id="tgRules"><span class="small muted">Yuklanmoqda…</span></div>' +
@@ -2039,6 +2040,7 @@
     const gEl = $('#tgGifts', v), gRef = () => drawTGifts(gEl, code, nSt);
     gRef(); drawTContest($('#tgVoice', v), g); drawTRules($('#tgRules', v), code); drawTAccess($('#tgAcc', v), code);
     drawTPoll($('#tgPoll', v), g, code); drawTBattle($('#tgBattle', v), code);
+    const annRef = () => drawTAnn($('#tgAnnL'), g, code); annRef(); $('#tgAnn', v).onclick = $('#tgAnnTop', v).onclick = () => annForm(g, code, annRef);
     const tw = $('#tgWeak', v); if (tw) tw.onclick = () => weakHwForm(g, code, st.missed);
     $$('[data-gift]', v).forEach((b) => (b.onclick = () => giftForm(st.students.find((s) => s.id === b.dataset.gift), code, gRef)));
     $('#tgGiftAll', v).onclick = () => giftForm(null, code, gRef);
@@ -2872,7 +2874,7 @@
     const p = me(); if (!p || HW_TEST) return false;
     if (navigator.onLine === false) { if (loud) toast('Internet yo\'q — keyinroq saqlanadi', 'warn'); return false; }
     try {
-      const prof = { name: p.name, avatar: p.avatar, goal: p.goal, target: p.target, group: p.group || null, certs: p.certs || null, created: p.created };
+      const prof = { name: p.name, avatar: p.avatar, goal: p.goal, target: p.target, group: p.group || null, certs: p.certs || null, created: p.created, cn: p.cn || null };
       const r = await sbRpc('backup_save', { p_sid: sidOf(p), p_code: (p.backup && p.backup.code) || null, p_name: p.name, p_data: { v: 1, profile: prof, stats: ST } });
       p.backup = Object.assign({}, p.backup || {}, { code: r.code, at: r.at, on: true }); saveP();
       if (loud) toast('☁️ Natijalar bulutga saqlandi', 'ok');
@@ -2909,7 +2911,7 @@
       if (!(await confirmBox('Tiklashni tasdiqlang', '<b>' + esc((pr.avatar || '') + ' ' + (pr.name || r.name)) + '</b> — ' + (stt.xp || 0) + ' XP, ' + Object.keys(stt.learned || {}).length + " ta so'z, " + (stt.games || 0) + " ta o'yin. Shu telefonga qo'shilsinmi?", 'Tiklash'))) return;
       let p = P.list.find((x) => x.sid === r.sid);
       if (!p) { p = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }; P.list.push(p); }
-      Object.assign(p, { name: pr.name || r.name, avatar: pr.avatar || '🐼', goal: pr.goal || 30, target: pr.target || 1, created: pr.created || Date.now(), group: pr.group || null, certs: pr.certs || null, sid: r.sid, backup: { code: r.code, at: r.at, on: true } });
+      Object.assign(p, { name: pr.name || r.name, avatar: pr.avatar || '🐼', goal: pr.goal || 30, target: pr.target || 1, created: pr.created || Date.now(), group: pr.group || null, certs: pr.certs || null, cn: pr.cn || null, sid: r.sid, backup: { code: r.code, at: r.at, on: true } });
       LS.set('hskm_stats_' + p.id, stt); P.active = p.id; saveP(); loadST(); G = null; FL = null;
       toast('✅ ' + p.name + ' natijalari tiklandi', 'ok'); go('profile');
     };
@@ -4952,7 +4954,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.21.1';
+  const APP_VER = '1.22';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
@@ -5572,6 +5574,191 @@
     const p = me(); if (!p) return ''; const L = p.target || 1; if (!lvAllowed(L)) return '';
     const P0 = hskPredict(L); if (!P0 || P0.lr < 15) return '';
     return '<div class="install pred-mini" style="cursor:pointer" data-q="profile" data-pred="1"><div class="ic">🎯</div><div><b>Hozir HSK ' + L + ' topshirsangiz: ~' + P0.score + '/' + P0.total + '</b><div class="small muted">' + (P0.score >= P0.pass ? 'O\'tish chegarasi (' + P0.pass + ') dan yuqori ✅' : 'O\'tish uchun ' + P0.pass + ' kerak — yana ' + (P0.pass - P0.score) + ' ball') + ' · taxminiy</div></div><button class="btn sm">Batafsil</button></div>';
+  }
+
+  /* ================= v1.22: tezkor e'lon, xitoycha ism ================= */
+
+  /* ---- 📢 Tezkor e'lon (o'qituvchi → guruh) ---- */
+  const ANN_TPL = [
+    ['🚫', 'Bugun dars yo\'q', 'Hurmatli o\'quvchilar! Bugun dars bo\'lmaydi. Keyingi darsda ko\'rishamiz. 🙏'],
+    ['⏰', 'Dars kechroq', 'Bugungi dars 30 daqiqa kechroq boshlanadi. Iltimos, vaqtida yetib keling.'],
+    ['📝', 'Ertaga test', 'Ertaga test bo\'ladi! Oxirgi darslardagi so\'zlarni HSK Xotira\'da takrorlab keling. 加油！'],
+    ['🏫', 'Xona o\'zgardi', 'Bugungi dars boshqa xonada bo\'ladi: ___ -xona.'],
+    ['💻', 'Onlayn dars', 'Bugungi dars onlayn bo\'ladi. Havola: ___'],
+    ['📚', 'Vazifani unutmang', 'Uyga vazifani bajarishni unutmang! HSK Xotira → Profil → Guruh bo\'limida vazifalar turibdi.'],
+    ['🔁', 'Dars ko\'chdi', 'Bugungi dars ___ kuni soat ___ ga ko\'chirildi.'],
+    ['🎉', 'Tabrik', 'Hurmatli o\'quvchilar! Sizlarni bayram bilan chin qalbimdan tabriklayman! 🎉']
+  ];
+  function annForm(g, code, onDone) {
+    const m = modal('<h2>📢 Tezkor e\'lon</h2><p class="small muted">«' + esc(g.name) + '» guruhiga. Telegram botga ulangan o\'quvchilarga darhol boradi, qolganlar HSK Xotira\'ni ochganda bosh sahifada ko\'radi (48 soat).</p>' +
+      '<div class="ann-tpl">' + ANN_TPL.map((t, i) => '<button class="chip" data-tp="' + i + '">' + t[0] + ' ' + esc(t[1]) + '</button>').join('') + '</div>' +
+      '<textarea class="input" id="anT" rows="4" maxlength="1000" placeholder="E\'lon matni…" style="width:100%;margin-top:10px"></textarea>' +
+      '<label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="anP"> 👪 Ota-onalarga ham yuborish (botga ulanganlar)</label>' +
+      '<div class="actions"><button class="btn" data-a="no">Bekor</button><button class="btn primary" data-a="ok">📢 Yuborish</button></div>', { sticky: true });
+    const el = m.el, ta = $('#anT', el);
+    $$('[data-tp]', el).forEach((b) => (b.onclick = () => { ta.value = ANN_TPL[+b.dataset.tp][2]; ta.focus(); const i = ta.value.indexOf('___'); if (i >= 0) ta.setSelectionRange(i, i + 3); }));
+    el.querySelector('[data-a="no"]').onclick = () => m.close();
+    el.querySelector('[data-a="ok"]').onclick = async (e) => {
+      const tx = ta.value.trim();
+      if (tx.length < 2) return toast('E\'lon matnini yozing', 'warn');
+      if (tx.indexOf('___') >= 0) return toast('«___» o\'rniga aniq ma\'lumot yozing', 'warn');
+      e.target.disabled = true;
+      try {
+        const r = await sbRpc('t_announce', { p_pin: TP.pin, p_code: code, p_text: tx, p_parents: $('#anP', el).checked });
+        m.close(); toast('📢 Yuborildi: Telegram — ' + r.students + ' o\'quvchi' + (r.parents ? ', ' + r.parents + ' ota-ona' : '') + '. Qolgan ' + Math.max(0, r.total - r.students) + ' tasi ilovada ko\'radi.', 'ok'); onDone && onDone();
+      } catch (err) { e.target.disabled = false; toast(err.raw === 'too_fast' ? 'Juda tez — 1 daqiqadan so\'ng urinib ko\'ring' : err.message, 'bad'); }
+    };
+  }
+  async function drawTAnn(el, g, code) {
+    if (!el) return;
+    let L; try { L = await sbRpc('t_announce_list', { p_pin: TP.pin, p_code: code }); } catch (e) { el.innerHTML = '<p class="small muted">' + esc(e.message) + '</p>'; return; }
+    el.innerHTML = L.length ? '<div class="vlist">' + L.map((a) => '<div class="vrow"><div class="avatar">📢</div><div class="m"><div class="u" style="white-space:pre-wrap">' + esc(a.text) + '</div><div class="e">' + relTime(a.at) + '</div></div><div class="acts"><button data-anx="' + a.id + '" title="Ilovadan olib tashlash">' + IC.trash + '</button></div></div>').join('') + '</div>' : '<p class="small muted">Hali e\'lon yo\'q.</p>';
+    $$('[data-anx]', el).forEach((b) => (b.onclick = async () => { try { await sbRpc('t_announce_delete', { p_pin: TP.pin, p_id: +b.dataset.anx }); drawTAnn(el, g, code); } catch (e) { toast(e.message, 'bad'); } }));
+  }
+  function annCardHTML() { return '<div id="annBox"></div>'; }
+  function loadAnn(v) {
+    const p = me(), box = $('#annBox', v); if (!box || !p || !p.group || navigator.onLine === false) return;
+    sbRpc('my_announce', { p_sid: sidOf(p) }).then((L) => {
+      const seen = LS.get('hskm_annx', []), list = (L || []).filter((a) => seen.indexOf(a.id) < 0);
+      if (!$('#annBox') || !list.length) return;
+      box.innerHTML = list.map((a) => '<div class="install ann-card" data-an="' + a.id + '"><div class="ic">📢</div><div style="flex:1"><b>Ustozdan e\'lon</b><div class="ann-t">' + esc(a.text) + '</div><div class="small muted">' + esc(a.from || '') + ' · ' + relTime(a.at) + '</div></div><button class="icon-btn" data-anok="' + a.id + '" title="O\'qidim">✓</button></div>').join('');
+      $$('[data-anok]', box).forEach((b) => (b.onclick = () => { const s = LS.get('hskm_annx', []); s.push(+b.dataset.anok); LS.set('hskm_annx', s.slice(-50)); const c = b.closest('.ann-card'); if (c) c.remove(); }));
+    }).catch(() => {});
+  }
+
+  /* ---- 🏮 Xitoycha ism (haqiqiy ism o'zgarmaydi) ---- */
+  const CN_SUR = [
+    ['王', 'Wáng', 'shoh, hukmdor', 'v'], ['李', 'Lǐ', 'olxo\'ri daraxti', 'l'], ['张', 'Zhāng', 'kamonni tortmoq, kengaytirmoq', 'zj'], ['刘', 'Liú', 'qadimiy sulola familiyasi', 'l'],
+    ['陈', 'Chén', 'namoyish etmoq, ko\'rsatmoq', 'ch'], ['杨', 'Yáng', 'terak daraxti', 'y'], ['赵', 'Zhào', 'qadimiy Zhao davlati', 'zj'], ['黄', 'Huáng', 'sariq, oltinrang', 'hx'],
+    ['周', 'Zhōu', 'har tomonlama, mukammal', 'zj'], ['吴', 'Wú', 'qadimiy Wu davlati', 'uw'], ['林', 'Lín', 'o\'rmon', 'l'], ['何', 'Hé', 'qanday, nima — qadimiy familiya', 'hx'],
+    ['高', 'Gāo', 'baland, yuksak', 'g'], ['马', 'Mǎ', 'ot (tulpor)', 'm'], ['安', 'Ān', 'tinchlik, osoyishtalik', 'ao'], ['白', 'Bái', 'oq, pok', 'b'],
+    ['金', 'Jīn', 'oltin', 'j'], ['叶', 'Yè', 'barg', 'y'], ['夏', 'Xià', 'yoz fasli', 'shx'], ['宋', 'Sòng', 'qadimiy Song sulolasi', 's'],
+    ['唐', 'Táng', 'Tang sulolasi — Xitoyning oltin davri', 't'], ['韩', 'Hán', 'qadimiy Han davlati', 'hx'], ['方', 'Fāng', 'to\'g\'ri, halol; tomon', 'f'], ['孔', 'Kǒng', 'Konfutsiyning familiyasi', 'kq'],
+    ['康', 'Kāng', 'sog\'lom, farovon', 'kq'], ['孟', 'Mèng', 'Mensiy faylasufning familiyasi', 'm'], ['苏', 'Sū', 'tirilmoq, uyg\'onmoq', 's'], ['田', 'Tián', 'dala, ekinzor', 't'],
+    ['欧阳', 'Ōuyáng', 'qo\'sh familiya — «quyoshli tomon»', 'ao'], ['任', 'Rèn', 'mas\'uliyat, vazifa', 'r'], ['潘', 'Pān', 'qadimiy familiya', 'p'], ['丁', 'Dīng', 'mustahkam, baquvvat', 'd'],
+    ['罗', 'Luó', 'to\'r — qadimiy familiya', 'l'], ['魏', 'Wèi', 'ulug\'vor, yuksak', 'v'], ['南', 'Nán', 'janub', 'n'], ['钱', 'Qián', 'qadimiy familiya', 'kq'], ['沙', 'Shā', 'qum (cho\'l)', 'sh']
+  ];
+  const CN_F = [
+    ['美玲', 'Měilíng', 'go\'zal va jarangdor (nefrit qo\'ng\'iroqchasidek)'], ['雅琳', 'Yǎlín', 'nafis va qimmatbaho nefritdek'], ['欣怡', 'Xīnyí', 'quvnoq va xotirjam'],
+    ['诗涵', 'Shīhán', 'she\'riyatga boy, keng qalbli'], ['梦瑶', 'Mèngyáo', 'orzudagi qimmatbaho tosh'], ['静怡', 'Jìngyí', 'sokin va baxtiyor'], ['慧敏', 'Huìmǐn', 'dono va zukko'],
+    ['丽娜', 'Lìnà', 'go\'zal va nozik'], ['雪莲', 'Xuělián', 'qor lolasi — tog\' cho\'qqisidagi noyob gul'], ['月华', 'Yuèhuá', 'oy nuri'], ['晓燕', 'Xiǎoyàn', 'tongdagi qaldirg\'och'],
+    ['佳怡', 'Jiāyí', 'yaxshi va shodon'], ['思琪', 'Sīqí', 'o\'ychan, qimmatbaho tosh'], ['玉兰', 'Yùlán', 'magnoliya guli'], ['婷婷', 'Tíngtíng', 'xushqomat, nafis'],
+    ['秀英', 'Xiùyīng', 'chiroyli va iqtidorli'], ['文静', 'Wénjìng', 'madaniyatli va vazmin'], ['晨曦', 'Chénxī', 'tong shafag\'i'], ['心悦', 'Xīnyuè', 'qalb quvonchi'],
+    ['紫萱', 'Zǐxuān', 'binafsha gul — g\'amni unuttiruvchi'], ['春花', 'Chūnhuā', 'bahor guli'], ['兰芳', 'Lánfāng', 'orxideya xushbo\'yi'], ['雨桐', 'Yǔtóng', 'yomg\'ir va yashil daraxt'],
+    ['明珠', 'Míngzhū', 'porloq marvarid'], ['乐瑶', 'Lèyáo', 'shodlik va nefrit'], ['若曦', 'Ruòxī', 'tong nuridek'], ['安琪', 'Ānqí', 'tinch, qimmatbaho tosh (farishta)'],
+    ['彩云', 'Cǎiyún', 'rang-barang bulut'], ['馨月', 'Xīnyuè', 'xushbo\'y oy'], ['梓萱', 'Zǐxuān', 'yashil daraxt va gul — baxtli hayot']
+  ];
+  const CN_M = [
+    ['浩然', 'Hàorán', 'keng va ulug\'vor ruhli'], ['子轩', 'Zǐxuān', 'yuksak va olijanob'], ['宇航', 'Yǔháng', 'koinot sari parvoz'], ['俊杰', 'Jùnjié', 'mohir va iqtidorli inson'],
+    ['明哲', 'Míngzhé', 'dono va oqil'], ['志强', 'Zhìqiáng', 'irodasi kuchli'], ['天佑', 'Tiānyòu', 'osmon panohida'], ['博文', 'Bówén', 'bilimdon, keng ma\'lumotli'],
+    ['伟豪', 'Wěiháo', 'buyuk va qahramon'], ['睿智', 'Ruìzhì', 'zukko va donishmand'], ['晨阳', 'Chényáng', 'tong quyoshi'], ['龙飞', 'Lóngfēi', 'parvoz qilayotgan ajdar — kuch va omad'],
+    ['文杰', 'Wénjié', 'ilmli va iqtidorli'], ['国强', 'Guóqiáng', 'Vatan qudrati'], ['立新', 'Lìxīn', 'yangilik yaratuvchi'], ['安康', 'Ānkāng', 'tinch va sog\'lom'],
+    ['子墨', 'Zǐmò', 'siyoh farzandi — ilmga oshno'], ['一鸣', 'Yīmíng', 'birdan dong taratuvchi'], ['思远', 'Sīyuǎn', 'uzoqni ko\'zlovchi'], ['海洋', 'Hǎiyáng', 'ummon — keng qalb'],
+    ['振宇', 'Zhènyǔ', 'olamni larzaga soluvchi'], ['家豪', 'Jiāháo', 'oilaning faxri'], ['鹏飞', 'Péngfēi', 'afsonaviy qush parvozi — katta orzular'], ['云帆', 'Yúnfān', 'bulutlardagi yelkan — uzoq maqsad'],
+    ['建华', 'Jiànhuá', 'go\'zallik bunyodkori'], ['俊熙', 'Jùnxī', 'kelishgan va yorqin'], ['天宇', 'Tiānyǔ', 'osmon va koinot'], ['嘉诚', 'Jiāchéng', 'yaxshi va samimiy'],
+    ['勇', 'Yǒng', 'jasur'], ['磊', 'Lěi', 'tosh kabi mustahkam, ochiqko\'ngil']
+  ];
+  // Ohangdosh (tovushi o'xshash) — ma'no emas, ismingizning xitoycha talaffuzi
+  const CN_SND = [
+    ['malika', '玛利卡', 'Mǎlìkǎ', 'f'], ['madina', '玛迪娜', 'Mǎdínà', 'f'], ['laylo', '莱拉', 'Láilā', 'f'], ['layl', '莱拉', 'Láilā', 'f'], ['zarina', '扎丽娜', 'Zhālìnà', 'f'], ['nodira', '娜迪拉', 'Nàdílā', 'f'],
+    ['kamila', '卡米拉', 'Kǎmǐlā', 'f'], ['fotima', '法蒂玛', 'Fǎdìmǎ', 'f'], ['oysha', '阿伊莎', 'Āyīshā', 'f'], ['dilnoza', '迪尔诺扎', 'Dí\'ěrnuòzhā', 'f'], ['sevara', '塞瓦拉', 'Sàiwǎlā', 'f'],
+    ['gul', '古丽', 'Gǔlì', 'f'], ['mohinur', '莫希努尔', 'Mòxīnǔ\'ěr', 'f'], ['shahzoda', '沙赫佐达', 'Shāhèzuǒdá', 'f'], ['nilufar', '尼卢法尔', 'Nílúfǎ\'ěr', 'f'], ['dildora', '迪尔多拉', 'Dí\'ěrduōlā', 'f'],
+    ['ali', '阿里', 'Ālǐ', 'm'], ['temur', '帖木儿', 'Tiēmù\'ér', 'm'], ['timur', '帖木儿', 'Tiēmù\'ér', 'm'], ['rustam', '鲁斯塔姆', 'Lǔsītǎmǔ', 'm'], ['karim', '卡里姆', 'Kǎlǐmǔ', 'm'], ['aziz', '阿齐兹', 'Āqízī', 'm'],
+    ['bobur', '巴布尔', 'Bābù\'ěr', 'm'], ['umid', '乌米德', 'Wūmǐdé', 'm'], ['farrux', '法鲁赫', 'Fǎlǔhè', 'm'], ['jasur', '贾苏尔', 'Jiǎsū\'ěr', 'm'], ['sardor', '萨尔多尔', 'Sà\'ěrduō\'ěr', 'm'],
+    ['akbar', '阿克巴尔', 'Ākèbā\'ěr', 'm'], ['otabek', '奥塔别克', 'Àotǎbiékè', 'm'], ['sherzod', '舍尔佐德', 'Shè\'ěrzuǒdé', 'm'], ['jahongir', '贾洪吉尔', 'Jiǎhóngjí\'ěr', 'm'], ['orzu', '奥尔祖', 'Ào\'ěrzǔ', 'm']
+  ];
+  function splitName(n) {
+    const ws = String(n || '').trim().split(/\s+/).filter(Boolean); if (!ws.length) return { sur: '', first: '' };
+    const isSur = (w) => /(ov|ev|ova|eva|yev|yeva|iy|aya|in|ina|xon)$/i.test(w) && w.length > 4;
+    if (ws.length === 1) return { sur: '', first: ws[0] };
+    if (isSur(ws[0]) && !isSur(ws[1])) return { sur: ws[0], first: ws[1] };
+    if (isSur(ws[ws.length - 1])) return { sur: ws[ws.length - 1], first: ws[0] };
+    return { sur: ws[0], first: ws[1] };
+  }
+  const latin = (s) => String(s || '').toLowerCase().replace(/[ʻʼ'`’‘]/g, '').replace(/[а-яё]/g, (c) => ({ а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ц: 's', ч: 'ch', ш: 'sh', щ: 'sh', ы: 'i', э: 'e', ю: 'yu', я: 'ya', ў: 'o', қ: 'q', ғ: 'g', ҳ: 'h' })[c] || '');
+  function surKey(s) { s = latin(s); if (!s) return ''; if (/^(sh)/.test(s)) return 'sh'; if (/^ch/.test(s)) return 'ch'; if (/^(o|a)/.test(s)) return 'ao'; if (/^u/.test(s)) return 'uw'; if (/^(x|h)/.test(s)) return 'hx'; if (/^(k|q)/.test(s)) return 'kq'; if (/^(z|j)/.test(s)) return s[0] === 'j' ? 'j' : 'zj'; if (/^(i|e)/.test(s)) return 'y'; return s[0]; }
+  function cnGuess(p) { const s = latin(splitName(p.name).sur); return /(ova|eva|yeva|aya|ina)$/.test(s) ? 'f' : 'm'; }
+  const CN = { tab: null, sur: null, giv: null };
+  function cnLine(cn) { return cn ? cn.s + cn.g : ''; }
+  function vCnName(v) {
+    const p = me(); if (!p) { go('home'); return; }
+    const nm = splitName(p.name), sk = surKey(nm.sur), fl = latin(nm.first);
+    if (!CN.tab) CN.tab = (p.cn && p.cn.t) || cnGuess(p);
+    if (!CN.sur) CN.sur = p.cn ? CN_SUR.find((x) => x[0] === p.cn.s) || null : null;
+    if (!CN.giv) CN.giv = p.cn ? { h: p.cn.g, p: p.cn.gp, m: p.cn.m, snd: p.cn.snd } : null;
+    const surs = CN_SUR.filter((x) => sk && x[3].indexOf(sk) >= 0).concat(CN_SUR.filter((x) => !(sk && x[3].indexOf(sk) >= 0)));
+    const snd = CN_SND.filter((x) => fl && (fl.indexOf(x[0]) === 0 || x[0].indexOf(fl) === 0) && fl.length >= 3);
+    const list = CN.tab === 'f' ? CN_F : CN_M;
+    const cur = CN.sur && CN.giv ? { s: CN.sur[0], sp: CN.sur[1], sm: CN.sur[2], g: CN.giv.h, gp: CN.giv.p, m: CN.giv.m, snd: CN.giv.snd } : null;
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="cnBack">' + IC.back + '</button><div class="title"><b>🏮 Xitoycha ismim</b><span>haqiqiy ismingiz o\'zgarmaydi</span></div><span></span></div>' +
+      '<div class="card-ui cn-prev">' + (cur ? '<div class="cn-big" data-noi18n>' + esc(cur.s + cur.g) + '</div><div class="cn-py">' + esc(cur.sp + ' ' + cur.gp) + ' <button class="icon-btn" id="cnSay">' + IC.spk + '</button></div><div class="small muted">' + esc(p.name) + '</div>' +
+        '<div class="cn-mean small"><b>' + esc(cur.s) + '</b> — ' + esc(cur.sm) + '<br><b>' + esc(cur.g) + '</b> — ' + esc(cur.snd ? 'ismingizning xitoycha talaffuzi (ohangdosh)' : cur.m) + '</div>' +
+        '<div class="row" style="justify-content:center;gap:8px;margin-top:10px"><button class="btn primary" id="cnSave">' + (p.cn && cnLine(p.cn) === cur.s + cur.g ? '✅ Saqlangan' : '💾 Shu ismni tanlayman') + '</button><button class="btn" id="cnCard">🖼 Karta</button></div>'
+        : '<div class="cn-big muted">？？</div><p class="small muted">Pastdan avval familiya, keyin ism tanlang</p>') + '</div>' +
+      '<h3 style="margin:16px 0 6px">1. Familiya <span class="small muted">(姓 xìng — xitoyda familiya oldin yoziladi)</span></h3>' +
+      '<div class="cn-grid sur">' + surs.slice(0, 16).map((x, i) => '<button class="cn-it' + (CN.sur && CN.sur[0] === x[0] ? ' on' : '') + '" data-sur="' + esc(x[0]) + '"><b data-noi18n>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span><em>' + esc(x[2]) + '</em>' + (i < 3 && sk && x[3].indexOf(sk) >= 0 ? '<i>ohangdosh</i>' : '') + '</button>').join('') + '</div>' +
+      '<details class="small" style="margin-top:6px"><summary>Yana familiyalar</summary><div class="cn-grid sur" style="margin-top:6px">' + surs.slice(16).map((x) => '<button class="cn-it' + (CN.sur && CN.sur[0] === x[0] ? ' on' : '') + '" data-sur="' + esc(x[0]) + '"><b data-noi18n>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span><em>' + esc(x[2]) + '</em></button>').join('') + '</div></details>' +
+      '<h3 style="margin:16px 0 6px">2. Ism <span class="small muted">(名 míng)</span></h3>' +
+      '<div class="seg" id="cnTab"><button class="' + (CN.tab === 'f' ? 'active' : '') + '" data-tab="f">👧 Qizlar uchun</button><button class="' + (CN.tab === 'm' ? 'active' : '') + '" data-tab="m">👦 O\'g\'il bolalar uchun</button></div>' +
+      (snd.filter((x) => x[3] === CN.tab).length ? '<div class="small muted" style="margin:10px 0 4px">🔊 Ismingizga ohangdosh (talaffuzi o\'xshash):</div><div class="cn-grid">' + snd.filter((x) => x[3] === CN.tab).map((x) => '<button class="cn-it snd' + (CN.giv && CN.giv.h === x[1] ? ' on' : '') + '" data-snd="' + esc(x[1]) + '"><b data-noi18n>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span><em>«' + esc(nm.first) + '» ning xitoycha talaffuzi</em></button>').join('') + '</div><div class="small muted" style="margin:10px 0 4px">✨ Ma\'noli ismlar:</div>' : '') +
+      '<div class="cn-grid" style="margin-top:8px">' + list.map((x) => '<button class="cn-it' + (CN.giv && CN.giv.h === x[0] ? ' on' : '') + '" data-giv="' + esc(x[0]) + '"><b data-noi18n>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span><em>' + esc(x[2]) + '</em></button>').join('') + '</div>' +
+      '<p class="small muted" style="margin-top:12px">Xitoycha ism — o\'yin va mashg\'ulot uchun taxallus. Haqiqiy ismingiz, ustoz ro\'yxati va sertifikatlardagi ism o\'zgarmaydi.</p>';
+    $('#cnBack', v).onclick = () => (history.length > 1 ? history.back() : go('profile'));
+    $$('[data-sur]', v).forEach((b) => (b.onclick = () => { CN.sur = CN_SUR.find((x) => x[0] === b.dataset.sur); vCnName(v); }));
+    $$('[data-tab]', v).forEach((b) => (b.onclick = () => { CN.tab = b.dataset.tab; vCnName(v); }));
+    $$('[data-giv]', v).forEach((b) => (b.onclick = () => { const x = list.find((y) => y[0] === b.dataset.giv); CN.giv = { h: x[0], p: x[1], m: x[2] }; speak(x[0], true); vCnName(v); }));
+    $$('[data-snd]', v).forEach((b) => (b.onclick = () => { const x = CN_SND.find((y) => y[1] === b.dataset.snd); CN.giv = { h: x[1], p: x[2], m: '«' + nm.first + '» ning xitoycha talaffuzi', snd: 1 }; speak(x[1], true); vCnName(v); }));
+    const sy = $('#cnSay', v); if (sy) sy.onclick = () => speak(cur.s + cur.g, true);
+    const sv = $('#cnSave', v); if (sv) sv.onclick = () => { p.cn = { s: cur.s, sp: cur.sp, sm: cur.sm, g: cur.g, gp: cur.gp, m: cur.m, snd: cur.snd || 0, t: CN.tab }; saveP(); scheduleBackup(); toast('🏮 Xitoycha ismingiz: ' + cur.s + cur.g + ' (' + cur.sp + ' ' + cur.gp + ')', 'ok'); vCnName(v); };
+    const cc = $('#cnCard', v); if (cc) cc.onclick = () => cnCard(cur);
+  }
+  async function drawCnCard(cv, cur) {
+    const p = me(), X = cv.getContext('2d'), w = 1080, h = 1350; cv.width = w; cv.height = h;
+    const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+    const g = X.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#C62828'); g.addColorStop(.55, '#8E0E0E'); g.addColorStop(1, '#4A0606'); X.fillStyle = g; X.fillRect(0, 0, w, h);
+    X.globalAlpha = .08; X.strokeStyle = '#FFD54F'; X.lineWidth = 3; for (let i = 0; i < 7; i++) { X.beginPath(); X.arc(w + 40, -40, 160 + i * 90, 0, 7); X.stroke(); X.beginPath(); X.arc(-60, h + 60, 140 + i * 80, 0, 7); X.stroke(); } X.globalAlpha = 1;
+    X.textAlign = 'left'; X.fillStyle = '#FFD54F'; X.font = '900 58px "Noto Serif SC","Songti SC",serif'; X.fillText('我的中文名字', 70, 120);
+    X.fillStyle = '#fff'; X.font = '800 52px system-ui,-apple-system,"Segoe UI",sans-serif'; X.fillText('Mening xitoycha ismim', 70, 195);
+    X.fillStyle = '#fff'; X.beginPath(); X.arc(920, 150, 112, 0, 7); X.fill();
+    const dg = await img('icons/kanal-logo.webp'); if (dg) X.drawImage(dg, 812, 42, 216, 216);
+    // ism plitasi
+    X.fillStyle = '#FFFDF7'; X.beginPath(); X.roundRect ? X.roundRect(70, 300, w - 140, 700, 40) : X.rect(70, 300, w - 140, 700); X.fill();
+    X.strokeStyle = '#C62828'; X.lineWidth = 6; X.beginPath(); X.roundRect ? X.roundRect(95, 325, w - 190, 650, 30) : X.rect(95, 325, w - 190, 650); X.stroke();
+    X.textAlign = 'center'; X.fillStyle = '#B71C1C'; let fs = 260; const full = cur.s + cur.g; X.font = '900 ' + fs + 'px "Noto Serif SC","Songti SC","Noto Sans SC",serif'; while (X.measureText(full).width > w - 260 && fs > 120) { fs -= 10; X.font = '900 ' + fs + 'px "Noto Serif SC","Songti SC",serif'; }
+    X.fillText(full, w / 2, 610);
+    X.fillStyle = '#333'; X.font = '600 64px system-ui,sans-serif'; X.fillText(cur.sp + ' ' + cur.gp, w / 2, 720);
+    X.fillStyle = '#5b5f66'; X.font = '500 36px system-ui,sans-serif';
+    const wrapTxt = (t, y, mw) => { const ws = String(t).split(' '); let line = '', yy = y; ws.forEach((wd) => { const tt = line ? line + ' ' + wd : wd; if (X.measureText(tt).width > mw && line) { X.fillText(line, w / 2, yy); line = wd; yy += 46; } else line = tt; }); if (line) X.fillText(line, w / 2, yy); return yy; };
+    let y = wrapTxt(cur.s + ' — ' + cur.sm, 810, w - 300);
+    wrapTxt(cur.g + ' — ' + (cur.snd ? 'ismimning xitoycha talaffuzi' : cur.m), y + 56, w - 300);
+    X.fillStyle = '#fff'; X.font = '700 44px system-ui,sans-serif'; X.fillText(String(p ? p.name : '').slice(0, 28), w / 2, 1075);
+    // pastki qism
+    const by = h - 215;
+    X.fillStyle = 'rgba(255,255,255,.12)'; X.beginPath(); X.roundRect ? X.roundRect(70, by, w - 140, 165, 26) : X.rect(70, by, w - 140, 165); X.fill();
+    try {
+      await loadScript('js/vendor/qrcode.js'); const q = window.qrcode(0, 'M'); q.addData(new URL('./', location.href).href + '#cnname'); q.make();
+      const n = q.getModuleCount(), sz = 135, c = sz / (n + 2), qx = 95, qy = by + 15; X.fillStyle = '#fff'; X.fillRect(qx, qy, sz, sz); X.fillStyle = '#111';
+      for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) X.fillRect(qx + (k + 1) * c, qy + (r + 1) * c, Math.ceil(c), Math.ceil(c));
+    } catch (e) {}
+    X.textAlign = 'left'; X.fillStyle = '#FFD54F'; X.font = '800 38px system-ui,sans-serif'; X.fillText('Sen ham xitoycha ism ol!', 255, by + 64);
+    X.fillStyle = '#fff'; X.font = '600 26px system-ui,sans-serif'; X.fillText('HSK Xotira — xitoy tilini o\'yin bilan o\'rgan', 255, by + 104);
+    X.fillStyle = 'rgba(255,255,255,.8)'; X.font = '500 23px system-ui,sans-serif'; X.fillText('Samarqand Konfutsiy instituti · @xiaogou_hsk', 255, by + 140);
+    X.fillStyle = '#fff'; X.beginPath(); X.arc(w - 150, by + 82, 64, 0, 7); X.fill();
+    const ci = await img('icons/ci-logo.svg'); if (ci) X.drawImage(ci, w - 204, by + 28, 108, 108);
+  }
+  function cnCard(cur) {
+    const m = modal('<h2>🏮 Ism kartasi</h2><div class="wrap-prev"><canvas id="cnCv"></canvas></div><div class="actions"><button class="btn" data-a="dl">⬇ Yuklab olish</button><button class="btn primary" data-a="sh">📤 Ulashish</button><button class="btn" data-a="ok">Yopish</button></div>');
+    const cv = $('#cnCv', m.el); drawCnCard(cv, cur);
+    const blob = () => new Promise((res) => cv.toBlob(res, 'image/png')), fn = 'xitoycha-ismim-' + dayKey() + '.png';
+    const dl = async () => { const b = await blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fn; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+    m.el.querySelector('[data-a="dl"]').onclick = dl;
+    m.el.querySelector('[data-a="ok"]').onclick = () => m.close();
+    m.el.querySelector('[data-a="sh"]').onclick = async () => {
+      const b = await blob(), f = new File([b], fn, { type: 'image/png' });
+      const txt = 'Mening xitoycha ismim — ' + cur.s + cur.g + ' (' + cur.sp + ' ' + cur.gp + ') 🏮 Sen ham ol: ' + new URL('./', location.href).href + '#cnname #HSKXotira #xitoytili';
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      dl(); toast('Rasm yuklandi — Telegram yoki Instagram\'ga joylang 📲', 'ok');
+    };
   }
 
   /* ================= Ishga tushirish ================= */
