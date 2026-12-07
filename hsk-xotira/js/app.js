@@ -392,7 +392,7 @@
       (remDue() ? '<div class="install remind"><div class="ic">🔔</div><div><b>Bugun hali mashq qilmadingiz</b><div class="small muted">5 daqiqa ajrating — ' + goal() + ' juftlik maqsad sizni kutmoqda' + (st ? ', 🔥 ' + st + ' kunlik seriyani uzmang' : '') + '</div></div><button class="btn primary sm" id="remGo">Boshlash</button></div>' : '') +
       (due ? '<div class="install due"><div class="ic">📅</div><div><b>Bugungi takrorlash: ' + due + ' ta so\'z</b><div class="small muted">Unutishdan oldin takrorlang — Leitner usuli (1, 2, 4, 7, 15 kun)</div></div><button class="btn primary sm" id="dueGo">Boshlash</button></div>' : '') +
       (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
-      wrapBannerHTML() + eventBannerHTML() + dailyCardHTML() + chestHTML() + prCardHTML() + tdCardHTML() + voiceCardHTML() + notifBannerHTML() +
+      pollCardHTML() + wrapBannerHTML() + eventBannerHTML() + dailyCardHTML() + chestHTML() + prCardHTML() + tdCardHTML() + voiceCardHTML() + battleCardHTML() + predMiniHTML() + notifBannerHTML() +
       (!ST.games && !ST.xp && !(p && p.backup) ? '<div class="install"><div class="ic">📱</div><div><b>Telefon almashtirdingizmi?</b><div class="small muted">Eski natijalaringizni tiklash kodi bilan qaytaring</div></div><button class="btn sm" id="hRestore">Tiklash</button></div>' : '') +
       installBanner() +
       '<div class="section-title"><h2>HSK darajasini tanlang</h2></div>' +
@@ -452,7 +452,8 @@
     const nb = $('#nfGo', v); if (nb) nb.onclick = enableNotif;
     const eg = $('#evGo', v); if (eg) eg.onclick = openEnvelope;
     bindChest(v); fetchAccess(false);
-    loadVoiceCard(v); loadTdCard(v); loadPrCard(v); tgAsk(v);
+    loadVoiceCard(v); loadTdCard(v); loadPrCard(v); tgAsk(v); loadPollCard(v); loadBattle(v);
+    $$('[data-pred]', v).forEach((c) => (c.onclick = () => { window.__predGo = 1; go('profile'); }));
     const nx = $('#nfX', v); if (nx) nx.onclick = () => { LS.set('hskm_nonotif', dayKey()); render(); };
     checkGifts(false);
   }
@@ -534,7 +535,7 @@
       '</div><p class="small muted" style="margin:8px 0 0">Chiziq — kunlik maqsad (' + goal() + ' juft). Yashil ustun — maqsad bajarilgan kun.</p></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>So\'nggi 12 hafta</h3><div class="heat">' + heat.join('') + '</div></div>' +
       '<div class="card-ui" style="margin-top:14px"><h3>Darajalar bo\'yicha</h3>' + LEVELS.filter((x) => levelWords(x).length).map((x) => { const ws = levelWords(x), n = ws.filter((w) => ST.learned[w.id]).length, pc = Math.round((n / ws.length) * 100); return '<div class="lvrow"><b>HSK ' + x + '</b><div class="bar"><i style="width:' + pc + '%"></i></div><span class="small muted">' + n + '/' + ws.length + '</span>' + (pc >= 90 ? '<button class="btn sm primary" data-cert="' + x + '">🎓</button>' : '') + '</div>'; }).join('') + '<p class="small muted" style="margin:8px 0 0">🎓 Darajadagi so\'zlarning 90% ini o\'rgansangiz — QR kodli sertifikat olasiz.</p></div>' +
-      groupCardHTML() + backupCardHTML() + '<div class="install wrap-link" style="margin-top:14px;cursor:pointer" data-q="wrap"><div class="ic">🎉</div><div><b>Mening yakun kartam</b><div class="small muted">Boshlaganimdan beri / shu oy / shu yil — chiroyli rasm, do\'stlarga ulashing</div></div><button class="btn sm primary">Ochish</button></div>' +
+      predSectionHTML() + groupCardHTML() + backupCardHTML() + '<div class="install wrap-link" style="margin-top:14px;cursor:pointer" data-q="wrap"><div class="ic">🎉</div><div><b>Mening yakun kartam</b><div class="small muted">Boshlaganimdan beri / shu oy / shu yil — chiroyli rasm, do\'stlarga ulashing</div></div><button class="btn sm primary">Ochish</button></div>' +
       '<div class="install gift-link" style="margin-top:10px;cursor:pointer" data-q="gifts"><div class="ic">🎁</div><div><b>Mening sovg\'alarim</b><div class="small muted">' + ((ST.giftLog || []).length ? ST.giftLog.length + ' ta sovg\'a · ' + (ST.badges || []).length + ' ta nishon' + (giftNew() ? ' · <b>' + giftNew() + ' yangi</b>' : '') : 'Ustozlardan kelgan sovg\'alar va nishonlar shu yerda') + '</div></div><button class="btn sm">Ochish</button></div>' + (p.group ? '<div class="install" style="margin-top:10px"><div class="ic">👪</div><div><b>Ota-onamga ko\'rsatish</b><div class="small muted">Qancha mashq qilganingiz, vazifalar va nishonlar — havola orqali</div></div><button class="btn sm" id="pParent">Ulashish</button></div>' : '') +
       (p.group ? '<div class="install stg-card" id="stgCard" style="margin-top:10px"><div class="ic">📲</div><div><b>Telegram bot</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
       (p.group ? '<div class="install bd-card" id="bdCard" style="margin-top:10px"><div class="ic">🎂</div><div><b>Tug\'ilgan kunim</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
@@ -544,7 +545,8 @@
       '<div class="vlist">' + P.list.map((x) => { const s2 = x.id === P.active ? ST : LS.get('hskm_stats_' + x.id, {}); return '<div class="vrow' + (x.id === P.active ? ' cur' : '') + '"><div class="avatar">' + esc(x.avatar) + '</div><div class="m"><div class="u">' + esc(x.name) + (x.id === P.active ? ' <span class="badge">faol</span>' : '') + '</div><div class="e">HSK ' + x.target + ' · ' + (s2.games || 0) + ' o\'yin · ' + (s2.xp || 0) + ' XP · ' + Object.keys(s2.learned || {}).length + ' so\'z</div></div><div class="acts">' + (x.id !== P.active ? '<button data-sw="' + x.id + '" aria-label="Tanlash">' + IC.play + '</button>' : '') + '<button data-ex="' + x.id + '" aria-label="Eksport">' + IC.down + '</button><button data-del="' + x.id + '" aria-label="O\'chirish">' + IC.trash + '</button></div></div>'; }).join('') + '</div>' +
       '<div class="row" style="margin-top:12px"><button class="btn" id="pIm">' + IC.up + ' Natijalarni import qilish</button><input type="file" id="pImF" accept=".json,application/json" class="hidden"></div>' +
       '<p class="small muted">Eksport — o\'quvchining natijalarini faylga saqlaydi. Shu faylni boshqa qurilmada import qilib, davom ettirish mumkin.</p>');
-    bindGroupCard(v); bindBackupCard(v); bindAccount(v);
+    bindGroupCard(v); bindBackupCard(v); bindAccount(v); bindPred(v);
+    if (window.__predGo) { window.__predGo = 0; const pc = $('#predCard', v); if (pc) setTimeout(() => pc.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); }
     $$('[data-q="gifts"]', v).forEach((c) => (c.onclick = () => go('gifts')));
     $$('[data-q="wrap"]', v).forEach((c) => (c.onclick = () => go('wrap')));
     const pp = $('#pParent', v); if (pp) pp.onclick = () => shareParent(() => sbRpc('parent_link_self', { p_sid: sidOf(p) }), p.name);
@@ -1876,7 +1878,8 @@
   /* ---- #hw/KOD — uyga vazifa sahifasi ---- */
   function hwCfg(h, i) {
     const t = h.tasks[i], k = t.k || 'memory';
-    return { k, cfg: { level: h.level, lessons: (h.lessons || []).slice(), types: { w: true, n: !!t.names, g: false }, mode: t.mode || 'meaning', size: t.size || 'medium', teams: false, mistakesOnly: false, hw: h.code, task: i, label: '📝 ' + h.title } };
+    const ids = hwWordIds(h);
+    return { k, cfg: { ids: ids || undefined, level: h.level, lessons: ids ? [] : (h.lessons || []).slice(), types: { w: true, n: ids ? true : !!t.names, g: !!ids }, mode: t.mode || 'meaning', size: t.size || 'medium', teams: false, mistakesOnly: false, hw: h.code, task: i, label: '📝 ' + h.title } };
   }
   async function vHw(v, code) {
     v.innerHTML = '<div class="empty">⏳ Vazifa yuklanmoqda…</div>';
@@ -1890,12 +1893,14 @@
     const loc = hwDone(h.code);
     const isDone = (i) => loc[i] || srv.indexOf(i) >= 0;
     const nDone = h.tasks.filter((t, i) => isDone(i)).length;
-    const ls = (h.lessons || []).length ? compactLessons(h.lessons) + '-' + lessonWord(h.level) : 'butun daraja';
+    const ls = (h.words || []).length ? 'zaif so\'zlar: ' + h.words.length + ' ta' : (h.lessons || []).length ? compactLessons(h.lessons) + '-' + lessonWord(h.level) : 'butun daraja';
     v.innerHTML = '<div class="game-head"><button class="icon-btn" id="hwX">' + IC.back + '</button><div class="title"><b>📝 ' + esc(h.title) + '</b><span>' + esc(h.group_name || '') + ' · HSK ' + h.level + ', ' + ls + '</span></div></div>' +
       '<div class="card-ui hw-head"><div>' + ring(nDone / h.tasks.length, 74, 8, nDone + '/' + h.tasks.length) + '</div><div><b>' + (nDone >= h.tasks.length ? '🎉 Barcha topshiriqlar bajarildi!' : 'Topshiriqlarni bajaring') + '</b><div class="small muted">' + (h.due ? 'Muddat: ' + h.due + (h.due < dayKey() ? ' (o\'tib ketdi)' : '') : 'Muddatsiz') + '</div>' +
       (!inGroup ? '<div class="small" style="color:var(--warn);margin-top:6px">⚠️ Siz bu guruhda emassiz — natija o\'qituvchiga bormaydi. <button class="btn sm" id="hwJoin">' + esc(h.group) + ' ga qo\'shilish</button></div>' : '') + '</div></div>' +
+      ((h.words || []).length ? '<div class="card-ui" style="margin-top:12px"><div class="small muted" style="margin-bottom:6px">Guruh ko\'p xato qilgan so\'zlar:</div><div class="miss-chips">' + h.words.map((hz) => { const w = words.find((y) => y.hanzi === hz); return '<span class="mchip" data-say="' + esc(hz) + '" style="cursor:pointer"><b class="han">' + esc(hz) + '</b>' + (w ? '<small>' + esc(w.pinyin) + ' · ' + esc(MN(w)).slice(0, 18) + '</small>' : '') + '</span>'; }).join('') + '</div></div>' : '') +
       '<div class="vlist" style="margin-top:12px">' + h.tasks.map((t, i) => { const A = ACTS[t.k] || ACTS.memory; return '<div class="vrow' + (isDone(i) ? ' cur' : '') + '"><div class="avatar">' + A.ic + '</div><div class="m"><div class="u">' + (i + 1) + '. ' + esc(A.name) + '</div><div class="e">' + (isDone(i) ? '✅ bajarildi' : 'bajarilmagan') + '</div></div><div class="acts"><button class="btn sm ' + (isDone(i) ? '' : 'primary') + '" data-t="' + i + '">' + (isDone(i) ? 'Qayta' : 'Boshlash') + '</button></div></div>'; }).join('') + '</div>';
     $('#hwX', v).onclick = () => go(p && p.group ? 'profile' : 'home');
+    $$('.mchip[data-say]', v).forEach((b) => (b.onclick = () => speakBtn(b.dataset.say)));
     const hj = $('#hwJoin', v); if (hj) hj.onclick = async () => { if (await joinGroup(h.group)) render(); };
     $$('[data-t]', v).forEach((b) => (b.onclick = () => {
       const { k, cfg } = hwCfg(h, +b.dataset.t);
@@ -2005,9 +2010,11 @@
       (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + (s.joined === false ? '<span class="small muted">📵 kirmagan</span>' : relTime(s.last_result)) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
       '<div class="section-title"><h3>📚 Darajalar va dars testlari</h3></div><div class="card-ui" id="tgAcc"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🎤 Talaffuz chempionati <span class="small muted">(shu hafta)</span></h3></div><div class="card-ui" id="tgVoice"><span class="small muted">Yuklanmoqda…</span></div>' +
+      '<div class="section-title"><h3>📝 Dars bahosi <span class="small muted">(anonim)</span></h3></div><div class="card-ui" id="tgPoll"><span class="small muted">Yuklanmoqda…</span></div>' +
+      '<div class="section-title"><h3>⚔️ Guruhlar bellashuvi</h3></div><div class="card-ui" id="tgBattle"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🤖 Avtomatik rag\'bat</h3></div><div class="card-ui" id="tgRules"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🎁 Sovg\'alar va nishonlar</h3></div><div class="card-ui"><div class="row" style="margin-bottom:10px"><button class="btn primary sm" id="tgGiftAll">🎁 Butun guruhga</button><button class="btn sm" id="tgGiftTop">🏆 Haftaning top-3 ni taqdirlash</button></div><div id="tgGifts"><span class="small muted">Yuklanmoqda…</span></div></div>' +
-      '<div class="section-title"><h3>❗ Eng ko\'p xato qilingan so\'zlar <span class="small muted">(30 kun)</span></h3>' + (st.missed.length >= 2 ? '<button class="btn sm" id="tgPlay">' + IC.play + ' Shular bilan o\'yin</button>' : '') + '</div>' +
+      '<div class="section-title"><h3>❗ Eng ko\'p xato qilingan so\'zlar <span class="small muted">(30 kun)</span></h3>' + (st.missed.length >= 2 ? '<div class="row" style="gap:6px"><button class="btn sm" id="tgPlay">' + IC.play + ' Shular bilan o\'yin</button><button class="btn sm primary" id="tgWeak">📝 Shulardan vazifa</button></div>' : '') + '</div>' +
       '<div class="card-ui">' + (st.missed.length ? '<div class="miss-chips">' + st.missed.map((m) => { const w = words.find((x) => x.hanzi === m.hanzi); return '<span class="mchip" title="' + esc(w ? w.pinyin + ' — ' + (MN(w)) : '') + '"><b class="han">' + esc(m.hanzi) + '</b>' + (w ? '<small>' + esc(MN(w)).slice(0, 24) + '</small>' : '') + '<em>' + m.n + '</em></span>'; }).join('') + '</div>' : '<p class="small muted">Hali ma\'lumot yo\'q</p>') + '</div>' +
       '<div class="section-title"><h3>🎙 Ustoz diktanti</h3><button class="btn sm primary" id="tgTd">' + IC.plus + ' Yangi diktant</button></div><div class="card-ui" id="tgTdL"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🎤 Talaffuz mashqlari</h3><button class="btn sm primary" id="tgPr">' + IC.plus + ' Yangi mashq</button></div><div class="card-ui" id="tgPrL"><span class="small muted">Yuklanmoqda…</span></div>' +
@@ -2022,6 +2029,8 @@
     $$('[data-s]', v).forEach((r) => (r.onclick = (e) => { if (e.target.closest('[data-gift]')) return; tStudent(st.students.find((s) => s.id === r.dataset.s), code); }));
     const gEl = $('#tgGifts', v), gRef = () => drawTGifts(gEl, code, nSt);
     gRef(); drawTContest($('#tgVoice', v), g); drawTRules($('#tgRules', v), code); drawTAccess($('#tgAcc', v), code);
+    drawTPoll($('#tgPoll', v), g, code); drawTBattle($('#tgBattle', v), code);
+    const tw = $('#tgWeak', v); if (tw) tw.onclick = () => weakHwForm(g, code, st.missed);
     $$('[data-gift]', v).forEach((b) => (b.onclick = () => giftForm(st.students.find((s) => s.id === b.dataset.gift), code, gRef)));
     $('#tgGiftAll', v).onclick = () => giftForm(null, code, gRef);
     $('#tgGiftTop', v).onclick = async () => {
@@ -4058,8 +4067,8 @@
       row('top3', 'Har yakshanba kechqurun haftaning top-3 ini avtomatik taqdirlash (🦴100/60/30 + nishon)') +
       '<div class="row" style="justify-content:space-between;margin-top:10px"><span class="small muted">Sovg\'alar «' + esc(TP.name) + ' 🤖» nomidan boradi</span><button class="btn primary sm" id="trSave">Saqlash</button></div>';
     $('#trSave', el).onclick = async () => {
-      const o = {}; $$('[data-rk]', el).forEach((c) => (o[c.dataset.rk] = { on: c.checked }));
-      $$('[data-rv]', el).forEach((i) => { const [k, f] = i.dataset.rv.split('.'); o[k] = o[k] || {}; o[k][f] = +i.value || 0; });
+      const o = Object.assign({}, r); $$('[data-rk]', el).forEach((c) => (o[c.dataset.rk] = { on: c.checked }));
+      $$('[data-rv]', el).forEach((i) => { const [k, f] = i.dataset.rv.split('.'); o[k] = Object.assign({}, o[k] || {}); o[k][f] = +i.value || 0; });
       try { await sbRpc('t_rules_set', { p_pin: TP.pin, p_code: code, p_rules: o }); toast('🤖 Avtomatik rag\'bat saqlandi', 'ok'); } catch (e) { toast(e.message, 'bad'); }
     };
   }
@@ -4933,7 +4942,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.20';
+  const APP_VER = '1.21';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
@@ -5363,6 +5372,196 @@
       if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
       $('#wDl', v).click(); toast('Rasm yuklandi — Telegram yoki Instagram\'ga joylang 📲', 'ok');
     };
+  }
+
+  /* ================= v1.21: dars bahosi, guruhlar bellashuvi, zaif so'zlar, HSK bashorati ================= */
+
+  /* ---- 📝 Anonim dars bahosi (o'quvchi) ---- */
+  function pollCardHTML() { return '<div class="install poll-card" id="pollCard" style="display:none"></div>'; }
+  function loadPollCard(v) {
+    const p = me(), el = $('#pollCard', v); if (!el || !p || !p.group || navigator.onLine === false) return;
+    sbRpc('my_poll', { p_sid: sidOf(p) }).then((P0) => {
+      if (!P0 || !$('#pollCard')) return;
+      const f = { mood: 0, clear: 0 };
+      const draw = () => {
+        el.style.display = '';
+        el.innerHTML = '<div style="flex:1"><b>📝 Bugungi dars qanday o\'tdi?</b><div class="small muted">Anonim — ustoz kim nima deganini ko\'rmaydi, faqat umumiy natijani ko\'radi.</div>' +
+          '<div class="poll-row">' + [[3, '😀', 'Zo\'r'], [2, '🙂', 'Yaxshi'], [1, '😕', 'Qiyin']].map(([k, e, t]) => '<button class="poll-b' + (f.mood === k ? ' on' : '') + '" data-pm="' + k + '"><span>' + e + '</span>' + t + '</button>').join('') + '</div>' +
+          (f.mood ? '<div class="small" style="margin-top:10px"><b>Mavzu tushunarli bo\'ldimi?</b></div><div class="poll-row sm">' + [[3, 'Ha, to\'liq'], [2, 'Qisman'], [1, 'Yo\'q']].map(([k, t]) => '<button class="poll-b' + (f.clear === k ? ' on' : '') + '" data-pc="' + k + '">' + t + '</button>').join('') + '</div>' +
+            '<textarea class="input" id="pollN" rows="2" maxlength="300" placeholder="Ustozga istak yoki savol (ixtiyoriy, anonim)" style="margin-top:10px;width:100%"></textarea>' +
+            '<div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn primary sm" id="pollGo">Yuborish</button></div>' : '') + '</div>';
+        const keep = $('#pollN', el); 
+        $$('[data-pm]', el).forEach((b) => (b.onclick = () => { f.mood = +b.dataset.pm; const n = keep ? keep.value : ''; draw(); const t = $('#pollN', el); if (t) t.value = n; }));
+        $$('[data-pc]', el).forEach((b) => (b.onclick = () => { f.clear = +b.dataset.pc; const n = $('#pollN', el).value; draw(); $('#pollN', el).value = n; }));
+        const go1 = $('#pollGo', el); if (go1) go1.onclick = async () => {
+          go1.disabled = true;
+          try {
+            await sbRpc('poll_vote', { p_sid: sidOf(p), p_poll: P0.id, p_mood: f.mood, p_clear: f.clear || null, p_note: $('#pollN', el).value });
+            addActivity({ xp: 10 }); saveST();
+            el.innerHTML = '<div class="ic">💛</div><div><b>Rahmat! Fikringiz ustozga yetkazildi</b><div class="small muted">Ismingiz ko\'rsatilmaydi · +10 XP</div></div>';
+            setTimeout(() => { const c = $('#pollCard'); if (c) c.style.display = 'none'; }, 4000);
+          } catch (e) { go1.disabled = false; toast(e.raw === 'poll_closed' ? 'So\'rov yopilgan' : e.message, 'bad'); }
+        };
+      };
+      draw();
+    }).catch(() => {});
+  }
+
+  /* ---- 📝 Dars bahosi (o'qituvchi) ---- */
+  const WD7 = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+  function guessSched(name) {
+    const s = String(name || '').toLowerCase(), days = [];
+    [['dush', 1], ['sesh', 2], ['chor', 3], ['pay', 4], ['jum', 5], ['shanba', 6], ['yaksh', 7], ['周一', 1], ['周二', 2], ['周三', 3], ['周四', 4], ['周五', 5], ['周六', 6], ['周日', 7]].forEach(([k, d]) => { if (s.indexOf(k) >= 0 && days.indexOf(d) < 0) days.push(d); });
+    if (/shanba/.test(s) && days.indexOf(6) >= 0) { const only = s.replace(/(dush|sesh|chor|pay|yaksh)shanba/g, ''); if (only.indexOf('shanba') < 0) days.splice(days.indexOf(6), 1); }
+    const m = s.match(/周([一二三四五六日]{2,6})/), m2 = s.match(/周\s*([1-7](?:\s*[\/,]\s*[1-7])+)/);
+    if (m) { days.length = 0; Array.from(m[1]).forEach((c) => days.push('一二三四五六日'.indexOf(c) + 1)); } else if (m2) { days.length = 0; m2[1].split(/[\/,]/).forEach((x) => days.push(+x)); }
+    const tm = s.match(/(\d{1,2}[:.]\d{2})\s*[-–—]\s*(\d{1,2}[:.]\d{2})/), t1 = s.match(/(\d{1,2})[:.](\d{2})/);
+    let end = tm ? tm[2].replace('.', ':') : '';
+    if (!end && t1) { const d = new Date(2000, 0, 1, +t1[1], +t1[2] + 90); end = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    if (end.length === 4) end = '0' + end;
+    return { days: days.sort(), end };
+  }
+  const pct = (a, n) => (n ? Math.round((a / n) * 100) : 0);
+  function pollBars(arr, labels, cls) { const n = arr.reduce((a, b) => a + b, 0); return '<div class="pbar">' + arr.map((x, i) => x ? '<i class="' + cls[i] + '" style="width:' + pct(x, n) + '%" title="' + labels[i] + ': ' + x + '">' + (pct(x, n) >= 12 ? labels[i] + ' ' + pct(x, n) + '%' : '') + '</i>' : '').join('') + '</div>'; }
+  async function drawTPoll(el, g, code) {
+    if (!el) return;
+    let d; try { d = await sbRpc('t_poll_stats', { p_pin: TP.pin, p_code: code }); } catch (e) { el.innerHTML = '<p class="small muted">' + esc(e.message) + '</p>'; return; }
+    const ru = d.rule || {}, gs = guessSched(g.name), days = ru.days || gs.days, end = ru.end || gs.end || '';
+    const MOOD = ['😀', '🙂', '😕'], CLR = ['Ha', 'Qisman', 'Yo\'q'], MC = ['g', 'y', 'r'];
+    el.innerHTML =
+      '<p class="small muted" style="margin:0 0 10px">Dars tugagach o\'quvchilar HSK Xotira\'da (va Telegram botda) 1 bosishda baholaydi: 😀 / 🙂 / 😕 va «tushunarli bo\'ldimi?». Ismlar saqlanmaydi; natija kamida 3 ta ovoz bo\'lganda ko\'rinadi.</p>' +
+      (d.open ? '<div class="install" style="margin:0 0 10px"><div class="ic">🟢</div><div><b>So\'rov ochiq: ' + d.open.n + '/' + d.n_students + ' ovoz</b><div class="small muted">' + 'yopilishiga ' + fmtLeft(d.open.closes) + ' qoldi</div></div></div>' : '') +
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary sm" id="poNow"' + (d.open ? ' disabled' : '') + '>📝 Hozir so\'rash</button></div>' +
+      '<div class="poll-auto"><label class="switch"><div><div class="t">Har darsdan keyin avtomatik so\'rash</div><div class="small muted">Tanlangan kunlarda dars tugash vaqtida o\'zi ochiladi</div></div><span class="toggle"><input type="checkbox" id="poOn"' + (ru.on ? ' checked' : '') + '><span></span></span></label>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px" id="poDays">' + WD7.map((w, i) => '<button class="chip' + (days.indexOf(i + 1) >= 0 ? ' active' : '') + '" data-d="' + (i + 1) + '">' + w + '</button>').join('') +
+      '<label class="small" style="margin-left:6px">tugash: <input class="input mini" type="time" id="poEnd" value="' + esc(end) + '" style="width:110px"></label><button class="btn sm" id="poSave">Saqlash</button></div></div>' +
+      (d.weeks.length ? '<h4 style="margin:14px 0 6px">Haftalar bo\'yicha</h4>' + d.weeks.map((w) => '<div class="pw"><span class="small"><b>' + w.d0.slice(8, 10) + '.' + w.d0.slice(5, 7) + '</b> haftasi · ' + w.n + ' ovoz</span>' + (w.mood ? pollBars(w.mood, MOOD, MC) + (w.clear && w.clear.some(Boolean) ? '<div class="small muted">Tushunarli: ' + pollBars(w.clear, CLR, MC) + '</div>' : '') : '<div class="small muted">kamida 3 ta ovoz kerak</div>') + '</div>').join('') : '<p class="small muted" style="margin-top:12px">Hali baholar yo\'q.</p>') +
+      (d.polls.length ? '<details style="margin-top:10px"><summary class="small">Har bir dars (' + d.polls.length + ')</summary>' + d.polls.map((p) => '<div class="pw"><span class="small">' + new Date(p.at).toLocaleDateString('uz', { day: '2-digit', month: '2-digit' }) + (p.auto ? ' 🤖' : '') + ' · ' + p.n + ' ovoz</span>' + (p.mood ? pollBars(p.mood, MOOD, MC) : '<div class="small muted">' + (p.n ? 'kamida 3 ta ovoz kerak' : '—') + '</div>') + '</div>').join('') + '</details>' : '') +
+      (d.notes.length ? '<h4 style="margin:14px 0 6px">💬 O\'quvchilar istaklari (30 kun, anonim)</h4><div class="poll-notes">' + d.notes.map((n) => '<div>«' + esc(n) + '»</div>').join('') + '</div>' : '');
+    $('#poNow', el).onclick = async () => { try { const r = await sbRpc('t_poll_open', { p_pin: TP.pin, p_code: code }); toast('📝 So\'rov ochildi' + (r.tg ? ' · ' + r.tg + ' ta o\'quvchiga Telegram xabar ketdi' : ' · o\'quvchilar ilovani ochganda ko\'radi'), 'ok'); drawTPoll(el, g, code); } catch (e) { toast(e.message, 'bad'); } };
+    $$('#poDays .chip', el).forEach((b) => (b.onclick = () => b.classList.toggle('active')));
+    $('#poSave', el).onclick = async () => {
+      const ds = $$('#poDays .chip.active', el).map((b) => +b.dataset.d), en = $('#poEnd', el).value, on = $('#poOn', el).checked;
+      if (on && (!ds.length || !en)) return toast('Kunlar va tugash vaqtini tanlang', 'warn');
+      try { const r = (await sbRpc('t_rules_get', { p_pin: TP.pin, p_code: code })) || {}; r.poll = { on, days: ds, end: en }; await sbRpc('t_rules_set', { p_pin: TP.pin, p_code: code, p_rules: r }); toast(on ? '🤖 Har darsdan keyin (' + ds.map((x) => WD7[x - 1]).join(', ') + ' ' + en + ') avtomatik so\'raladi' : 'Avtomatik so\'rov o\'chirildi', 'ok'); } catch (e) { toast(e.message, 'bad'); }
+    };
+    $('#poOn', el).onchange = () => $('#poSave', el).click();
+  }
+
+  /* ---- ⚔️ Guruhlar bellashuvi ---- */
+  function battleCardHTML() { return '<div class="install battle-card" id="btCard" style="display:none;cursor:pointer"></div>'; }
+  function fmtLeft(t) { const ms = new Date(t).getTime() - Date.now(); if (ms <= 0) return 'yakunlandi'; const d = Math.floor(ms / 86400000), h = Math.floor((ms % 86400000) / 3600000); return d ? d + ' kun ' + h + ' soat' : h + ' soat'; }
+  function battleTable(B, mine) {
+    return '<div class="rank card-ui battle-rank">' + B.rows.map((r, i) => '<div class="rk' + (r.code === mine ? ' me' : '') + '"><span>' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</span><b data-noi18n>' + esc(r.name) + '</b><em>' + r.avg + ' XP · ' + r.active + '/' + r.n + ' faol</em></div>').join('') + '</div>';
+  }
+  function loadBattle(v) {
+    const p = me(), el = $('#btCard', v); if (!el || !p || !p.group || navigator.onLine === false) return;
+    sbRpc('group_battle', { p_sid: sidOf(p) }).then((B) => {
+      if (!B || !B.rows || B.rows.length < 2 || !$('#btCard')) return;
+      const i = B.rows.findIndex((r) => r.code === B.mine), my = B.rows[i];
+      el.style.display = '';
+      const lead = B.rows[0];
+      el.innerHTML = '<div class="ic">⚔️</div><div style="flex:1"><b>Guruhlar bellashuvi: ' + (my ? (i + 1) + '-o\'rin / ' + B.rows.length : 'qatnashmayapti') + '</b><div class="small muted">' +
+        (my ? 'Guruhingiz o\'rtachasi <b>' + my.avg + ' XP</b>' + (i > 0 ? ' · 1-o\'ringa <b>' + Math.max(1, Math.ceil((lead.avg - my.avg) * my.n)) + ' XP</b> yetmayapti' : ' · 🥇 oldindasiz!') : '') +
+        ' · g\'olib guruhning hammasiga 🦴' + B.bones + ' · ' + fmtLeft(B.ends) + ' qoldi</div></div><button class="btn sm">Jadval</button>';
+      el.onclick = () => {
+        const m = modal('<h2>⚔️ Guruhlar bellashuvi</h2><p class="small muted">Har hafta (dushanba–yakshanba) guruhdagi <b>barcha</b> o\'quvchilarning XP\'si qo\'shilib, o\'quvchilar soniga bo\'linadi. Shuning uchun har bir guruhdosh muhim — mashq qilmaganlarni ham chaqiring! Yakshanba 20:00 da g\'olib guruhning hammasi 🦴' + B.bones + ' va «🏆 G\'olib guruh» nishonini oladi.</p>' + battleTable(B, B.mine) +
+          (B.last && B.last.name ? '<p class="small muted" style="margin-top:10px">O\'tgan hafta g\'olibi: <b data-noi18n>' + esc(B.last.name) + '</b> (' + B.last.avg + ' XP)</p>' : '') + '<div class="actions"><button class="btn primary" data-a="ok">Yopish</button></div>');
+        m.el.querySelector('[data-a="ok"]').onclick = () => m.close();
+      };
+    }).catch(() => {});
+  }
+  async function drawTBattle(el, code) {
+    if (!el) return;
+    let B; try { B = await sbRpc('t_battle', { p_pin: TP.pin }); } catch (e) { el.innerHTML = '<p class="small muted">' + esc(e.message) + '</p>'; return; }
+    const cfg = B.cfg || { on: true, bones: 30 };
+    el.innerHTML = '<p class="small muted" style="margin:0 0 8px">Shu hafta · o\'rtacha XP = guruhning jami XP / o\'quvchilar soni (kamida 3 o\'quvchili guruhlar). ' + (cfg.on ? 'Yakshanba 20:00 da g\'olib guruhning hammasiga 🦴' + cfg.bones + ' avtomatik yuboriladi.' : '⏸ Hozir o\'chirilgan.') + '</p>' +
+      (B.rows.length ? battleTable(B, code) : '<p class="small muted">Hali guruhlar yo\'q</p>') +
+      (B.hist.length ? '<p class="small muted" style="margin-top:8px">G\'oliblar: ' + B.hist.map((h) => h.week.slice(5) + '-hafta — <b>' + esc(h.name || '—') + '</b>').join(' · ') + '</p>' : '') +
+      (B.admin ? '<div class="row" style="gap:8px;margin-top:10px;align-items:center"><label class="switch" style="flex:1"><div><div class="t">Bellashuv yoqilgan (admin)</div></div><span class="toggle"><input type="checkbox" id="btOn"' + (cfg.on ? ' checked' : '') + '><span></span></span></label><label class="small">🦴 <input class="input mini" type="number" id="btB" min="1" max="300" value="' + (cfg.bones || 30) + '"></label><button class="btn sm" id="btS">Saqlash</button></div>' : '');
+    const bs = $('#btS', el); if (bs) bs.onclick = async () => { try { await sbRpc('t_battle_set', { p_pin: TP.pin, p_on: $('#btOn', el).checked, p_bones: +$('#btB', el).value }); toast('Saqlandi', 'ok'); drawTBattle(el, code); } catch (e) { toast(e.message, 'bad'); } };
+  }
+
+  /* ---- 📝 Zaif so'zlardan uyga vazifa ---- */
+  function weakHwForm(g, code, missed) {
+    const f = { n: Math.min(10, missed.length), tasks: ['memory', 'tone', 'write'], off: {} };
+    const d3 = new Date(); d3.setDate(d3.getDate() + 3);
+    const m = modal('<h2>📝 Zaif so\'zlardan vazifa</h2><p class="small muted">Guruh so\'nggi 30 kunda eng ko\'p xato qilgan so\'zlar. Keraksizini bosib olib tashlang.</p>' +
+      '<div class="row" style="gap:6px;margin:8px 0" id="whN">' + [5, 10, 15, 20].filter((x) => x < missed.length).concat([missed.length]).map((x) => '<button class="chip" data-n="' + x + '">' + (x === missed.length ? 'hammasi (' + x + ')' : x + ' ta') + '</button>').join('') + '</div>' +
+      '<div class="miss-chips" id="whW" style="margin-bottom:10px"></div>' +
+      '<div class="grid2 tight"><label class="field">Sarlavha<input class="input" id="whT"></label><label class="field">Muddat<input class="input" type="date" id="whD" value="' + dayKey(d3) + '"></label></div>' +
+      '<div class="field">Topshiriqlar<div class="act-grid" id="whK">' + HW_KINDS.map((k) => '<button class="act" data-k="' + k + '"><span class="ai">' + ACTS[k].ic + '</span><b>' + ACTS[k].name + '</b></button>').join('') + '</div></div>' +
+      '<div class="actions"><button class="btn" data-a="no">Bekor</button><button class="btn primary" data-a="ok">Yaratish</button></div>', { sticky: true });
+    const el = m.el, sel = () => missed.slice(0, f.n).filter((x) => !f.off[x.hanzi]);
+    const drawW = () => {
+      $$('#whN .chip', el).forEach((b) => b.classList.toggle('active', +b.dataset.n === f.n));
+      $('#whW', el).innerHTML = missed.slice(0, f.n).map((x) => { const w = words.find((y) => y.hanzi === x.hanzi); return '<span class="mchip' + (f.off[x.hanzi] ? ' off' : '') + '" data-h="' + esc(x.hanzi) + '" style="cursor:pointer' + (f.off[x.hanzi] ? ';opacity:.35;text-decoration:line-through' : '') + '"><b class="han">' + esc(x.hanzi) + '</b>' + (w ? '<small>' + esc(w.pinyin) + '</small>' : '') + '<em>' + x.n + '</em></span>'; }).join('');
+      $$('#whW [data-h]', el).forEach((c) => (c.onclick = () => { f.off[c.dataset.h] = !f.off[c.dataset.h]; drawW(); }));
+      const t = $('#whT', el); if (!t.dataset.ed) t.value = 'Zaif so\'zlar: ' + sel().length + ' ta';
+    };
+    $('#whT', el).oninput = (e) => (e.target.dataset.ed = 1);
+    $$('#whN .chip', el).forEach((b) => (b.onclick = () => { f.n = Math.min(+b.dataset.n, missed.length); drawW(); }));
+    const syncK = () => $$('#whK .act', el).forEach((b) => b.classList.toggle('active', f.tasks.indexOf(b.dataset.k) >= 0));
+    $$('#whK .act', el).forEach((b) => (b.onclick = () => { const i = f.tasks.indexOf(b.dataset.k); if (i >= 0) f.tasks.splice(i, 1); else if (f.tasks.length < 10) f.tasks.push(b.dataset.k); syncK(); }));
+    drawW(); syncK();
+    el.querySelector('[data-a="no"]').onclick = () => m.close();
+    el.querySelector('[data-a="ok"]').onclick = async () => {
+      const ws = sel().map((x) => x.hanzi);
+      if (ws.length < 2) return toast('Kamida 2 ta so\'z kerak', 'warn');
+      if (!f.tasks.length) return toast('Kamida bitta topshiriq tanlang', 'warn');
+      const title = $('#whT', el).value.trim() || 'Zaif so\'zlar';
+      try {
+        const r = await sbRpc('t_hw_words', { p_pin: TP.pin, p_code: code, p_title: title, p_level: g.level, p_words: ws, p_tasks: f.tasks.map((k) => ({ k })), p_due: $('#whD', el).value || null });
+        m.close();
+        const url = appUrl('hw/' + r.code);
+        const m2 = modal('<div class="result-top"><div style="font-size:42px">✅</div><h2>Vazifa yaratildi</h2><p class="small muted">' + ws.length + ' ta so\'z · guruhdagi Telegram\'ga ulangan o\'quvchilarga xabar ketdi</p><div class="room-code"><span>Vazifa kodi</span><b>' + r.code + '</b></div></div><div class="actions"><button class="btn" data-a="cp">🔗 Nusxalash</button><button class="btn" data-a="sh">Ulashish</button><button class="btn primary" data-a="ok">Tayyor</button></div>');
+        m2.el.querySelector('[data-a="cp"]').onclick = () => copyText(url);
+        m2.el.querySelector('[data-a="sh"]').onclick = () => shareLink('📝 Uyga vazifa: ' + title + ' (' + g.name + ')', url);
+        m2.el.querySelector('[data-a="ok"]').onclick = () => { m2.close(); render(); };
+      } catch (e) { toast(e.message, 'bad'); }
+    };
+  }
+  function hwWordIds(h) {
+    if (!h.words || !h.words.length) return null;
+    return h.words.map((hz) => { const c = words.filter((w) => w.hanzi === hz); return (c.find((w) => w.level === h.level) || c[0] || {}).id; }).filter(Boolean);
+  }
+
+  /* ---- 🎯 HSK ball bashorati ---- */
+  function hskPredict(L, extra) {
+    const ws = levelWords(L), n = ws.length; if (!n) return null;
+    const total = L <= 2 ? 200 : 300, pass = L <= 2 ? 120 : 180;
+    let lr = 0, sol = 0, mi = 0;
+    ws.forEach((w) => { if (ST.learned[w.id]) lr++; if ((ST.box[w.id] || 0) >= 3) sol++; if (ST.mistakes[w.id] > 0) mi++; });
+    if (extra) { lr = Math.min(n, lr + extra); sol = Math.min(n, sol + extra); }
+    const zt = Object.entries(ST.ztBest || {}).filter(([k]) => +k.split('-')[0] === L).map(([, a]) => a);
+    const ztAvg = zt.length ? zt.reduce((a, b) => a + b, 0) / zt.length : null;
+    let k = 0.55 * (lr / n) + 0.45 * (sol / n) - 0.12 * (mi / n);
+    if (ztAvg != null) { const cov = Math.min(1, zt.length / Math.max(1, lessonsOf(L).length)); const w = 0.35 * cov; k = (1 - w) * k + w * (ztAvg / 100) * Math.min(1, (lr / n) * 1.5); }
+    k = Math.max(0, Math.min(1, k));
+    const score = Math.round((total * (0.3 + 0.7 * k)) / 5) * 5;
+    return { L, n, total, pass, lr, sol, mi, zt: zt.length, ztAvg: ztAvg == null ? null : Math.round(ztAvg), score };
+  }
+  function predNeed(L) { const P0 = hskPredict(L); if (!P0 || P0.score >= P0.pass + 10) return 0; for (let x = 5; x <= P0.n; x += 5) { const q = hskPredict(L, x); if (q.score >= q.pass + 10) return x; } return P0.n; }
+  function predCardHTML(L) {
+    const P0 = hskPredict(L); if (!P0) return '';
+    const st = P0.score >= P0.pass + 20 ? ['ok', '✅ O\'tish ehtimoli yuqori'] : P0.score >= P0.pass ? ['warn', '⚠️ Chegarada — yana ozgina mashq kerak'] : ['bad', '⏳ Hali erta — so\'z boyligini oshiring'];
+    const need = predNeed(L);
+    return '<div class="pred-num"><b>~' + P0.score + '</b><span>/ ' + P0.total + '</span></div><div class="pred-st ' + st[0] + '">' + st[1] + '</div>' +
+      '<div class="pred-bar"><i style="width:' + pct(P0.score, P0.total) + '%"></i><em style="left:' + pct(P0.pass, P0.total) + '%" title="O\'tish chegarasi"></em></div><div class="small muted" style="display:flex;justify-content:space-between"><span>0</span><span>o\'tish: ' + P0.pass + '</span><span>' + P0.total + '</span></div>' +
+      '<ul class="pred-ul small"><li>O\'rganilgan so\'zlar: <b>' + P0.lr + '/' + P0.n + '</b></li><li>Mustahkam (takrorlashda 3+ marta to\'g\'ri): <b>' + P0.sol + '</b></li>' + (P0.mi ? '<li>Hali xato qilinayotgan: <b>' + P0.mi + '</b></li>' : '') + (P0.zt ? '<li>Dars testlari o\'rtachasi: <b>' + P0.ztAvg + '%</b> (' + P0.zt + ' ta)</li>' : '') + '</ul>' +
+      (need ? '<p class="small" style="margin:6px 0 0">💡 Ishonchli o\'tish uchun yana <b>~' + need + ' ta so\'zni</b> o\'rganib, takrorlashda mustahkamlang.</p>' : '') +
+      '<p class="small muted" style="margin:6px 0 0">Taxminiy hisob: so\'z boyligingiz, takrorlash va dars testlaringizga asoslangan. Haqiqiy imtihonda tinglash va o\'qish ko\'nikmasi ham muhim.</p>';
+  }
+  function predSectionHTML() {
+    const p = me(), lv = LEVELS.filter((x) => levelWords(x).length && lvAllowed(x)); if (!lv.length) return '';
+    const L = lv.indexOf(p && p.target) >= 0 ? p.target : lv[0];
+    return '<div class="card-ui pred-card" id="predCard" style="margin-top:14px"><h3 class="row" style="justify-content:space-between"><span>🎯 HSK imtihon bashorati</span><span class="seg sm" id="predLv">' + lv.map((x) => '<button data-l="' + x + '"' + (x === L ? ' class="active"' : '') + '>HSK ' + x + '</button>').join('') + '</span></h3><div id="predB">' + predCardHTML(L) + '</div></div>';
+  }
+  function bindPred(v) { $$('#predLv button', v).forEach((b) => (b.onclick = () => { $$('#predLv button', v).forEach((x) => x.classList.toggle('active', x === b)); $('#predB', v).innerHTML = predCardHTML(+b.dataset.l); })); }
+  function predMiniHTML() {
+    const p = me(); if (!p) return ''; const L = p.target || 1; if (!lvAllowed(L)) return '';
+    const P0 = hskPredict(L); if (!P0 || P0.lr < 15) return '';
+    return '<div class="install pred-mini" style="cursor:pointer" data-q="profile" data-pred="1"><div class="ic">🎯</div><div><b>Hozir HSK ' + L + ' topshirsangiz: ~' + P0.score + '/' + P0.total + '</b><div class="small muted">' + (P0.score >= P0.pass ? 'O\'tish chegarasi (' + P0.pass + ') dan yuqori ✅' : 'O\'tish uchun ' + P0.pass + ' kerak — yana ' + (P0.pass - P0.score) + ' ball') + ' · taxminiy</div></div><button class="btn sm">Batafsil</button></div>';
   }
 
   /* ================= Ishga tushirish ================= */

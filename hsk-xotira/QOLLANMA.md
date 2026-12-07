@@ -247,3 +247,9 @@ Ma'lumotlar Supabase'dagi **hsk-xotira** loyihasida saqlanadi; o'quvchilardan fa
 - Botga ulanmagan o'quvchi bosh sahifada ko'k «📲 Telegram botga ulaning — 🎁 50 suyak + nishon» bannerini ko'radi; kuniga bir marta katta oyna ham chiqadi («Keyinroq» bilan yopiladi).
 - «Ulash» → Telegram ochiladi → «Start». Ilova ulanishni o'zi tekshiradi va 🎁 sovg'ani ko'rsatadi.
 - Sovg'a server tomonida beriladi (har o'quvchiga bir marta): 50 🦴 + «📲 Telegram do'sti» nishoni. Oldin ulanganlar ham shu sovg'ani oldi.
+
+## v1.21 — Dars bahosi, guruhlar bellashuvi, zaif so'zlar, HSK bashorati
+- **📝 Dars bahosi (anonim):** O'qituvchi paneli → guruh → «Dars bahosi». «Hozir so'rash» tugmasi yoki «Har darsdan keyin avtomatik» (kunlar va tugash vaqti guruh nomidan taxmin qilinadi). O'quvchi bosh sahifada 😀/🙂/😕 + «tushunarli bo'ldimi?» + ixtiyoriy izoh yuboradi (+10 XP). Ism saqlanmaydi (faqat tuzli xesh), natija kamida 3 ovozda ko'rinadi. Haftalik Telegram hisobotiga ham qo'shiladi. So'rov 20 soat ochiq turadi.
+- **⚔️ Guruhlar bellashuvi:** Har hafta (Du–Ya) guruhning jami XP / o'quvchilar soni. Yakshanba 20:05 da g'olib guruhning hammasiga 🦴30 + «🏆 G'olib guruh» nishoni. Kamida 3 o'quvchili guruhlar. Admin panelda yoqish/o'chirish va suyak miqdori.
+- **📝 Zaif so'zlardan vazifa:** Guruh → «Eng ko'p xato qilingan so'zlar» → «Shulardan vazifa». So'zlar soni, keraksizini olib tashlash, topshiriqlar, muddat.
+- **🎯 HSK bashorati:** Profil → «HSK imtihon bashorati» va bosh sahifada qisqa karta (15+ so'z o'rganilganda). Formula: o'rganilgan va mustahkam so'zlar, xatolar, dars testlari → taxminiy ball (HSK 1–2: 200, o'tish 120; HSK 3+: 300, o'tish 180).

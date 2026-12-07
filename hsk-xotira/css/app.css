@@ -1052,3 +1052,33 @@ a.btn{text-decoration:none}
 .tg-gift{background:#FFF6D8;border:1px solid #F0D27A;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
 .tg-list{text-align:left;margin:8px auto;padding-left:4px;list-style:none;max-width:360px}
 .tg-list li{padding:4px 0;font-size:14.5px}
+
+/* v1.21: dars bahosi, bellashuv, HSK bashorati */
+.poll-card{align-items:flex-start;border-color:color-mix(in srgb,var(--primary) 45%,var(--line))}
+.poll-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.poll-b{flex:1;min-width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer;color:var(--text);font-size:14px}
+.poll-b span{font-size:30px;line-height:1.1}
+.poll-row.sm .poll-b{padding:9px 6px;flex-direction:row;justify-content:center}
+.poll-b.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,var(--surface));color:var(--primary)}
+.pbar{display:flex;height:22px;border-radius:8px;overflow:hidden;background:var(--surface2);margin:4px 0 8px;font-size:11px;font-weight:700;color:#fff}
+.pbar i{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;font-style:normal}
+.pbar i.g{background:#16a34a}.pbar i.y{background:#f59e0b}.pbar i.r{background:#ef4444}
+.pw{margin:6px 0}
+.poll-auto{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.poll-notes{display:flex;flex-direction:column;gap:6px}
+.poll-notes div{background:var(--surface2);border-radius:10px;padding:8px 10px;font-size:14px;font-style:italic}
+.battle-card .ic{font-size:26px}
+.pred-num{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.pred-num b{font-size:44px;line-height:1;color:var(--primary)}
+.pred-num span{font-size:18px;color:var(--muted)}
+.pred-st{font-weight:700;margin:4px 0 8px}
+.pred-st.ok{color:var(--ok)}.pred-st.warn{color:var(--warn)}.pred-st.bad{color:var(--bad)}
+.pred-bar{position:relative;height:12px;border-radius:8px;background:var(--surface2);overflow:visible}
+.pred-bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--primary),#10b981)}
+.pred-bar em{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--text);border-radius:2px}
+.pred-ul{margin:10px 0 0;padding-left:18px;line-height:1.7}
+.seg.sm button{padding:5px 10px;min-height:30px;font-size:13px}
+.pred-card h3{flex-wrap:wrap;gap:8px}
+.battle-rank .rk{grid-template-columns:28px 1fr auto}
+.battle-rank .rk b{white-space:normal;font-size:14px;line-height:1.25}
+.battle-rank .rk em{font-size:13px;text-align:right}
