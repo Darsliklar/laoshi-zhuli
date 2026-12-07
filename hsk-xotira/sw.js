@@ -1,9 +1,9 @@
 /* HSK Xotira O'yini — Service Worker: ilova qobig'i va lug'atni oflayn keshlash,
    Google/Youdao talaffuz fayllarini birinchi eshitilganda saqlab qo'yish. */
-const VERSION = 'hskm-v1.22.1';
+const VERSION = 'hskm-v1.22.2';
 const SHELL = VERSION + '-shell', AUDIO = 'hskm-audio-v1', IMG = 'hskm-img-v1';
 const FILES = ['./', './index.html', './css/app.css', './js/data.js', './js/db.js', './js/audio.js', './js/app.js', './js/i18n.js', './js/i18n-dict.js', './js/chars.js', './js/examples.js', './js/reading.js', './js/strokes-1.js', './js/strokes-2.js', './js/vendor/hanzi-writer.min.js', './js/vendor/supabase.js', './js/vendor/qrcode.js',
-  './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
+  './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/ci-logo.svg', './icons/kanal-logo.webp'];
 const AUDIO_HOSTS = ['translate.google.com', 'dict.youdao.com'];
 
 self.addEventListener('install', (e) => {
@@ -62,7 +62,7 @@ async function checkReminder() {
   const now = new Date(), today = dk(now), [h, m] = String(d.time || '19:00').split(':').map(Number);
   if (now.getHours() * 60 + now.getMinutes() < h * 60 + m) return;
   if (d.active === today || d.notified === today) return;
-  await self.registration.showNotification('HSK Xotira — eslatma', { body: (d.name ? d.name + ', b' : 'B') + 'ugun hali mashq qilmadingiz. Kunlik maqsad: ' + d.goal + ' juft. 🔥', icon: 'icons/icon-192.png', 'icons/ci-logo.svg', 'icons/kanal-logo.webp', badge: 'icons/icon-192.png', tag: 'hskm-daily' });
+  await self.registration.showNotification('HSK Xotira — eslatma', { body: (d.name ? d.name + ', b' : 'B') + 'ugun hali mashq qilmadingiz. Kunlik maqsad: ' + d.goal + ' juft. 🔥', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'hskm-daily' });
   d.notified = today;
   await c.put('./__reminder.json', new Response(JSON.stringify(d), { headers: { 'content-type': 'application/json' } }));
 }
