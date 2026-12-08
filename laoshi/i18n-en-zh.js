@@ -37,7 +37,7 @@ en:{
 "e.imp.min2":"Block {n}: a question and at least 2 options are needed.","e.imp.noCorrect":"Block {n}: no correct answer (#) marked.","e.imp.row":"Row {n}: ","e.imp.noText":"empty question text.","e.imp.min2s":"at least 2 options are needed.","e.imp.badAns":"unclear correct answer \"{a}\" (use A, B… or 1, 2…).",
 "set.g.time":"Time and attempts","set.g.order":"Order and layout","set.g.protect":"Protection (anti-cheat)","set.g.result":"Results","set.g.hanzi":"Character questions",
 "set.timeLimit":"Time (minutes)","set.timeLimitHint":"0 — unlimited","set.attempts":"Number of attempts","set.attemptsHint":"0 — unlimited",
-"set.shuffleQ":"Shuffle question order","set.shuffleOpt":"Shuffle options","set.oneByOne":"Show one question at a time","set.oneByOneHint":"Otherwise all on one page","set.allowBack":"Allow going back to previous questions",
+"set.pick":"Questions per student","set.pickHint":"0 = all ({n}). E.g. 20 gives each student a random 20 of {n} — neighbours get different questions.","st.r.pick":"(your variant, {n} in the bank)","set.shuffleQ":"Shuffle question order","set.shuffleOpt":"Shuffle options","set.oneByOne":"Show one question at a time","set.oneByOneHint":"Otherwise all on one page","set.allowBack":"Allow going back to previous questions",
 "set.onLeave":"If a student leaves the test (opens another app/tab)","set.onLeave.off":"Do nothing","set.onLeave.warn":"Warn","set.onLeave.block":"Lock immediately",
 "set.onLeave.off.d":"Exits are only counted in the teacher's panel; the student is not affected.","set.onLeave.warn.d":"The student gets a warning. Above the set number the test locks (0 — never lock).",
 "set.onLeave.block.d":"The test locks on the very first exit. The teacher allows it in the panel, or the student types the code the teacher tells them.",
@@ -100,7 +100,7 @@ en:{
 "log.test.unlock":"Unlocked a student","log.test.retake":"Allowed a retake","log.test.sessionDelete":"Deleted a result","log.teacher.create":"Created an account","log.teacher.allow":"Allowed a teacher",
 "log.teacher.restrict":"Restricted a teacher","log.teacher.role":"Changed a role","log.teacher.force111":"Reset password to 111111","log.teacher.delete":"Deleted an account","log.announce.post":"Posted an announcement",
 "log.trash.restore":"Restored from trash","log.trash.purge":"Deleted forever","log.backup.download":"Downloaded a backup","log.backup.restore":"Restored a backup","log.backup.importOld":"Moved from the old database",
-"log.group.create":"Created a group","log.group.students":"Added students","log.group.studentRemove":"Removed a student","log.group.delete":"Deleted a group","log.att.finish":"Finished attendance"
+"log.group.create":"Created a group","log.group.students":"Added students","log.group.studentRemove":"Removed a student","log.group.studentMove":"Moved a student to another group","log.group.studentMerge":"Merged duplicate student records","log.group.delete":"Deleted a group","log.att.finish":"Finished attendance"
 },
 zh:{
 "l.title":"测验与汉字","l.tab.tests":"作业","l.tab.editor":"新建","l.tab.live":"成绩","l.tab.groups":"班级","l.tab.words":"词库","l.tab.library":"题库",
@@ -140,7 +140,7 @@ zh:{
 "e.imp.min2":"第 {n} 块：需要题目和至少 2 个选项。","e.imp.noCorrect":"第 {n} 块：没有标出正确答案（#）。","e.imp.row":"第 {n} 行：","e.imp.noText":"题目内容为空。","e.imp.min2s":"至少需要 2 个选项。","e.imp.badAns":"无法识别正确答案“{a}”（请用 A、B… 或 1、2…）。",
 "set.g.time":"时间与次数","set.g.order":"顺序与显示","set.g.protect":"防护（防作弊）","set.g.result":"成绩","set.g.hanzi":"汉字题",
 "set.timeLimit":"时间（分钟）","set.timeLimitHint":"0 = 不限","set.attempts":"作答次数","set.attemptsHint":"0 = 不限",
-"set.shuffleQ":"题目乱序","set.shuffleOpt":"选项乱序","set.oneByOne":"逐题显示","set.oneByOneHint":"否则全部显示在一页","set.allowBack":"允许返回上一题",
+"set.pick":"每位学生的题目数","set.pickHint":"0 = 全部（{n} 题）。例如填 20，每位学生从 {n} 题中随机抽 20 题，邻座的题目不同。","st.r.pick":"（你的题组，题库共 {n} 题）","set.shuffleQ":"题目乱序","set.shuffleOpt":"选项乱序","set.oneByOne":"逐题显示","set.oneByOneHint":"否则全部显示在一页","set.allowBack":"允许返回上一题",
 "set.onLeave":"学生离开测验时（打开其他应用/标签页）","set.onLeave.off":"不处理","set.onLeave.warn":"警告","set.onLeave.block":"立即锁定",
 "set.onLeave.off.d":"离开次数只在教师面板中统计，不影响学生。","set.onLeave.warn.d":"学生会收到警告；超过设定次数则锁定（0 = 永不锁定）。",
 "set.onLeave.block.d":"第一次离开就锁定测验。老师在面板中允许，或学生输入老师告知的代码。",
@@ -203,6 +203,6 @@ zh:{
 "log.test.unlock":"为学生解锁","log.test.retake":"允许重做","log.test.sessionDelete":"删除成绩","log.teacher.create":"创建账号","log.teacher.allow":"允许教师",
 "log.teacher.restrict":"限制教师","log.teacher.role":"修改角色","log.teacher.force111":"重置密码为 111111","log.teacher.delete":"删除账号","log.announce.post":"发布公告",
 "log.trash.restore":"从回收站恢复","log.trash.purge":"永久删除","log.backup.download":"下载备份","log.backup.restore":"从备份恢复","log.backup.importOld":"从旧数据库迁移",
-"log.group.create":"创建班级","log.group.students":"添加学生","log.group.studentRemove":"移出学生","log.group.delete":"删除班级","log.att.finish":"结束考勤"
+"log.group.create":"创建班级","log.group.students":"添加学生","log.group.studentRemove":"移出学生","log.group.studentMove":"将学生转到另一个班","log.group.studentMerge":"合并重复的学生记录","log.group.delete":"删除班级","log.att.finish":"结束考勤"
 }
 });

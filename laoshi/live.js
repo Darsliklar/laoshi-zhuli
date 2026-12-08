@@ -47,6 +47,9 @@ function pick(){
 /* ---------------------------------------------------------------- yordamchilar */
 const test = () => L.testById(D.tid);
 const qids = () => L.qOrder(test());
+/* 🎲 Variantli testda har o'quvchining o'z savollari */
+const sesIds = s => { const p = +((test().settings||{}).pick) || 0, all = qids(); return p > 0 && s && s.order && s.order.length < all.length ? s.order.filter(id => test().questions[id]) : all; };
+const sesN = (s, n) => { const p = +((test().settings||{}).pick) || 0; return p > 0 && s && s.order && s.order.length < n ? s.order.length : n; };
 function stateOf(s){
   if(s.status === 'done') return 'done';
   if(s.status === 'locked') return 'locked';
@@ -112,7 +115,7 @@ function drawTable(){
       const left = s.deadline && k !== 'done' ? Math.max(0, Math.round((s.deadline - Date.now()) / 60000)) : null;
       return `<tr><td><b>${esc(s.name)}</b>${s.attempt > 1 ? ` <span class="muted">#${s.attempt}</span>` : ''}${s.review && s.review.status === 'needs_revision' ? ' ' + CI.pill('p-yellow', '✍️') : ''}</td>
         <td>${stPill(k)}</td>
-        <td><div class="flex" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:80px"><i style="width:${n ? a*100/n : 0}%"></i></div><span class="muted">${a}/${n}</span></div></td>
+        <td>${(() => { const nn = sesN(s, n); return `<div class="flex" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:80px"><i style="width:${nn ? a*100/nn : 0}%"></i></div><span class="muted">${a}/${nn}</span></div>`; })()}</td>
         <td>${s.violations ? `<b style="color:var(--red)">${s.violations}</b>` : '<span class="muted">0</span>'}</td>
         <td class="muted nowrap" style="font-size:12.5px">${CI.fmtHM(s.startedAt)}${s.finishedAt ? ' → ' + CI.fmtHM(endAt(s)) + ' (' + dur(s.startedAt, endAt(s)) + ')' : left != null ? ' · ⏳ ' + left + ' ' + t('c.min') : ''}</td>
         <td class="nowrap">${r ? `<b>${r.score}/${r.maxScore}</b> <span class="muted">${r.percent}%${r.grade != null ? ' · ' + esc(r.grade) : ''}</span>${r.pending ? ' ' + CI.pill('p-yellow', '✍️ ' + r.pending) : ''}`
@@ -197,7 +200,7 @@ V.detail = sid => {
   const s = D.ses[sid], x = test(), K = (D.keys||{}).answers || {};
   const ov = Object.assign({}, (s.review||{}).overrides || {});
   const r0 = LZGrade.gradeSession(x, D.keys || {}, s, null);
-  const body = () => qids().map((id, i) => { const q = x.questions[id], a = (s.answers||{})[id], auto = r0.verdicts[id], cur = ov[id] || auto;
+  const body = () => sesIds(s).map((id, i) => { const q = x.questions[id], a = (s.answers||{})[id], auto = r0.verdicts[id], cur = ov[id] || auto;
     const col = cur === 'correct' ? 'var(--jade)' : cur === 'incorrect' ? 'var(--red)' : typeof cur === 'number' ? 'var(--amber)' : '#B9BFC6';
     return `<div class="lrow" style="border-left:4px solid ${col};display:block"><div><b>${i+1}.</b> ${L.TYPE_ICON[q.type]} ${esc(L.qPromptText(q))}</div>
       ${q.type === 'writing' ? `<div class="flex mt">${((a||{}).writing||[]).map(c => `<div class="center">${L.hz.strokesSvg(c, 90, (x.settings||{}).grid)}
@@ -241,9 +244,10 @@ function drawAnalysis(){
   const el = $('#lv-body'); const x = test(); const done = Object.entries(D.ses).filter(([,s]) => s.status === 'done');
   if(!done.length || !D.keys){ el.innerHTML = `<div class="card"><div class="empty">${t('lv.noDone')}</div></div>`; return; }
   const rows = qids().map((id, i) => { const q = x.questions[id]; let ok = 0, ans = 0; const wrong = {};
-    done.forEach(([sid,s]) => { const v = LZGrade.gradeSession({ settings: x.settings, order: [id], questions: { [id]: q } }, D.keys, s, (s.review||{}).overrides).verdicts[id];
+    const dn = done.filter(([, s]) => sesIds(s).indexOf(id) >= 0);
+    dn.forEach(([sid,s]) => { const v = LZGrade.gradeSession({ settings: x.settings, order: [id], questions: { [id]: q } }, D.keys, s, (s.review||{}).overrides).verdicts[id];
       if(v !== 'unanswered') ans++; if(v === 'correct') ok++; else if(v === 'incorrect'){ const a = ansText(q, (s.answers||{})[id]); if(a) wrong[a] = (wrong[a]||0) + 1; } });
-    const p = done.length ? Math.round(ok * 100 / done.length) : 0;
+    const p = dn.length ? Math.round(ok * 100 / dn.length) : 0;
     const top = Object.entries(wrong).sort((a,b) => b[1] - a[1]).slice(0, 2);
     return { i, q, p, ans, top }; });
   el.innerHTML = `<div class="card"><p class="muted">${t('lv.analysisHint', {n: done.length})}</p><div class="tbl"><table>

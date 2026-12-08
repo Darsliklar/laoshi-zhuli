@@ -62,7 +62,8 @@ function availability(test){
 }
 function rulesList(){
   const s = R.st, li = [];
-  li.push(L.qOrder(R.test).length + ' ' + t('st.r.questions'));
+  const nq = L.qOrder(R.test).length, pk = +s.pick || 0;
+  li.push((pk > 0 && pk < nq ? pk : nq) + ' ' + t('st.r.questions') + (pk > 0 && pk < nq ? ' 🎲 ' + t('st.r.pick', {n: nq}) : ''));
   li.push(s.timeLimit ? t('st.r.time', {m: s.timeLimit}) : t('st.r.noTime'));
   if(s.attempts > 0) li.push(t('st.r.attempts', {n: s.attempts}));
   if(s.onLeave === 'block') li.push('⛔ ' + t('st.r.block'));
@@ -112,7 +113,10 @@ async function byCode(code){
 }
 async function create(who){
   const x = R.test, qs = L.qOrder(x);
-  const order = R.st.shuffleQ ? shuffle(qs) : qs;
+  let order = R.st.shuffleQ ? shuffle(qs) : qs;
+  // 🎲 Har o'quvchiga alohida variant: savollar bankidan tasodifiy N tasi (tartib aralashtirilmasa — asl tartibda)
+  const pk = +R.st.pick || 0;
+  if(pk > 0 && pk < qs.length){ const set = new Set(shuffle(qs).slice(0, pk)); order = order.filter(id => set.has(id)); }
   const optOrder = {};
   qs.forEach(id => { const q = x.questions[id]; if(R.st.shuffleOpt && (q.type === 'single' || q.type === 'multi')) optOrder[id] = shuffle((q.options||[]).map((_, i) => i)); });
   const attempt = who.attempt || (+(CI.ls.get('l.att.' + R.tid) || 0) + 1);

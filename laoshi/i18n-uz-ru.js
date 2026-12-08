@@ -37,7 +37,7 @@ uz:{
 "e.imp.min2":"{n}-blok: kamida savol + 2 variant kerak.","e.imp.noCorrect":"{n}-blok: to'g'ri javob (#) belgilanmagan.","e.imp.row":"{n}-qator: ","e.imp.noText":"savol matni bo'sh.","e.imp.min2s":"kamida 2 ta variant kerak.","e.imp.badAns":"to'g'ri javob \"{a}\" tushunarsiz (A, B… yoki 1, 2…).",
 "set.g.time":"Vaqt va urinishlar","set.g.order":"Tartib va ko'rinish","set.g.protect":"Himoya (antichit)","set.g.result":"Natija","set.g.hanzi":"Ieroglif savollari",
 "set.timeLimit":"Vaqt (daqiqa)","set.timeLimitHint":"0 — cheklanmagan","set.attempts":"Urinishlar soni","set.attemptsHint":"0 — cheklanmagan",
-"set.shuffleQ":"Savollar tartibini aralashtirish","set.shuffleOpt":"Variantlarni aralashtirish","set.oneByOne":"Savollarni bittadan ko'rsatish","set.oneByOneHint":"Aks holda hammasi bitta sahifada","set.allowBack":"Oldingi savolga qaytishga ruxsat",
+"set.pick":"Har o'quvchiga nechta savol","set.pickHint":"0 — hammasi ({n} ta). Masalan 20 yozsangiz, har o'quvchiga {n} tadan tasodifiy 20 tasi tushadi — yonidagining savollari boshqacha bo'ladi.","st.r.pick":"(sizning variantingiz, bankda {n} ta)","set.shuffleQ":"Savollar tartibini aralashtirish","set.shuffleOpt":"Variantlarni aralashtirish","set.oneByOne":"Savollarni bittadan ko'rsatish","set.oneByOneHint":"Aks holda hammasi bitta sahifada","set.allowBack":"Oldingi savolga qaytishga ruxsat",
 "set.onLeave":"O'quvchi testdan chiqib ketsa (boshqa ilova/varaq ochsa)","set.onLeave.off":"Hech narsa qilmaslik","set.onLeave.warn":"Ogohlantirish","set.onLeave.block":"Darhol bloklash",
 "set.onLeave.off.d":"Chiqishlar faqat laoshi panelida sanaladi, o'quvchiga ta'sir qilmaydi.","set.onLeave.warn.d":"O'quvchi ogohlantiriladi. Belgilangan sondan oshsa — bloklanadi (0 — hech qachon bloklanmaydi).",
 "set.onLeave.block.d":"Birinchi chiqishdayoq test bloklanadi. Laoshi panelda ruxsat beradi yoki o'quvchi laoshi aytgan kodni kiritadi.",
@@ -100,7 +100,7 @@ uz:{
 "log.test.unlock":"O'quvchini blokdan chiqardi","log.test.retake":"Qayta topshirishga ruxsat berdi","log.test.sessionDelete":"Natijani o'chirdi","log.teacher.create":"Laoshi hisobini ochdi","log.teacher.allow":"Laoshiga ruxsat berdi",
 "log.teacher.restrict":"Laoshini chekladi","log.teacher.role":"Rolni o'zgartirdi","log.teacher.force111":"Parolni 111111 ga tiklandi","log.teacher.delete":"Laoshi hisobini o'chirdi","log.announce.post":"E'lon berdi",
 "log.trash.restore":"Korzinkadan tikladi","log.trash.purge":"Butunlay o'chirdi","log.backup.download":"Zaxira yuklab oldi","log.backup.restore":"Zaxiradan tikladi","log.backup.importOld":"Eski bazadan ko'chirdi",
-"log.group.create":"Guruh yaratdi","log.group.students":"O'quvchi qo'shdi","log.group.studentRemove":"O'quvchini chiqardi","log.group.delete":"Guruhni o'chirdi","log.att.finish":"Davomatni yakunladi"
+"log.group.create":"Guruh yaratdi","log.group.students":"O'quvchi qo'shdi","log.group.studentRemove":"O'quvchini chiqardi","log.group.studentMove":"O'quvchini boshqa guruhga o'tkazdi","log.group.studentMerge":"O'quvchining takror yozuvlarini birlashtirdi","log.group.delete":"Guruhni o'chirdi","log.att.finish":"Davomatni yakunladi"
 },
 ru:{
 "l.title":"Тесты и Ханьцзы","l.tab.tests":"Задания","l.tab.editor":"Новое","l.tab.live":"Результаты","l.tab.groups":"Группы","l.tab.words":"Слова","l.tab.library":"Библиотека",
@@ -140,7 +140,7 @@ ru:{
 "e.imp.min2":"Блок {n}: нужен вопрос и минимум 2 варианта.","e.imp.noCorrect":"Блок {n}: не отмечен правильный ответ (#).","e.imp.row":"Строка {n}: ","e.imp.noText":"пустой текст вопроса.","e.imp.min2s":"нужно минимум 2 варианта.","e.imp.badAns":"непонятный правильный ответ «{a}» (A, B… или 1, 2…).",
 "set.g.time":"Время и попытки","set.g.order":"Порядок и вид","set.g.protect":"Защита (античит)","set.g.result":"Результат","set.g.hanzi":"Вопросы с иероглифами",
 "set.timeLimit":"Время (минуты)","set.timeLimitHint":"0 — без ограничения","set.attempts":"Количество попыток","set.attemptsHint":"0 — без ограничения",
-"set.shuffleQ":"Перемешивать вопросы","set.shuffleOpt":"Перемешивать варианты","set.oneByOne":"Показывать вопросы по одному","set.oneByOneHint":"Иначе все на одной странице","set.allowBack":"Разрешить возврат к предыдущему вопросу",
+"set.pick":"Сколько вопросов каждому ученику","set.pickHint":"0 — все ({n}). Например, 20 — каждому достанутся случайные 20 из {n}, у соседа будут другие.","st.r.pick":"(ваш вариант, в банке {n})","set.shuffleQ":"Перемешивать вопросы","set.shuffleOpt":"Перемешивать варианты","set.oneByOne":"Показывать вопросы по одному","set.oneByOneHint":"Иначе все на одной странице","set.allowBack":"Разрешить возврат к предыдущему вопросу",
 "set.onLeave":"Если ученик выходит из теста (открывает другое приложение/вкладку)","set.onLeave.off":"Ничего не делать","set.onLeave.warn":"Предупреждать","set.onLeave.block":"Сразу блокировать",
 "set.onLeave.off.d":"Выходы только считаются в панели преподавателя и не мешают ученику.","set.onLeave.warn.d":"Ученик получает предупреждение. При превышении заданного числа — блокировка (0 — никогда не блокировать).",
 "set.onLeave.block.d":"Тест блокируется при первом же выходе. Преподаватель разрешает в панели, или ученик вводит названный преподавателем код.",
@@ -203,6 +203,6 @@ ru:{
 "log.test.unlock":"Разблокировал ученика","log.test.retake":"Разрешил пересдачу","log.test.sessionDelete":"Удалил результат","log.teacher.create":"Создал учётную запись","log.teacher.allow":"Разрешил преподавателю",
 "log.teacher.restrict":"Ограничил преподавателя","log.teacher.role":"Изменил роль","log.teacher.force111":"Сбросил пароль на 111111","log.teacher.delete":"Удалил учётную запись","log.announce.post":"Опубликовал объявление",
 "log.trash.restore":"Восстановил из корзины","log.trash.purge":"Удалил навсегда","log.backup.download":"Скачал копию","log.backup.restore":"Восстановил из копии","log.backup.importOld":"Перенёс из старой базы",
-"log.group.create":"Создал группу","log.group.students":"Добавил учеников","log.group.studentRemove":"Исключил ученика","log.group.delete":"Удалил группу","log.att.finish":"Завершил отметку посещаемости"
+"log.group.create":"Создал группу","log.group.students":"Добавил учеников","log.group.studentRemove":"Исключил ученика","log.group.studentMove":"Перевёл ученика в другую группу","log.group.studentMerge":"Объединил дубли ученика","log.group.delete":"Удалил группу","log.att.finish":"Завершил отметку посещаемости"
 }
 });

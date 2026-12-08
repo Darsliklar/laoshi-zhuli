@@ -120,6 +120,8 @@ function gradeSession(test, keys, session, overrides){
   var st = test.settings || {};
   var opt = { requireTones: st.requireTones !== false, tolerance: st.tolerance != null ? st.tolerance : 3, partial: !!st.partial };
   var order = (test.order && test.order.length) ? test.order : Object.keys(test.questions||{}).sort();
+  // 🎲 Variantli test: o'quvchiga faqat o'z savollari bo'yicha baho
+  if(+st.pick > 0 && session && session.order && session.order.length && session.order.length < order.length) order = session.order.filter(function(id){ return test.questions[id]; });
   var answers = (session && session.answers) || {}, K = (keys && keys.answers) || {};
   var verdicts = {}, got = 0, max = 0, correct = 0, pending = 0;
   order.forEach(function(id){

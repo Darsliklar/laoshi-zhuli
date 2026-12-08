@@ -208,6 +208,7 @@ function settingsCard(){
     <h3>🔀 ${t('set.g.order')}</h3>
     <div>${chk('shuffleQ', t('set.shuffleQ'))}${chk('shuffleOpt', t('set.shuffleOpt'))}</div>
     <div>${chk('oneByOne', t('set.oneByOne'), t('set.oneByOneHint'))}${s.oneByOne ? chk('allowBack', t('set.allowBack')) : ''}</div>
+    ${num('pick', '🎲 ' + t('set.pick'), 0, 500, t('set.pickHint', {n: S.test.order.length}))}
 
     <h3>🛡 ${t('set.g.protect')}</h3>
     <div style="grid-column:1/-1"><label>${t('set.onLeave')}</label>${seg('onLeave', ['off','warn','block'])}
