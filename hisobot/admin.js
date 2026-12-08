@@ -252,7 +252,8 @@ H.drawLimits = async (body, fresh) => {
     <p class="muted">${T('lm.hint')}</p></div><div class="card" id="lm-sb"><h3 style="margin-top:0">🟢 ${T('lm.sb')}</h3><p class="muted">${CI.t('hb.load')}</p></div>
     <div class="card" id="lm-fb"><h3 style="margin-top:0">🔥 ${T('lm.fb')}</h3><p class="muted">${CI.t('hb.load')}</p></div>`;
   $('#lm-re').onclick = () => H.drawLimits(body, true);
-  H.rpc('t_limits', {}).then(r => {
+  const LP = H.rpc('t_limits', {});
+  LP.then(r => {
     $('#lm-sb').innerHTML = `<h3 style="margin-top:0">🟢 ${T('lm.sb')}</h3>` + bar(T('lm.db'), r.db_bytes, r.db_limit, kb) + bar(T('lm.files'), r.storage_bytes, r.storage_limit, kb) +
       `<p class="muted" style="font-size:13px">${T('lm.students', { n: r.students, a: r.active7, q: r.queue_pending })}</p>
       <details><summary class="muted">${T('lm.top')}</summary><table class="tbl" style="margin-top:6px">${r.tables.map(x => `<tr><td>${esc(x.name)}</td><td style="text-align:right">${kb(x.bytes)}</td><td class="muted" style="text-align:right">${x.rows}</td></tr>`).join('')}</table></details>`;
@@ -262,7 +263,13 @@ H.drawLimits = async (body, fresh) => {
     const r = await L_gas({ action: 'usage', idToken, fresh: !!fresh });
     const box = $('#lm-fb'); if(!box) return;
     if(!r || !r.ok){ const er = String(r && r.error || '');
-      box.innerHTML = `<h3 style="margin-top:0">🔥 ${T('lm.fb')}</h3><div class="note yellow">${/monitoring_denied/.test(er) ? T('lm.noMon') : /401|token|SERVICE_ACCOUNT/i.test(er) ? T('lm.noSa') : esc(er)}</div>`; return; }
+      // Bepul (Spark) tarifda Cloud Monitoring ishlamaydi — saqlangan hajmni zaxira nusxadan olamiz
+      const bk = await LP.then(x => x.backup).catch(() => null);
+      const con = 'https://console.firebase.google.com/project/' + ((CI.cfg.firebase || {}).projectId || 'laoshi-zhuli') + '/database/usage';
+      box.innerHTML = `<h3 style="margin-top:0">🔥 ${T('lm.fb')}</h3>` +
+        (bk && bk.fbBytes ? bar(T('lm.stored'), bk.fbBytes, 1073741824, kb, T('lm.fromBackup', { t: new Date(bk.at).toLocaleString() })) : '') +
+        `<div class="note ${/billing/i.test(er) ? 'blue' : 'yellow'}">${/billing/i.test(er) ? T('lm.noBilling') : /monitoring_denied/.test(er) ? T('lm.noMon') : /401|token|SERVICE_ACCOUNT/i.test(er) ? T('lm.noSa') : esc(er)}</div>
+        <a class="btn-ghost btn-sm mt" href="${con}" target="_blank" rel="noopener">📊 ${T('lm.console')}</a>`; return; }
     const n = x => String(Math.round(x));
     box.innerHTML = `<h3 style="margin-top:0">🔥 ${T('lm.fb')}</h3>` + bar(T('lm.stored'), r.storageBytes, r.limits.storageBytes, kb) +
       bar(T('lm.down'), r.sentBytesMonth, r.limits.sentBytesMonth, kb, T('lm.day', { v: kb(r.sentBytesDay) })) +

@@ -82,7 +82,7 @@ async function backup(manual: boolean) {
     const r = await (await fetch(`https://api.telegram.org/bot${TOKEN}/sendDocument`, { method: 'POST', body: fd })).json();
     if (r.ok) sent++; else err = r.description || 'tg';
   }
-  const st = { at: new Date().toISOString(), ok: sent > 0, sent, firebase: fb.note, bytes: zip.length, ms: Date.now() - started, error: sent ? null : (err || (links?.length ? 'tg' : 'no_admin_chat')) };
+  const st = { at: new Date().toISOString(), ok: sent > 0, sent, firebase: fb.note, bytes: zip.length, fbBytes: fbAny ? files['laoshi-zhuli-firebase.json'].length : null, ms: Date.now() - started, error: sent ? null : (err || (links?.length ? 'tg' : 'no_admin_chat')) };
   await setSecret('backup_last', JSON.stringify(st));
   return st;
 }

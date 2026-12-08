@@ -198,6 +198,9 @@ CI.add({
 "ha.lm.load": "Server yuklamasi (24 soatdagi eng yuqori)",
 "ha.lm.noSa": "Firebase ko'rsatkichlari uchun Apps Script'dagi xizmat kaliti (SERVICE_ACCOUNT_JSON) yangilanishi kerak.",
 "ha.lm.noMon": "Xizmat kalitiga Google Cloud'da «Monitoring Viewer» roli berilishi kerak.",
+"ha.lm.fromBackup": "Oxirgi zaxira nusxa bo'yicha: {t}",
+"ha.lm.noBilling": "Firebase trafigi va ulanishlarini avtomatik o'qish uchun Google pullik tarifni (billing) talab qiladi. Bepul tarifda bu raqamlarni Firebase konsolidagi «Usage» sahifasida ko'rasiz — pastdagi tugma.",
+"ha.lm.console": "Firebase'da trafik va ulanishlar",
 "ha.lm.refresh": "🔄 Yangilash",
 "ha.lm.at": "Holat: {t} (10 daqiqada bir yangilanadi)"
 },
@@ -399,6 +402,9 @@ CI.add({
 "ha.lm.load": "Нагрузка сервера (макс. за 24 ч)",
 "ha.lm.noSa": "Для показателей Firebase нужно обновить сервисный ключ (SERVICE_ACCOUNT_JSON) в Apps Script.",
 "ha.lm.noMon": "Сервисному ключу нужна роль «Monitoring Viewer» в Google Cloud.",
+"ha.lm.fromBackup": "По последней резервной копии: {t}",
+"ha.lm.noBilling": "Для автоматического чтения трафика и подключений Firebase Google требует платный тариф (billing). На бесплатном тарифе эти цифры видны на странице «Usage» в консоли Firebase — кнопка ниже.",
+"ha.lm.console": "Трафик и подключения в Firebase",
 "ha.lm.refresh": "🔄 Обновить",
 "ha.lm.at": "Состояние на {t} (обновляется раз в 10 минут)"
 },
@@ -600,6 +606,9 @@ CI.add({
 "ha.lm.load": "Server load (24h max)",
 "ha.lm.noSa": "Firebase figures need the service key (SERVICE_ACCOUNT_JSON) in Apps Script to be renewed.",
 "ha.lm.noMon": "The service account needs the «Monitoring Viewer» role in Google Cloud.",
+"ha.lm.fromBackup": "From the latest backup: {t}",
+"ha.lm.noBilling": "Google requires billing to read Firebase traffic and connections automatically. On the free plan, see them on the Firebase console «Usage» page — button below.",
+"ha.lm.console": "Traffic & connections in Firebase",
 "ha.lm.refresh": "🔄 Refresh",
 "ha.lm.at": "As of {t} (refreshes every 10 minutes)"
 },
@@ -801,6 +810,9 @@ CI.add({
 "ha.lm.load": "服务器负载（24 小时最高）",
 "ha.lm.noSa": "Firebase 数据需要更新 Apps Script 中的服务密钥（SERVICE_ACCOUNT_JSON）。",
 "ha.lm.noMon": "服务账号需要在 Google Cloud 中授予「Monitoring Viewer」角色。",
+"ha.lm.fromBackup": "根据最近一次备份：{t}",
+"ha.lm.noBilling": "自动读取 Firebase 流量和连接数需要开通结算（付费）。免费套餐下请在 Firebase 控制台的「Usage」页面查看——见下方按钮。",
+"ha.lm.console": "在 Firebase 查看流量和连接",
 "ha.lm.refresh": "🔄 刷新",
 "ha.lm.at": "截至 {t}（每 10 分钟更新）"
 }

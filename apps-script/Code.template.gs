@@ -135,7 +135,7 @@ function usage_(body) {
       'aggregation.alignmentPeriod=' + period + 's', 'aggregation.perSeriesAligner=' + aligner, 'aggregation.crossSeriesReducer=' + reducer];
     const res = UrlFetchApp.fetch('https://monitoring.googleapis.com/v3/projects/' + FIREBASE_PROJECT_ID + '/timeSeries?' + p.join('&'),
       { headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
-    if (res.getResponseCode() === 403) throw new Error('monitoring_denied');
+    if (res.getResponseCode() === 403) throw new Error('monitoring_denied: ' + res.getContentText().slice(0, 300));
     if (res.getResponseCode() !== 200) throw new Error('monitoring_http_' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
     const pts = []; (JSON.parse(res.getContentText()).timeSeries || []).forEach(function (ts) { (ts.points || []).forEach(function (pt) {
       const v = pt.value; pts.push(+(v.int64Value != null ? v.int64Value : v.doubleValue != null ? v.doubleValue : 0)); }); });
