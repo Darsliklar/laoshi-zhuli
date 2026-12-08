@@ -241,3 +241,37 @@ H.drawBackup = async body => {
   try{ draw(await H.rpc('t_backup', {})); }catch(e){ $('#bk-box').innerHTML = errBox(e); }
 };
 })();
+
+/* ================================================================ LIMITLAR (bepul tariflar) */
+H.drawLimits = async (body, fresh) => {
+  const kb = b => b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round((b || 0) / 1024) + ' KB';
+  const bar = (label, used, lim, fmtF, sub) => { const p = lim ? Math.min(100, used * 100 / lim) : 0, c = p >= 95 ? '#d32f2f' : p >= 80 ? '#e0a100' : '#1a8a5a';
+    return `<div style="margin:12px 0"><div class="flex" style="justify-content:space-between"><b>${label}</b><span>${fmtF(used)} / ${fmtF(lim)} · <b style="color:${c}">${p.toFixed(p < 10 ? 1 : 0)}%</b></span></div>
+      <div style="height:10px;border-radius:6px;background:#eee;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:${Math.max(p, 0.5)}%;background:${c}"></i></div>${sub ? `<div class="muted" style="font-size:12.5px;margin-top:4px">${sub}</div>` : ''}</div>`; };
+  body.innerHTML = `<div class="card"><div class="flex" style="justify-content:space-between"><h2 style="margin:0">📈 ${T('lm.title')}</h2><button class="btn-ghost btn-sm" id="lm-re">${T('lm.refresh')}</button></div>
+    <p class="muted">${T('lm.hint')}</p></div><div class="card" id="lm-sb"><h3 style="margin-top:0">🟢 ${T('lm.sb')}</h3><p class="muted">${CI.t('hb.load')}</p></div>
+    <div class="card" id="lm-fb"><h3 style="margin-top:0">🔥 ${T('lm.fb')}</h3><p class="muted">${CI.t('hb.load')}</p></div>`;
+  $('#lm-re').onclick = () => H.drawLimits(body, true);
+  H.rpc('t_limits', {}).then(r => {
+    $('#lm-sb').innerHTML = `<h3 style="margin-top:0">🟢 ${T('lm.sb')}</h3>` + bar(T('lm.db'), r.db_bytes, r.db_limit, kb) + bar(T('lm.files'), r.storage_bytes, r.storage_limit, kb) +
+      `<p class="muted" style="font-size:13px">${T('lm.students', { n: r.students, a: r.active7, q: r.queue_pending })}</p>
+      <details><summary class="muted">${T('lm.top')}</summary><table class="tbl" style="margin-top:6px">${r.tables.map(x => `<tr><td>${esc(x.name)}</td><td style="text-align:right">${kb(x.bytes)}</td><td class="muted" style="text-align:right">${x.rows}</td></tr>`).join('')}</table></details>`;
+  }).catch(e => { $('#lm-sb').innerHTML += `<div class="note red">${esc(e.message || e)}</div>`; });
+  try {
+    const idToken = await firebase.auth().currentUser.getIdToken();
+    const r = await L_gas({ action: 'usage', idToken, fresh: !!fresh });
+    const box = $('#lm-fb'); if(!box) return;
+    if(!r || !r.ok){ const er = String(r && r.error || '');
+      box.innerHTML = `<h3 style="margin-top:0">🔥 ${T('lm.fb')}</h3><div class="note yellow">${/monitoring_denied/.test(er) ? T('lm.noMon') : /401|token|SERVICE_ACCOUNT/i.test(er) ? T('lm.noSa') : esc(er)}</div>`; return; }
+    const n = x => String(Math.round(x));
+    box.innerHTML = `<h3 style="margin-top:0">🔥 ${T('lm.fb')}</h3>` + bar(T('lm.stored'), r.storageBytes, r.limits.storageBytes, kb) +
+      bar(T('lm.down'), r.sentBytesMonth, r.limits.sentBytesMonth, kb, T('lm.day', { v: kb(r.sentBytesDay) })) +
+      bar(T('lm.conn'), r.connMax24h, r.limits.conn, n) + bar(T('lm.load'), (r.loadMax24h || 0) * 100, 100, v => Math.round(v) + '%') +
+      `<p class="muted" style="font-size:12.5px">${T('lm.at', { t: new Date(r.at).toLocaleString() })}</p>`;
+  } catch(e) { const box = $('#lm-fb'); if(box) box.innerHTML += `<div class="note red">${esc(e.message || e)}</div>`; }
+};
+/* Apps Script'ga so'rov (laoshi/core.js dagi L.gas bilan bir xil) */
+async function L_gas(payload){
+  const r = await fetch(CI.cfg.appsScriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  return r.json();
+}

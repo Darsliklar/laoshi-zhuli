@@ -42,8 +42,8 @@ document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); }
 H.go = tab => { H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
 function draw(){
   const admin = CI.isAdmin();
-  if(!admin && (H.tab === 'apps' || H.tab === 'promo' || H.tab === 'backup')) H.tab = 'res';
-  const tabs = [['res'], ['month']].concat(admin ? [['apps'], ['promo'], ['backup']] : []);
+  if(!admin && (H.tab === 'apps' || H.tab === 'promo' || H.tab === 'backup' || H.tab === 'limits')) H.tab = 'res';
+  const tabs = [['res'], ['month']].concat(admin ? [['apps'], ['promo'], ['backup'], ['limits']] : []);
   app.innerHTML = CI.topbar({ title: t('hb.title'), sub: t('hb.sub'), right: CI.userMenu() }) +
     `<div class="tabs no-print">${tabs.map(([v]) => `<button class="tab ${H.tab === v ? 'on' : ''}" onclick="HB.go('${v}')">${t('hb.tab.' + v)}</button>`).join('')}</div><div id="hb-body"></div>`;
   const body = $('#hb-body');
@@ -53,6 +53,7 @@ function draw(){
   else if(H.tab === 'apps') H.drawApps(body);
   else if(H.tab === 'promo') H.drawPromo(body);
   else if(H.tab === 'backup') H.drawBackup(body);
+  else if(H.tab === 'limits') H.drawLimits(body);
 }
 H.draw = draw;
 
