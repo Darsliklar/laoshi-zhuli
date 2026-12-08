@@ -45,6 +45,7 @@ function doPost(e) {
       case 'grade': return json_(grade_(body.tid, body.sid));
       case 'resetPassword': return json_(adminAction_(body, 'reset'));
       case 'deleteUser': return json_(adminAction_(body, 'delete'));
+      case 'usage': return json_(usage_(body));
       default:
         // eski versiya bilan moslik: {idToken, targetUid}
         if (body.idToken && body.targetUid) return json_(adminAction_(body, 'reset'));
@@ -114,6 +115,46 @@ function adminAction_(body, kind) {
     return { ok: true };
   }
   return { ok: false, error: 'unknown' };
+}
+
+/* ------------------------------------------------------------------ Firebase limitlari (faqat admin) */
+/* Cloud Monitoring'dan: saqlangan hajm, shu oydagi yuklab olish, ulanishlar, yuklama.
+   Service account'da "Monitoring Viewer" roli bo'lishi kerak (bo'lmasa error: monitoring_denied). */
+function usage_(body) {
+  const lookup = callIdentityToolkitPublic_('accounts:lookup', { idToken: body.idToken || '' });
+  if (!lookup.users || !lookup.users.length) return { ok: false, error: 'bad_token' };
+  const tok = getServiceAccountToken_();
+  const caller = dbGet_(tok, 'teachers/' + lookup.users[0].localId);
+  if (!caller || caller.role !== 'admin' || caller.active === false) return { ok: false, error: 'not_admin' };
+  const cache = CacheService.getScriptCache(), hit = cache.get('USAGE_V1');
+  if (hit && !body.fresh) return JSON.parse(hit);
+  const now = new Date(), month0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)), day1 = new Date(now.getTime() - 86400000);
+  const q = function (metric, from, aligner, reducer, period) {
+    const p = ['filter=' + encodeURIComponent('metric.type="firebasedatabase.googleapis.com/' + metric + '"'),
+      'interval.startTime=' + from.toISOString(), 'interval.endTime=' + now.toISOString(),
+      'aggregation.alignmentPeriod=' + period + 's', 'aggregation.perSeriesAligner=' + aligner, 'aggregation.crossSeriesReducer=' + reducer];
+    const res = UrlFetchApp.fetch('https://monitoring.googleapis.com/v3/projects/' + FIREBASE_PROJECT_ID + '/timeSeries?' + p.join('&'),
+      { headers: { Authorization: 'Bearer ' + tok }, muteHttpExceptions: true });
+    if (res.getResponseCode() === 403) throw new Error('monitoring_denied');
+    if (res.getResponseCode() !== 200) throw new Error('monitoring_http_' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
+    const pts = []; (JSON.parse(res.getContentText()).timeSeries || []).forEach(function (ts) { (ts.points || []).forEach(function (pt) {
+      const v = pt.value; pts.push(+(v.int64Value != null ? v.int64Value : v.doubleValue != null ? v.doubleValue : 0)); }); });
+    return pts;
+  };
+  const sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); }, max = function (a) { return a.length ? Math.max.apply(null, a) : 0; };
+  let out;
+  try {
+    const span = Math.max(3600, Math.floor((now - month0) / 1000));
+    out = { ok: true, at: now.getTime(),
+      storageBytes: max(q('storage/total_bytes', day1, 'ALIGN_MAX', 'REDUCE_SUM', 86400)),
+      sentBytesMonth: sum(q('network/sent_bytes_count', month0, 'ALIGN_SUM', 'REDUCE_SUM', span)),
+      sentBytesDay: sum(q('network/sent_bytes_count', day1, 'ALIGN_SUM', 'REDUCE_SUM', 86400)),
+      connMax24h: max(q('network/active_connections', day1, 'ALIGN_MAX', 'REDUCE_SUM', 300)),
+      loadMax24h: max(q('io/database_load', day1, 'ALIGN_MAX', 'REDUCE_MAX', 300)),
+      limits: { storageBytes: 1073741824, sentBytesMonth: 10737418240, conn: 100 } };
+  } catch (e) { return { ok: false, error: String(e.message || e) }; }
+  cache.put('USAGE_V1', JSON.stringify(out), 600);
+  return out;
 }
 
 /* ------------------------------------------------------------------ yordamchilar */
