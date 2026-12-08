@@ -1996,6 +1996,12 @@
     $('#tOut', v).onclick = async () => { const tk = TP.pin; TP.pin = ''; TP.name = ''; TP.role = ''; if (!isStudentAuth()) AUTH.v = null; sbRpc('t_logout', { p_pin: tk }).catch(() => {}); try { (await fbAuth()).signOut(); } catch (e) {} go('home'); render(); };
     $('#ngGo', v).onclick = async () => { const n = $('#ngName', v).value.trim(); if (!n) return toast('Guruh nomini yozing', 'warn'); try { const r = await sbRpc('t_create_group', { p_pin: TP.pin, p_name: n, p_level: +$('#ngLv', v).value }); toast('Guruh yaratildi: ' + r.code, 'ok'); go('teacher', r.code); } catch (e) { toast(e.message, 'bad'); } };
   }
+  /* Ism tagida: xitoycha ism va ilovaga oxirgi kirgan vaqti */
+  function stSub(s) {
+    const cn = s.cn && s.cn.s ? '🏮 <span data-noi18n>' + esc(s.cn.s + s.cn.g) + '</span>' : '';
+    const seen = s.joined !== false && s.last_seen ? '🔑 kirgan: ' + relTime(s.last_seen) : '';
+    return cn || seen ? '<div class="small muted st-sub">' + [cn, seen].filter(Boolean).join(' · ') + '</div>' : '';
+  }
   async function drawTGroup(v, code) {
     const [gs, st] = await Promise.all([sbRpc('t_groups', { p_pin: TP.pin }), sbRpc('t_group_stats', { p_pin: TP.pin, p_code: code })]);
     if (route().name !== 'teacher') return;
@@ -2017,7 +2023,7 @@
       (inactive.length && nSt ? '<div class="install remind" style="margin-top:14px"><div class="ic">😴</div><div><b>3 kundan beri mashq qilmagan: ' + inactive.length + ' ta</b><div class="small muted">' + inactive.map((s) => esc(s.name)).join(', ') + '</div></div></div>' : '') +
       '<div class="section-title"><h3>O\'quvchilar</h3><div class="row" style="gap:6px;align-items:center"><span class="small muted">bosing — batafsil</span><button class="btn sm" id="tgRep">📊 Hisobot (Excel/PDF)</button></div></div>' +
       '<div class="card-ui ttable-wrap"><table class="ttable"><thead><tr><th></th><th>Ism</th><th>7 kun XP</th><th>Mashq</th><th>Aniqlik</th><th>Oxirgi</th><th></th></tr></thead><tbody>' +
-      (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + (s.joined === false ? '<span class="small muted">📵 kirmagan</span>' : relTime(s.last_result)) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
+      (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + stSub(s) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + (s.joined === false ? '<span class="small muted">📵 kirmagan</span>' : relTime(s.last_result)) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
       '<div class="section-title"><h3>📚 Darajalar va dars testlari</h3></div><div class="card-ui" id="tgAcc"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🎤 Talaffuz chempionati <span class="small muted">(shu hafta)</span></h3></div><div class="card-ui" id="tgVoice"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>📢 E\'lonlar</h3><button class="btn sm primary" id="tgAnn">📢 Tezkor e\'lon</button></div><div class="card-ui" id="tgAnnL"><span class="small muted">Yuklanmoqda…</span></div>' +
@@ -4955,7 +4961,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.22.2';
+  const APP_VER = '1.23';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
@@ -5223,18 +5229,36 @@
   }
   async function drawTPr(el, g, code) {
     if (!el) return;
-    let L; try { L = await sbRpc('t_pron_list', { p_pin: TP.pin, p_code: code }); } catch (e) { el.innerHTML = '<span class="small muted">' + esc(e.message) + '</span>'; return; }
+    let L, K = null; try { [L, K] = await Promise.all([sbRpc('t_pron_list', { p_pin: TP.pin, p_code: code }), sbRpc('t_pron_keep', { p_pin: TP.pin, p_on: null, p_days: null }).catch(() => null)]); } catch (e) { el.innerHTML = '<span class="small muted">' + esc(e.message) + '</span>'; return; }
+    const mb = (b) => (b / 1048576).toFixed(b > 10485760 ? 0 : 1) + ' MB';
     el.innerHTML = L.length ? '<div class="vlist">' + L.map((t) => '<div class="vrow"><div class="avatar">🎤</div><div class="m"><div class="u"><span data-noi18n>' + esc(t.title) + '</span> ' + (t.required ? '<span class="pill warn">majburiy</span> ' : '') + (t.closed ? '<span class="pill">yopiq</span>' : '') + '</div><div class="small muted">' + t.n + ' ta · ✅ ' + t.done + ' tugatdi · ⏳ ' + (t.started - t.done) + ' boshladi' + (t.ungraded ? ' · <b>' + t.ungraded + ' ta baholanmagan</b>' : '') + (t.due ? ' · ' + t.due.slice(8, 10) + '.' + t.due.slice(5, 7) : '') + '</div></div>' +
       '<button class="btn sm primary" data-prv="' + t.code + '">👂 Tinglash</button><button class="btn sm" data-prs="' + t.code + '" title="Sozlash">⚙</button></div>').join('') + '</div>'
       : '<div class="small muted">Hali mashq yo\'q. «＋ Yangi mashq» — darsdan so\'zlarni tanlang yoki o\'zingiz yozing.</div>';
+    if (K) {
+      const c = K.cfg || { on: false, days: 30 };
+      el.insertAdjacentHTML('beforeend', '<div class="pr-keep small"><div>🗄 Audio yozuvlar: <b>' + mb(K.total_bytes || 0) + '</b> (barcha guruhlar). ' +
+        (c.on ? 'Avtomatik: <b>' + c.days + ' kundan</b> eski yozuvlar ZIP qilib admin Telegram\'iga yuboriladi, keyin serverdan o\'chadi (baho va izohlar qoladi).' : 'Avtomatik tozalash o\'chiq.') + '</div>' +
+        (K.admin ? '<div class="row" style="gap:6px;margin-top:6px;align-items:center"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="pkOn"' + (c.on ? ' checked' : '') + '> avtomatik</label><input class="input mini" type="number" id="pkD" min="3" max="365" value="' + (c.days || 30) + '" style="width:80px"> kun <button class="btn sm" id="pkS">Saqlash</button></div>' : '') +
+        (K.last && K.last.at ? '<div class="muted" style="margin-top:4px">Oxirgi arxiv: ' + relTime(K.last.at) + (K.last.error ? ' — ❌ ' + esc(K.last.error) : (K.last.tasks || []).map((x) => ' · ' + esc(x.title) + ': ' + x.subs + ' yozuv' + (x.deleted ? ', o\'chirildi' : '')).join('')) + '</div>' : '') + '</div>');
+      const ps = $('#pkS', el); if (ps) ps.onclick = async () => { try { await sbRpc('t_pron_keep', { p_pin: TP.pin, p_on: $('#pkOn', el).checked, p_days: +$('#pkD', el).value }); toast('Saqlandi', 'ok'); drawTPr(el, g, code); } catch (e) { toast(e.message, 'bad'); } };
+    }
     $$('[data-prv]', el).forEach((b) => (b.onclick = () => prReview(b.dataset.prv, () => drawTPr(el, g, code))));
     $$('[data-prs]', el).forEach((b) => (b.onclick = () => {
       const t = L.find((x) => x.code === b.dataset.prs);
       const m = modal('<h2>⚙ <span data-noi18n>' + esc(t.title) + '</span></h2>' +
         '<label class="field" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="psR"' + (t.required ? ' checked' : '') + '> Majburiy (avval shu mashq)</label>' +
         '<label class="field" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="psC"' + (t.closed ? ' checked' : '') + '> Yopish (o\'quvchilar endi ko\'rmaydi)</label>' +
+        (t.audio ? '<div class="pr-arch"><div class="small"><b>🔊 ' + t.audio + ' ta audio · ' + mb(t.bytes || 0) + '</b><br><span class="muted">ZIP: har o\'quvchi alohida papkada, har so\'z alohida fayl + Excel jadval (baho, izoh, sana). Admin Telegram\'iga yuboriladi.</span></div>' +
+          '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-a="arc">📦 Nusxasini Telegram\'ga</button><button class="btn sm danger" data-a="arcdel">🗄 Arxivlab audioni o\'chirish</button></div></div>' : (t.archived ? '<div class="small muted" style="margin:8px 0">🗄 Audiolar ' + relTime(t.archived) + ' arxivlangan (Telegram\'dagi ZIP\'da).</div>' : '')) +
         '<div class="actions"><button class="btn danger" data-a="del">🗑 O\'chirish</button><button class="btn" data-a="sh">🔗 Havola</button><button class="btn primary" data-a="ok">Saqlash</button></div>');
       m.el.querySelector('[data-a="sh"]').onclick = () => shareLink('🎤 Talaffuz mashqi — ' + t.title, appUrl('pron/' + t.code));
+      const arc = async (del) => {
+        if (del && !(await confirmBox('Arxivlab o\'chirish', t.audio + ' ta audio ZIP qilib admin Telegram\'iga yuboriladi. Yuborilgach serverdan o\'chadi — baho va izohlar saqlanib qoladi, lekin ilovada endi tinglab bo\'lmaydi.', 'Arxivlash', true))) return;
+        try { await sbRpc('t_pron_archive', { p_pin: TP.pin, p_task: t.code, p_del: !!del }); m.close(); toast('📦 Tayyorlanmoqda — 1 daqiqada admin Telegram\'iga keladi', 'ok'); setTimeout(() => drawTPr(el, g, code), 20000); }
+        catch (e) { toast(/no_admin_tg/.test(e.raw || '') ? 'Admin Telegram botga ulanmagan' : /no_audio/.test(e.raw || '') ? 'Audio yo\'q' : e.message, 'bad'); }
+      };
+      const a1 = m.el.querySelector('[data-a="arc"]'); if (a1) a1.onclick = () => arc(false);
+      const a2 = m.el.querySelector('[data-a="arcdel"]'); if (a2) a2.onclick = () => arc(true);
       m.el.querySelector('[data-a="ok"]').onclick = async () => { try { await sbRpc('t_pron_set', { p_pin: TP.pin, p_task: t.code, p_required: $('#psR', m.el).checked, p_closed: $('#psC', m.el).checked, p_delete: false }); m.close(); drawTPr(el, g, code); } catch (e) { toast(e.message, 'bad'); } };
       m.el.querySelector('[data-a="del"]').onclick = async () => { if (!(await confirmBox('Mashqni o\'chirish', 'Mashq va o\'quvchilarning barcha yozuvlari o\'chiriladi. Qaytarib bo\'lmaydi.', 'O\'chirish', true))) return; try { await sbRpc('t_pron_set', { p_pin: TP.pin, p_task: t.code, p_required: null, p_closed: null, p_delete: true }); m.close(); drawTPr(el, g, code); } catch (e) { toast(e.message, 'bad'); } };
     }));
@@ -5259,7 +5283,7 @@
         '<div class="vlist" style="margin-top:8px">' + d.items.map((it, i) => { const x = sm[i];
           return '<div class="card-ui pr-item' + (x ? '' : ' off') + '"><div class="pr-n">' + (i + 1) + '</div><div class="pr-w"><div class="han" data-noi18n>' + esc(it.h || '') + '</div><div class="p">' + esc(it.p || '') + '</div>' +
             (x ? '<div class="pr-stars" data-sid="' + x.id + '">' + [1, 2, 3, 4, 5].map((k) => '<button class="' + (x.score >= k ? 'on' : '') + '" data-sc="' + k + '">★</button>').join('') + '<input class="input" data-cm="' + x.id + '" placeholder="Izoh (ixtiyoriy): 3-ton past" value="' + esc(x.comment || '') + '"></div>' : '<div class="small muted">yozilmagan</div>') + '</div>' +
-            '<div class="pr-act"><button class="btn sm" data-tts="' + i + '" title="Namuna">🔊</button>' + (x ? '<button class="btn sm primary" data-pl="' + x.id + '">▶</button>' : '') + '</div></div>'; }).join('') + '</div>';
+            '<div class="pr-act"><button class="btn sm" data-tts="' + i + '" title="Namuna">🔊</button>' + (x ? (x.arch ? '<button class="btn sm" disabled title="Audio arxivlangan (Telegram\'dagi ZIP\'da)">🗄</button>' : '<button class="btn sm primary" data-pl="' + x.id + '">▶</button>') : '') + '</div></div>'; }).join('') + '</div>';
       $('#prvBk', box).onclick = () => { sel = null; draw(); };
       $$('[data-tts]', box).forEach((b) => (b.onclick = () => speak(d.items[+b.dataset.tts].h, true)));
       $$('[data-pl]', box).forEach((b) => (b.onclick = () => play(+b.dataset.pl, b)));

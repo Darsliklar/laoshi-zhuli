@@ -3,6 +3,7 @@
 // 1) Firebase Realtime Database to'liq JSON (servis hisobi: FIREBASE_SA_JSON secret — Firebase Console → Project settings → Service accounts → Generate new private key)
 // 2) Supabase (HSK Xotira) jadvallari — sessiya/maxfiy jadvallarsiz
 // Hammasi bitta ZIP bo'lib admin(lar)ning Telegram chatiga keladi. Holat: app_secrets.backup_last
+// 3) action:'pron' — talaffuz yozuvlari arxivi (ZIP + jadval) admin Telegram'iga, so'ng (del) audio o'chiriladi
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { importPKCS8, SignJWT } from 'npm:jose@5';
 import { zipSync, strToU8 } from 'npm:fflate@0.8.2';
@@ -87,11 +88,96 @@ async function backup(manual: boolean) {
   return st;
 }
 
+/* ---------------- Talaffuz yozuvlari arxivi: ZIP (o'quvchi/so'z bo'yicha) + jadval → admin Telegram, so'ng (del) audio o'chiriladi */
+const safeName = (x: string) => String(x || '').replace(/[\\/:*?"<>|\n\r\t]+/g, ' ').trim().slice(0, 60) || '_';
+const extOf = (m: string) => /ogg/.test(m) ? 'ogg' : /mp4|m4a|aac/.test(m) ? 'm4a' : /mpeg|mp3/.test(m) ? 'mp3' : /wav/.test(m) ? 'wav' : 'webm';
+const b64bytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+const csvCell = (v: unknown) => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+async function adminChats(): Promise<number[]> {
+  const { data: admins } = await sb.from('teachers').select('id').eq('role', 'admin');
+  const ids = (admins ?? []).map((a: any) => a.id);
+  if (!ids.length) return [];
+  const { data: links } = await sb.from('tg_links').select('chat_id').in('teacher_id', ids).not('chat_id', 'is', null);
+  return (links ?? []).map((l: any) => l.chat_id);
+}
+async function tgDoc(chats: number[], bytes: Uint8Array, name: string, cap: string) {
+  let ok = 0, err = '';
+  for (const c of chats) {
+    const fd = new FormData();
+    fd.append('chat_id', String(c)); fd.append('caption', cap.slice(0, 1000)); fd.append('parse_mode', 'HTML');
+    fd.append('document', new Blob([bytes], { type: 'application/zip' }), name);
+    const r = await (await fetch(`https://api.telegram.org/bot${TOKEN}/sendDocument`, { method: 'POST', body: fd })).json();
+    if (r.ok) ok++; else err = r.description || 'tg';
+  }
+  return { ok, err };
+}
+async function pronArchive(tasks: string[], del: boolean, why: string) {
+  const started = Date.now();
+  const chats = await adminChats();
+  if (!chats.length) throw new Error('no_admin_chat');
+  const report: any[] = [];
+  for (const code of (tasks || []).slice(0, 20)) {
+    const { data: task } = await sb.from('pron_tasks').select('code,title,items,group_code,created_at').eq('code', code).maybeSingle();
+    if (!task) continue;
+    const { data: grp } = await sb.from('groups').select('name').eq('code', task.group_code).maybeSingle();
+    const subs: any[] = [];
+    for (let from = 0; ; from += 200) {
+      const { data } = await sb.from('pron_subs').select('id,student_id,idx,audio,mime,secs,score,comment,created_at,graded_at').eq('code', code).not('audio', 'is', null).order('id').range(from, from + 199);
+      if (!data?.length) break; subs.push(...data); if (data.length < 200) break;
+    }
+    if (!subs.length) continue;
+    const sids = [...new Set(subs.map((x) => x.student_id))];
+    const { data: sts } = await sb.from('students').select('id,name').in('id', sids);
+    const nameOf: Record<string, string> = {}; (sts ?? []).forEach((x: any) => (nameOf[x.id] = x.name));
+    const items = (task.items || []) as any[];
+    const gname = safeName(grp?.name || task.group_code), tname = safeName(task.title) + ' (' + code + ')';
+    const rows = [['O\'quvchi', '№', 'Xitoycha', 'Pinyin', 'Tarjima', 'Soniya', 'Baho (1-5)', 'Izoh', 'Yozilgan', 'Baholangan', 'Fayl'].join(';')];
+    const parts: Record<string, Uint8Array>[] = [{}]; let size = 0; const LIMIT = 40 * 1024 * 1024;
+    const sorted = subs.sort((a, b) => String(nameOf[a.student_id]).localeCompare(String(nameOf[b.student_id])) || a.idx - b.idx);
+    for (const x of sorted) {
+      const it = items[x.idx] || {}, sn = safeName(nameOf[x.student_id] || x.student_id);
+      const fn = `${gname}/${tname}/${sn}/${String(x.idx + 1).padStart(2, '0')}-${safeName(it.h || '')}.${extOf(x.mime || '')}`;
+      const bytes = b64bytes(x.audio);
+      if (size + bytes.length > LIMIT && Object.keys(parts[parts.length - 1]).length) { parts.push({}); size = 0; }
+      parts[parts.length - 1][fn] = bytes; size += bytes.length;
+      rows.push([nameOf[x.student_id] || x.student_id, x.idx + 1, it.h, it.p, it.t, x.secs, x.score, x.comment, x.created_at?.slice(0, 16).replace('T', ' '), x.graded_at?.slice(0, 16).replace('T', ' '), fn].map(csvCell).join(';'));
+    }
+    const csv = strToU8('\ufeff' + rows.join('\n'));
+    const readme = strToU8(`Talaffuz mashqi arxivi\nGuruh: ${grp?.name || task.group_code}\nMashq: ${task.title} (${code})\nO'quvchilar: ${sids.length} · Yozuvlar: ${subs.length}\nSabab: ${why}${del ? ' — serverdan audio o\'chirildi (baho va izohlar saqlanib qoldi)' : ' — nusxa (serverda ham qoldi)'}\nJadval: ${tname}.csv (Excel'da ochiladi)\n`);
+    let sentAll = true, files = 0;
+    for (let i = 0; i < parts.length; i++) {
+      const f = parts[i];
+      if (i === 0) { f[`${gname}/${tname}.csv`] = csv; f[`${gname}/OQIBCHIQING.txt`] = readme; }
+      const zip = zipSync(f, { level: 0 });
+      const cap = `🎤 <b>Talaffuz yozuvlari arxivi</b>${parts.length > 1 ? ` (${i + 1}/${parts.length})` : ''}\n👥 ${grp?.name || task.group_code}\n📝 ${task.title}\n👤 ${sids.length} o'quvchi · 🔊 ${subs.length} yozuv · ${(zip.length / 1048576).toFixed(1)} MB\n` +
+        (del ? `🗑 Serverdan o'chirildi (${why}). Baho va izohlar saqlanib qoldi.` : `📦 Nusxa (${why}), serverda ham saqlanib turibdi.`);
+      const r = await tgDoc(chats, zip, `talaffuz-${code}${parts.length > 1 ? '-' + (i + 1) : ''}.zip`, cap);
+      if (!r.ok) { sentAll = false; break; } files++;
+    }
+    let deleted = 0;
+    if (del && sentAll) {
+      const ids = subs.map((x) => x.id);
+      for (let i = 0; i < ids.length; i += 100) {
+        const { error } = await sb.from('pron_subs').update({ audio: null, archived_at: new Date().toISOString() }).in('id', ids.slice(i, i + 100));
+        if (!error) deleted += Math.min(100, ids.length - i);
+      }
+    }
+    report.push({ code, title: task.title, group: grp?.name, students: sids.length, subs: subs.length, files, sent: sentAll, deleted });
+  }
+  const st = { at: new Date().toISOString(), why, del, ms: Date.now() - started, tasks: report };
+  await setSecret('pron_archive_last', JSON.stringify(st));
+  return st;
+}
+
 Deno.serve(async (req) => {
   try {
     if (req.method !== 'POST') return json({ ok: true, service: 'zhuli-backup' });
     const body = await req.json().catch(() => ({}));
     if (!body.key || body.key !== (await getSecret('cron_key'))) return json({ ok: false }, 401);
+    if (body.action === 'pron') {
+      try { return json(await pronArchive(body.tasks || [], !!body.del, String(body.why || 'qo\'lda'))); }
+      catch (e) { await setSecret('pron_archive_last', JSON.stringify({ at: new Date().toISOString(), error: String(e).slice(0, 300) })).catch(() => {}); return json({ ok: false, error: String(e) }, 500); }
+    }
     return json(await backup(body.action === 'now'));
   } catch (e) {
     await setSecret('backup_last', JSON.stringify({ at: new Date().toISOString(), ok: false, error: String(e).slice(0, 300) })).catch(() => {});
