@@ -86,7 +86,8 @@ function identify(err){
   } else {
     page(intro + `<div class="card"><label style="margin-top:0">${t('st.name')}</label><input id="s-name" maxlength="60" value="${esc(CI.ls.get('l.name')||'')}" placeholder="${esc(t('st.namePh'))}">
       ${err ? `<div class="note red">${err}</div>` : ''}<button class="btn-red btn-block btn-lg mt" id="s-go">${t('st.start')}</button></div>`);
-    const go = () => { const n = $('#s-name').value.trim().replace(/\s+/g, ' '); if(n.length < 3) return identify(t('st.e.name')); CI.ls.set('l.name', n); create({ name: n }); };
+    const go = () => { const n = $('#s-name').value.trim().replace(/\s+/g, ' '); if(n.length < 3 || !/\p{L}{2,}/u.test(n)) return identify(t('st.e.name'));
+      if(/^[A-Za-z0-9]{4,8}$/.test(n) && /\d/.test(n)) return identify(t('st.e.notCode')); CI.ls.set('l.name', n); create({ name: n }); };
     $('#s-go').onclick = go; $('#s-name').onkeydown = e => { if(e.key === 'Enter') go(); };
   }
 }
