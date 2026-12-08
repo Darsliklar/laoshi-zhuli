@@ -306,7 +306,7 @@ function dbPut_(tok, path, obj) {
 
 function getServiceAccountToken_() {
   const cache = CacheService.getScriptCache();
-  const cached = cache.get('SA_TOKEN_V3');
+  const cached = cache.get('SA_TOKEN_V4');
   if (cached) return cached;
   const raw = PropertiesService.getScriptProperties().getProperty('SERVICE_ACCOUNT_JSON');
   if (!raw) throw new Error("Script Properties'da SERVICE_ACCOUNT_JSON topilmadi. QOLLANMA.md ga qarang.");
@@ -320,7 +320,7 @@ function getServiceAccountToken_() {
     method: 'post', payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }, muteHttpExceptions: true });
   const data = JSON.parse(res.getContentText());
   if (!data.access_token) throw new Error('Service account tokeni olinmadi: ' + res.getContentText());
-  cache.put('SA_TOKEN_V3', data.access_token, Math.min(3000, (data.expires_in || 3600) - 300));
+  cache.put('SA_TOKEN_V4', data.access_token, Math.min(3000, (data.expires_in || 3600) - 300));
   return data.access_token;
 }
 function b64_(str) { return Utilities.base64EncodeWebSafe(Utilities.newBlob(str).getBytes()).replace(/=+$/, ''); }
