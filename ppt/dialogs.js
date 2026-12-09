@@ -281,7 +281,7 @@
     var tabs = document.createElement('div'); tabs.id = 'modeTabs';
     tabs.innerHTML = '<button type="button" data-mode="words" class="on">汉 So\'zlar</button><button type="button" data-mode="dlg">💬 Dialoglar</button>';
     brand.insertAdjacentElement('afterend', tabs);
-    ['#searchBtn', '#bulkBtn', '#exportBtn', '#presentBtn', '#printBtn'].forEach(function (s) { var b = $(s); if (b) b.classList.add('word-only'); });
+    ['#lessonBtn', '#searchBtn', '#bulkBtn', '#exportBtn', '#presentBtn', '#printBtn'].forEach(function (s) { var b = $(s); if (b) b.classList.add('word-only'); });
     tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setMode(b.dataset.mode); });
 
     var box = document.createElement('section'); box.id = 'dlgApp';

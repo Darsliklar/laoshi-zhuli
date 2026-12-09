@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Make Easy PPT · Laoshi Zhuli</title>
+<link rel="icon" href="../shared/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -50,6 +51,7 @@
     display:flex;align-items:center;justify-content:center;
     box-shadow:var(--shadow);
   }
+  .brand-mark img{width:36px;height:36px;border-radius:50%;background:#fff;padding:2px;display:block}
   .brand-text{display:flex;flex-direction:column;line-height:1.2;}
   .brand-text strong{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:600;letter-spacing:.2px;}
   .brand-text span{font-size:11.5px;color:var(--ink-soft);letter-spacing:.3px;}
@@ -287,6 +289,24 @@
   #app.present-mode .trans-grid .lbl{font-size:clamp(11px,1.2vw,15px);}
   #app.present-mode .writer-block, #app.present-mode .examples, #app.present-mode .breakdown, #app.present-mode .tag-row, #app.present-mode .slide-index, #app.present-mode .seal{display:none;}
   #app.present-mode .nav-arrow{font-size:44px;}
+  /* Katta ekran: gorizontal (kompyuter/proyektor) — chapda ieroglif va tarjima, o'ngda rasm */
+  #app.present-mode{max-width:none; padding:2vh 2.5vw;}
+  #app.present-mode .stage{min-height:96vh; width:100%;}
+  #app.present-mode .slide-card{flex:1; min-width:0; min-height:92vh; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    grid-template-areas:"head photo" "trans photo"; align-content:center; align-items:center; column-gap:4vw; row-gap:4vh; padding:5vh 4vw;}
+  #app.present-mode .hanzi-head{grid-area:head; flex-direction:column; align-items:flex-start; gap:1vh; margin:0;}
+  #app.present-mode .hanzi-big{font-size:clamp(90px, 12vw, 240px); white-space:nowrap; line-height:1.05;}
+  #app.present-mode .hanzi-meta{padding:0;}
+  #app.present-mode .voice-select{display:none;}
+  #app.present-mode .photo-block{grid-area:photo; margin:0; align-self:center; background:transparent;}
+  #app.present-mode .photo-block img{max-height:78vh; width:100%; object-fit:contain;}
+  #app.present-mode .photo-credit{display:none;}
+  #app.present-mode .trans-grid{grid-area:trans; margin:0; grid-template-columns:1fr 1fr; gap:1.2vw;}
+  #app.present-mode .trans-grid .trans-cell:nth-child(3){grid-column:1 / -1; order:-1;}
+  #app.present-mode .trans-grid .trans-cell:nth-child(3) .val{font-size:clamp(26px, 3.2vw, 56px); font-weight:700;}
+  #app.present-mode .trans-grid .val{font-size:clamp(15px, 1.5vw, 26px);}
+  #app.present-mode .trans-grid .val.empty{display:none;}
+  #app.present-mode .slide-card > div:not(.hanzi-head):not(.photo-block):not(.trans-grid){display:none;}
   #presentToolbar{
     position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
     display:flex; gap:8px; background:var(--paper-raised); border:1px solid var(--line);
@@ -337,7 +357,7 @@
 
   <div class="topbar">
     <div class="brand">
-      <div class="brand-mark">🐶</div>
+      <div class="brand-mark"><img src="../shared/logo.svg" alt="Konfutsiy instituti"></div>
       <div class="brand-text">
         <strong>Make Easy PPT</strong>
         <span>so'z, rasm va misollar — Daily Chinese with Doggy API'dan</span>
@@ -345,7 +365,8 @@
     </div>
     <div class="topbar-actions">
       <button class="icon-btn" id="searchBtn" title="Search">⌕</button>
-      <button class="icon-btn" id="bulkBtn" title="Add words">＋</button>
+      <button class="icon-btn" id="lessonBtn" title="Darslikdan: HSK darajasi va darsni tanlang" style="width:auto;padding:0 12px;font-weight:600">📚 Darslik</button>
+      <button class="icon-btn" id="bulkBtn" title="So'z qo'shish">＋</button>
       <button class="icon-btn" id="exportBtn" title="Export as HTML">⬇</button>
       <button class="icon-btn" id="presentBtn" title="Big-screen presentation">⛶</button>
       <button class="icon-btn" id="printBtn" title="Print / Save as PDF">🖶</button>
@@ -838,7 +859,10 @@
     var hsk = (uzDict && uzDict[1]) || (wholeDict && wholeDict[1]) || (aiData && aiData.hsk) || 0;
     var en = (wholeDict && wholeDict[3]) || (aiData && aiData.tr && aiData.tr.en) || "";
     var ru = (wholeDict && wholeDict[4]) || (aiData && aiData.tr && aiData.tr.ru) || "";
-    var uz = (uzDict && uzDict[2]) || (aiData && aiData.tr && aiData.tr.uz) || "";
+    var base = window.MEPPT_BASE ? window.MEPPT_BASE(hanzi) : null;   // darslik lug'ati (HSK Xotira)
+    var uz = (base && base.uz) || (uzDict && uzDict[2]) || (aiData && aiData.tr && aiData.tr.uz) || "";
+    if(base && base.pinyin && pinyin === "(add pinyin)") pinyin = base.pinyin;
+    if(base && base.level && !hsk) hsk = base.level;
     var type = (aiData && aiData.type) || guessType(en);
     return {
       pinyin: pinyin, hsk: hsk, type: type,
@@ -1319,6 +1343,8 @@
     parts.forEach(function(h){
       if(!api[h] && !BUILT_IN.some(function(bw){ return bw.hanzi === h; })) toEnrich.push(h);
     });
+    // Claude so'rovi faqat claude.ai ichida ishlaydi — oddiy saytda behuda kutmaymiz
+    if(!/claude\.(ai|com)|anthropic/.test(location.hostname)) toEnrich = [];
 
     var enrichMap = {};
     var apiFailed = false;
@@ -1387,7 +1413,19 @@
     }
     showToast(msg);
     renderSlide(words.length - newWords.length, true);
+    if(window.MEPPT && window.MEPPT._done){ var cb = window.MEPPT._done; window.MEPPT._done = null; cb(newWords.length); }
   });
+
+  /* lessons.js uchun: "📚 Darslikdan" — ro'yxatni tozalash va so'zlarni qo'shish */
+  window.MEPPT = {
+    clear: async function(){ words = []; currentIndex = 0; await saveWords(); renderSlide(0, false); },
+    add: function(list, done){
+      window.MEPPT._done = done || null;
+      $("#bulkInput").value = list.join("/"); updateBulkCount();
+      $("#bulkGenerateBtn").click();
+    },
+    count: function(){ return words.length; }
+  };
 
   /* ---------------- Manual add / edit ---------------- */
   function addExampleField(prefill){
@@ -1648,6 +1686,7 @@
 
 })();
 </script>
+<script src="lessons.js"></script>
 <script src="dialogs.js"></script>
 <script>
 /* Laoshi Zhuli: doska (TeachBoard) ichida ochilganda (?embed=1) — "Doskaga qaytish" tugmasi va Alt+P.

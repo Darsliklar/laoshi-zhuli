@@ -9,23 +9,28 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "家月，好久不见！一路上辛苦了吧？"
+      "text": "家月，好久不见！一路上辛苦了吧？",
+      "pinyin": "jiā yuè, hǎo jiǔ bù jiàn! yí lù shang xīn kǔ le ba?"
      },
      {
       "speaker": "白家月",
-      "text": "李文，好久不见！一点儿也不辛苦，飞机很准时，我在飞机上还睡了一觉呢。"
+      "text": "李文，好久不见！一点儿也不辛苦，飞机很准时，我在飞机上还睡了一觉呢。",
+      "pinyin": "lǐ wén, hǎo jiǔ bù jiàn! yì diǎnr yě bù xīn kǔ, fēi jī hěn zhǔn shí, wǒ zài fēi jī shàng hái shuì le yí jiào ne."
      },
      {
       "speaker": "李文",
-      "text": "欢迎你再次来北京！行李都拿到了吗？"
+      "text": "欢迎你再次来北京！行李都拿到了吗？",
+      "pinyin": "huān yíng nǐ zài cì lái běi jīng! xíng li dōu ná dào le ma?"
      },
      {
       "speaker": "白家月",
-      "text": "都拿到了，就这两个箱子。谢谢你专门来机场接我！"
+      "text": "都拿到了，就这两个箱子。谢谢你专门来机场接我！",
+      "pinyin": "dōu ná dào le, jiù zhè liǎng gè xiāng zi. xiè xiè nǐ zhuān mén lái jī chǎng jiē wǒ!"
      },
      {
       "speaker": "李文",
-      "text": "跟我还客气什么！走，咱们先去酒店办入住，晚上我请你吃北京菜。"
+      "text": "跟我还客气什么！走，咱们先去酒店办入住，晚上我请你吃北京菜。",
+      "pinyin": "gēn wǒ hái kè qì shén me! zǒu, zán men xiān qù jiǔ diàn bàn rù zhù, wǎn shang wǒ qǐng nǐ chī běi jīng cài."
      }
     ]
    },
@@ -35,23 +40,28 @@
     "lines": [
      {
       "speaker": "陈天中",
-      "text": "家月！李文！真巧，咱们居然订了同一家酒店！"
+      "text": "家月！李文！真巧，咱们居然订了同一家酒店！",
+      "pinyin": "jiā yuè! lǐ wén! zhēn qiǎo, zán men jū rán dìng le tóng yì jiā jiǔ diàn!"
      },
      {
       "speaker": "白家月",
-      "text": "天中！你也到北京了？不是说下周才来吗？"
+      "text": "天中！你也到北京了？不是说下周才来吗？",
+      "pinyin": "tiān zhōng! nǐ yě dào běi jīng le? bú shì shuō xià zhōu cái lái ma?"
      },
      {
       "speaker": "陈天中",
-      "text": "我提前办好了签证，就改签了机票早点儿过来了，想在开学前先在北京逛逛。"
+      "text": "我提前办好了签证，就改签了机票早点儿过来了，想在开学前先在北京逛逛。",
+      "pinyin": "wǒ tí qián bàn hǎo le qiān zhèng, jiù gǎi qiān le jī piào zǎo diǎnr guò lái le, xiǎng zài kāi xué qián xiān zài běi jīng guàng guàng."
      },
      {
       "speaker": "李文",
-      "text": "太好了，这下咱们老朋友又聚齐了！安妮呢，她什么时候到？"
+      "text": "太好了，这下咱们老朋友又聚齐了！安妮呢，她什么时候到？",
+      "pinyin": "tài hǎo le, zhè xià zán men lǎo péng yǒu yòu jù qí le! ān nī ne, tā shén me shí hou dào?"
      },
      {
       "speaker": "陈天中",
-      "text": "她明天下午的飞机，到时候咱们一起去接她吧。"
+      "text": "她明天下午的飞机，到时候咱们一起去接她吧。",
+      "pinyin": "tā míng tiān xià wǔ de fēi jī, dào shí hou zán men yì qǐ qù jiē tā ba."
      }
     ]
    },
@@ -61,23 +71,28 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "来，为咱们在北京重逢干一杯！干杯！"
+      "text": "来，为咱们在北京重逢干一杯！干杯！",
+      "pinyin": "lái, wèi zán men zài běi jīng chóng féng gān yì bēi! gān bēi!"
      },
      {
       "speaker": "白家月",
-      "text": "干杯！半年没见，李文你好像瘦了一点儿，也更精神了。"
+      "text": "干杯！半年没见，李文你好像瘦了一点儿，也更精神了。",
+      "pinyin": "gān bēi! bàn nián méi jiàn, lǐ wén nǐ hǎo xiàng shòu le yì diǎnr, yě gèng jīng shén le."
      },
      {
       "speaker": "李文",
-      "text": "最近在医院实习比较忙，每天走的路多，自然就瘦了。"
+      "text": "最近在医院实习比较忙，每天走的路多，自然就瘦了。",
+      "pinyin": "zuì jìn zài yī yuàn shí xí bǐ jiào máng, měi tiān zǒu de lù duō, zì rán jiù shòu le."
      },
      {
       "speaker": "陈天中",
-      "text": "家月，你的汉语水平又提高了不少啊，听起来跟中国人差不多了！"
+      "text": "家月，你的汉语水平又提高了不少啊，听起来跟中国人差不多了！",
+      "pinyin": "jiā yuè, nǐ de hàn yǔ shuǐ píng yòu tí gāo le bù shǎo a, tīng qǐ lái gēn zhōng guó rén chà bu duō le!"
      },
      {
       "speaker": "白家月",
-      "text": "哪里哪里，回国这半年我每天都坚持看中文新闻、跟中国朋友聊天，生怕把学过的忘了。"
+      "text": "哪里哪里，回国这半年我每天都坚持看中文新闻、跟中国朋友聊天，生怕把学过的忘了。",
+      "pinyin": "nǎ lǐ nǎ lǐ, huí guó zhè bàn nián wǒ měi tiān dōu jiān chí kàn zhòng wén xīn wén, gēn zhōng guó péng yǒu liáo tiān, shēng pà bǎ xué guò de wàng le."
      }
     ]
    }
@@ -93,31 +108,38 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "李文，我的法国手机卡在中国漫游太贵了，我想办一张本地的手机卡。"
+      "text": "李文，我的法国手机卡在中国漫游太贵了，我想办一张本地的手机卡。",
+      "pinyin": "lǐ wén, wǒ de fǎ guó shǒu jī kǎ zài zhōng guó màn yóu tài guì le, wǒ xiǎng bàn yì zhāng běn dì de shǒu jī kǎ."
      },
      {
       "speaker": "李文",
-      "text": "没问题，前面就有一家移动营业厅，带上你的护照，十几分钟就能办好。"
+      "text": "没问题，前面就有一家移动营业厅，带上你的护照，十几分钟就能办好。",
+      "pinyin": "méi wèn tí, qián miàn jiù yǒu yì jiā yí dòng yíng yè tīng, dài shàng nǐ de hù zhào, shí jǐ fēn zhōng jiù néng bàn hǎo."
      },
      {
       "speaker": "营业员",
-      "text": "您好，请问办理什么业务？"
+      "text": "您好，请问办理什么业务？",
+      "pinyin": "nín hǎo, qǐng wèn bàn lǐ shén me yè wù?"
      },
      {
       "speaker": "白家月",
-      "text": "您好，我想办一张新的手机卡，平时上网比较多，通话时间不用太长。"
+      "text": "您好，我想办一张新的手机卡，平时上网比较多，通话时间不用太长。",
+      "pinyin": "nín hǎo, wǒ xiǎng bàn yì zhāng xīn de shǒu jī kǎ, píng shí shàng wǎng bǐ jiào duō, tōng huà shí jiān bù yòng tài cháng."
      },
      {
       "speaker": "营业员",
-      "text": "那您可以选这个五十九元的套餐，包含30G国内流量和一百分钟通话，很适合留学生。"
+      "text": "那您可以选这个五十九元的套餐，包含30G国内流量和一百分钟通话，很适合留学生。",
+      "pinyin": "nà nín kě yǐ xuǎn zhè ge wǔ shí jiǔ yuán de tào cān, bāo hán 30G guó nèi liú liàng hé yì bǎi fēn zhōng tōng huà, hěn shì hé liú xué shēng."
      },
      {
       "speaker": "白家月",
-      "text": "这个套餐很划算，就办这个吧！请问需要提供什么证件？"
+      "text": "这个套餐很划算，就办这个吧！请问需要提供什么证件？",
+      "pinyin": "zhè ge tào cān hěn huá suàn, jiù bàn zhè ge ba! qǐng wèn xū yào tí gōng shén me zhèng jiàn?"
      },
      {
       "speaker": "营业员",
-      "text": "请把您的护照给我，再配合做一下人脸识别就可以了。"
+      "text": "请把您的护照给我，再配合做一下人脸识别就可以了。",
+      "pinyin": "qǐng bǎ nín de hù zhào gěi wǒ, zài pèi hé zuò yí xià rén liǎn shí bié jiù kě yǐ le."
      }
     ]
    },
@@ -127,23 +149,28 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "李文，现在有了新手机号，我还得去银行办张储蓄卡，绑定微信和支付宝。"
+      "text": "李文，现在有了新手机号，我还得去银行办张储蓄卡，绑定微信和支付宝。",
+      "pinyin": "lǐ wén, xiàn zài yǒu le xīn shǒu jī hào, wǒ hái děi qù yín háng bàn zhāng chǔ xù kǎ, bǎng dìng wēi xìn hé zhī fù bǎo."
      },
      {
       "speaker": "李文",
-      "text": "对，在中国生活，出门几乎不用带现金，买东西、坐地铁、点外卖全靠手机支付。"
+      "text": "对，在中国生活，出门几乎不用带现金，买东西、坐地铁、点外卖全靠手机支付。",
+      "pinyin": "duì, zài zhōng guó shēng huó, chū mén jī hū bù yòng dài xiàn jīn, mǎi dōng xī, zuò dì tiě, diǎn wài mài quán kào shǒu jī zhī fù."
      },
      {
       "speaker": "白家月",
-      "text": "办银行卡除了护照，还需要带学生证或者录取通知书吗？"
+      "text": "办银行卡除了护照，还需要带学生证或者录取通知书吗？",
+      "pinyin": "bàn yín háng kǎ chú le hù zhào, hái xū yào dài xué shēng zhèng huò zhě lù qǔ tōng zhī shū ma?"
      },
      {
       "speaker": "李文",
-      "text": "最好都带上，另外还要填一下你在北京的居住地址和新的手机号码。"
+      "text": "最好都带上，另外还要填一下你在北京的居住地址和新的手机号码。",
+      "pinyin": "zuì hǎo dōu dài shàng, lìng wài hái yào tián yí xià nǐ zài běi jīng de jū zhù dì zhǐ hé xīn de shǒu jī hào mǎ."
      },
      {
       "speaker": "白家月",
-      "text": "幸好我把材料都装在文件夹里随身带着了，咱们现在就过去吧。"
+      "text": "幸好我把材料都装在文件夹里随身带着了，咱们现在就过去吧。",
+      "pinyin": "xìng hǎo wǒ bǎ cái liào dōu zhuāng zài wén jiàn jiá lǐ suí shēn dài zhe le, zán men xiàn zài jiù guò qù ba."
      }
     ]
    },
@@ -153,15 +180,18 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "滴的一声就付款成功了，这也太方便了吧！"
+      "text": "滴的一声就付款成功了，这也太方便了吧！",
+      "pinyin": "dī de yì shēng jiù fù kuǎn chéng gōng le, zhè yě tài fāng biàn le ba!"
      },
      {
       "speaker": "李文",
-      "text": "是啊，现在你已经是个“中国通”了。顺便再下载几个常用的软件，比如地图导航和打车软件。"
+      "text": "是啊，现在你已经是个“中国通”了。顺便再下载几个常用的软件，比如地图导航和打车软件。",
+      "pinyin": "shì a, xiàn zài nǐ yǐ jīng shì gè \"zhōng guó tōng\" le. shùn biàn zài xià zài jǐ gè cháng yòng de ruǎn jiàn, bǐ rú dì tú dǎo háng hé dǎ chē ruǎn jiàn."
      },
      {
       "speaker": "白家月",
-      "text": "我已经下载好了！以后不管去北京的哪个地方，我自己看导航就能找到，再也不用担心迷路了。"
+      "text": "我已经下载好了！以后不管去北京的哪个地方，我自己看导航就能找到，再也不用担心迷路了。",
+      "pinyin": "wǒ yǐ jīng xià zài hǎo le! yǐ hòu bù guǎn qù běi jīng de nǎ gè dì fāng, wǒ zì jǐ kàn dǎo háng jiù néng zhǎo dào, zài yě bù yòng dān xīn mí lù le."
      }
     ]
    }
@@ -177,23 +207,28 @@
     "lines": [
      {
       "speaker": "陈天中",
-      "text": "李文，从北京到上海有一千三百多公里，咱们怎么去比较合适？"
+      "text": "李文，从北京到上海有一千三百多公里，咱们怎么去比较合适？",
+      "pinyin": "lǐ wén, cóng běi jīng dào shàng hǎi yǒu yì qiān sān bǎi duō gōng lǐ, zán men zěn me qù bǐ jiào hé shì?"
      },
      {
       "speaker": "李文",
-      "text": "我建议坐高铁去。现在京沪高铁最快只要四个半小时就能到，而且非常准点。"
+      "text": "我建议坐高铁去。现在京沪高铁最快只要四个半小时就能到，而且非常准点。",
+      "pinyin": "wǒ jiàn yì zuò gāo tiě qù. xiàn zài jīng hù gāo tiě zuì kuài zhǐ yào sì gè bàn xiǎo shí jiù néng dào, ér qiě fēi cháng zhǔn diǎn."
      },
      {
       "speaker": "白家月",
-      "text": "坐飞机不是更快吗？为什么不坐飞机呢？"
+      "text": "坐飞机不是更快吗？为什么不坐飞机呢？",
+      "pinyin": "zuò fēi jī bú shì gèng kuài ma? wèi shén me bù zuò fēi jī ne?"
      },
      {
       "speaker": "李文",
-      "text": "飞机飞行时间虽然只要两个小时，但加上提前去机场候机、安检，还有从机场到市区的时间，其实跟坐高铁差不多。而且高铁座位更宽敞，沿途还能欣赏风景。"
+      "text": "飞机飞行时间虽然只要两个小时，但加上提前去机场候机、安检，还有从机场到市区的时间，其实跟坐高铁差不多。而且高铁座位更宽敞，沿途还能欣赏风景。",
+      "pinyin": "fēi jī fēi xíng shí jiān suī rán zhǐ yào liǎng gè xiǎo shí, dàn jiā shàng tí qián qù jī chǎng hòu jī, ān jiǎn, hái yǒu cóng jī chǎng dào shì qū de shí jiān, qí shí gēn zuò gāo tiě chà bu duō. ér qiě gāo tiě zuò wèi gèng kuān chǎng, yán tú hái néng xīn shǎng fēng jǐng."
      },
      {
       "speaker": "陈天中",
-      "text": "说得有道理！那咱们赶紧在12306软件上订票吧，国庆节车票肯定很紧张。"
+      "text": "说得有道理！那咱们赶紧在12306软件上订票吧，国庆节车票肯定很紧张。",
+      "pinyin": "shuō de yǒu dào lǐ! nà zán men gǎn jǐn zài 12306 ruǎn jiàn shàng dìng piào ba, guó qìng jié chē piào kěn dìng hěn jǐn zhāng."
      }
     ]
    },
@@ -203,23 +238,28 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "你们看车厢前面的电子屏，时速已经达到三百五十公里了！"
+      "text": "你们看车厢前面的电子屏，时速已经达到三百五十公里了！",
+      "pinyin": "nǐ men kàn chē xiāng qián miàn de diàn zǐ píng, shí sù yǐ jīng dá dào sān bǎi wǔ shí gōng lǐ le!"
      },
      {
       "speaker": "陈天中",
-      "text": "开得这么快，但是车厢里一点儿也不晃，我放在小桌板上的水杯连水花都没洒出来。"
+      "text": "开得这么快，但是车厢里一点儿也不晃，我放在小桌板上的水杯连水花都没洒出来。",
+      "pinyin": "kāi de zhè me kuài, dàn shì chē xiāng lǐ yì diǎnr yě bù huàng, wǒ fàng zài xiǎo zhuō bǎn shàng de shuǐ bēi lián shuǐ huā dōu méi sǎ chū lái."
      },
      {
       "speaker": "李文",
-      "text": "这就是中国高铁技术厉害的地方。而且每个座位下面都有充电插座，全程还有Wi-Fi信号。"
+      "text": "这就是中国高铁技术厉害的地方。而且每个座位下面都有充电插座，全程还有Wi-Fi信号。",
+      "pinyin": "zhè jiù shì zhōng guó gāo tiě jì shù lì hài de dì fāng. ér qiě měi gè zuò wèi xià miàn dōu yǒu chōng diàn chā zuò, quán chéng hái yǒu Wi-Fi xìn hào."
      },
      {
       "speaker": "白家月",
-      "text": "不仅如此，刚才我还看到可以在手机上点高铁外卖，下一站就会有工作人员把热乎乎的饭菜送到座位上！"
+      "text": "不仅如此，刚才我还看到可以在手机上点高铁外卖，下一站就会有工作人员把热乎乎的饭菜送到座位上！",
+      "pinyin": "bù jǐn rú cǐ, gāng cái wǒ hái kàn dào kě yǐ zài shǒu jī shàng diǎn gāo tiě wài mài, xià yí zhàn jiù huì yǒu gōng zuò rén yuán bǎ rè hū hū de fàn cài sòng dào zuò wèi shàng!"
      },
      {
       "speaker": "陈天中",
-      "text": "真的吗？那咱们午饭就在高铁上点一份尝尝吧！"
+      "text": "真的吗？那咱们午饭就在高铁上点一份尝尝吧！",
+      "pinyin": "zhēn de ma? nà zán men wǔ fàn jiù zài gāo tiě shàng diǎn yí fèn cháng cháng ba!"
      }
     ]
    },
@@ -229,19 +269,23 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "上海跟北京的建筑风格完全不一样，这里的高楼大厦真多，充满了现代感。"
+      "text": "上海跟北京的建筑风格完全不一样，这里的高楼大厦真多，充满了现代感。",
+      "pinyin": "shàng hǎi gēn běi jīng de jiàn zhù fēng gé wán quán bù yí yàng, zhè lǐ de gāo lóu dà shà zhēn duō, chōng mǎn le xiàn dài gǎn."
      },
      {
       "speaker": "李文",
-      "text": "是啊，上海是中国最大的经济中心。你们看，黄浦江对岸就是著名的东方明珠电视塔和上海中心大厦。"
+      "text": "是啊，上海是中国最大的经济中心。你们看，黄浦江对岸就是著名的东方明珠电视塔和上海中心大厦。",
+      "pinyin": "shì a, shàng hǎi shì zhōng guó zuì dà de jīng jì zhōng xīn. nǐ men kàn, huáng pǔ jiāng duì àn jiù shì zhù míng de dōng fāng míng zhū diàn shì tǎ hé shàng hǎi zhōng xīn dà shà."
      },
      {
       "speaker": "陈天中",
-      "text": "而咱们脚下这一边是外滩的万国建筑博览群，一边是历史，一边是现代，太震撼了！"
+      "text": "而咱们脚下这一边是外滩的万国建筑博览群，一边是历史，一边是现代，太震撼了！",
+      "pinyin": "ér zán men jiǎo xià zhè yì biān shì wài tān de wàn guó jiàn zhù bó lǎn qún, yì biān shì lì shǐ, yì biān shì xiàn dài, tài zhèn hàn le!"
      },
      {
       "speaker": "白家月",
-      "text": "等晚上灯光亮起来，外滩的夜景肯定更迷人，咱们一定要多待一会儿。"
+      "text": "等晚上灯光亮起来，外滩的夜景肯定更迷人，咱们一定要多待一会儿。",
+      "pinyin": "děng wǎn shang dēng guāng liàng qǐ lái, wài tān de yè jǐng kěn dìng gèng mí rén, zán men yí dìng yào duō dài yí huìr."
      }
     ]
    }
@@ -257,23 +301,28 @@
     "lines": [
      {
       "speaker": "刘明",
-      "text": "一雪，你看这间客厅采光多好，阳光从大落地窗照进来，整个屋子亮堂堂的。"
+      "text": "一雪，你看这间客厅采光多好，阳光从大落地窗照进来，整个屋子亮堂堂的。",
+      "pinyin": "yì xuě, nǐ kàn zhè jiān kè tīng cǎi guāng duō hǎo, yáng guāng cóng dà luò dì chuāng zhào jìn lái, zhěng gè wū zi liàng táng táng de."
      },
      {
       "speaker": "王一雪",
-      "text": "是啊，比咱们以前住的那套老房子宽敞多了。而且小区环境也特别好，楼下就是小花园。"
+      "text": "是啊，比咱们以前住的那套老房子宽敞多了。而且小区环境也特别好，楼下就是小花园。",
+      "pinyin": "shì a, bǐ zán men yǐ qián zhù de nà tào lǎo fáng zi kuān chǎng duō le. ér qiě xiǎo qū huán jìng yě tè bié hǎo, lóu xià jiù shì xiǎo huā yuán."
      },
      {
       "speaker": "刘小雪",
-      "text": "爸爸妈妈，我太喜欢我的新房间了！有独立的书柜，还有粉红色的窗帘。"
+      "text": "爸爸妈妈，我太喜欢我的新房间了！有独立的书柜，还有粉红色的窗帘。",
+      "pinyin": "bà ba mā ma, wǒ tài xǐ huān wǒ de xīn fáng jiān le! yǒu dú lì de shū guì, hái yǒu fěn hóng sè de chuāng lián."
      },
      {
       "speaker": "刘小明",
-      "text": "我的房间也很大，能摆下我所有的汽车模型和积木！"
+      "text": "我的房间也很大，能摆下我所有的汽车模型和积木！",
+      "pinyin": "wǒ de fáng jiān yě hěn dà, néng bǎi xià wǒ suǒ yǒu de qì chē mó xíng hé jī mù!"
      },
      {
       "speaker": "王一雪",
-      "text": "既然都有了自己的独立房间，以后你们俩可要自己负责打扫卫生、整理床铺，不能再偷懒了。"
+      "text": "既然都有了自己的独立房间，以后你们俩可要自己负责打扫卫生、整理床铺，不能再偷懒了。",
+      "pinyin": "jì rán dōu yǒu le zì jǐ de dú lì fáng jiān, yǐ hòu nǐ men liǎ kě yào zì jǐ fù zé dǎ sǎo wèi shēng, zhěng lǐ chuáng pù, bù néng zài tōu lǎn le."
      }
     ]
    },
@@ -283,23 +332,28 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "姐，姐夫，恭喜乔迁新居！我们给你们带了一盆绿萝和一篮水果。"
+      "text": "姐，姐夫，恭喜乔迁新居！我们给你们带了一盆绿萝和一篮水果。",
+      "pinyin": "jiě, jiě fu, gōng xǐ qiáo qiān xīn jū! wǒ men gěi nǐ men dài le yì pén lǜ luó hé yì lán shuǐ guǒ."
      },
      {
       "speaker": "王一雪",
-      "text": "快进来快进来！你们太客气了，人来就行了，还带什么礼物。"
+      "text": "快进来快进来！你们太客气了，人来就行了，还带什么礼物。",
+      "pinyin": "kuài jìn lái kuài jìn lái! nǐ men tài kè qì le, rén lái jiù xíng le, hái dài shén me lǐ wù."
      },
      {
       "speaker": "白家月",
-      "text": "一雪姐，你们家装修得真温馨，既有现代感，又挂着中国水墨画，很有文化气息。"
+      "text": "一雪姐，你们家装修得真温馨，既有现代感，又挂着中国水墨画，很有文化气息。",
+      "pinyin": "yì xuě jiě, nǐ men jiā zhuāng xiū de zhēn wēn xīn, jì yǒu xiàn dài gǎn, yòu guà zhe zhōng guó shuǐ mò huà, hěn yǒu wén huà qì xī."
      },
      {
       "speaker": "刘明",
-      "text": "谢谢夸奖！你们先在客厅坐一会儿，喝点儿茶，我跟一雪去厨房准备午饭，今天咱们吃火锅！"
+      "text": "谢谢夸奖！你们先在客厅坐一会儿，喝点儿茶，我跟一雪去厨房准备午饭，今天咱们吃火锅！",
+      "pinyin": "xiè xiè kuā jiǎng! nǐ men xiān zài kè tīng zuò yí huìr, hē diǎnr chá, wǒ gēn yì xuě qù chú fáng zhǔn bèi wǔ fàn, jīn tiān zán men chī huǒ guō!"
      },
      {
       "speaker": "安妮",
-      "text": "太棒了！我最喜欢吃中国火锅了，我去厨房帮你们洗菜吧。"
+      "text": "太棒了！我最喜欢吃中国火锅了，我去厨房帮你们洗菜吧。",
+      "pinyin": "tài bàng le! wǒ zuì xǐ huān chī zhōng guó huǒ guō le, wǒ qù chú fáng bāng nǐ men xǐ cài ba."
      }
     ]
    },
@@ -309,19 +363,23 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "姐，你们搬到这儿以后，每天上班和接送孩子上学方便吗？"
+      "text": "姐，你们搬到这儿以后，每天上班和接送孩子上学方便吗？",
+      "pinyin": "jiě, nǐ men bān dào zhèr yǐ hòu, měi tiān shàng bān hé jiē sòng hái zi shàng xué fāng biàn ma?"
      },
      {
       "speaker": "王一雪",
-      "text": "特别方便！小区门口就是地铁站，我坐地铁二十五分钟就能直达公司。"
+      "text": "特别方便！小区门口就是地铁站，我坐地铁二十五分钟就能直达公司。",
+      "pinyin": "tè bié fāng biàn! xiǎo qū mén kǒu jiù shì dì tiě zhàn, wǒ zuò dì tiě èr shí wǔ fēn zhōng jiù néng zhí dá gōng sī."
      },
      {
       "speaker": "刘明",
-      "text": "小雪的小学就在马路对面，走路五分钟就到，再也不用每天早起开车送她了。"
+      "text": "小雪的小学就在马路对面，走路五分钟就到，再也不用每天早起开车送她了。",
+      "pinyin": "xiǎo xuě de xiǎo xué jiù zài mǎ lù duì miàn, zǒu lù wǔ fēn zhōng jiù dào, zài yě bù yòng měi tiān zǎo qǐ kāi chē sòng tā le."
      },
      {
       "speaker": "王一雪",
-      "text": "而且小区旁边还有一个大型购物中心和生鲜超市，买菜、看电影、锻炼身体一站式全解决了。"
+      "text": "而且小区旁边还有一个大型购物中心和生鲜超市，买菜、看电影、锻炼身体一站式全解决了。",
+      "pinyin": "ér qiě xiǎo qū páng biān hái yǒu yí gè dà xíng gòu wù zhōng xīn hé shēng xiān chāo shì, mǎi cài, kàn diàn yǐng, duàn liàn shēn tǐ yí zhàn shì quán jiě jué le."
      }
     ]
    }
@@ -337,23 +395,28 @@
     "lines": [
      {
       "speaker": "杨同乐",
-      "text": "王姐，告诉你一个好消息，人事部刚才正式通知我，下个月起我调到市场部担任项目经理了！"
+      "text": "王姐，告诉你一个好消息，人事部刚才正式通知我，下个月起我调到市场部担任项目经理了！",
+      "pinyin": "wáng jiě, gào sù nǐ yí gè hǎo xiāo xī, rén shì bù gāng cái zhèng shì tōng zhī wǒ, xià gè yuè qǐ wǒ diào dào shì chǎng bù dān rèn xiàng mù jīng lǐ le!"
      },
      {
       "speaker": "王一雪",
-      "text": "真的吗？太恭喜你了同乐！你平时工作那么认真负责，这个职位非你莫属。"
+      "text": "真的吗？太恭喜你了同乐！你平时工作那么认真负责，这个职位非你莫属。",
+      "pinyin": "zhēn de ma? tài gōng xǐ nǐ le tóng lè! nǐ píng shí gōng zuò nà me rèn zhēn fù zé, zhè ge zhí wèi fēi nǐ mò shǔ."
      },
      {
       "speaker": "杨同乐",
-      "text": "谢谢王姐一直以来的指导和帮助！说实话，虽然新岗位压力会大一些，但我觉得这份工作非常适合我。"
+      "text": "谢谢王姐一直以来的指导和帮助！说实话，虽然新岗位压力会大一些，但我觉得这份工作非常适合我。",
+      "pinyin": "xiè xiè wáng jiě yì zhí yǐ lái de zhǐ dǎo hé bāng zhù! shuō shí huà, suī rán xīn gǎng wèi yā lì huì dà yì xiē, dàn wǒ jué de zhè fèn gōng zuò fēi cháng shì hé wǒ."
      },
      {
       "speaker": "王一雪",
-      "text": "年轻就应该多挑战自己。你擅长沟通，点子又多，在市场部肯定能发挥更大的作用。"
+      "text": "年轻就应该多挑战自己。你擅长沟通，点子又多，在市场部肯定能发挥更大的作用。",
+      "pinyin": "nián qīng jiù yīng gāi duō tiǎo zhàn zì jǐ. nǐ shàn cháng gōu tōng, diǎn zi yòu duō, zài shì chǎng bù kěn dìng néng fā huī gèng dà de zuò yòng."
      },
      {
       "speaker": "杨同乐",
-      "text": "嗯，我一定会继续努力，不辜负领导和同事们的信任。今晚我请部门大家吃饭，王姐你可一定要来！"
+      "text": "嗯，我一定会继续努力，不辜负领导和同事们的信任。今晚我请部门大家吃饭，王姐你可一定要来！",
+      "pinyin": "ǹg, wǒ yí dìng huì jì xù nǔ lì, bù gū fù lǐng dǎo hé tóng shì men de xìn rèn. jīn wǎn wǒ qǐng bù mén dà jiā chī fàn, wáng jiě nǐ kě yí dìng yào lái!"
      }
     ]
    },
@@ -363,23 +426,28 @@
     "lines": [
      {
       "speaker": "陈天中",
-      "text": "王老师，李文，我明年夏天就要大学毕业了，最近一直在考虑是继续读研究生，还是直接找工作。"
+      "text": "王老师，李文，我明年夏天就要大学毕业了，最近一直在考虑是继续读研究生，还是直接找工作。",
+      "pinyin": "wáng lǎo shī, lǐ wén, wǒ míng nián xià tiān jiù yào dà xué bì yè le, zuì jìn yì zhí zài kǎo lǜ shì jì xù dú yán jiū shēng, hái shì zhí jiē zhǎo gōng zuò."
      },
      {
       "speaker": "王一飞",
-      "text": "天中，你对自己的未来有什么想法？更喜欢学术研究，还是实践工作？"
+      "text": "天中，你对自己的未来有什么想法？更喜欢学术研究，还是实践工作？",
+      "pinyin": "tiān zhōng, nǐ duì zì jǐ de wèi lái yǒu shén me xiǎng fǎ? gèng xǐ huān xué shù yán jiū, hái shì shí jiàn gōng zuò?"
      },
      {
       "speaker": "陈天中",
-      "text": "我其实更喜欢与人打交道。最近有一家在泰国投资的中国新能源企业来学校招聘，我想去应聘翻译和商务专员。"
+      "text": "我其实更喜欢与人打交道。最近有一家在泰国投资的中国新能源企业来学校招聘，我想去应聘翻译和商务专员。",
+      "pinyin": "wǒ qí shí gèng xǐ huān yǔ rén dǎ jiāo dào. zuì jìn yǒu yì jiā zài tài guó tóu zī de zhōng guó xīn néng yuán qǐ yè lái xué xiào zhāo pìn, wǒ xiǎng qù yìng pìn fān yì hé shāng wù zhuān yuán."
      },
      {
       "speaker": "李文",
-      "text": "这机会太难得了！你既懂泰语和英语，汉语又这么流利，还熟悉中泰两国文化，去跨国公司发展非常有优势。"
+      "text": "这机会太难得了！你既懂泰语和英语，汉语又这么流利，还熟悉中泰两国文化，去跨国公司发展非常有优势。",
+      "pinyin": "zhè jī huì tài nán dé le! nǐ jì dǒng tài yǔ hé yīng yǔ, hàn yǔ yòu zhè me liú lì, hái shú xī zhōng tài liǎng guó wén huà, qù kuà guó gōng sī fā zhǎn fēi cháng yǒu yōu shì."
      },
      {
       "speaker": "王一飞",
-      "text": "我也支持你的决定。你可以先去参加面试积累经验，如果需要修改中文简历，随时来找我。"
+      "text": "我也支持你的决定。你可以先去参加面试积累经验，如果需要修改中文简历，随时来找我。",
+      "pinyin": "wǒ yě zhī chí nǐ de jué dìng. nǐ kě yǐ xiān qù cān jiā miàn shì jī lěi jīng yàn, rú guǒ xū yào xiū gǎi zhōng wén jiǎn lì, suí shí lái zhǎo wǒ."
      }
     ]
    },
@@ -389,23 +457,28 @@
     "lines": [
      {
       "speaker": "陈天中",
-      "text": "李文，我刚从面试现场出来，表现得比我想象中还要顺利！"
+      "text": "李文，我刚从面试现场出来，表现得比我想象中还要顺利！",
+      "pinyin": "lǐ wén, wǒ gāng cóng miàn shì xiàn chǎng chū lái, biǎo xiàn de bǐ wǒ xiǎng xiàng zhōng hái yào shùn lì!"
      },
      {
       "speaker": "李文",
-      "text": "太棒了！面试官都问了你哪些问题？"
+      "text": "太棒了！面试官都问了你哪些问题？",
+      "pinyin": "tài bàng le! miàn shì guān dōu wèn le nǐ nǎ xiē wèn tí?"
      },
      {
       "speaker": "陈天中",
-      "text": "先让我用中文做了三分钟自我介绍，然后测试了中泰现场口译，最后问我对新能源汽车行业有什么了解。"
+      "text": "先让我用中文做了三分钟自我介绍，然后测试了中泰现场口译，最后问我对新能源汽车行业有什么了解。",
+      "pinyin": "xiān ràng wǒ yòng zhōng wén zuò le sān fēn zhōng zì wǒ jiè shào, rán hòu cè shì le zhōng tài xiàn chǎng kǒu yì, zuì hòu wèn wǒ duì xīn néng yuán qì chē háng yè yǒu shén me liǎo jiě."
      },
      {
       "speaker": "李文",
-      "text": "幸好咱们昨天晚上提前模拟练习了一遍。什么时候出结果？"
+      "text": "幸好咱们昨天晚上提前模拟练习了一遍。什么时候出结果？",
+      "pinyin": "xìng hǎo zán men zuó tiān wǎn shang tí qián mó nǐ liàn xí le yí biàn. shén me shí hou chū jié guǒ?"
      },
      {
       "speaker": "陈天中",
-      "text": "下周三之前会发邮件通知复试时间，希望能顺利拿到录用通知！"
+      "text": "下周三之前会发邮件通知复试时间，希望能顺利拿到录用通知！",
+      "pinyin": "xià zhōu sān zhī qián huì fā yóu jiàn tōng zhī fù shì shí jiān, xī wàng néng shùn lì ná dào lù yòng tōng zhī!"
      }
     ]
    }
@@ -421,23 +494,28 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "再过两个星期就是春节了。大家知道春节对中国人的意义吗？"
+      "text": "再过两个星期就是春节了。大家知道春节对中国人的意义吗？",
+      "pinyin": "zài guò liǎng gè xīng qī jiù shì chūn jié le. dà jiā zhī dào chūn jié duì zhōng guó rén de yì yì ma?"
      },
      {
       "speaker": "白家月",
-      "text": "我知道！春节是中国的传统节日，就像西方的圣诞节一样，是一年中最重要、最热闹的节日。"
+      "text": "我知道！春节是中国的传统节日，就像西方的圣诞节一样，是一年中最重要、最热闹的节日。",
+      "pinyin": "wǒ zhī dào! chūn jié shì zhōng guó de chuán tǒng jié rì, jiù xiàng xī fāng de shèng dàn jié yí yàng, shì yì nián zhōng zuì zhòng yào, zuì rè nào de jié rì."
      },
      {
       "speaker": "王一飞",
-      "text": "回答得非常准确。不管平时工作多忙、离家多远，春节前人们都会想方设法赶回家，跟家人吃一顿丰盛的“年夜饭”。"
+      "text": "回答得非常准确。不管平时工作多忙、离家多远，春节前人们都会想方设法赶回家，跟家人吃一顿丰盛的“年夜饭”。",
+      "pinyin": "huí dá de fēi cháng zhǔn què. bù guǎn píng shí gōng zuò duō máng, lí jiā duō yuǎn, chūn jié qián rén men dōu huì xiǎng fāng shè fǎ gǎn huí jiā, gēn jiā rén chī yí dùn fēng shèng de \"nián yè fàn\"."
      },
      {
       "speaker": "安妮",
-      "text": "老师，我看到大街小巷都挂起了红灯笼，商店里也在卖红色的剪纸，为什么春节要用这么多红色呢？"
+      "text": "老师，我看到大街小巷都挂起了红灯笼，商店里也在卖红色的剪纸，为什么春节要用这么多红色呢？",
+      "pinyin": "lǎo shī, wǒ kàn dào dà jiē xiǎo xiàng dōu guà qǐ le hóng dēng long, shāng diàn lǐ yě zài mài hóng sè de jiǎn zhǐ, wèi shén me chūn jié yào yòng zhè me duō hóng sè ne?"
      },
      {
       "speaker": "王一飞",
-      "text": "在中国传统文化里，红色象征着喜庆、吉祥和红红火火。过年贴春联、贴“福”字、穿新衣，都是为了迎接新一年的好运。"
+      "text": "在中国传统文化里，红色象征着喜庆、吉祥和红红火火。过年贴春联、贴“福”字、穿新衣，都是为了迎接新一年的好运。",
+      "pinyin": "zài zhōng guó chuán tǒng wén huà lǐ, hóng sè xiàng zhēng zhe xǐ qìng, jí xiáng hé hóng hóng huǒ huǒ. guò nián tiē chūn lián, tiē \"fú\" zì, chuān xīn yī, dōu shì wèi le yíng jiē xīn yì nián de hǎo yùn."
      }
     ]
    },
@@ -447,23 +525,28 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "家月、安妮，欢迎你们来家里一起过除夕！快来洗手，咱们一起包饺子。"
+      "text": "家月、安妮，欢迎你们来家里一起过除夕！快来洗手，咱们一起包饺子。",
+      "pinyin": "jiā yuè, ān nī, huān yíng nǐ men lái jiā lǐ yì qǐ guò chú xī! kuài lái xǐ shǒu, zán men yì qǐ bāo jiǎo zi."
      },
      {
       "speaker": "安妮",
-      "text": "一雪姐，你看我包的这个饺子怎么样？虽然样子有点儿胖，但总算捏紧没有露馅儿！"
+      "text": "一雪姐，你看我包的这个饺子怎么样？虽然样子有点儿胖，但总算捏紧没有露馅儿！",
+      "pinyin": "yì xuě jiě, nǐ kàn wǒ bāo de zhè ge jiǎo zi zěn me yàng? suī rán yàng zi yǒu diǎnr pàng, dàn zǒng suàn niē jǐn méi yǒu lòu xiànr!"
      },
      {
       "speaker": "刘明",
-      "text": "第一次包能包成这样已经非常厉害了！北方人过年吃饺子，因为饺子的形状像古代的金元宝，寓意“招财进宝”。"
+      "text": "第一次包能包成这样已经非常厉害了！北方人过年吃饺子，因为饺子的形状像古代的金元宝，寓意“招财进宝”。",
+      "pinyin": "dì yī cì bāo néng bāo chéng zhè yàng yǐ jīng fēi cháng lì hài le! běi fāng rén guò nián chī jiǎo zi, yīn wèi jiǎo zi de xíng zhuàng xiàng gǔ dài de jīn yuán bǎo, yù yì \"zhāo cái jìn bǎo\"."
      },
      {
       "speaker": "刘小雪",
-      "text": "而且妈妈在其中三个饺子里包了洗干净的硬币和红枣，谁吃到就说明新的一年运气最好！"
+      "text": "而且妈妈在其中三个饺子里包了洗干净的硬币和红枣，谁吃到就说明新的一年运气最好！",
+      "pinyin": "ér qiě mā ma zài qí zhōng sān gè jiǎo zi lǐ bāo le xǐ gān jìng de yìng bì hé hóng zǎo, shuí chī dào jiù shuō míng xīn de yì nián yùn qì zuì hǎo!"
      },
      {
       "speaker": "白家月",
-      "text": "太有趣了！我一定要多吃几个，看看能不能吃到幸运饺子。"
+      "text": "太有趣了！我一定要多吃几个，看看能不能吃到幸运饺子。",
+      "pinyin": "tài yǒu qù le! wǒ yí dìng yào duō chī jǐ gè, kàn kàn néng bù néng chī dào xìng yùn jiǎo zi."
      }
     ]
    },
@@ -473,19 +556,23 @@
     "lines": [
      {
       "speaker": "刘小明",
-      "text": "爸爸妈妈新年好！祝爸爸妈妈身体健康，工作顺利！"
+      "text": "爸爸妈妈新年好！祝爸爸妈妈身体健康，工作顺利！",
+      "pinyin": "bà ba mā ma xīn nián hǎo! zhù bà ba mā ma shēn tǐ jiàn kāng, gōng zuò shùn lì!"
      },
      {
       "speaker": "刘明",
-      "text": "乖儿子，新年快乐！这是爸爸妈妈给你们姐弟俩的压岁钱，希望你们新的一年学习进步、健康成长。"
+      "text": "乖儿子，新年快乐！这是爸爸妈妈给你们姐弟俩的压岁钱，希望你们新的一年学习进步、健康成长。",
+      "pinyin": "guāi ér zi, xīn nián kuài lè! zhè shì bà ba mā ma gěi nǐ men jiě dì liǎ de yā suì qián, xī wàng nǐ men xīn de yì nián xué xí jìn bù, jiàn kāng chéng zhǎng."
      },
      {
       "speaker": "王一雪",
-      "text": "家月、安妮，按中国的习俗，你们还是学生，阿姨也给你们一人准备了一个新年红包，图个吉利！"
+      "text": "家月、安妮，按中国的习俗，你们还是学生，阿姨也给你们一人准备了一个新年红包，图个吉利！",
+      "pinyin": "jiā yuè, ān nī, àn zhōng guó de xí sú, nǐ men hái shì xué shēng, ā yí yě gěi nǐ men yì rén zhǔn bèi le yí gè xīn nián hóng bāo, tú gè jí lì!"
      },
      {
       "speaker": "白家月",
-      "text": "谢谢一雪姐和刘医生！在中国过年真温暖，让我感受到了家一样的幸福。"
+      "text": "谢谢一雪姐和刘医生！在中国过年真温暖，让我感受到了家一样的幸福。",
+      "pinyin": "xiè xiè yì xuě jiě hé liú yī shēng! zài zhōng guó guò nián zhēn wēn nuǎn, ràng wǒ gǎn shòu dào le jiā yí yàng de xìng fú."
      }
     ]
    }
@@ -501,27 +588,33 @@
     "lines": [
      {
       "speaker": "安妮",
-      "text": "家月，你这一大早怎么收到了这么多快递包裹？又去逛商场了？"
+      "text": "家月，你这一大早怎么收到了这么多快递包裹？又去逛商场了？",
+      "pinyin": "jiā yuè, nǐ zhè yí dà zǎo zěn me shōu dào le zhè me duō kuài dì bāo guǒ? yòu qù guàng shāng chǎng le?"
      },
      {
       "speaker": "白家月",
-      "text": "我哪有时间逛商场呀，这些全都是我在网上买的！昨天晚上下单，今天早上就送到楼下快递柜了。"
+      "text": "我哪有时间逛商场呀，这些全都是我在网上买的！昨天晚上下单，今天早上就送到楼下快递柜了。",
+      "pinyin": "wǒ nǎ yǒu shí jiān guàng shāng chǎng ya, zhè xiē quán dōu shì wǒ zài wǎng shàng mǎi de! zuó tiān wǎn shang xià dān, jīn tiān zǎo shang jiù sòng dào lóu xià kuài dì guì le."
      },
      {
       "speaker": "安妮",
-      "text": "速度也太快了吧！你都买了些什么东西？"
+      "text": "速度也太快了吧！你都买了些什么东西？",
+      "pinyin": "sù dù yě tài kuài le ba! nǐ dōu mǎi le xiē shén me dōng xī?"
      },
      {
       "speaker": "白家月",
-      "text": "买了几本汉语词典、一件毛衣，还有一箱新疆阿克苏苹果。你看，网购既方便又便宜，足不出户就能买到全国各地的特产。"
+      "text": "买了几本汉语词典、一件毛衣，还有一箱新疆阿克苏苹果。你看，网购既方便又便宜，足不出户就能买到全国各地的特产。",
+      "pinyin": "mǎi le jǐ běn hàn yǔ cí diǎn, yí jiàn máo yī, hái yǒu yì xiāng xīn jiāng ā kè sū píng guǒ. nǐ kàn, wǎng gòu jì fāng biàn yòu pián yí, zú bù chū hù jiù néng mǎi dào quán guó gè dì de tè chǎn."
      },
      {
       "speaker": "安妮",
-      "text": "可是网上买衣服看不见摸不着，万一尺码不合适或者质量不好怎么办？"
+      "text": "可是网上买衣服看不见摸不着，万一尺码不合适或者质量不好怎么办？",
+      "pinyin": "kě shì wǎng shàng mǎi yī fu kàn bù jiàn mō bù zháo, wàn yì chǐ mǎ bù hé shì huò zhě zhì liàng bù hǎo zěn me bàn?"
      },
      {
       "speaker": "白家月",
-      "text": "放心吧，大多数店铺都支持“七天无理由退换货”，而且还赠送运费险，如果不满意，快递员直接上门取件退货，特别省心。"
+      "text": "放心吧，大多数店铺都支持“七天无理由退换货”，而且还赠送运费险，如果不满意，快递员直接上门取件退货，特别省心。",
+      "pinyin": "fàng xīn ba, dà duō shù diàn pù dōu zhī chí \"qī tiān wú lǐ yóu tuì huàn huò\", ér qiě hái zèng sòng yùn fèi xiǎn, rú guǒ bù mǎn yì, kuài dì yuán zhí jiē shàng mén qǔ jiàn tuì huò, tè bié shěng xīn."
      }
     ]
    },
@@ -531,19 +624,23 @@
     "lines": [
      {
       "speaker": "杨同乐",
-      "text": "王姐，下周就是“双十一”电商购物节了，你的购物车里加满商品了吗？"
+      "text": "王姐，下周就是“双十一”电商购物节了，你的购物车里加满商品了吗？",
+      "pinyin": "wáng jiě, xià zhōu jiù shì \"shuāng shí yī\" diàn shāng gòu wù jié le, nǐ de gòu wù chē lǐ jiā mǎn shāng pǐn le ma?"
      },
      {
       "speaker": "王一雪",
-      "text": "我只列了一张家庭日用品清单，打算趁着打折囤点儿洗衣液、纸巾和孩子的绘本。"
+      "text": "我只列了一张家庭日用品清单，打算趁着打折囤点儿洗衣液、纸巾和孩子的绘本。",
+      "pinyin": "wǒ zhǐ liè le yì zhāng jiā tíng rì yòng pǐn qīng dān, dǎ suàn chèn zhe dǎ zhé tún diǎnr xǐ yī yè, zhǐ jīn hé hái zi de huì běn."
      },
      {
       "speaker": "杨同乐",
-      "text": "还是王姐理性！我去年“双十一”看到直播间里主播喊着“全网最低价”，一时冲动买了一堆根本用不上的小电器，到现在还在柜子里积灰呢。"
+      "text": "还是王姐理性！我去年“双十一”看到直播间里主播喊着“全网最低价”，一时冲动买了一堆根本用不上的小电器，到现在还在柜子里积灰呢。",
+      "pinyin": "hái shì wáng jiě lǐ xìng! wǒ qù nián \"shuāng shí yī\" kàn dào zhí bō jiān lǐ zhǔ bō hǎn zhe \"quán wǎng zuì dī jià\", yì shí chōng dòng mǎi le yì duī gēn běn yòng bù shàng de xiǎo diàn qì, dào xiàn zài hái zài guì zi lǐ jī huī ne."
      },
      {
       "speaker": "王一雪",
-      "text": "是啊，网购虽然优惠活动多，但咱们还是要按需购买，适合自己的才是最划算的，千万别盲目跟风。"
+      "text": "是啊，网购虽然优惠活动多，但咱们还是要按需购买，适合自己的才是最划算的，千万别盲目跟风。",
+      "pinyin": "shì a, wǎng gòu suī rán yōu huì huó dòng duō, dàn zán men hái shì yào àn xū gòu mǎi, shì hé zì jǐ de cái shì zuì huá suàn de, qiān wàn bié máng mù gēn fēng."
      }
     ]
    },
@@ -553,23 +650,28 @@
     "lines": [
      {
       "speaker": "刘明",
-      "text": "您好，我昨天在贵店买的医学专业书刚才收到了，但发现中间有几页印刷模糊，能帮我换一本吗？"
+      "text": "您好，我昨天在贵店买的医学专业书刚才收到了，但发现中间有几页印刷模糊，能帮我换一本吗？",
+      "pinyin": "nín hǎo, wǒ zuó tiān zài guì diàn mǎi de yī xué zhuān yè shū gāng cái shōu dào le, dàn fā xiàn zhōng jiān yǒu jǐ yè yìn shuā mó hu, néng bāng wǒ huàn yì běn ma?"
      },
      {
       "speaker": "客服",
-      "text": "非常抱歉给您带来不好的购物体验！麻烦您拍一张清晰的照片发给我核实一下。"
+      "text": "非常抱歉给您带来不好的购物体验！麻烦您拍一张清晰的照片发给我核实一下。",
+      "pinyin": "fēi cháng bào qiàn gěi nín dài lái bù hǎo de gòu wù tǐ yàn! má fán nín pāi yì zhāng qīng xī de zhào piān fā gěi wǒ hé shí yí xià."
      },
      {
       "speaker": "刘明",
-      "text": "照片已经发过去了，您看。"
+      "text": "照片已经发过去了，您看。",
+      "pinyin": "zhào piān yǐ jīng fā guò qù le, nín kàn."
      },
      {
       "speaker": "客服",
-      "text": "核实清楚了，确实是印刷问题。我们立刻为您免费补发一本全新的，今天下午就安排发货，原来的那本您也不用寄回了。"
+      "text": "核实清楚了，确实是印刷问题。我们立刻为您免费补发一本全新的，今天下午就安排发货，原来的那本您也不用寄回了。",
+      "pinyin": "hé shí qīng chǔ le, què shí shì yìn shuā wèn tí. wǒ men lì kè wèi nín miǎn fèi bǔ fā yì běn quán xīn de, jīn tiān xià wǔ jiù ān pái fā huò, yuán lái de nà běn nín yě bù yòng jì huí le."
      },
      {
       "speaker": "刘明",
-      "text": "你们的售后服务效率真高，谢谢！"
+      "text": "你们的售后服务效率真高，谢谢！",
+      "pinyin": "nǐ men de shòu hòu fú wù xiào shuài zhēn gāo, xiè xiè!"
      }
     ]
    }
@@ -585,23 +687,28 @@
     "lines": [
      {
       "speaker": "刘小明",
-      "text": "妈妈，为什么楼下的垃圾桶有四种不同的颜色，不像以前只有一个大桶了？"
+      "text": "妈妈，为什么楼下的垃圾桶有四种不同的颜色，不像以前只有一个大桶了？",
+      "pinyin": "mā ma, wèi shén me lóu xià de lā jī tǒng yǒu sì zhǒng bù tóng de yán sè, bù xiàng yǐ qián zhǐ yǒu yí gè dà tǒng le?"
      },
      {
       "speaker": "王一雪",
-      "text": "因为现在北京实行垃圾分类啦！你看，蓝色的是可回收物，绿色的是厨余垃圾，红色的是有害垃圾，灰色的是其他垃圾。"
+      "text": "因为现在北京实行垃圾分类啦！你看，蓝色的是可回收物，绿色的是厨余垃圾，红色的是有害垃圾，灰色的是其他垃圾。",
+      "pinyin": "yīn wèi xiàn zài běi jīng shí xíng lā jī fēn lèi lā! nǐ kàn, lán sè de shì kě huí shōu wù, lǜ sè de shì chú yú lā jī, hóng sè de shì yǒu hài lā jī, huī sè de shì qí tā lā jī."
      },
      {
       "speaker": "刘小明",
-      "text": "那我刚才喝完的塑料矿泉水瓶和用完的旧电池，应该分别扔进哪个桶里？"
+      "text": "那我刚才喝完的塑料矿泉水瓶和用完的旧电池，应该分别扔进哪个桶里？",
+      "pinyin": "nà wǒ gāng cái hē wán de sù liào kuàng quán shuǐ píng hé yòng wán de jiù diàn chí, yīng gāi fēn bié rēng jìn nǎ gè tǒng lǐ?"
      },
      {
       "speaker": "王一雪",
-      "text": "塑料瓶可以回收再利用，要扔进蓝色的可回收物桶；废旧电池含有重金属会污染土壤和水源，必须扔进红色的有害垃圾桶。"
+      "text": "塑料瓶可以回收再利用，要扔进蓝色的可回收物桶；废旧电池含有重金属会污染土壤和水源，必须扔进红色的有害垃圾桶。",
+      "pinyin": "sù liào píng kě yǐ huí shōu zài lì yòng, yào rēng jìn lán sè de kě huí shōu wù tǒng; fèi jiù diàn chí hán yǒu zhòng jīn shǔ huì wū rǎn tǔ rǎng hé shuǐ yuán, bì xū rēng jìn hóng sè de yǒu hài lā jī tǒng."
      },
      {
       "speaker": "刘小明",
-      "text": "我记住了！做好垃圾分类，能让我们的城市变得更干净、更漂亮。"
+      "text": "我记住了！做好垃圾分类，能让我们的城市变得更干净、更漂亮。",
+      "pinyin": "wǒ jì zhù le! zuò hǎo lā jī fēn lèi, néng ràng wǒ men de chéng shì biàn de gèng gān jìng, gèng piào liàng."
      }
     ]
    },
@@ -611,19 +718,23 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "今天是世界地球日，咱们志愿者社团一起去公园宣传环保知识，大家准备好了吗？"
+      "text": "今天是世界地球日，咱们志愿者社团一起去公园宣传环保知识，大家准备好了吗？",
+      "pinyin": "jīn tiān shì shì jiè dì qiú rì, zán men zhì yuàn zhě shè tuán yì qǐ qù gōng yuán xuān chuán huán bǎo zhī shi, dà jiā zhǔn bèi hǎo le ma?"
      },
      {
       "speaker": "白家月",
-      "text": "准备好了！你看我平时出门购物都随身携带帆布环保袋，尽量不使用一次性塑料袋。"
+      "text": "准备好了！你看我平时出门购物都随身携带帆布环保袋，尽量不使用一次性塑料袋。",
+      "pinyin": "zhǔn bèi hǎo le! nǐ kàn wǒ píng shí chū mén gòu wù dōu suí shēn xié dài fān bù huán bǎo dài, jǐn liàng bù shǐ yòng yí cì xìng sù liào dài."
      },
      {
       "speaker": "陈天中",
-      "text": "我现在短途出行也不打车了，每天扫一辆共享单车骑去上课，既锻炼了身体，又减少了汽车尾气排放。"
+      "text": "我现在短途出行也不打车了，每天扫一辆共享单车骑去上课，既锻炼了身体，又减少了汽车尾气排放。",
+      "pinyin": "wǒ xiàn zài duǎn tú chū xíng yě bù dǎ chē le, měi tiān sǎo yí liàng gòng xiǎng dān chē qí qù shàng kè, jì duàn liàn le shēn tǐ, yòu jiǎn shǎo le qì chē wěi qì pái fàng."
      },
      {
       "speaker": "安妮",
-      "text": "在宿舍里我们也养成了随手关灯、节约用水的好习惯。保护环境，人人有责，从身边的小事做起最重要！"
+      "text": "在宿舍里我们也养成了随手关灯、节约用水的好习惯。保护环境，人人有责，从身边的小事做起最重要！",
+      "pinyin": "zài sù shè lǐ wǒ men yě yǎng chéng le suí shǒu guān dēng, jié yuē yòng shuǐ de hǎo xí guàn. bǎo hù huán jìng, rén rén yǒu zé, cóng shēn biān de xiǎo shì zuò qǐ zuì zhòng yào!"
      }
     ]
    },
@@ -633,15 +744,18 @@
     "lines": [
      {
       "speaker": "刘明",
-      "text": "小雪、小明，咱们先把树坑挖深一点儿，把小树苗扶正放进去，然后再填土踩实。"
+      "text": "小雪、小明，咱们先把树坑挖深一点儿，把小树苗扶正放进去，然后再填土踩实。",
+      "pinyin": "xiǎo xuě, xiǎo míng, zán men xiān bǎ shù kēng wā shēn yì diǎnr, bǎ xiǎo shù miáo fú zhèng fàng jìn qù, rán hòu zài tián tǔ cǎi shí."
      },
      {
       "speaker": "刘小雪",
-      "text": "爸爸，我来提水桶给小树苗浇水！希望它快快长大，变成一片茂密的森林。"
+      "text": "爸爸，我来提水桶给小树苗浇水！希望它快快长大，变成一片茂密的森林。",
+      "pinyin": "bà ba, wǒ lái tí shuǐ tǒng gěi xiǎo shù miáo jiāo shuǐ! xī wàng tā kuài kuài zhǎng dà, biàn chéng yí piàn mào mì de sēn lín."
      },
      {
       "speaker": "王一雪",
-      "text": "每年春天都来种一棵树，看着荒山一年比一年绿，心里真有成就感。来，咱们一家人和这棵小树合张影吧！"
+      "text": "每年春天都来种一棵树，看着荒山一年比一年绿，心里真有成就感。来，咱们一家人和这棵小树合张影吧！",
+      "pinyin": "měi nián chūn tiān dōu lái zhòng yì kē shù, kàn zhe huāng shān yì nián bǐ yì nián lǜ, xīn lǐ zhēn yǒu chéng jiù gǎn. lái, zán men yì jiā rén hé zhè kē xiǎo shù hé zhāng yǐng ba!"
      }
     ]
    }
@@ -657,23 +771,28 @@
     "lines": [
      {
       "speaker": "安妮",
-      "text": "李文，我以前只知道中国有绿茶和红茶，没想到菜单上竟然有几十种不同的茶叶！"
+      "text": "李文，我以前只知道中国有绿茶和红茶，没想到菜单上竟然有几十种不同的茶叶！",
+      "pinyin": "lǐ wén, wǒ yǐ qián zhǐ zhī dào zhōng guó yǒu lǜ chá hé hóng chá, méi xiǎng dào cài dān shàng jìng rán yǒu jǐ shí zhǒng bù tóng de chá yè!"
      },
      {
       "speaker": "李文",
-      "text": "中国是茶的故乡，茶文化博大精深。按照制作工艺的不同，中国茶主要分为绿茶、红茶、乌龙茶、白茶、黄茶和黑茶六大类。"
+      "text": "中国是茶的故乡，茶文化博大精深。按照制作工艺的不同，中国茶主要分为绿茶、红茶、乌龙茶、白茶、黄茶和黑茶六大类。",
+      "pinyin": "zhōng guó shì chá de gù xiāng, chá wén huà bó dà jīng shēn. àn zhào zhì zuò gōng yì de bù tóng, zhōng guó chá zhǔ yào fēn wéi lǜ chá, hóng chá, wū lóng chá, bái chá, huáng chá hé hēi chá liù dà lèi."
      },
      {
       "speaker": "白家月",
-      "text": "刚才茶艺师泡茶的动作好优雅啊，烫杯、投茶、洗茶、冲泡，每一步都像艺术表演一样。"
+      "text": "刚才茶艺师泡茶的动作好优雅啊，烫杯、投茶、洗茶、冲泡，每一步都像艺术表演一样。",
+      "pinyin": "gāng cái chá yì shī pào chá de dòng zuò hǎo yōu yǎ a, tàng bēi, tóu chá, xǐ chá, chōng pào, měi yí bù dōu xiàng yì shù biǎo yǎn yí yàng."
      },
      {
       "speaker": "李文",
-      "text": "喝茶不仅能解渴提神，还能修身养性。你们先闻闻这杯茉莉花茶的香气，再小口慢慢品尝。"
+      "text": "喝茶不仅能解渴提神，还能修身养性。你们先闻闻这杯茉莉花茶的香气，再小口慢慢品尝。",
+      "pinyin": "hē chá bù jǐn néng jiě kě tí shén, hái néng xiū shēn yǎng xìng. nǐ men xiān wén wén zhè bēi mò lì huā chá de xiāng qì, zài xiǎo kǒu màn màn pǐn cháng."
      },
      {
       "speaker": "安妮",
-      "text": "嗯，清香扑鼻，喝下去嘴里还有一丝甘甜，真好喝！"
+      "text": "嗯，清香扑鼻，喝下去嘴里还有一丝甘甜，真好喝！",
+      "pinyin": "ǹg, qīng xiāng pū bí, hē xià qù zuǐ lǐ hái yǒu yì sī gān tián, zhēn hǎo hē!"
      }
     ]
    },
@@ -683,23 +802,28 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "李文，为什么刚才你给我倒茶的时候，只倒了七分满，没有倒满呢？"
+      "text": "李文，为什么刚才你给我倒茶的时候，只倒了七分满，没有倒满呢？",
+      "pinyin": "lǐ wén, wèi shén me gāng cái nǐ gěi wǒ dǎo chá de shí hou, zhǐ dǎo le qī fēn mǎn, méi yǒu dǎo mǎn ne?"
      },
      {
       "speaker": "李文",
-      "text": "中国有句老话叫“茶满欺人，酒满敬人”。茶水太烫，倒七分满既方便客人端起茶杯不烫手，也留出了品茶香的空间。"
+      "text": "中国有句老话叫“茶满欺人，酒满敬人”。茶水太烫，倒七分满既方便客人端起茶杯不烫手，也留出了品茶香的空间。",
+      "pinyin": "zhōng guó yǒu jù lǎo huà jiào \"chá mǎn qī rén, jiǔ mǎn jìng rén\". chá shuǐ tài tàng, dǎo qī fēn mǎn jì fāng biàn kè rén duān qǐ chá bēi bù tàng shǒu, yě liú chū le pǐn chá xiāng de kōng jiān."
      },
      {
       "speaker": "安妮",
-      "text": "那刚才你给长辈倒茶时，为什么长辈用手指在桌子上轻轻敲了两下？"
+      "text": "那刚才你给长辈倒茶时，为什么长辈用手指在桌子上轻轻敲了两下？",
+      "pinyin": "nà gāng cái nǐ gěi zhǎng bèi dǎo chá shí, wèi shén me zhǎng bèi yòng shǒu zhǐ zài zhuō zi shàng qīng qīng qiāo le liǎng xià?"
      },
      {
       "speaker": "李文",
-      "text": "那叫“叩指礼”，起源于乾隆皇帝微服私访的故事。当别人给你倒茶时，用食指和中指轻敲桌面，表示无声的感谢。"
+      "text": "那叫“叩指礼”，起源于乾隆皇帝微服私访的故事。当别人给你倒茶时，用食指和中指轻敲桌面，表示无声的感谢。",
+      "pinyin": "nà jiào \"kòu zhǐ lǐ\", qǐ yuán yú qián lóng huáng dì wēi fú sī fǎng de gù shì. dāng bié rén gěi nǐ dǎo chá shí, yòng shí zhǐ hé zhōng zhǐ qīng qiāo zhuō miàn, biǎo shì wú shēng de gǎn xiè."
      },
      {
       "speaker": "白家月",
-      "text": "原来小小的一杯茶里，竟然藏着这么多有趣的文化典故！"
+      "text": "原来小小的一杯茶里，竟然藏着这么多有趣的文化典故！",
+      "pinyin": "yuán lái xiǎo xiǎo de yì bēi chá lǐ, jìng rán cáng zhe zhè me duō yǒu qù de wén huà diǎn gù!"
      }
     ]
    },
@@ -709,19 +833,23 @@
     "lines": [
      {
       "speaker": "陈天中",
-      "text": "你好，我想买两盒茶叶寄回泰国送给爷爷，他年纪大了，平时喜欢喝味道醇厚一点儿的茶。"
+      "text": "你好，我想买两盒茶叶寄回泰国送给爷爷，他年纪大了，平时喜欢喝味道醇厚一点儿的茶。",
+      "pinyin": "nǐ hǎo, wǒ xiǎng mǎi liǎng hé chá yè jì huí tài guó sòng gěi yé ye, tā nián jì dà le, píng shí xǐ huān hē wèi dào chún hòu yì diǎnr de chá."
      },
      {
       "speaker": "店员",
-      "text": "如果老年人喝，我推荐云南的熟普洱茶或者福建的大红袍，这两种茶茶性温和，不伤胃。"
+      "text": "如果老年人喝，我推荐云南的熟普洱茶或者福建的大红袍，这两种茶茶性温和，不伤胃。",
+      "pinyin": "rú guǒ lǎo nián rén hē, wǒ tuī jiàn yún nán de shú pǔ ěr chá huò zhě fú jiàn de dà hóng páo, zhè liǎng zhǒng chá chá xìng wēn hé, bù shāng wèi."
      },
      {
       "speaker": "陈天中",
-      "text": "熟普洱茶是不是放的时间越长越香？"
+      "text": "熟普洱茶是不是放的时间越长越香？",
+      "pinyin": "shú pǔ ěr chá shì bú shì fàng de shí jiān yuè cháng yuè xiāng?"
      },
      {
       "speaker": "店员",
-      "text": "是的，普洱茶有“越陈越香”的特点。您可以先尝一杯我们现泡的十年陈普，觉得合适再买。"
+      "text": "是的，普洱茶有“越陈越香”的特点。您可以先尝一杯我们现泡的十年陈普，觉得合适再买。",
+      "pinyin": "shì de, pǔ ěr chá yǒu \"yuè chén yuè xiāng\" de tè diǎn. nín kě yǐ xiān cháng yì bēi wǒ men xiàn pào de shí nián chén pǔ, jué de hé shì zài mǎi."
      }
     ]
    }
@@ -737,23 +865,28 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "家月，下个月学校举办“我与中国”汉语演讲比赛，我已经帮你把报名表领来了，你代表咱们班参加吧。"
+      "text": "家月，下个月学校举办“我与中国”汉语演讲比赛，我已经帮你把报名表领来了，你代表咱们班参加吧。",
+      "pinyin": "jiā yuè, xià gè yuè xué xiào jǔ bàn \"wǒ yǔ zhōng guó\" hàn yǔ yǎn jiǎng bǐ sài, wǒ yǐ jīng bāng nǐ bǎ bào míng biǎo lǐng lái le, nǐ dài biǎo zán men bān cān jiā ba."
      },
      {
       "speaker": "白家月",
-      "text": "王老师，谢谢您的信任，可是我从来没有在几百人面前用中文演讲过，我怕一紧张忘词儿，丢了咱们班的脸。"
+      "text": "王老师，谢谢您的信任，可是我从来没有在几百人面前用中文演讲过，我怕一紧张忘词儿，丢了咱们班的脸。",
+      "pinyin": "wáng lǎo shī, xiè xiè nín de xìn rèn, kě shì wǒ cóng lái méi yǒu zài jǐ bǎi rén miàn qián yòng zhōng wén yǎn jiǎng guò, wǒ pà yì jǐn zhāng wàng cír, diū le zán men bān de liǎn."
      },
      {
       "speaker": "王一飞",
-      "text": "家月，每个人都有第一次。你的发音标准，文章写得也很有感情，只要提前把稿子背熟，多练习几遍就没问题。"
+      "text": "家月，每个人都有第一次。你的发音标准，文章写得也很有感情，只要提前把稿子背熟，多练习几遍就没问题。",
+      "pinyin": "jiā yuè, měi gè rén dōu yǒu dì yī cì. nǐ de fā yīn biāo zhǔn, wén zhāng xiě de yě hěn yǒu gǎn qíng, zhǐ yào tí qián bǎ gǎo zi bèi shú, duō liàn xí jǐ biàn jiù méi wèn tí."
      },
      {
       "speaker": "李文",
-      "text": "是啊家月，有我和王老师帮你改稿子、陪你练习呢！遇到困难不要放弃，勇敢迈出这一步，不管得不得奖都是很大的收获。"
+      "text": "是啊家月，有我和王老师帮你改稿子、陪你练习呢！遇到困难不要放弃，勇敢迈出这一步，不管得不得奖都是很大的收获。",
+      "pinyin": "shì a jiā yuè, yǒu wǒ hé wáng lǎo shī bāng nǐ gǎi gǎo zi, péi nǐ liàn xí ne! yù dào kùn nán bù yào fàng qì, yǒng gǎn mài chū zhè yí bù, bù guǎn de bù dé jiǎng dōu shì hěn dà de shōu huò."
      },
      {
       "speaker": "白家月",
-      "text": "好，我听老师和李文的，报名参加！我一定全力以赴准备。"
+      "text": "好，我听老师和李文的，报名参加！我一定全力以赴准备。",
+      "pinyin": "hǎo, wǒ tīng lǎo shī hé lǐ wén de, bào míng cān jiā! wǒ yí dìng quán lì yǐ fù zhǔn bèi."
      }
     ]
    },
@@ -763,19 +896,23 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "家月，这一段讲到你第一次爬长城看到日出时的激动心情，语速可以稍微加快一点儿，声音再洪亮些，更有感染力。"
+      "text": "家月，这一段讲到你第一次爬长城看到日出时的激动心情，语速可以稍微加快一点儿，声音再洪亮些，更有感染力。",
+      "pinyin": "jiā yuè, zhè yí duàn jiǎng dào nǐ dì yī cì pá cháng chéng kàn dào rì chū shí de jī dòng xīn qíng, yǔ sù kě yǐ shāo wēi jiā kuài yì diǎnr, shēng yīn zài hóng liàng xiē, gèng yǒu gǎn rǎn lì."
      },
      {
       "speaker": "白家月",
-      "text": "好的老师，我再试一遍。同时我还应该配合一点儿手势，对吗？"
+      "text": "好的老师，我再试一遍。同时我还应该配合一点儿手势，对吗？",
+      "pinyin": "hǎo de lǎo shī, wǒ zài shì yí biàn. tóng shí wǒ hái yīng gāi pèi hé yì diǎnr shǒu shì, duì ma?"
      },
      {
       "speaker": "王一飞",
-      "text": "对，眼神要跟台下的观众有交流，保持自信的微笑。你这段时间每天晚上都在操场练习，进步非常明显！"
+      "text": "对，眼神要跟台下的观众有交流，保持自信的微笑。你这段时间每天晚上都在操场练习，进步非常明显！",
+      "pinyin": "duì, yǎn shén yào gēn tái xià de guān zhòng yǒu jiāo liú, bǎo chí zì xìn de wēi xiào. nǐ zhè duàn shí jiān měi tiān wǎn shang dōu zài cāo chǎng liàn xí, jìn bù fēi cháng míng xiǎn!"
      },
      {
       "speaker": "白家月",
-      "text": "虽然过程很辛苦，但我觉得每一天都在突破自己，特别充实。"
+      "text": "虽然过程很辛苦，但我觉得每一天都在突破自己，特别充实。",
+      "pinyin": "suī rán guò chéng hěn xīn kǔ, dàn wǒ jué de měi yì tiān dōu zài tū pò zì jǐ, tè bié chōng shí."
      }
     ]
    },
@@ -785,15 +922,18 @@
     "lines": [
      {
       "speaker": "安妮",
-      "text": "家月，你刚才在台上的表现太棒了！全程脱稿，声音特别自信，台下掌声响了好几次呢！"
+      "text": "家月，你刚才在台上的表现太棒了！全程脱稿，声音特别自信，台下掌声响了好几次呢！",
+      "pinyin": "jiā yuè, nǐ gāng cái zài tái shàng de biǎo xiàn tài bàng le! quán chéng tuō gǎo, shēng yīn tè bié zì xìn, tái xià zhǎng shēng xiǎng le hǎo jǐ cì ne!"
      },
      {
       "speaker": "陈天中",
-      "text": "祝贺你获得二等奖！奖杯真漂亮，今晚咱们一定要好好庆祝一下！"
+      "text": "祝贺你获得二等奖！奖杯真漂亮，今晚咱们一定要好好庆祝一下！",
+      "pinyin": "zhù hè nǐ huò dé èr děng jiǎng! jiǎng bēi zhēn piào liàng, jīn wǎn zán men yí dìng yào hǎo hǎo qìng zhù yí xià!"
      },
      {
       "speaker": "白家月",
-      "text": "这个奖杯属于大家！如果没有王老师的悉心指导和你们的鼓励，我根本坚持不到最后。通过这次比赛，我真正明白了“坚持就是胜利”的道理。"
+      "text": "这个奖杯属于大家！如果没有王老师的悉心指导和你们的鼓励，我根本坚持不到最后。通过这次比赛，我真正明白了“坚持就是胜利”的道理。",
+      "pinyin": "zhè ge jiǎng bēi shǔ yú dà jiā! rú guǒ méi yǒu wáng lǎo shī de xī xīn zhǐ dǎo hé nǐ men de gǔ lì, wǒ gēn běn jiān chí bù dào zuì hòu. tōng guò zhè cì bǐ sài, wǒ zhēn zhèng míng bái le \"jiān chí jiù shì shèng lì\" de dào lǐ."
      }
     ]
    }
@@ -809,23 +949,28 @@
     "lines": [
      {
       "speaker": "安妮",
-      "text": "哥，你来北京已经一个星期了，你对中国的印象怎么样？跟来之前想象的一样吗？"
+      "text": "哥，你来北京已经一个星期了，你对中国的印象怎么样？跟来之前想象的一样吗？",
+      "pinyin": "gē, nǐ lái běi jīng yǐ jīng yí gè xīng qī le, nǐ duì zhōng guó de yìn xiàng zěn me yàng? gēn lái zhī qián xiǎng xiàng de yí yàng ma?"
      },
      {
       "speaker": "大卫",
-      "text": "说实话，完全超出了我的想象！来之前我以为中国到处都是古老的建筑，来了才发现这里既有几千年的历史文化，又有世界一流的现代化科技。"
+      "text": "说实话，完全超出了我的想象！来之前我以为中国到处都是古老的建筑，来了才发现这里既有几千年的历史文化，又有世界一流的现代化科技。",
+      "pinyin": "shuō shí huà, wán quán chāo chū le wǒ de xiǎng xiàng! lái zhī qián wǒ yǐ wéi zhōng guó dào chù dōu shì gǔ lǎo de jiàn zhù, lái le cái fā xiàn zhè lǐ jì yǒu jǐ qiān nián de lì shǐ wén huà, yòu yǒu shì jiè yì liú de xiàn dài huà kē jì."
      },
      {
       "speaker": "安妮",
-      "text": "哪件事让你觉得最印象深刻？"
+      "text": "哪件事让你觉得最印象深刻？",
+      "pinyin": "nǎ jiàn shì ràng nǐ jué de zuì yìn xiàng shēn kè?"
      },
      {
       "speaker": "大卫",
-      "text": "首先是中国的移动支付和高铁，太高效便利了！其次是这里晚上出门也特别安全，半夜十二点大街上还有人在散步、吃夜宵。"
+      "text": "首先是中国的移动支付和高铁，太高效便利了！其次是这里晚上出门也特别安全，半夜十二点大街上还有人在散步、吃夜宵。",
+      "pinyin": "shǒu xiān shì zhōng guó de yí dòng zhī fù hé gāo tiě, tài gāo xiào biàn lì le! qí cì shì zhè lǐ wǎn shang chū mén yě tè bié ān quán, bàn yè shí èr diǎn dà jiē shàng hái yǒu rén zài sàn bù, chī yè xiāo."
      },
      {
       "speaker": "安妮",
-      "text": "没错，中国的治安环境是世界上最好的国家之一，我在北京生活也觉得特别安心。"
+      "text": "没错，中国的治安环境是世界上最好的国家之一，我在北京生活也觉得特别安心。",
+      "pinyin": "méi cuò, zhōng guó de zhì ān huán jìng shì shì jiè shàng zuì hǎo de guó jiā zhī yī, wǒ zài běi jīng shēng huó yě jué de tè bié ān xīn."
      }
     ]
    },
@@ -835,19 +980,23 @@
     "lines": [
      {
       "speaker": "大卫",
-      "text": "安妮，昨天我自己去公园玩儿的时候不小心迷路了，用英语向一位中国大学生问路。"
+      "text": "安妮，昨天我自己去公园玩儿的时候不小心迷路了，用英语向一位中国大学生问路。",
+      "pinyin": "ān nī, zuó tiān wǒ zì jǐ qù gōng yuán wánr de shí hou bù xiǎo xīn mí lù le, yòng yīng yǔ xiàng yí wèi zhōng guó dà xué shēng wèn lù."
      },
      {
       "speaker": "安妮",
-      "text": "后来呢，你找到路了吗？"
+      "text": "后来呢，你找到路了吗？",
+      "pinyin": "hòu lái ne, nǐ zhǎo dào lù le ma?"
      },
      {
       "speaker": "大卫",
-      "text": "那位大学生不仅耐心地用手机帮我查路线，还亲自把我送到了地铁站口，帮我买好了车票才离开，太让我感动了！"
+      "text": "那位大学生不仅耐心地用手机帮我查路线，还亲自把我送到了地铁站口，帮我买好了车票才离开，太让我感动了！",
+      "pinyin": "nà wèi dà xué shēng bù jǐn nài xīn de yòng shǒu jī bāng wǒ chá lù xiàn, hái qīn zì bǎ wǒ sòng dào le dì tiě zhàn kǒu, bāng wǒ mǎi hǎo le chē piào cái lí kāi, tài ràng wǒ gǎn dòng le!"
      },
      {
       "speaker": "安妮",
-      "text": "中国人就是这样热情好客，尤其是看到外国朋友遇到困难时，大家都会热心帮忙。"
+      "text": "中国人就是这样热情好客，尤其是看到外国朋友遇到困难时，大家都会热心帮忙。",
+      "pinyin": "zhōng guó rén jiù shì zhè yàng rè qíng hào kè, yóu qí shì kàn dào wài guó péng yǒu yù dào kùn nán shí, dà jiā dōu huì rè xīn bāng máng."
      }
     ]
    },
@@ -857,15 +1006,18 @@
     "lines": [
      {
       "speaker": "大卫",
-      "text": "这次时间太短了，只逛了北京和西安，还有很多地方没来得及去。"
+      "text": "这次时间太短了，只逛了北京和西安，还有很多地方没来得及去。",
+      "pinyin": "zhè cì shí jiān tài duǎn le, zhǐ guàng le běi jīng hé xī ān, hái yǒu hěn duō dì fāng méi lái de jí qù."
      },
      {
       "speaker": "安妮",
-      "text": "中国地域辽阔，每个省都有自己独特的风景和美食，比如四川的熊猫、桂林的山水、云南的古城。"
+      "text": "中国地域辽阔，每个省都有自己独特的风景和美食，比如四川的熊猫、桂林的山水、云南的古城。",
+      "pinyin": "zhōng guó dì yù liáo kuò, měi gè shěng dōu yǒu zì jǐ dú tè de fēng jǐng hé měi shí, bǐ rú sì chuān de xióng māo, guì lín de shān shuǐ, yún nán de gǔ chéng."
      },
      {
       "speaker": "大卫",
-      "text": "回去以后我也要跟着你学几句基础汉语，等明年暑假，我带爸爸妈妈一起来中国多玩儿几个城市！"
+      "text": "回去以后我也要跟着你学几句基础汉语，等明年暑假，我带爸爸妈妈一起来中国多玩儿几个城市！",
+      "pinyin": "huí qù yǐ hòu wǒ yě yào gēn zhe nǐ xué jǐ jù jī chǔ hàn yǔ, děng míng nián shǔ jià, wǒ dài bà ba mā ma yì qǐ lái zhōng guó duō wánr jǐ gè chéng shì!"
      }
     ]
    }
@@ -881,23 +1033,28 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "家月，听说你最近报了古筝班，学得怎么样了？"
+      "text": "家月，听说你最近报了古筝班，学得怎么样了？",
+      "pinyin": "jiā yuè, tīng shuō nǐ zuì jìn bào le gǔ zhēng bān, xué de zěn me yàng le?"
      },
      {
       "speaker": "白家月",
-      "text": "刚开始戴义甲拨琴弦的时候觉得手指有点儿别扭，现在已经能完整地弹奏一首《茉莉花》了！"
+      "text": "刚开始戴义甲拨琴弦的时候觉得手指有点儿别扭，现在已经能完整地弹奏一首《茉莉花》了！",
+      "pinyin": "gāng kāi shǐ dài yì jiǎ bō qín xián de shí hou jué de shǒu zhǐ yǒu diǎnr biè niu, xiàn zài yǐ jīng néng wán zhěng de tán zòu yì shǒu «mò lì huā» le!"
      },
      {
       "speaker": "李文",
-      "text": "这么快就能弹完整曲子了，真有音乐天赋！古筝的声音清脆悠扬，特别有韵味。"
+      "text": "这么快就能弹完整曲子了，真有音乐天赋！古筝的声音清脆悠扬，特别有韵味。",
+      "pinyin": "zhè me kuài jiù néng tán wán zhěng qǔ zi le, zhēn yǒu yīn yuè tiān fù! gǔ zhēng de shēng yīn qīng cuì yōu yáng, tè bié yǒu yùn wèi."
      },
      {
       "speaker": "白家月",
-      "text": "是啊，每次弹古筝的时候，听着流水般的琴声，一天的疲劳全消失了。我越来越喜欢中国文化了。"
+      "text": "是啊，每次弹古筝的时候，听着流水般的琴声，一天的疲劳全消失了。我越来越喜欢中国文化了。",
+      "pinyin": "shì a, měi cì tán gǔ zhēng de shí hou, tīng zhe liú shuǐ bān de qín shēng, yì tiān de pí láo quán xiāo shī le. wǒ yuè lái yuè xǐ huān zhōng guó wén huà le."
      },
      {
       "speaker": "李文",
-      "text": "等学校年底举办新年晚会时，你一定要上台表演一个节目！"
+      "text": "等学校年底举办新年晚会时，你一定要上台表演一个节目！",
+      "pinyin": "děng xué xiào nián dǐ jǔ bàn xīn nián wǎn huì shí, nǐ yí dìng yào shàng tái biǎo yǎn yí gè jié mù!"
      }
     ]
    },
@@ -907,23 +1064,28 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "天中，你手里拿的是《西游记》吧？能看懂里面的文言文吗？"
+      "text": "天中，你手里拿的是《西游记》吧？能看懂里面的文言文吗？",
+      "pinyin": "tiān zhōng, nǐ shǒu lǐ ná de shì «xī yóu jì» ba? néng kàn dǒng lǐ miàn de wén yán wén ma?"
      },
      {
       "speaker": "陈天中",
-      "text": "我买的是留学生拼音注释版，结合以前看过的电视剧，基本上都能看懂。"
+      "text": "我买的是留学生拼音注释版，结合以前看过的电视剧，基本上都能看懂。",
+      "pinyin": "wǒ mǎi de shì liú xué shēng pīn yīn zhù shì bǎn, jié hé yǐ qián kàn guò de diàn shì jù, jī běn shàng dōu néng kàn dǒng."
      },
      {
       "speaker": "李文",
-      "text": "唐僧师徒四人里，你最喜欢哪个角色？"
+      "text": "唐僧师徒四人里，你最喜欢哪个角色？",
+      "pinyin": "táng sēng shī tú sì rén lǐ, nǐ zuì xǐ huān nǎ gè jué sè?"
      },
      {
       "speaker": "陈天中",
-      "text": "当然是孙悟空！他本领高强、聪明勇敢，七十二变和筋斗云太酷了，一路上保护唐僧降妖除魔，非常有正义感。"
+      "text": "当然是孙悟空！他本领高强、聪明勇敢，七十二变和筋斗云太酷了，一路上保护唐僧降妖除魔，非常有正义感。",
+      "pinyin": "dāng rán shì sūn wù kōng! tā běn lǐng gāo qiáng, cōng ming yǒng gǎn, qī shí èr biàn hé jīn dòu yún tài kù le, yí lù shang bǎo hù táng sēng jiàng yāo chú mó, fēi cháng yǒu zhèng yì gǎn."
      },
      {
       "speaker": "李文",
-      "text": "《西游记》也是我小时候最爱看的书，它不仅故事精彩，还告诉我们团队合作和坚持信念的重要性。"
+      "text": "《西游记》也是我小时候最爱看的书，它不仅故事精彩，还告诉我们团队合作和坚持信念的重要性。",
+      "pinyin": "«xī yóu jì» yě shì wǒ xiǎo shí hou zuì ài kàn de shū, tā bù jǐn gù shì jīng cǎi, hái gào sù wǒ men tuán duì hé zuò hé jiān chí xìn niàn de zhòng yào xìng."
      }
     ]
    },
@@ -933,19 +1095,23 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "大家先把两片芦苇叶卷成一个漏斗形，放进糯米和红枣，再用棉线紧紧捆好，这样粽子煮的时候才不会散。"
+      "text": "大家先把两片芦苇叶卷成一个漏斗形，放进糯米和红枣，再用棉线紧紧捆好，这样粽子煮的时候才不会散。",
+      "pinyin": "dà jiā xiān bǎ liǎng piàn lú wěi yè juàn chéng yí gè lòu dòu xíng, fàng jìn nuò mǐ hé hóng zǎo, zài yòng mián xiàn jǐn jǐn kǔn hǎo, zhè yàng zòng zi zhǔ de shí hou cái bú huì sàn."
      },
      {
       "speaker": "安妮",
-      "text": "老师，我包好了一个三角形的粽子！请问中国人为什么要在端午节吃粽子、赛龙舟呢？"
+      "text": "老师，我包好了一个三角形的粽子！请问中国人为什么要在端午节吃粽子、赛龙舟呢？",
+      "pinyin": "lǎo shī, wǒ bāo hǎo le yí gè sān jiǎo xíng de zòng zi! qǐng wèn zhōng guó rén wèi shén me yào zài duān wǔ jié chī zòng zi, sài lóng zhōu ne?"
      },
      {
       "speaker": "王一飞",
-      "text": "这是为了纪念古代伟大的爱国诗人屈原。两千多年前，屈原投江后，当地百姓划着船打捞，并把米团扔进江里喂鱼虾，希望鱼虾不要伤害他的身体，久而久之就形成了今天的端午习俗。"
+      "text": "这是为了纪念古代伟大的爱国诗人屈原。两千多年前，屈原投江后，当地百姓划着船打捞，并把米团扔进江里喂鱼虾，希望鱼虾不要伤害他的身体，久而久之就形成了今天的端午习俗。",
+      "pinyin": "zhè shì wèi le jì niàn gǔ dài wěi dà de ài guó shī rén qū yuán. liǎng qiān duō nián qián, qū yuán tóu jiāng hòu, dāng dì bǎi xìng huà zhe chuán dǎ lāo, bìng bǎ mǐ tuán rēng jìn jiāng lǐ wèi yú xiā, xī wàng yú xiā bù yào shāng hài tā de shēn tǐ, jiǔ ér jiǔ zhī jiù xíng chéng le jīn tiān de duān wǔ xí sú."
      },
      {
       "speaker": "白家月",
-      "text": "中国的每一个传统节日背后，都有一个感人的历史故事，文化底蕴真是太深厚了！"
+      "text": "中国的每一个传统节日背后，都有一个感人的历史故事，文化底蕴真是太深厚了！",
+      "pinyin": "zhōng guó de měi yí gè chuán tǒng jié rì bèi hòu, dōu yǒu yí gè gǎn rén de lì shǐ gù shì, wén huà dǐ yùn zhēn shì tài shēn hòu le!"
      }
     ]
    }
@@ -961,23 +1127,28 @@
     "lines": [
      {
       "speaker": "陈天中",
-      "text": "李文，坏了！我的护照找不到了！我把书包里所有的夹层都翻遍了，就是没有！"
+      "text": "李文，坏了！我的护照找不到了！我把书包里所有的夹层都翻遍了，就是没有！",
+      "pinyin": "lǐ wén, huài le! wǒ de hù zhào zhǎo bù dào le! wǒ bǎ shū bāo lǐ suǒ yǒu de jiā céng dōu fān biàn le, jiù shì méi yǒu!"
      },
      {
       "speaker": "李文",
-      "text": "先别急，冷静下来仔细想想，你最后一次用护照是什么时候、在什么地方？"
+      "text": "先别急，冷静下来仔细想想，你最后一次用护照是什么时候、在什么地方？",
+      "pinyin": "xiān bié jí, lěng jìng xià lái zǐ xì xiǎng xiǎng, nǐ zuì hòu yí cì yòng hù zhào shì shén me shí hou, zài shén me dì fāng?"
      },
      {
       "speaker": "陈天中",
-      "text": "昨天下午我去留学生办公室办理签证延期手续时还用过，后来坐公交车回了宿舍。"
+      "text": "昨天下午我去留学生办公室办理签证延期手续时还用过，后来坐公交车回了宿舍。",
+      "pinyin": "zuó tiān xià wǔ wǒ qù liú xué shēng bàn gōng shì bàn lǐ qiān zhèng yán qī shǒu xù shí hái yòng guò, hòu lái zuò gōng jiāo chē huí le sù shè."
      },
      {
       "speaker": "李文",
-      "text": "那有两种可能：要么是落在留学生办公室的桌子上忘了拿，要么是在回宿舍的路上掉在公交车上了。咱们先给留学生办公室的老师打个电话问问！"
+      "text": "那有两种可能：要么是落在留学生办公室的桌子上忘了拿，要么是在回宿舍的路上掉在公交车上了。咱们先给留学生办公室的老师打个电话问问！",
+      "pinyin": "nà yǒu liǎng zhǒng kě néng: yào me shì luò zài liú xué shēng bàn gōng shì de zhuō zi shàng wàng le ná, yào me shì zài huí sù shè de lù shang diào zài gōng jiāo chē shàng le. zán men xiān gěi liú xué shēng bàn gōng shì de lǎo shī dǎ gè diàn huà wèn wèn!"
      },
      {
       "speaker": "陈天中",
-      "text": "对对对，我马上打！如果真丢了，补办护照和签证就太麻烦了。"
+      "text": "对对对，我马上打！如果真丢了，补办护照和签证就太麻烦了。",
+      "pinyin": "duì duì duì, wǒ mǎ shàng dǎ! rú guǒ zhēn diū le, bǔ bàn hù zhào hé qiān zhèng jiù tài má fán le."
      }
     ]
    },
@@ -987,19 +1158,23 @@
     "lines": [
      {
       "speaker": "陈天中",
-      "text": "喂，张老师您好，我是泰国留学生陈天中。昨天下午我去您办公室办手续，请问您有没有看到我的护照落在您桌子上？"
+      "text": "喂，张老师您好，我是泰国留学生陈天中。昨天下午我去您办公室办手续，请问您有没有看到我的护照落在您桌子上？",
+      "pinyin": "wèi, zhāng lǎo shī nín hǎo, wǒ shì tài guó liú xué shēng chén tiān zhōng. zuó tiān xià wǔ wǒ qù nín bàn gōng shì bàn shǒu xù, qǐng wèn nín yǒu méi yǒu kàn dào wǒ de hù zhào là zài nín zhuō zi shàng?"
      },
      {
       "speaker": "张老师",
-      "text": "稍等，我帮你看看……哦，在我的办公桌上呢！昨天你走得太急，把护照落在这儿了。"
+      "text": "稍等，我帮你看看……哦，在我的办公桌上呢！昨天你走得太急，把护照落在这儿了。",
+      "pinyin": "shāo děng, wǒ bāng nǐ kàn kàn…… ò, zài wǒ de bàn gōng zhuō shàng ne! zuó tiān nǐ zǒu de tài jí, bǎ hù zhào là zài zhèrr le."
      },
      {
       "speaker": "陈天中",
-      "text": "太好了！吓死我了，谢谢张老师！我现在就过去拿。"
+      "text": "太好了！吓死我了，谢谢张老师！我现在就过去拿。",
+      "pinyin": "tài hǎo le! xià sǐ wǒ le, xiè xiè zhāng lǎo shī! wǒ xiàn zài jiù guò qù ná."
      },
      {
       "speaker": "张老师",
-      "text": "不客气，你过来吧，我下午五点半之前都在办公室。"
+      "text": "不客气，你过来吧，我下午五点半之前都在办公室。",
+      "pinyin": "bù kè qì, nǐ guò lái ba, wǒ xià wǔ wǔ diǎn bàn zhī qián dōu zài bàn gōng shì."
      }
     ]
    },
@@ -1009,19 +1184,23 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "幸好虚惊一场，护照找回来了。以后办完手续，一定要养成检查随身物品的习惯。"
+      "text": "幸好虚惊一场，护照找回来了。以后办完手续，一定要养成检查随身物品的习惯。",
+      "pinyin": "xìng hǎo xū jīng yì chǎng, hù zhào zhǎo huí lái le. yǐ hòu bàn wán shǒu xù, yí dìng yào yǎng chéng jiǎn chá suí shēn wù pǐn de xí guàn."
      },
      {
       "speaker": "陈天中",
-      "text": "是啊，这次真是吸取教训了！为了防止再丢，我打算买一个专门放护照和银行卡的证件包。"
+      "text": "是啊，这次真是吸取教训了！为了防止再丢，我打算买一个专门放护照和银行卡的证件包。",
+      "pinyin": "shì a, zhè cì zhēn shì xī qǔ jiào xùn le! wèi le fáng zhǐ zài diū, wǒ dǎ suàn mǎi yí gè zhuān mén fàng hù zhào hé yín háng kǎ de zhèng jiàn bāo."
      },
      {
       "speaker": "李文",
-      "text": "这个主意不错，另外手机里最好也存一份护照首页和签证页的照片，以备不时之需。"
+      "text": "这个主意不错，另外手机里最好也存一份护照首页和签证页的照片，以备不时之需。",
+      "pinyin": "zhè ge zhǔ yì bù cuò, lìng wài shǒu jī lǐ zuì hǎo yě cún yí fèn hù zhào shǒu yè hé qiān zhèng yè de zhào piān, yǐ bèi bù shí zhī xū."
      },
      {
       "speaker": "陈天中",
-      "text": "说得太对了，我这就拍照存进手机相册里。"
+      "text": "说得太对了，我这就拍照存进手机相册里。",
+      "pinyin": "shuō de tài duì le, wǒ zhè jiù pāi zhào cún jìn shǒu jī xiàng cè lǐ."
      }
     ]
    }
@@ -1037,23 +1216,28 @@
     "lines": [
      {
       "speaker": "安妮",
-      "text": "家月，我最近跟我的韩国同屋有点儿别扭，她这几天都不怎么跟我说话了。"
+      "text": "家月，我最近跟我的韩国同屋有点儿别扭，她这几天都不怎么跟我说话了。",
+      "pinyin": "jiā yuè, wǒ zuì jìn gēn wǒ de hán guó tóng wū yǒu diǎnr biè niu, tā zhè jǐ tiān dōu bù zěn me gēn wǒ shuō huà le."
      },
      {
       "speaker": "白家月",
-      "text": "怎么回事？你们平时关系不是挺好的吗？"
+      "text": "怎么回事？你们平时关系不是挺好的吗？",
+      "pinyin": "zěn me huí shì? nǐ men píng shí guān xì bú shì tǐng hǎo de ma?"
      },
      {
       "speaker": "安妮",
-      "text": "前几天晚上我复习口语到十二点，可能声音有点儿大，影响了她休息。我第二天买了一盒巧克力放她桌上，她也没收。"
+      "text": "前几天晚上我复习口语到十二点，可能声音有点儿大，影响了她休息。我第二天买了一盒巧克力放她桌上，她也没收。",
+      "pinyin": "qián jǐ tiān wǎn shang wǒ fù xí kǒu yǔ dào shí èr diǎn, kě néng shēng yīn yǒu diǎnr dà, yǐng xiǎng le tā xiū xi. wǒ dì èr tiān mǎi le yì hé qiǎo kè lì fàng tā zhuō shàng, tā yě méi shōu."
      },
      {
       "speaker": "白家月",
-      "text": "光放巧克力不够，有时候语言和文化习惯不同，容易产生误会。你应该找个机会主动跟她面对面真诚地道歉，把话说开。"
+      "text": "光放巧克力不够，有时候语言和文化习惯不同，容易产生误会。你应该找个机会主动跟她面对面真诚地道歉，把话说开。",
+      "pinyin": "guāng fàng qiǎo kè lì bù gòu, yǒu shí hou yǔ yán hé wén huà xí guàn bù tóng, róng yì chǎn shēng wù huì. nǐ yīng gāi zhǎo gè jī huì zhǔ dòng gēn tā miàn duì miàn zhēn chéng de dao qiàn, bǎ huà shuō kāi."
      },
      {
       "speaker": "安妮",
-      "text": "你说得对，朋友和室友之间确实应该多沟通，今晚我就找她好好聊聊。"
+      "text": "你说得对，朋友和室友之间确实应该多沟通，今晚我就找她好好聊聊。",
+      "pinyin": "nǐ shuō de duì, péng yǒu hé shì yǒu zhī jiān què shí yīng gāi duō gōu tōng, jīn wǎn wǒ jiù zhǎo tā hǎo hǎo liáo liáo."
      }
     ]
    },
@@ -1063,19 +1247,23 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "刘明，你发现没有，小雪上初中以后，越来越不爱跟咱们说心里话了，一回家就把房门关上。"
+      "text": "刘明，你发现没有，小雪上初中以后，越来越不爱跟咱们说心里话了，一回家就把房门关上。",
+      "pinyin": "liú míng, nǐ fā xiàn méi yǒu, xiǎo xuě shàng chū zhōng yǐ hòu, yuè lái yuè bù ài gēn zán men shuō xīn lǐ huà le, yì huí jiā jiù bǎ fáng mén guān shàng."
      },
      {
       "speaker": "刘明",
-      "text": "孩子长大了，有了自己的独立意识和秘密，这很正常。咱们不能总是用命令的语气跟她说话，也不能只盯着她的考试成绩。"
+      "text": "孩子长大了，有了自己的独立意识和秘密，这很正常。咱们不能总是用命令的语气跟她说话，也不能只盯着她的考试成绩。",
+      "pinyin": "hái zi zhǎng dà le, yǒu le zì jǐ de dú lì yì shí hé mì mì, zhè hěn zhèng cháng. zán men bù néng zǒng shì yòng mìng lìng de yǔ qì gēn tā shuō huà, yě bù néng zhǐ dīng zhe tā de kǎo shì chéng jì."
      },
      {
       "speaker": "王一雪",
-      "text": "那咱们应该怎么做才能走进她的内心呢？"
+      "text": "那咱们应该怎么做才能走进她的内心呢？",
+      "pinyin": "nà zán men yīng gāi zěn me zuò cái néng zǒu jìn tā de nèi xīn ne?"
      },
      {
       "speaker": "刘明",
-      "text": "我们要学会倾听，多尊重她的想法，像朋友一样平等地跟她交流。周末带她去书店或者看场电影，在轻松的氛围里自然就聊起来了。"
+      "text": "我们要学会倾听，多尊重她的想法，像朋友一样平等地跟她交流。周末带她去书店或者看场电影，在轻松的氛围里自然就聊起来了。",
+      "pinyin": "wǒ men yào xué huì qīng tīng, duō zūn zhòng tā de xiǎng fǎ, xiàng péng yǒu yí yàng píng děng de gēn tā jiāo liú. zhōu mò dài tā qù shū diàn huò zhě kàn chǎng diàn yǐng, zài qīng sōng de fēn wéi lǐ zì rán jiù liáo qǐ lái le."
      }
     ]
    },
@@ -1085,19 +1273,23 @@
     "lines": [
      {
       "speaker": "杨同乐",
-      "text": "各位同事，下个月的新产品推广方案大家都看过了，今天开会主要是听听大家的真实想法，有什么问题尽管提。"
+      "text": "各位同事，下个月的新产品推广方案大家都看过了，今天开会主要是听听大家的真实想法，有什么问题尽管提。",
+      "pinyin": "gè wèi tóng shì, xià gè yuè de xīn chǎn pǐn tuī guǎng fāng àn dà jiā dōu kàn guò le, jīn tiān kāi huì zhǔ yào shi tīng tīng dà jiā de zhēn shí xiǎng fǎ, yǒu shén me wèn tí jǐn guǎn tí."
      },
      {
       "speaker": "小赵",
-      "text": "杨经理，我觉得线上短视频宣传的预算可以再增加一点儿，现在的年轻消费者更喜欢看直观的视频介绍。"
+      "text": "杨经理，我觉得线上短视频宣传的预算可以再增加一点儿，现在的年轻消费者更喜欢看直观的视频介绍。",
+      "pinyin": "yáng jīng lǐ, wǒ jué de xiàn shàng duǎn shì pín xuān chuán de yù suàn kě yǐ zài zēng jiā yì diǎnr, xiàn zài de nián qīng xiāo fèi zhě gèng xǐ huān kàn zhí guān de shì pín jiè shào."
      },
      {
       "speaker": "杨同乐",
-      "text": "这个建议很有建设性！还有其他同事有补充吗？"
+      "text": "这个建议很有建设性！还有其他同事有补充吗？",
+      "pinyin": "zhè ge jiàn yì hěn yǒu jiàn shè xìng! hái yǒu qí tā tóng shì yǒu bǔ chōng ma?"
      },
      {
       "speaker": "杨同乐",
-      "text": "团队合作最怕各干各的、缺乏交流。大家平时在工作中遇到难点，一定要及时沟通，集思广益才能把项目做得更出色。"
+      "text": "团队合作最怕各干各的、缺乏交流。大家平时在工作中遇到难点，一定要及时沟通，集思广益才能把项目做得更出色。",
+      "pinyin": "tuán duì hé zuò zuì pà gè gàn gè de, quē fá jiāo liú. dà jiā píng shí zài gōng zuò zhōng yù dào nán diǎn, yí dìng yào jí shí gōu tōng, jí sī guǎng yì cái néng bǎ xiàng mù zuò de gèng chū sè."
      }
     ]
    }
@@ -1113,23 +1305,28 @@
     "lines": [
      {
       "speaker": "杨同乐",
-      "text": "刘哥，我最近总觉得脖子僵硬、腰酸背痛，晚上睡眠质量也不太好，是不是身体出什么毛病了？"
+      "text": "刘哥，我最近总觉得脖子僵硬、腰酸背痛，晚上睡眠质量也不太好，是不是身体出什么毛病了？",
+      "pinyin": "liú gē, wǒ zuì jìn zǒng jué de bó zi jiāng yìng, yāo suān bèi tòng, wǎn shang shuì mián zhì liàng yě bù tài hǎo, shì bú shì shēn tǐ chū shén me máo bìng le?"
      },
      {
       "speaker": "刘明",
-      "text": "你这是典型的“办公室职业病”——长期低头看电脑、缺乏运动造成的。"
+      "text": "你这是典型的“办公室职业病”——长期低头看电脑、缺乏运动造成的。",
+      "pinyin": "nǐ zhè shì diǎn xíng de \"bàn gōng shì zhí yè bìng\"—— cháng qī dī tóu kàn diàn nǎo, quē fá yùn dòng zào chéng de."
      },
      {
       "speaker": "杨同乐",
-      "text": "那需要吃药或者做理疗吗？"
+      "text": "那需要吃药或者做理疗吗？",
+      "pinyin": "nà xū yào chī yào huò zhě zuò lǐ liáo ma?"
      },
      {
       "speaker": "刘明",
-      "text": "目前还不严重，不用吃药。最重要的是改变生活方式：每工作一小时就起来活动十分钟，做做伸展运动；下班后坚持慢跑或者游泳。"
+      "text": "目前还不严重，不用吃药。最重要的是改变生活方式：每工作一小时就起来活动十分钟，做做伸展运动；下班后坚持慢跑或者游泳。",
+      "pinyin": "mù qián hái bù yán zhòng, bù yòng chī yào. zuì zhòng yào de shì gǎi biàn shēng huó fāng shì: měi gōng zuò yì xiǎo shí jiù qǐ lái huó dòng shí fēn zhōng, zuò zuò shēn zhǎn yùn dòng; xià bān hòu jiān chí màn pǎo huò zhě yóu yǒng."
      },
      {
       "speaker": "杨同乐",
-      "text": "明白了，身体是革命的本钱，从今天起我一定每天抽出时间锻炼身体！"
+      "text": "明白了，身体是革命的本钱，从今天起我一定每天抽出时间锻炼身体！",
+      "pinyin": "míng bái le, shēn tǐ shì gé mìng de běn qián, cóng jīn tiān qǐ wǒ yí dìng měi tiān chōu chū shí jiān duàn liàn shēn tǐ!"
      }
     ]
    },
@@ -1139,19 +1336,23 @@
     "lines": [
      {
       "speaker": "陈天中",
-      "text": "李文，下周五学校举办春季运动会，我报名了男子一百米短跑和四乘一百米接力赛！"
+      "text": "李文，下周五学校举办春季运动会，我报名了男子一百米短跑和四乘一百米接力赛！",
+      "pinyin": "lǐ wén, xià zhōu wǔ xué xiào jǔ bàn chūn jì yùn dòng huì, wǒ bào míng le nán zǐ yì bǎi mǐ duǎn pǎo hé sì chéng yì bǎi mǐ jiē lì sài!"
      },
      {
       "speaker": "李文",
-      "text": "真厉害！家月和安妮报名了吗？"
+      "text": "真厉害！家月和安妮报名了吗？",
+      "pinyin": "zhēn lì hài! jiā yuè hé ān nī bào míng le ma?"
      },
      {
       "speaker": "白家月",
-      "text": "我报名了女子八百米长跑，虽然拿名次比较难，但我重在参与，想挑战一下自己的耐力。"
+      "text": "我报名了女子八百米长跑，虽然拿名次比较难，但我重在参与，想挑战一下自己的耐力。",
+      "pinyin": "wǒ bào míng le nǚ zǐ bā bǎi mǐ cháng pǎo, suī rán ná míng cì bǐ jiào nán, dàn wǒ zhòng zài cān yù, xiǎng tiǎo zhàn yí xià zì jǐ de nài lì."
      },
      {
       "speaker": "安妮",
-      "text": "我负责在场边当啦啦队员，给你们加油助威、拍精彩照片！"
+      "text": "我负责在场边当啦啦队员，给你们加油助威、拍精彩照片！",
+      "pinyin": "wǒ fù zé zài chǎng biān dāng lā lā duì yuán, gěi nǐ men jiā yóu zhù wēi, pāi jīng cǎi zhào piān!"
      }
     ]
    },
@@ -1161,15 +1362,18 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "你看那几位老爷爷老奶奶，踢毽子的动作多灵活啊，毽子在脚上上下翻飞，半天都不落地！"
+      "text": "你看那几位老爷爷老奶奶，踢毽子的动作多灵活啊，毽子在脚上上下翻飞，半天都不落地！",
+      "pinyin": "nǐ kàn nà jǐ wèi lǎo yé ye lǎo nǎi nai, tī jiàn zi de dòng zuò duō líng huó a, jiàn zi zài jiǎo shàng shàng xià fān fēi, bàn tiān dōu bù luò dì!"
      },
      {
       "speaker": "李文",
-      "text": "在中国，无论是清晨还是傍晚，公园和广场上到处都能看到锻炼身体的人群。跑步、太极拳、广场舞、羽毛球，大家都很注重健康。"
+      "text": "在中国，无论是清晨还是傍晚，公园和广场上到处都能看到锻炼身体的人群。跑步、太极拳、广场舞、羽毛球，大家都很注重健康。",
+      "pinyin": "zài zhōng guó, wú lùn shì qīng chén hái shì bàng wǎn, gōng yuán hé guǎng chǎng shàng dào chù dōu néng kàn dào duàn liàn shēn tǐ de rén qún. pǎo bù, tài jí quán, guǎng chǎng wǔ, yǔ máo qiú, dà jiā dōu hěn zhù zhòng jiàn kāng."
      },
      {
       "speaker": "陈天中",
-      "text": "难怪中国人的精神面貌这么好！生命在于运动，坚持锻炼不仅能增强体质，还能让人心情愉快。"
+      "text": "难怪中国人的精神面貌这么好！生命在于运动，坚持锻炼不仅能增强体质，还能让人心情愉快。",
+      "pinyin": "nán guài zhōng guó rén de jīng shén miàn mào zhè me hǎo! shēng mìng zài yú yùn dòng, jiān chí duàn liàn bù jǐn néng zēng qiáng tǐ zhì, hái néng ràng rén xīn qíng yú kuài."
      }
     ]
    }
@@ -1185,19 +1389,23 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "刘明，你看这套智能家居系统多神奇，只要对着智能音箱喊一声“我回家了”，客厅的灯光、空调和窗帘就会自动打开。"
+      "text": "刘明，你看这套智能家居系统多神奇，只要对着智能音箱喊一声“我回家了”，客厅的灯光、空调和窗帘就会自动打开。",
+      "pinyin": "liú míng, nǐ kàn zhè tào zhì néng jiā jū xì tǒng duō shén qí, zhǐ yào duì zhe zhì néng yīn xiāng hǎn yì shēng \"wǒ huí jiā le\", kè tīng de dēng guāng, kōng tiáo hé chuāng lián jiù huì zì dòng dǎ kāi."
      },
      {
       "speaker": "刘明",
-      "text": "而且在手机APP上就能远程控制家里的电器，如果出门忘了关空调或者扫地机器人，在手机上点一下就能操作。"
+      "text": "而且在手机APP上就能远程控制家里的电器，如果出门忘了关空调或者扫地机器人，在手机上点一下就能操作。",
+      "pinyin": "ér qiě zài shǒu jī APP shàng jiù néng yuǎn chéng kòng zhì jiā lǐ de diàn qì, rú guǒ chū mén wàng le guān kōng tiáo huò zhě sǎo dì jī qì rén, zài shǒu jī shàng diǎn yí xià jiù néng cāo zuò."
      },
      {
       "speaker": "王一雪",
-      "text": "还有门口的智能门锁，支持指纹和人脸识别开锁，以后再也不用担心出门忘带钥匙了。"
+      "text": "还有门口的智能门锁，支持指纹和人脸识别开锁，以后再也不用担心出门忘带钥匙了。",
+      "pinyin": "hái yǒu mén kǒu de zhì néng mén suǒ, zhī chí zhǐ wén hé rén liǎn shí bié kāi suǒ, yǐ hòu zài yě bù yòng dān xīn chū mén wàng dài yào shi le."
      },
      {
       "speaker": "刘明",
-      "text": "科技的发展真是日新月异，把人们从繁琐的家务中解放了出来，让生活变得越来越轻松、舒适。"
+      "text": "科技的发展真是日新月异，把人们从繁琐的家务中解放了出来，让生活变得越来越轻松、舒适。",
+      "pinyin": "kē jì de fā zhǎn zhēn shì rì xīn yuè yì, bǎ rén men cóng fán suǒ de jiā wù zhōng jiě fàng le chū lái, ràng shēng huó biàn de yuè lái yuè qīng sōng, shū shì."
      }
     ]
    },
@@ -1207,19 +1415,23 @@
     "lines": [
      {
       "speaker": "陈天中",
-      "text": "李文，现在人工智能技术这么发达，手机上的同声传译软件越来越准确，你觉得以后还需要花那么多时间学外语吗？"
+      "text": "李文，现在人工智能技术这么发达，手机上的同声传译软件越来越准确，你觉得以后还需要花那么多时间学外语吗？",
+      "pinyin": "lǐ wén, xiàn zài rén gōng zhì néng jì shù zhè me fā dá, shǒu jī shàng de tóng shēng chuán yì ruǎn jiàn yuè lái yuè zhǔn què, nǐ jué de yǐ hòu hái xū yào huā nà me duō shí jiān xué wài yǔ ma?"
      },
      {
       "speaker": "李文",
-      "text": "当然需要！翻译工具虽然在旅游或简单交流时很方便，但它只能翻译字面意思，无法真正理解语言背后的文化内涵、幽默感和情感。"
+      "text": "当然需要！翻译工具虽然在旅游或简单交流时很方便，但它只能翻译字面意思，无法真正理解语言背后的文化内涵、幽默感和情感。",
+      "pinyin": "dāng rán xū yào! fān yì gōng jù suī rán zài lǚ yóu huò jiǎn dān jiāo liú shí hěn fāng biàn, dàn tā zhǐ néng fān yì zì miàn yì sī, wú fǎ zhēn zhèng lǐ jiě yǔ yán bèi hòu de wén huà nèi hán, yōu mò gǎn hé qíng gǎn."
      },
      {
       "speaker": "陈天中",
-      "text": "有道理。而且只有自己掌握了这门语言，才能跟不同国家的人建立起真正的心灵沟通。不过，我们可以利用AI软件当作练习口语和批改作文的好帮手。"
+      "text": "有道理。而且只有自己掌握了这门语言，才能跟不同国家的人建立起真正的心灵沟通。不过，我们可以利用AI软件当作练习口语和批改作文的好帮手。",
+      "pinyin": "yǒu dào lǐ. ér qiě zhǐ yǒu zì jǐ zhǎng wò le zhè mén yǔ yán, cái néng gēn bù tóng guó jiā de rén jiàn lì qǐ zhēn zhèng de xīn líng gōu tōng. bù guò, wǒ men kě yǐ lì yòng AI ruǎn jiàn dàng zuò liàn xí kǒu yǔ hé pī gǎi zuò wén de hǎo bāng shǒu."
      },
      {
       "speaker": "李文",
-      "text": "没错，把科技工具和自己的努力结合起来，学习效率才会更高。"
+      "text": "没错，把科技工具和自己的努力结合起来，学习效率才会更高。",
+      "pinyin": "méi cuò, bǎ kē jì gōng jù hé zì jǐ de nǔ lì jié hé qǐ lái, xué xí xiào lǜ cái huì gèng gāo."
      }
     ]
    },
@@ -1229,19 +1441,23 @@
     "lines": [
      {
       "speaker": "安妮",
-      "text": "哇，你们快看！向我们走过来的这个可爱的小机器人，就是服务员吗？"
+      "text": "哇，你们快看！向我们走过来的这个可爱的小机器人，就是服务员吗？",
+      "pinyin": "wā, nǐ men kuài kàn! xiàng wǒ men zǒu guò lái de zhè ge kě ài de xiǎo jī qì rén, jiù shì fú wù yuán ma?"
      },
      {
       "speaker": "李文",
-      "text": "对，这是智能送餐机器人。它能根据设定的路线自动避开障碍物，把做好的饭菜准确送到每一桌客人面前。"
+      "text": "对，这是智能送餐机器人。它能根据设定的路线自动避开障碍物，把做好的饭菜准确送到每一桌客人面前。",
+      "pinyin": "duì, zhè shì zhì néng sòng cān jī qì rén. tā néng gēn jù shè dìng de lù xiàn zì dòng bì kāi zhàng ài wù, bǎ zuò hǎo de fàn cài zhǔn què sòng dào měi yì zhuō kè rén miàn qián."
      },
      {
       "speaker": "机器人",
-      "text": "您好，您点的菜已送到，请及时取餐，祝您用餐愉快！"
+      "text": "您好，您点的菜已送到，请及时取餐，祝您用餐愉快！",
+      "pinyin": "nín hǎo, nín diǎn de cài yǐ sòng dào, qǐng jí shí qǔ cān, zhù nín yòng cān yú kuài!"
      },
      {
       "speaker": "安妮",
-      "text": "取完菜摸一下它的头，它还会笑着说“不客气”呢，太聪明了！中国在人工智能应用方面真是走在了世界前列。"
+      "text": "取完菜摸一下它的头，它还会笑着说“不客气”呢，太聪明了！中国在人工智能应用方面真是走在了世界前列。",
+      "pinyin": "qǔ wán cài mō yí xià tā de tóu, tā hái huì xiào zhe shuō \"bù kè qì\" ne, tài cōng ming le! zhōng guó zài rén gōng zhì néng yìng yòng fāng miàn zhēn shì zǒu zài le shì jiè qián liè."
      }
     ]
    }
@@ -1257,15 +1473,18 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "天中，站在洱海边吹着海风，看着远处的苍山，这里简直像一幅流动的山水画，太治愈了！"
+      "text": "天中，站在洱海边吹着海风，看着远处的苍山，这里简直像一幅流动的山水画，太治愈了！",
+      "pinyin": "tiān zhōng, zhàn zài ěr hǎi biān chuī zhe hǎi fēng, kàn zhe yuǎn chù de cāng shān, zhè lǐ jiǎn zhí xiàng yì fú liú dòng de shān shuǐ huà, tài zhì yù le!"
      },
      {
       "speaker": "陈天中",
-      "text": "是啊，云南不仅风景如画，少数民族文化也特别丰富。昨天咱们在丽江古城看到的纳西族东巴文字和篝火晚会，让我大开眼界。"
+      "text": "是啊，云南不仅风景如画，少数民族文化也特别丰富。昨天咱们在丽江古城看到的纳西族东巴文字和篝火晚会，让我大开眼界。",
+      "pinyin": "shì a, yún nán bù jǐn fēng jǐng rú huà, shǎo shù mín zú wén huà yě tè bié fēng fù. zuó tiān zán men zài lì jiāng gǔ chéng kàn dào de nà xī zú dōng bā wén zì hé gōu huǒ wǎn huì, ràng wǒ dà kāi yǎn jiè."
      },
      {
       "speaker": "白家月",
-      "text": "中国人常说“读万卷书，行万里路”，以前在课本上读到中国地大物博、多民族和谐共处，只有亲眼走过看过，才有了最真切的体会。"
+      "text": "中国人常说“读万卷书，行万里路”，以前在课本上读到中国地大物博、多民族和谐共处，只有亲眼走过看过，才有了最真切的体会。",
+      "pinyin": "zhōng guó rén cháng shuō \"dú wàn juàn shū, xíng wàn lǐ lù\", yǐ qián zài kè běn shàng dú dào zhōng guó dì dà wù bó, duō mín zú hé xié gòng chǔ, zhǐ yǒu qīn yǎn zǒu guò kàn guò, cái yǒu le zuì zhēn qiè de tǐ huì."
      }
     ]
    },
@@ -1275,15 +1494,18 @@
     "lines": [
      {
       "speaker": "安妮",
-      "text": "快看那只抱着竹子啃的大熊猫！圆滚滚、毛茸茸的，黑眼圈配着白身子，憨态可掬，心都要被它萌化了！"
+      "text": "快看那只抱着竹子啃的大熊猫！圆滚滚、毛茸茸的，黑眼圈配着白身子，憨态可掬，心都要被它萌化了！",
+      "pinyin": "kuài kàn nà zhī bào zhe zhú zi kěn de dà xióng māo! yuán gǔn gǔn, máo róng róng de, hēi yǎn quān pèi zhe bái shēn zi, hān tài kě jū, xīn dōu yào bèi tā méng huà le!"
      },
      {
       "speaker": "李文",
-      "text": "大熊猫是中国的国宝，也是世界生物多样性保护的旗舰物种。为了保护大熊猫的栖息地，中国建立了大熊猫国家公园。"
+      "text": "大熊猫是中国的国宝，也是世界生物多样性保护的旗舰物种。为了保护大熊猫的栖息地，中国建立了大熊猫国家公园。",
+      "pinyin": "dà xióng māo shì zhōng guó de guó bǎo, yě shì shì jiè shēng wù duō yàng xìng bǎo hù de qí jiàn wù zhǒng. wèi le bǎo hù dà xióng māo de qī xī dì, zhōng guó jiàn lì le dà xióng māo guó jiā gōng yuán."
      },
      {
       "speaker": "安妮",
-      "text": "听说四川除了大熊猫，川剧变脸和美食也特别有名，下午咱们去锦里古街一边逛一边品尝四川小吃吧！"
+      "text": "听说四川除了大熊猫，川剧变脸和美食也特别有名，下午咱们去锦里古街一边逛一边品尝四川小吃吧！",
+      "pinyin": "tīng shuō sì chuān chú le dà xióng māo, chuān jù biàn liǎn hé měi shí yě tè bié yǒu míng, xià wǔ zán men qù jǐn lǐ gǔ jiē yì biān guàng yì biān pǐn cháng sì chuān xiǎo chī ba!"
      }
     ]
    },
@@ -1293,19 +1515,23 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "同学们，这个暑假大家去了中国不少地方，谁来谈谈自己最大的收获？"
+      "text": "同学们，这个暑假大家去了中国不少地方，谁来谈谈自己最大的收获？",
+      "pinyin": "tóng xué men, zhè ge shǔ jià dà jiā qù le zhōng guó bù shǎo dì fāng, shuí lái tán tán zì jǐ zuì dà de shōu huò?"
      },
      {
       "speaker": "白家月",
-      "text": "我去了云南，学会了几句简单的白族话，还体验了传统扎染工艺，亲手做了一条蓝白色的围巾。"
+      "text": "我去了云南，学会了几句简单的白族话，还体验了传统扎染工艺，亲手做了一条蓝白色的围巾。",
+      "pinyin": "wǒ qù le yún nán, xué huì le jǐ jù jiǎn dān de bái zú huà, hái tǐ yàn le chuán tǒng zā rǎn gōng yì, qīn shǒu zuò le yì tiáo lán bái sè de wéi jīn."
      },
      {
       "speaker": "陈天中",
-      "text": "我在旅途中不仅练习了汉语口语，还结识了许多热情友善的中国朋友，更加全面、立体地认识了当代中国。"
+      "text": "我在旅途中不仅练习了汉语口语，还结识了许多热情友善的中国朋友，更加全面、立体地认识了当代中国。",
+      "pinyin": "wǒ zài lǚ tú zhōng bù jǐn liàn xí le hàn yǔ kǒu yǔ, hái jié shí le xǔ duō rè qíng yǒu shàn de zhōng guó péng yǒu, gèng jiā quán miàn, lì tǐ de rèn shi le dāng dài zhōng guó."
      },
      {
       "speaker": "王一飞",
-      "text": "看到你们在行走中不断成长、收获满满，老师真为你们感到高兴！"
+      "text": "看到你们在行走中不断成长、收获满满，老师真为你们感到高兴！",
+      "pinyin": "kàn dào nǐ men zài xíng zǒu zhōng bù duàn chéng zhǎng, shōu huò mǎn mǎn, lǎo shī zhēn wèi nǐ men gǎn dào gāo xìng!"
      }
     ]
    }
@@ -1321,19 +1547,23 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "同学们，今天是我们这学期的最后一节课了。回想刚开学的时候，大家还只能进行简单的日常对话，现在已经能流利地讨论文化、科技和社会话题了，你们的进步非常大！"
+      "text": "同学们，今天是我们这学期的最后一节课了。回想刚开学的时候，大家还只能进行简单的日常对话，现在已经能流利地讨论文化、科技和社会话题了，你们的进步非常大！",
+      "pinyin": "tóng xué men, jīn tiān shì wǒ men zhè xué qī de zuì hòu yì jié kè le. huí xiǎng gāng kāi xué de shí hou, dà jiā hái zhǐ néng jìn xíng jiǎn dān de rì cháng duì huà, xiàn zài yǐ jīng néng liú lì de tǎo lùn wén huà, kē jì hé shè huì huà tí le, nǐ men de jìn bù fēi cháng dà!"
      },
      {
       "speaker": "白家月",
-      "text": "谢谢王老师的悉心培养！我打算下学期继续攻读HSK四级，将来成为一名中法文化交流使者，把更多优秀的中国文学作品翻译成法语。"
+      "text": "谢谢王老师的悉心培养！我打算下学期继续攻读HSK四级，将来成为一名中法文化交流使者，把更多优秀的中国文学作品翻译成法语。",
+      "pinyin": "xiè xiè wáng lǎo shī de xī xīn péi yǎng! wǒ dǎ suàn xià xué qī jì xù gōng dú HSK sì jí, jiāng lái chéng wéi yì míng zhōng fǎ wén huà jiāo liú shǐ zhě, bǎ gèng duō yōu xiù de zhōng guó wén xué zuò pǐn fān yì chéng fǎ yǔ."
      },
      {
       "speaker": "陈天中",
-      "text": "我已经收到了那家中国新能源企业的录用通知，毕业后就要去曼谷分公司工作了，希望能为中泰经贸合作贡献自己的一份力量。"
+      "text": "我已经收到了那家中国新能源企业的录用通知，毕业后就要去曼谷分公司工作了，希望能为中泰经贸合作贡献自己的一份力量。",
+      "pinyin": "wǒ yǐ jīng shōu dào le nà jiā zhōng guó xīn néng yuán qǐ yè de lù yòng tōng zhī, bì yè hòu jiù yào qù màn gǔ fēn gōng sī gōng zuò le, xī wàng néng wèi zhōng tài jīng mào hé zuò gòng xiàn zì jǐ de yí fèn lì liàng."
      },
      {
       "speaker": "安妮",
-      "text": "我也决定留在北京继续深造，用镜头记录下真实、美好的中国故事，分享给全世界的观众。"
+      "text": "我也决定留在北京继续深造，用镜头记录下真实、美好的中国故事，分享给全世界的观众。",
+      "pinyin": "wǒ yě jué dìng liú zài běi jīng jì xù shēn zào, yòng jìng tóu jì lù xià zhēn shí, měi hǎo de zhōng guó gù shì, fēn xiǎng gěi quán shì jiè de guān zhòng."
      }
     ]
    },
@@ -1343,19 +1573,23 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "认识你们这群可爱的外国朋友，也是我大学生活中最宝贵的财富。不管将来大家走到哪里，我们永远是一辈子的好朋友！"
+      "text": "认识你们这群可爱的外国朋友，也是我大学生活中最宝贵的财富。不管将来大家走到哪里，我们永远是一辈子的好朋友！",
+      "pinyin": "rèn shi nǐ men zhè qún kě ài de wài guó péng yǒu, yě shì wǒ dà xué shēng huó zhōng zuì bǎo guì de cái fù. bù guǎn jiāng lái dà jiā zǒu dào nǎ lǐ, wǒ men yǒng yuǎn shì yí bèi zi de hǎo péng yǒu!"
      },
      {
       "speaker": "王一雪",
-      "text": "北京永远是你们的第二故乡，以后不管什么时候回来，随时来家里吃饭！"
+      "text": "北京永远是你们的第二故乡，以后不管什么时候回来，随时来家里吃饭！",
+      "pinyin": "běi jīng yǒng yuǎn shì nǐ men de dì èr gù xiāng, yǐ hòu bù guǎn shén me shí hou huí lái, suí shí lái jiā lǐ chī fàn!"
      },
      {
       "speaker": "王一飞",
-      "text": "同学们，语言是通往世界的钥匙，只要你们怀揣热爱、脚踏实地、坚持不懈，我们的未来就不是梦！祝大家前程似锦，梦想成真！"
+      "text": "同学们，语言是通往世界的钥匙，只要你们怀揣热爱、脚踏实地、坚持不懈，我们的未来就不是梦！祝大家前程似锦，梦想成真！",
+      "pinyin": "tóng xué men, yǔ yán shì tōng wǎng shì jiè de yào shi, zhǐ yào nǐ men huái chuāi rè ài, jiǎo tà shí dì, jiān chí bù xiè, wǒ men de wèi lái jiù bú shì mèng! zhù dà jiā qián chéng sì jǐn, mèng xiǎng chéng zhēn!"
      },
      {
       "speaker": "全体学生",
-      "text": "谢谢老师！祝大家前程似锦，友谊长存！"
+      "text": "谢谢老师！祝大家前程似锦，友谊长存！",
+      "pinyin": "xiè xiè lǎo shī! zhù dà jiā qián chéng sì jǐn, yǒu yì cháng cún!"
      }
     ]
    }

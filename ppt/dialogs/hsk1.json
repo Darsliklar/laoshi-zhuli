@@ -9,11 +9,13 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "AI小语，你好！"
+      "text": "AI小语，你好！",
+      "pinyin": "AI xiǎo yǔ, nǐ hǎo!"
      },
      {
       "speaker": "小语",
-      "text": "王老师，你好！"
+      "text": "王老师，你好！",
+      "pinyin": "wáng lǎo shī, nǐ hǎo!"
      }
     ]
    },
@@ -23,19 +25,23 @@
     "lines": [
      {
       "speaker": "小语",
-      "text": "大家好！"
+      "text": "大家好！",
+      "pinyin": "dà jiā hǎo!"
      },
      {
       "speaker": "学生们",
-      "text": "老师，您好！"
+      "text": "老师，您好！",
+      "pinyin": "lǎo shī, nín hǎo!"
      },
      {
       "speaker": "小语",
-      "text": "你们好！"
+      "text": "你们好！",
+      "pinyin": "nǐ men hǎo!"
      },
      {
       "speaker": "学生们",
-      "text": "你好，小语！"
+      "text": "你好，小语！",
+      "pinyin": "nǐ hǎo, xiǎo yǔ!"
      }
     ]
    },
@@ -45,19 +51,23 @@
     "lines": [
      {
       "speaker": "学生们",
-      "text": "谢谢！"
+      "text": "谢谢！",
+      "pinyin": "xiè xiè!"
      },
      {
       "speaker": "小语",
-      "text": "不客气！"
+      "text": "不客气！",
+      "pinyin": "bù kè qì!"
      },
      {
       "speaker": "王一飞",
-      "text": "同学们，再见！"
+      "text": "同学们，再见！",
+      "pinyin": "tóng xué men, zài jiàn!"
      },
      {
       "speaker": "学生们",
-      "text": "老师，再见！"
+      "text": "老师，再见！",
+      "pinyin": "lǎo shī, zài jiàn!"
      }
     ]
    }
@@ -73,11 +83,13 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "请问，你叫什么名字？"
+      "text": "请问，你叫什么名字？",
+      "pinyin": "qǐng wèn, nǐ jiào shén me míng zì?"
      },
      {
       "speaker": "陈天中",
-      "text": "我叫陈天中。"
+      "text": "我叫陈天中。",
+      "pinyin": "wǒ jiào chén tiān zhōng."
      }
     ]
    },
@@ -87,19 +99,23 @@
     "lines": [
      {
       "speaker": "陈天中",
-      "text": "你好，安妮！"
+      "text": "你好，安妮！",
+      "pinyin": "nǐ hǎo, ān nī!"
      },
      {
       "speaker": "白家月",
-      "text": "你好，陈天中！我不是安妮，我是白家月。"
+      "text": "你好，陈天中！我不是安妮，我是白家月。",
+      "pinyin": "nǐ hǎo, chén tiān zhōng! wǒ bú shì ān nī, wǒ shì bái jiā yuè."
      },
      {
       "speaker": "陈天中",
-      "text": "对不起！"
+      "text": "对不起！",
+      "pinyin": "duì bù qǐ!"
      },
      {
       "speaker": "白家月",
-      "text": "没关系！"
+      "text": "没关系！",
+      "pinyin": "méi guān xi!"
      }
     ]
    },
@@ -109,19 +125,23 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "你好！我叫李文。"
+      "text": "你好！我叫李文。",
+      "pinyin": "nǐ hǎo! wǒ jiào lǐ wén."
      },
      {
       "speaker": "白家月",
-      "text": "你好！我叫白家月。"
+      "text": "你好！我叫白家月。",
+      "pinyin": "nǐ hǎo! wǒ jiào bái jiā yuè."
      },
      {
       "speaker": "李文",
-      "text": "很高兴认识你。"
+      "text": "很高兴认识你。",
+      "pinyin": "hěn gāo xìng rèn shi nǐ."
      },
      {
       "speaker": "白家月",
-      "text": "认识你我也很高兴。"
+      "text": "认识你我也很高兴。",
+      "pinyin": "rèn shi nǐ wǒ yě hěn gāo xìng."
      }
     ]
    }
@@ -137,11 +157,13 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "我是中国人。"
+      "text": "我是中国人。",
+      "pinyin": "wǒ shì zhōng guó rén."
      },
      {
       "speaker": "白家月",
-      "text": "我是法国人，我的中文老师也是中国人。"
+      "text": "我是法国人，我的中文老师也是中国人。",
+      "pinyin": "wǒ shì fǎ guó rén, wǒ de zhōng wén lǎo shī yě shì zhōng guó rén."
      }
     ]
    },
@@ -151,19 +173,23 @@
     "lines": [
      {
       "speaker": "安妮",
-      "text": "这是谁？"
+      "text": "这是谁？",
+      "pinyin": "zhè shì shuí?"
      },
      {
       "speaker": "陈天中",
-      "text": "这是我女朋友。"
+      "text": "这是我女朋友。",
+      "pinyin": "zhè shì wǒ nǚ péng yǒu."
      },
      {
       "speaker": "安妮",
-      "text": "你女朋友是哪国人？"
+      "text": "你女朋友是哪国人？",
+      "pinyin": "nǐ nǚ péng yǒu shì nǎ guó rén?"
      },
      {
       "speaker": "陈天中",
-      "text": "她也是泰国人。"
+      "text": "她也是泰国人。",
+      "pinyin": "tā yě shì tài guó rén."
      }
     ]
    },
@@ -173,27 +199,33 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "喂，一飞！"
+      "text": "喂，一飞！",
+      "pinyin": "wèi, yì fēi!"
      },
      {
       "speaker": "王一飞",
-      "text": "姐姐！"
+      "text": "姐姐！",
+      "pinyin": "jiě jie!"
      },
      {
       "speaker": "王一雪",
-      "text": "你工作还忙吗？"
+      "text": "你工作还忙吗？",
+      "pinyin": "nǐ gōng zuò hái máng ma?"
      },
      {
       "speaker": "王一飞",
-      "text": "对，还很忙。你也很忙吗？"
+      "text": "对，还很忙。你也很忙吗？",
+      "pinyin": "duì, hái hěn máng. nǐ yě hěn máng ma?"
      },
      {
       "speaker": "王一雪",
-      "text": "我不太忙。我们很想你。"
+      "text": "我不太忙。我们很想你。",
+      "pinyin": "wǒ bù tài máng. wǒ men hěn xiǎng nǐ."
      },
      {
       "speaker": "王一飞",
-      "text": "我也想你们。"
+      "text": "我也想你们。",
+      "pinyin": "wǒ yě xiǎng nǐ men."
      }
     ]
    }
@@ -209,19 +241,23 @@
     "lines": [
      {
       "speaker": "刘明",
-      "text": "一飞忙吗？"
+      "text": "一飞忙吗？",
+      "pinyin": "yì fēi máng ma?"
      },
      {
       "speaker": "王一雪",
-      "text": "她很忙。"
+      "text": "她很忙。",
+      "pinyin": "tā hěn máng."
      },
      {
       "speaker": "刘明",
-      "text": "她有多少个学生？"
+      "text": "她有多少个学生？",
+      "pinyin": "tā yǒu duō shǎo gè xué shēng?"
      },
      {
       "speaker": "王一雪",
-      "text": "她有二十个学生。"
+      "text": "她有二十个学生。",
+      "pinyin": "tā yǒu èr shí gè xué shēng."
      }
     ]
    },
@@ -231,19 +267,23 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "我有两个哥哥，你呢？"
+      "text": "我有两个哥哥，你呢？",
+      "pinyin": "wǒ yǒu liǎng gè gē ge, nǐ ne?"
      },
      {
       "speaker": "杨同乐",
-      "text": "我没有哥哥。"
+      "text": "我没有哥哥。",
+      "pinyin": "wǒ méi yǒu gē ge."
      },
      {
       "speaker": "王一雪",
-      "text": "你家有几口人？"
+      "text": "你家有几口人？",
+      "pinyin": "nǐ jiā yǒu jǐ kǒu rén?"
      },
      {
       "speaker": "杨同乐",
-      "text": "我家有四口人，爸爸、妈妈、妹妹和我。"
+      "text": "我家有四口人，爸爸、妈妈、妹妹和我。",
+      "pinyin": "wǒ jiā yǒu sì kǒu rén, bà ba, mā ma, mèi mei hé wǒ."
      }
     ]
    },
@@ -253,27 +293,33 @@
     "lines": [
      {
       "speaker": "杨同乐",
-      "text": "这是您儿子吗？"
+      "text": "这是您儿子吗？",
+      "pinyin": "zhè shì nín ér zi ma?"
      },
      {
       "speaker": "王一雪",
-      "text": "是的。我有两个孩子，一个儿子，一个女儿。"
+      "text": "是的。我有两个孩子，一个儿子，一个女儿。",
+      "pinyin": "shì de. wǒ yǒu liǎng gè hái zi, yí gè ér zi, yí gè nǚ ér."
      },
      {
       "speaker": "杨同乐",
-      "text": "您儿子几岁？"
+      "text": "您儿子几岁？",
+      "pinyin": "nín ér zi jǐ suì?"
      },
      {
       "speaker": "王一雪",
-      "text": "他今年五岁。"
+      "text": "他今年五岁。",
+      "pinyin": "tā jīn nián wǔ suì."
      },
      {
       "speaker": "杨同乐",
-      "text": "您女儿多大？"
+      "text": "您女儿多大？",
+      "pinyin": "nín nǚ ér duō dà?"
      },
      {
       "speaker": "王一雪",
-      "text": "她今年十二。"
+      "text": "她今年十二。",
+      "pinyin": "tā jīn nián shí èr."
      }
     ]
    }
@@ -289,19 +335,23 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "今天几号？"
+      "text": "今天几号？",
+      "pinyin": "jīn tiān jǐ hào?"
      },
      {
       "speaker": "刘明",
-      "text": "今天9月8号。"
+      "text": "今天9月8号。",
+      "pinyin": "jīn tiān 9 yuè 8 hào."
      },
      {
       "speaker": "王一雪",
-      "text": "星期几？"
+      "text": "星期几？",
+      "pinyin": "xīng qī jǐ?"
      },
      {
       "speaker": "刘明",
-      "text": "星期日。今天我休息。"
+      "text": "星期日。今天我休息。",
+      "pinyin": "xīng qī rì. jīn tiān wǒ xiū xi."
      }
     ]
    },
@@ -311,19 +361,23 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "你会做饭吗？"
+      "text": "你会做饭吗？",
+      "pinyin": "nǐ huì zuò fàn ma?"
      },
      {
       "speaker": "杨同乐",
-      "text": "我会做。"
+      "text": "我会做。",
+      "pinyin": "wǒ huì zuò."
      },
      {
       "speaker": "王一雪",
-      "text": "你会做什么？"
+      "text": "你会做什么？",
+      "pinyin": "nǐ huì zuò shén me?"
      },
      {
       "speaker": "杨同乐",
-      "text": "我会做面条儿、饺子，还有一些菜。星期天我也做饭。"
+      "text": "我会做面条儿、饺子，还有一些菜。星期天我也做饭。",
+      "pinyin": "wǒ huì zuò miàn tiáor, jiǎo zi, hái yǒu yì xiē cài. xīng qī tiān wǒ yě zuò fàn."
      }
     ]
    },
@@ -333,27 +387,33 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "同乐，下班吗？"
+      "text": "同乐，下班吗？",
+      "pinyin": "tóng lè, xià bān ma?"
      },
      {
       "speaker": "杨同乐",
-      "text": "下班。"
+      "text": "下班。",
+      "pinyin": "xià bān."
      },
      {
       "speaker": "王一雪",
-      "text": "这是你的新电脑吗？"
+      "text": "这是你的新电脑吗？",
+      "pinyin": "zhè shì nǐ de xīn diàn nǎo ma?"
      },
      {
       "speaker": "杨同乐",
-      "text": "是的，是我的新电脑。"
+      "text": "是的，是我的新电脑。",
+      "pinyin": "shì de, shì wǒ de xīn diàn nǎo."
      },
      {
       "speaker": "王一雪",
-      "text": "真好看！"
+      "text": "真好看！",
+      "pinyin": "zhēn hǎo kàn!"
      },
      {
       "speaker": "杨同乐",
-      "text": "我也很喜欢它。"
+      "text": "我也很喜欢它。",
+      "pinyin": "wǒ yě hěn xǐ huān tā."
      }
     ]
    }
@@ -369,19 +429,23 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "家月，你的手机号是多少？"
+      "text": "家月，你的手机号是多少？",
+      "pinyin": "jiā yuè, nǐ de shǒu jī hào shì duō shǎo?"
      },
      {
       "speaker": "白家月",
-      "text": "我的手机号是+33 601493190。"
+      "text": "我的手机号是+33 601493190。",
+      "pinyin": "wǒ de shǒu jī hào shì+33 601493190."
      },
      {
       "speaker": "李文",
-      "text": "我的手机号是+86 13552721160。"
+      "text": "我的手机号是+86 13552721160。",
+      "pinyin": "wǒ de shǒu jī hào shì+86 13552721160."
      },
      {
       "speaker": "白家月",
-      "text": "好的。"
+      "text": "好的。",
+      "pinyin": "hǎo de."
      }
     ]
    },
@@ -391,19 +455,23 @@
     "lines": [
      {
       "speaker": "陈天中",
-      "text": "家月，明天你去哪儿？"
+      "text": "家月，明天你去哪儿？",
+      "pinyin": "jiā yuè, míng tiān nǐ qù nǎr?"
      },
      {
       "speaker": "白家月",
-      "text": "我想去超市买东西。"
+      "text": "我想去超市买东西。",
+      "pinyin": "wǒ xiǎng qù chāo shì mǎi dōng xī."
      },
      {
       "speaker": "陈天中",
-      "text": "你去超市买什么？"
+      "text": "你去超市买什么？",
+      "pinyin": "nǐ qù chāo shì mǎi shén me?"
      },
      {
       "speaker": "白家月",
-      "text": "我想买些牛奶。"
+      "text": "我想买些牛奶。",
+      "pinyin": "wǒ xiǎng mǎi xiē niú nǎi."
      }
     ]
    },
@@ -413,27 +481,33 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "星期天我们去哪儿吃晚饭？"
+      "text": "星期天我们去哪儿吃晚饭？",
+      "pinyin": "xīng qī tiān wǒ men qù nǎr chī wǎn fàn?"
      },
      {
       "speaker": "刘明",
-      "text": "我还想去西安饭店。"
+      "text": "我还想去西安饭店。",
+      "pinyin": "wǒ hái xiǎng qù xī ān fàn diàn."
      },
      {
       "speaker": "刘小雪",
-      "text": "那边的包子非常好吃，我想吃包子。"
+      "text": "那边的包子非常好吃，我想吃包子。",
+      "pinyin": "nà biān de bāo zi fēi cháng hǎo chī, wǒ xiǎng chī bāo zi."
      },
      {
       "speaker": "刘小明",
-      "text": "妈妈，我想吃米饭，不想吃包子。"
+      "text": "妈妈，我想吃米饭，不想吃包子。",
+      "pinyin": "mā ma, wǒ xiǎng chī mǐ fàn, bù xiǎng chī bāo zi."
      },
      {
       "speaker": "王一雪",
-      "text": "好的。我们怎么去？"
+      "text": "好的。我们怎么去？",
+      "pinyin": "hǎo de. wǒ men zěn me qù?"
      },
      {
       "speaker": "刘明",
-      "text": "坐出租车去。"
+      "text": "坐出租车去。",
+      "pinyin": "zuò chū zū chē qù."
      }
     ]
    }
@@ -449,19 +523,23 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "现在几点？"
+      "text": "现在几点？",
+      "pinyin": "xiàn zài jǐ diǎn?"
      },
      {
       "speaker": "安妮",
-      "text": "早上八点四十。"
+      "text": "早上八点四十。",
+      "pinyin": "zǎo shang bā diǎn sì shí."
      },
      {
       "speaker": "白家月",
-      "text": "我上午十点十分有课。"
+      "text": "我上午十点十分有课。",
+      "pinyin": "wǒ shàng wǔ shí diǎn shí fēn yǒu kè."
      },
      {
       "speaker": "安妮",
-      "text": "好的，我们下午两点见吧。"
+      "text": "好的，我们下午两点见吧。",
+      "pinyin": "hǎo de, wǒ men xià wǔ liǎng diǎn jiàn ba."
      }
     ]
    },
@@ -471,19 +549,23 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "下午我想去电影院看电影，你去吗？"
+      "text": "下午我想去电影院看电影，你去吗？",
+      "pinyin": "xià wǔ wǒ xiǎng qù diàn yǐng yuàn kàn diàn yǐng, nǐ qù ma?"
      },
      {
       "speaker": "白家月",
-      "text": "我不想去，下午还有事。"
+      "text": "我不想去，下午还有事。",
+      "pinyin": "wǒ bù xiǎng qù, xià wǔ hái yǒu shì."
      },
      {
       "speaker": "李文",
-      "text": "好的。明天呢？"
+      "text": "好的。明天呢？",
+      "pinyin": "hǎo de. míng tiān ne?"
      },
      {
       "speaker": "白家月",
-      "text": "我明天下午两点还上课呢，四点半下课。"
+      "text": "我明天下午两点还上课呢，四点半下课。",
+      "pinyin": "wǒ míng tiān xià wǔ liǎng diǎn hái shàng kè ne, sì diǎn bàn xià kè."
      }
     ]
    },
@@ -493,27 +575,33 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "你在哪儿呢？"
+      "text": "你在哪儿呢？",
+      "pinyin": "nǐ zài nǎr ne?"
      },
      {
       "speaker": "刘明",
-      "text": "我在家里呢。"
+      "text": "我在家里呢。",
+      "pinyin": "wǒ zài jiā lǐ ne."
      },
      {
       "speaker": "王一雪",
-      "text": "我晚上六点半下班。"
+      "text": "我晚上六点半下班。",
+      "pinyin": "wǒ wǎn shang liù diǎn bàn xià bān."
      },
      {
       "speaker": "刘明",
-      "text": "我晚上八点去医院上班。"
+      "text": "我晚上八点去医院上班。",
+      "pinyin": "wǒ wǎn shang bā diǎn qù yī yuàn shàng bān."
      },
      {
       "speaker": "王一雪",
-      "text": "好的，你去店里买些菜吧。"
+      "text": "好的，你去店里买些菜吧。",
+      "pinyin": "hǎo de, nǐ qù diàn lǐ mǎi xiē cài ba."
      },
      {
       "speaker": "刘明",
-      "text": "好，我十分钟后去。"
+      "text": "好，我十分钟后去。",
+      "pinyin": "hǎo, wǒ shí fēn zhōng hòu qù."
      }
     ]
    }
@@ -529,19 +617,23 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "房间外有一只小猫。"
+      "text": "房间外有一只小猫。",
+      "pinyin": "fáng jiān wài yǒu yì zhī xiǎo māo."
      },
      {
       "speaker": "陈天中",
-      "text": "我没看见，它在哪儿呢？"
+      "text": "我没看见，它在哪儿呢？",
+      "pinyin": "wǒ méi kàn jiàn, tā zài nǎr ne?"
      },
      {
       "speaker": "白家月",
-      "text": "它在桌子下呢。"
+      "text": "它在桌子下呢。",
+      "pinyin": "tā zài zhuō zi xià ne."
      },
      {
       "speaker": "陈天中",
-      "text": "这只小猫真漂亮！"
+      "text": "这只小猫真漂亮！",
+      "pinyin": "zhè zhī xiǎo māo zhēn piào liàng!"
      }
     ]
    },
@@ -551,19 +643,23 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "我们在哪儿见呢？"
+      "text": "我们在哪儿见呢？",
+      "pinyin": "wǒ men zài nǎr jiàn ne?"
      },
      {
       "speaker": "李文",
-      "text": "在学校书店前见吧。"
+      "text": "在学校书店前见吧。",
+      "pinyin": "zài xué xiào shū diàn qián jiàn ba."
      },
      {
       "speaker": "白家月",
-      "text": "好的。下午两点你能到吗？"
+      "text": "好的。下午两点你能到吗？",
+      "pinyin": "hǎo de. xià wǔ liǎng diǎn nǐ néng dào ma?"
      },
      {
       "speaker": "李文",
-      "text": "我能到。我在学校吃午饭。"
+      "text": "我能到。我在学校吃午饭。",
+      "pinyin": "wǒ néng dào. wǒ zài xué xiào chī wǔ fàn."
      }
     ]
    },
@@ -573,27 +669,33 @@
     "lines": [
      {
       "speaker": "刘明",
-      "text": "小胡，还没吃饭呢？"
+      "text": "小胡，还没吃饭呢？",
+      "pinyin": "xiǎo hú, hái méi chī fàn ne?"
      },
      {
       "speaker": "胡医生",
-      "text": "没吃呢。"
+      "text": "没吃呢。",
+      "pinyin": "méi chī ne."
      },
      {
       "speaker": "刘明",
-      "text": "大医院病人多，医生非常忙。"
+      "text": "大医院病人多，医生非常忙。",
+      "pinyin": "dà yī yuàn bìng rén duō, yī shēng fēi cháng máng."
      },
      {
       "speaker": "胡医生",
-      "text": "是的。我爸爸也在医院工作，他也非常忙。"
+      "text": "是的。我爸爸也在医院工作，他也非常忙。",
+      "pinyin": "shì de. wǒ bà ba yě zài yī yuàn gōng zuò, tā yě fēi cháng máng."
      },
      {
       "speaker": "刘明",
-      "text": "你家有两个医生？"
+      "text": "你家有两个医生？",
+      "pinyin": "nǐ jiā yǒu liǎng gè yī shēng?"
      },
      {
       "speaker": "胡医生",
-      "text": "对。"
+      "text": "对。",
+      "pinyin": "duì."
      }
     ]
    }
@@ -609,19 +711,23 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "学校前边有一家电影院。"
+      "text": "学校前边有一家电影院。",
+      "pinyin": "xué xiào qián biān yǒu yì jiā diàn yǐng yuàn."
      },
      {
       "speaker": "白家月",
-      "text": "对。我们晚上去那个电影院看电影吧。"
+      "text": "对。我们晚上去那个电影院看电影吧。",
+      "pinyin": "duì. wǒ men wǎn shang qù nà ge diàn yǐng yuàn kàn diàn yǐng ba."
      },
      {
       "speaker": "李文",
-      "text": "好！我们七点在电影院外边见，好吗？"
+      "text": "好！我们七点在电影院外边见，好吗？",
+      "pinyin": "hǎo! wǒ men qī diǎn zài diàn yǐng yuàn wài bian jiàn, hǎo ma?"
      },
      {
       "speaker": "白家月",
-      "text": "好的，晚上七点见！"
+      "text": "好的，晚上七点见！",
+      "pinyin": "hǎo de, wǎn shang qī diǎn jiàn!"
      }
     ]
    },
@@ -631,19 +737,23 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "椅子上有一本中文书，那是谁的书？"
+      "text": "椅子上有一本中文书，那是谁的书？",
+      "pinyin": "yǐ zi shàng yǒu yì běn zhōng wén shū, nà shì shuí de shū?"
      },
      {
       "speaker": "陈天中",
-      "text": "是我的书，谢谢。这是我的第二本中文书。"
+      "text": "是我的书，谢谢。这是我的第二本中文书。",
+      "pinyin": "shì wǒ de shū, xiè xiè. zhè shì wǒ de dì èr běn zhōng wén shū."
      },
      {
       "speaker": "白家月",
-      "text": "不客气。你明天上午在哪儿？"
+      "text": "不客气。你明天上午在哪儿？",
+      "pinyin": "bù kè qì. nǐ míng tiān shàng wǔ zài nǎr?"
      },
      {
       "speaker": "陈天中",
-      "text": "我明天上午在学校学习。"
+      "text": "我明天上午在学校学习。",
+      "pinyin": "wǒ míng tiān shàng wǔ zài xué xiào xué xí."
      }
     ]
    },
@@ -653,27 +763,33 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "明天星期六，你做什么？"
+      "text": "明天星期六，你做什么？",
+      "pinyin": "míng tiān xīng qī liù, nǐ zuò shén me?"
      },
      {
       "speaker": "杨同乐",
-      "text": "我白天在家里读书，晚上和朋友们去外边唱歌。"
+      "text": "我白天在家里读书，晚上和朋友们去外边唱歌。",
+      "pinyin": "wǒ bái tiān zài jiā lǐ dú shū, wǎn shang hé péng yǒu men qù wài bian chàng gē."
      },
      {
       "speaker": "王一雪",
-      "text": "你唱歌很好听。"
+      "text": "你唱歌很好听。",
+      "pinyin": "nǐ chàng gē hěn hǎo tīng."
      },
      {
       "speaker": "杨同乐",
-      "text": "谢谢！您星期六做什么？"
+      "text": "谢谢！您星期六做什么？",
+      "pinyin": "xiè xiè! nín xīng qī liù zuò shén me?"
      },
      {
       "speaker": "王一雪",
-      "text": "我在家里做饭、看电视，和孩子们、小狗玩。"
+      "text": "我在家里做饭、看电视，和孩子们、小狗玩。",
+      "pinyin": "wǒ zài jiā lǐ zuò fàn, kàn diàn shì, hé hái zi men, xiǎo gǒu wán."
      },
      {
       "speaker": "杨同乐",
-      "text": "我也有一只小狗。"
+      "text": "我也有一只小狗。",
+      "pinyin": "wǒ yě yǒu yì zhī xiǎo gǒu."
      }
     ]
    }
@@ -689,23 +805,28 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "请问，有杯子吗？"
+      "text": "请问，有杯子吗？",
+      "pinyin": "qǐng wèn, yǒu bēi zi ma?"
      },
      {
       "speaker": "售货员",
-      "text": "有，杯子在这边。"
+      "text": "有，杯子在这边。",
+      "pinyin": "yǒu, bēi zi zài zhè biān."
      },
      {
       "speaker": "王一雪",
-      "text": "多少钱一个？"
+      "text": "多少钱一个？",
+      "pinyin": "duō shǎo qián yí gè?"
      },
      {
       "speaker": "售货员",
-      "text": "这些五块钱一个，那些十块钱一个。"
+      "text": "这些五块钱一个，那些十块钱一个。",
+      "pinyin": "zhè xiē wǔ kuài qián yí gè, nèi xiē shí kuài qián yí gè."
      },
      {
       "speaker": "王一雪",
-      "text": "我买这个吧。"
+      "text": "我买这个吧。",
+      "pinyin": "wǒ mǎi zhè ge ba."
      }
     ]
    },
@@ -715,23 +836,28 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "这儿的水果真不少！"
+      "text": "这儿的水果真不少！",
+      "pinyin": "zhèr de shuǐ guǒ zhēn bù shǎo!"
      },
      {
       "speaker": "售货员",
-      "text": "您想买什么？"
+      "text": "您想买什么？",
+      "pinyin": "nín xiǎng mǎi shén me?"
      },
      {
       "speaker": "王一雪",
-      "text": "我想买两斤苹果。"
+      "text": "我想买两斤苹果。",
+      "pinyin": "wǒ xiǎng mǎi liǎng jīn píng guǒ."
      },
      {
       "speaker": "售货员",
-      "text": "苹果三块五一斤。两斤七块钱，您给七块钱吧。"
+      "text": "苹果三块五一斤。两斤七块钱，您给七块钱吧。",
+      "pinyin": "píng guǒ sān kuài wǔ yì jīn. liǎng jīn qī kuài qián, nín gěi qī kuài qián ba."
      },
      {
       "speaker": "王一雪",
-      "text": "好的，这儿的苹果真便宜！"
+      "text": "好的，这儿的苹果真便宜！",
+      "pinyin": "hǎo de, zhèr de píng guǒ zhēn pián yí!"
      }
     ]
    },
@@ -741,27 +867,33 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "这家商店衣服真多！这件一百元，怎么样？"
+      "text": "这家商店衣服真多！这件一百元，怎么样？",
+      "pinyin": "zhè jiā shāng diàn yī fu zhēn duō! zhè jiàn yì bǎi yuán, zěn me yàng?"
      },
      {
       "speaker": "刘明",
-      "text": "好看，也不贵。"
+      "text": "好看，也不贵。",
+      "pinyin": "hǎo kàn, yě bù guì."
      },
      {
       "speaker": "王一雪",
-      "text": "小雪能穿，买一件吧。"
+      "text": "小雪能穿，买一件吧。",
+      "pinyin": "xiǎo xuě néng chuān, mǎi yí jiàn ba."
      },
      {
       "speaker": "刘明",
-      "text": "好的。小明能穿吗？"
+      "text": "好的。小明能穿吗？",
+      "pinyin": "hǎo de. xiǎo míng néng chuān ma?"
      },
      {
       "speaker": "王一雪",
-      "text": "不能。这些是女孩子穿的衣服，男孩子的衣服在那儿。"
+      "text": "不能。这些是女孩子穿的衣服，男孩子的衣服在那儿。",
+      "pinyin": "bù néng. zhè xiē shì nǚ hái zi chuān de yī fu, nán hái zi de yī fu zài nàr."
      },
      {
       "speaker": "刘明",
-      "text": "好的。"
+      "text": "好的。",
+      "pinyin": "hǎo de."
      }
     ]
    }
@@ -777,19 +909,23 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "喂，李文，你什么时候能到饭店？"
+      "text": "喂，李文，你什么时候能到饭店？",
+      "pinyin": "wèi, lǐ wén, nǐ shén me shí hou néng dào fàn diàn?"
      },
      {
       "speaker": "李文",
-      "text": "还不知道，正在找呢。它是不是在超市后边？"
+      "text": "还不知道，正在找呢。它是不是在超市后边？",
+      "pinyin": "hái bù zhī dào, zhèng zài zhǎo ne. tā shì bú shì zài chāo shì hòu biān?"
      },
      {
       "speaker": "王一飞",
-      "text": "是的。你开车没开车？"
+      "text": "是的。你开车没开车？",
+      "pinyin": "shì de. nǐ kāi chē méi kāi chē?"
      },
      {
       "speaker": "李文",
-      "text": "我没开车，坐车呢。"
+      "text": "我没开车，坐车呢。",
+      "pinyin": "wǒ méi kāi chē, zuò chē ne."
      }
     ]
    },
@@ -799,19 +935,23 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "你还在读大学吗？"
+      "text": "你还在读大学吗？",
+      "pinyin": "nǐ hái zài dú dà xué ma?"
      },
      {
       "speaker": "李文",
-      "text": "对，我读大学呢，还是大学生。"
+      "text": "对，我读大学呢，还是大学生。",
+      "pinyin": "duì, wǒ dú dà xué ne, hái shì dà xué shēng."
      },
      {
       "speaker": "王一飞",
-      "text": "你们学习忙不忙？"
+      "text": "你们学习忙不忙？",
+      "pinyin": "nǐ men xué xí máng bù máng?"
      },
      {
       "speaker": "李文",
-      "text": "非常忙，我学医，我的课很多。"
+      "text": "非常忙，我学医，我的课很多。",
+      "pinyin": "fēi cháng máng, wǒ xué yī, wǒ de kè hěn duō."
      }
     ]
    },
@@ -821,27 +961,33 @@
     "lines": [
      {
       "speaker": "刘明",
-      "text": "弟弟起床没起床呢？"
+      "text": "弟弟起床没起床呢？",
+      "pinyin": "dì di qǐ chuáng méi qǐ chuáng ne?"
      },
      {
       "speaker": "刘小雪",
-      "text": "没起床呢，还在睡觉。"
+      "text": "没起床呢，还在睡觉。",
+      "pinyin": "méi qǐ chuáng ne, hái zài shuì jiào."
      },
      {
       "speaker": "刘明",
-      "text": "还睡呢？他今天去不去那里？"
+      "text": "还睡呢？他今天去不去那里？",
+      "pinyin": "hái shuì ne? tā jīn tiān qù bù qù nà lǐ?"
      },
      {
       "speaker": "刘小雪",
-      "text": "去哪里？"
+      "text": "去哪里？",
+      "pinyin": "qù nǎ lǐ?"
      },
      {
       "speaker": "刘明",
-      "text": "去超市。"
+      "text": "去超市。",
+      "pinyin": "qù chāo shì."
      },
      {
       "speaker": "刘小雪",
-      "text": "我昨天问他，他对我说，他不去，他今天要和小朋友玩。"
+      "text": "我昨天问他，他对我说，他不去，他今天要和小朋友玩。",
+      "pinyin": "wǒ zuó tiān wèn tā, tā duì wǒ shuō, tā bù qù, tā jīn tiān yào hé xiǎo péng yǒu wán."
      }
     ]
    }
@@ -857,19 +1003,23 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "今天天气怎么样？"
+      "text": "今天天气怎么样？",
+      "pinyin": "jīn tiān tiān qì zěn me yàng?"
      },
      {
       "speaker": "王一飞",
-      "text": "这里的天不太好，下雨了。"
+      "text": "这里的天不太好，下雨了。",
+      "pinyin": "zhè lǐ de tiān bù tài hǎo, xià yǔ le."
      },
      {
       "speaker": "王一雪",
-      "text": "雨大吗？"
+      "text": "雨大吗？",
+      "pinyin": "yǔ dà ma?"
      },
      {
       "speaker": "王一飞",
-      "text": "有点儿大，我觉得很冷。"
+      "text": "有点儿大，我觉得很冷。",
+      "pinyin": "yǒu diǎnr dà, wǒ jué de hěn lěng."
      }
     ]
    },
@@ -879,19 +1029,23 @@
     "lines": [
      {
       "speaker": "王一雪",
-      "text": "昨天下雪了。"
+      "text": "昨天下雪了。",
+      "pinyin": "zuó tiān xià xuě le."
      },
      {
       "speaker": "杨同乐",
-      "text": "是的，太冷了。"
+      "text": "是的，太冷了。",
+      "pinyin": "shì de, tài lěng le."
      },
      {
       "speaker": "王一雪",
-      "text": "你昨天没来公司，生病了？"
+      "text": "你昨天没来公司，生病了？",
+      "pinyin": "nǐ zuó tiān méi lái gōng sī, shēng bìng le?"
      },
      {
       "speaker": "杨同乐",
-      "text": "对，我昨天去医院看病了。"
+      "text": "对，我昨天去医院看病了。",
+      "pinyin": "duì, wǒ zuó tiān qù yī yuàn kàn bìng le."
      }
     ]
    },
@@ -901,27 +1055,33 @@
     "lines": [
      {
       "speaker": "杨同乐",
-      "text": "医生，我病了。"
+      "text": "医生，我病了。",
+      "pinyin": "yī shēng, wǒ bìng le."
      },
      {
       "speaker": "胡医生",
-      "text": "我看看。你觉得怎么样？"
+      "text": "我看看。你觉得怎么样？",
+      "pinyin": "wǒ kàn kàn. nǐ jué de zěn me yàng?"
      },
      {
       "speaker": "杨同乐",
-      "text": "我很冷。"
+      "text": "我很冷。",
+      "pinyin": "wǒ hěn lěng."
      },
      {
       "speaker": "胡医生",
-      "text": "好的，吃一点儿药，今天休息半天吧。"
+      "text": "好的，吃一点儿药，今天休息半天吧。",
+      "pinyin": "hǎo de, chī yì diǎnr yào, jīn tiān xiū xi bàn tiān ba."
      },
      {
       "speaker": "杨同乐",
-      "text": "好的。"
+      "text": "好的。",
+      "pinyin": "hǎo de."
      },
      {
       "speaker": "胡医生",
-      "text": "回家后再喝些热水。"
+      "text": "回家后再喝些热水。",
+      "pinyin": "huí jiā hòu zài hē xiē rè shuǐ."
      }
     ]
    }
@@ -937,19 +1097,23 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "王老师，我可以再问您一个问题吗？"
+      "text": "王老师，我可以再问您一个问题吗？",
+      "pinyin": "wáng lǎo shī, wǒ kě yǐ zài wèn nín yí gè wèn tí ma?"
      },
      {
       "speaker": "王一飞",
-      "text": "可以。你有什么问题？"
+      "text": "可以。你有什么问题？",
+      "pinyin": "kě yǐ. nǐ yǒu shén me wèn tí?"
      },
      {
       "speaker": "白家月",
-      "text": "那个小店卖不卖手机？"
+      "text": "那个小店卖不卖手机？",
+      "pinyin": "nà ge xiǎo diàn mài bù mài shǒu jī?"
      },
      {
       "speaker": "王一飞",
-      "text": "我不知道。你可以打电话问一下。"
+      "text": "我不知道。你可以打电话问一下。",
+      "pinyin": "wǒ bù zhī dào. nǐ kě yǐ dǎ diàn huà wèn yí xià."
      }
     ]
    },
@@ -959,19 +1123,23 @@
     "lines": [
      {
       "speaker": "服务员",
-      "text": "女士，请坐！您喝什么？"
+      "text": "女士，请坐！您喝什么？",
+      "pinyin": "nǚ shì, qǐng zuò! nín hē shén me?"
      },
      {
       "speaker": "王一雪",
-      "text": "我看一下。请给我一杯牛奶。"
+      "text": "我看一下。请给我一杯牛奶。",
+      "pinyin": "wǒ kàn yí xià. qǐng gěi wǒ yì bēi niú nǎi."
      },
      {
       "speaker": "服务员",
-      "text": "好的。您还要什么？"
+      "text": "好的。您还要什么？",
+      "pinyin": "hǎo de. nín hái yào shén me?"
      },
      {
       "speaker": "王一雪",
-      "text": "我还没吃早饭，再要这个面包和鸡蛋吧。"
+      "text": "我还没吃早饭，再要这个面包和鸡蛋吧。",
+      "pinyin": "wǒ hái méi chī zǎo fàn, zài yào zhè ge miàn bāo hé jī dàn ba."
      }
     ]
    },
@@ -981,27 +1149,33 @@
     "lines": [
      {
       "speaker": "服务员",
-      "text": "先生，请坐！您要什么？"
+      "text": "先生，请坐！您要什么？",
+      "pinyin": "xiān shēng, qǐng zuò! nín yào shén me?"
      },
      {
       "speaker": "刘明",
-      "text": "我要一斤饺子。"
+      "text": "我要一斤饺子。",
+      "pinyin": "wǒ yào yì jīn jiǎo zi."
      },
      {
       "speaker": "服务员",
-      "text": "好的。一斤饺子40个。"
+      "text": "好的。一斤饺子40个。",
+      "pinyin": "hǎo de. yì jīn jiǎo zi 40 gè."
      },
      {
       "speaker": "刘明",
-      "text": "40个太多了，我要一半吧。"
+      "text": "40个太多了，我要一半吧。",
+      "pinyin": "40 gè tài duō le, wǒ yào yí bàn ba."
      },
      {
       "speaker": "服务员",
-      "text": "半斤20个。您想喝什么？"
+      "text": "半斤20个。您想喝什么？",
+      "pinyin": "bàn jīn 20 gè. nín xiǎng hē shén me?"
      },
      {
       "speaker": "刘明",
-      "text": "请给我一杯茶吧。"
+      "text": "请给我一杯茶吧。",
+      "pinyin": "qǐng gěi wǒ yì bēi chá ba."
      }
     ]
    }
@@ -1017,19 +1191,23 @@
     "lines": [
      {
       "speaker": "白家月",
-      "text": "你们上火车后看见王老师了吗？"
+      "text": "你们上火车后看见王老师了吗？",
+      "pinyin": "nǐ men shàng huǒ chē hòu kàn jiàn wáng lǎo shī le ma?"
      },
      {
       "speaker": "陈天中",
-      "text": "没看见。中午车开后，有些人在看书，有些人睡觉了。"
+      "text": "没看见。中午车开后，有些人在看书，有些人睡觉了。",
+      "pinyin": "méi kàn jiàn. zhōng wǔ chē kāi hòu, yǒu xiē rén zài kàn shū, yǒu xiē rén shuì jiào le."
      },
      {
       "speaker": "白家月",
-      "text": "你呢？"
+      "text": "你呢？",
+      "pinyin": "nǐ ne?"
      },
      {
       "speaker": "陈天中",
-      "text": "我看了一个电影。"
+      "text": "我看了一个电影。",
+      "pinyin": "wǒ kàn le yí gè diàn yǐng."
      }
     ]
    },
@@ -1039,23 +1217,28 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "你们会说汉语了，也会写汉字了吗？"
+      "text": "你们会说汉语了，也会写汉字了吗？",
+      "pinyin": "nǐ men huì shuō hàn yǔ le, yě huì xiě hàn zì le ma?"
      },
      {
       "speaker": "白家月",
-      "text": "我们都会写了。"
+      "text": "我们都会写了。",
+      "pinyin": "wǒ men dōu huì xiě le."
      },
      {
       "speaker": "陈天中",
-      "text": "老师，我听不见。"
+      "text": "老师，我听不见。",
+      "pinyin": "lǎo shī, wǒ tīng bù jiàn."
      },
      {
       "speaker": "王一飞",
-      "text": "请大家不要说话！请听老师的问题：你们都会写哪些汉字了？"
+      "text": "请大家不要说话！请听老师的问题：你们都会写哪些汉字了？",
+      "pinyin": "qǐng dà jiā bù yào shuō huà! qǐng tīng lǎo shī de wèn tí: nǐ men dōu huì xiě nǎ xiē hàn zì le?"
      },
      {
       "speaker": "陈天中",
-      "text": "我会写这些字了，您看！"
+      "text": "我会写这些字了，您看！",
+      "pinyin": "wǒ huì xiě zhè xiē zì le, nín kàn!"
      }
     ]
    },
@@ -1065,27 +1248,33 @@
     "lines": [
      {
       "speaker": "刘明",
-      "text": "明年女儿上中学。"
+      "text": "明年女儿上中学。",
+      "pinyin": "míng nián nǚ ér shàng zhōng xué."
      },
      {
       "speaker": "王一雪",
-      "text": "对。儿子也上小学了。"
+      "text": "对。儿子也上小学了。",
+      "pinyin": "duì. ér zi yě shàng xiǎo xué le."
      },
      {
       "speaker": "刘明",
-      "text": "我们家有了一个中学生。"
+      "text": "我们家有了一个中学生。",
+      "pinyin": "wǒ men jiā yǒu le yí gè zhōng xué shēng."
      },
      {
       "speaker": "王一雪",
-      "text": "还有了一个小学生。"
+      "text": "还有了一个小学生。",
+      "pinyin": "hái yǒu le yí gè xiǎo xué shēng."
      },
      {
       "speaker": "刘明",
-      "text": "上学后，他们都忙了。"
+      "text": "上学后，他们都忙了。",
+      "pinyin": "shàng xué hòu, tā men dōu máng le."
      },
      {
       "speaker": "王一雪",
-      "text": "是的。太晚了，睡觉吧。"
+      "text": "是的。太晚了，睡觉吧。",
+      "pinyin": "shì de. tài wǎn le, shuì jiào ba."
      }
     ]
    }
@@ -1101,19 +1290,23 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "你们爱吃哪个菜？"
+      "text": "你们爱吃哪个菜？",
+      "pinyin": "nǐ men ài chī nǎ gè cài?"
      },
      {
       "speaker": "白家月",
-      "text": "我喜欢这个，也喜欢那个。"
+      "text": "我喜欢这个，也喜欢那个。",
+      "pinyin": "wǒ xǐ huān zhè ge, yě xǐ huān nà ge."
      },
      {
       "speaker": "陈天中",
-      "text": "这些菜都好吃，还很好看。"
+      "text": "这些菜都好吃，还很好看。",
+      "pinyin": "zhè xiē cài dōu hǎo chī, hái hěn hǎo kàn."
      },
      {
       "speaker": "李文",
-      "text": "我爱吃中国菜，也喜欢做。大家多吃点儿。"
+      "text": "我爱吃中国菜，也喜欢做。大家多吃点儿。",
+      "pinyin": "wǒ ài chī zhōng guó cài, yě xǐ huān zuò. dà jiā duō chī diǎnr."
      }
     ]
    },
@@ -1123,19 +1316,23 @@
     "lines": [
      {
       "speaker": "李文",
-      "text": "你们都想去哪儿？"
+      "text": "你们都想去哪儿？",
+      "pinyin": "nǐ men dōu xiǎng qù nǎr?"
      },
      {
       "speaker": "安妮",
-      "text": "去年我和男朋友去了西安，今年我想去北京。"
+      "text": "去年我和男朋友去了西安，今年我想去北京。",
+      "pinyin": "qù nián wǒ hé nán péng yǒu qù le xī ān, jīn nián wǒ xiǎng qù běi jīng."
      },
      {
       "speaker": "白家月",
-      "text": "前几年我去了西安，非常好玩儿。今年我也想去北京。"
+      "text": "前几年我去了西安，非常好玩儿。今年我也想去北京。",
+      "pinyin": "qián jǐ nián wǒ qù le xī ān, fēi cháng hǎo wánr. jīn nián wǒ yě xiǎng qù běi jīng."
      },
      {
       "speaker": "李文",
-      "text": "我和王老师都是北京人，北京非常漂亮。"
+      "text": "我和王老师都是北京人，北京非常漂亮。",
+      "pinyin": "wǒ hé wáng lǎo shī dōu shì běi jīng rén, běi jīng fēi cháng piào liàng."
      }
     ]
    },
@@ -1145,27 +1342,33 @@
     "lines": [
      {
       "speaker": "王一飞",
-      "text": "你们的飞机到北京要几个小时？"
+      "text": "你们的飞机到北京要几个小时？",
+      "pinyin": "nǐ men de fēi jī dào běi jīng yào jǐ gè xiǎo shí?"
      },
      {
       "speaker": "白家月",
-      "text": "九个小时。"
+      "text": "九个小时。",
+      "pinyin": "jiǔ gè xiǎo shí."
      },
      {
       "speaker": "王一飞",
-      "text": "我家人都在北京，星期天我姐姐也有时间，她可以去机场接你们，你们也可以住我家。"
+      "text": "我家人都在北京，星期天我姐姐也有时间，她可以去机场接你们，你们也可以住我家。",
+      "pinyin": "wǒ jiā rén dōu zài běi jīng, xīng qī tiān wǒ jiě jie yě yǒu shí jiān, tā kě yǐ qù jī chǎng jiē nǐ men, nǐ men yě kě yǐ zhù wǒ jiā."
      },
      {
       "speaker": "安妮",
-      "text": "我们星期日早上八点到大兴机场，早不早？"
+      "text": "我们星期日早上八点到大兴机场，早不早？",
+      "pinyin": "wǒ men xīng qī rì zǎo shang bā diǎn dào dà xīng jī chǎng, zǎo bù zǎo?"
      },
      {
       "speaker": "王一飞",
-      "text": "不早。"
+      "text": "不早。",
+      "pinyin": "bù zǎo."
      },
      {
       "speaker": "白家月",
-      "text": "谢谢老师！那我们和您姐姐在大兴机场见！"
+      "text": "谢谢老师！那我们和您姐姐在大兴机场见！",
+      "pinyin": "xiè xiè lǎo shī! nà wǒ men hé nín jiě jie zài dà xīng jī chǎng jiàn!"
      }
     ]
    }
