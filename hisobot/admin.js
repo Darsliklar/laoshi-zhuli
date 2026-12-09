@@ -267,7 +267,7 @@ H.drawLimits = async (body, fresh) => {
       const con = 'https://console.firebase.google.com/project/' + ((CI.cfg.firebase || {}).projectId || 'laoshi-zhuli') + '/database/usage';
       box.innerHTML = `<h3 style="margin-top:0">🔥 ${T('lm.fb')}</h3>` +
         (bk && bk.fbBytes ? bar(T('lm.stored'), bk.fbBytes, 1073741824, kb, T('lm.fromBackup', { t: new Date(bk.at).toLocaleString() })) : '') +
-        `<div class="note ${/billing/i.test(er) ? 'blue' : 'yellow'}">${/billing/i.test(er) ? T('lm.noBilling') : /monitoring_denied/.test(er) ? T('lm.noMon') : /401|token|SERVICE_ACCOUNT/i.test(er) ? T('lm.noSa') : esc(er)}</div>
+        `<div class="note ${/billing|monitoring_denied/i.test(er) ? 'blue' : 'yellow'}">${/billing|monitoring_denied/i.test(er) ? T('lm.noBilling') : /monitoring_denied/.test(er) ? T('lm.noMon') : /401|token|SERVICE_ACCOUNT/i.test(er) ? T('lm.noSa') : esc(er)}</div>
         <a class="btn-ghost btn-sm mt" href="${con}" target="_blank" rel="noopener">📊 ${T('lm.console')}</a>`; return; }
     const n = x => String(Math.round(x));
     box.innerHTML = `<h3 style="margin-top:0">🔥 ${T('lm.fb')}</h3>` + bar(T('lm.stored'), r.storageBytes, r.limits.storageBytes, kb) +
