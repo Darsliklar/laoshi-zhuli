@@ -82,13 +82,20 @@
   /* ---------------- TTS ---------------- */
   function refreshVoices() {
     if (!('speechSynthesis' in window)) return;
-    zhVoices = speechSynthesis.getVoices().filter(function (v) { return /^zh/i.test(v.lang) && !/HK|TW|yue/i.test(v.lang); });
-    if (!zhVoices.length) zhVoices = speechSynthesis.getVoices().filter(function (v) { return /^zh/i.test(v.lang); });
+    var all = speechSynthesis.getVoices();
+    zhVoices = all.filter(function (v) { return /^zh[-_]?(CN|Hans)?$/i.test(v.lang) || /^zh-CN/i.test(v.lang); });
+    if (!zhVoices.length) zhVoices = all.filter(function (v) { return /^zh/i.test(v.lang) && !/HK|yue/i.test(v.lang); });
+    // Rollar uchun turli, sifatli ovozlar oldinda (ayol/erkak almashib); hazil ovozlari (Bubbles va h.k.) oxirida
+    var ORDER = ['Tingting', 'Eddy', 'Flo', 'Reed', 'Sandy', 'Rocko', 'Shelley', 'Xiaoxiao', 'Yunxi', 'Xiaoyi', 'Yunyang', 'Huihui', 'Kangkang', 'Yaoyao', 'Google', 'Lili', 'Grandpa', 'Grandma'];
+    function rank(v) { for (var i = 0; i < ORDER.length; i++) if (v.name.indexOf(ORDER[i]) >= 0) return i; return 50; }
+    zhVoices.sort(function (a, b) { return rank(a) - rank(b); });
   }
   function speakersOf(T) { var s = []; T.lines.forEach(function (l) { if (s.indexOf(l.speaker) < 0) s.push(l.speaker); }); return s; }
   function voiceFor(speaker, T) {
     var i = Math.max(0, speakersOf(T).indexOf(speaker));
     if (st.voice) { var v = zhVoices.filter(function (x) { return x.name === st.voice; })[0]; if (v) return { v: v, p: PITCH[i % PITCH.length] }; }
+    // ovozlar yetarli bo'lsa — har rolga o'z ovozi (tabiiy ohangda); yetmasa — ohang bilan farqlaymiz
+    if (zhVoices.length > i) return { v: zhVoices[i], p: 1 };
     return { v: zhVoices.length ? zhVoices[i % zhVoices.length] : null, p: PITCH[i % PITCH.length] };
   }
   function say(text, speaker, T, onend) {
