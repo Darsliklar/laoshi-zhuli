@@ -552,6 +552,7 @@
     if (window.__predGo) { window.__predGo = 0; const pc = $('#predCard', v); if (pc) setTimeout(() => pc.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); }
     $$('[data-q="gifts"]', v).forEach((c) => (c.onclick = () => go('gifts')));
     $$('[data-q="wrap"]', v).forEach((c) => (c.onclick = () => go('wrap')));
+    $$('[data-q="cnname"]', v).forEach((c) => (c.onclick = () => go('cnname')));
     const pp = $('#pParent', v); if (pp) pp.onclick = () => shareParent(() => sbRpc('parent_link_self', { p_sid: sidOf(p) }), p.name);
     loadStgCard(v); loadBdCard(v);
     if (isStudentAuth()) { $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); }; $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert))); return; }
@@ -4961,7 +4962,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.24';
+  const APP_VER = '1.25';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
