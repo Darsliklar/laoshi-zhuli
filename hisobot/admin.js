@@ -240,7 +240,6 @@ H.drawBackup = async body => {
   };
   try{ draw(await H.rpc('t_backup', {})); }catch(e){ $('#bk-box').innerHTML = errBox(e); }
 };
-})();
 
 /* ================================================================ LIMITLAR (bepul tariflar) */
 H.drawLimits = async (body, fresh) => {
@@ -282,3 +281,4 @@ async function L_gas(payload){
   const r = await fetch(CI.cfg.appsScriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
   return r.json();
 }
+})();
