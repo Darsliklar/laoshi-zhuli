@@ -14,6 +14,9 @@
     en: { att: 'Attendance', attT: 'Attendance QR (Alt+D)', tl: 'Picker & timer', tlT: 'Wheel, timer, teams (Alt+T)', back: 'Back to the board', ppt: 'Slides', pptT: 'Make Easy PPT — word slides (Alt+P)' },
     zh: { att: '考勤', attT: '考勤二维码 (Alt+D)', tl: '点名与计时', tlT: '转盘、计时器、分组 (Alt+T)', back: '返回白板', ppt: '幻灯片', pptT: 'Make Easy PPT — 词语幻灯片 (Alt+P)' }
   }[lang] || { att: 'Davomat', attT: 'Davomat QR (Alt+D)', tl: 'Tanlov va taymer', tlT: "Tasodifiy o'quvchi, taymer, guruhlarga bo'lish (Alt+T)", back: 'Doskaga qaytish', ppt: 'Slaydlar', pptT: "Make Easy PPT — so'z slaydlari (Alt+P)" };
+  // Mac'da Alt tugmasi yo'q — u "⌥ Option" deb ataladi (ishlashi bir xil: ⌥+P, ⌥+D, ⌥+T)
+  var MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  if (MAC) for (var k in TX) if (typeof TX[k] === 'string') TX[k] = TX[k].replace(/Alt\+/g, '⌥ Option+');
   var BASE = (document.currentScript && document.currentScript.src) || location.href;
   var SRC = { att: new URL('../davomat/?embed=1&qr=1', BASE).href, tl: new URL('../asboblar/?embed=1', BASE).href };
   var css =
