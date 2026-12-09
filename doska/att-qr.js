@@ -57,6 +57,8 @@
     var f = document.createElement('iframe');
     f.title = 'Make Easy PPT'; f.setAttribute('allow', 'fullscreen; autoplay; clipboard-write'); f.setAttribute('allowfullscreen', '');
     f.src = PPT_SRC; ppt.appendChild(f);
+    ppt.inert = true;   // yashirin paytda fokusni o'g'irlamasin — aks holda doskadagi ⌥/Alt tugmalari ishlamay qoladi
+    f.addEventListener('load', function () { if (!pptShown() && document.activeElement === f) { try { f.blur(); window.focus(); } catch (e) {} } });
     document.body.appendChild(ppt);   // body'da qoladi: doska to'liq ekrani <html> da, shuning uchun ko'rinaveradi; ko'chirilmaydi
     return ppt;
   }
@@ -64,17 +66,22 @@
   function pptShow() {
     pptEnsure(); if (ov) close();
     pptPrevFocus = document.activeElement;
-    ppt.classList.add('on');
+    ppt.inert = false; ppt.classList.add('on');
     var f = ppt.querySelector('iframe'); setTimeout(function () { try { f.focus(); f.contentWindow.focus(); } catch (e) {} }, 30);
   }
   function pptHide() {
     if (!pptShown()) return;
-    ppt.classList.remove('on');
-    try { (pptPrevFocus && pptPrevFocus.focus) ? pptPrevFocus.focus() : window.focus(); } catch (e) {}
+    ppt.classList.remove('on'); ppt.inert = true;
+    try {
+      var f = ppt.querySelector('iframe'); if (document.activeElement === f) f.blur();
+      (pptPrevFocus && pptPrevFocus.focus && pptPrevFocus !== f && pptPrevFocus !== document.body) ? pptPrevFocus.focus() : window.focus();
+    } catch (e) {}
   }
   function pptToggle() { pptShown() ? pptHide() : pptShow(); }
   addEventListener('message', function (e) {
-    if (e.origin === location.origin && e.data && e.data.lz === 'ppt-hide') pptHide();
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.lz === 'ppt-hide') pptHide();
+    else if (e.data.lz === 'ppt-key' && (e.data.k === 'D' || e.data.k === 'T')) { pptHide(); open(e.data.k === 'D' ? 'att' : 'tl'); }
   });
   // Doska yuklangach, bo'sh paytda slaydni fonda tayyorlab qo'yamiz — birinchi ochilish ham bir zumda bo'ladi
   var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 2500); };

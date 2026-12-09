@@ -1708,6 +1708,7 @@
   new MutationObserver(function(){ b.style.visibility = document.querySelector('#app.present-mode') ? 'hidden' : 'visible'; }).observe(document.getElementById('app'), { attributes:true, attributeFilter:['class'] });
   addEventListener('keydown', function(e){
     if(e.altKey && !e.ctrlKey && !e.metaKey && e.code==='KeyP'){ e.preventDefault(); back(); }
+    else if(e.altKey && !e.ctrlKey && !e.metaKey && (e.code==='KeyD' || e.code==='KeyT')){ e.preventDefault(); try{ parent.postMessage({ lz:'ppt-key', k:e.code.slice(3) }, location.origin); }catch(x){} }
     else if(e.key==='Escape' && !document.fullscreenElement && !document.querySelector('.overlay:not(.hidden)') && !document.querySelector('#app.present-mode')){ back(); }
   }, true);
 })();
