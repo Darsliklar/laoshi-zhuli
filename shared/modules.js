@@ -10,7 +10,7 @@ window.CI_MODULES = [
   { id:'doska',   path:'doska/',   icon:'板', color:'#1f2124', tags:['offline','board'] },
   { id:'jadval',  path:'jadval/',  icon:'表', color:'#3D6B8E', tags:['offline','schedule'] },
   { id:'hsk',     path:'hsk-xotira/', icon:'记', color:'#5B4FF0', tags:['game','hanzi','offline'] },
-  { id:'ppt',     path:'ppt/',     icon:'课', color:'#2F5750', tags:['hanzi','board'] },
+  { id:'ppt',     path:'ppt/',     icon:'课', color:'#2F5750', tags:['hanzi','board'], teacher:true },   // faqat laoshi kirgan qurilmada
   { id:'hisobot', path:'hisobot/', icon:'报', color:'#8A5A00', tags:['test','report'] },
   { id:'kanal',   path:'kanal/',   icon:'孔', color:'#C8102E', tags:['tg','admin'], admin:true }   // faqat admin kirgan qurilmada ko'rinadi
 ];

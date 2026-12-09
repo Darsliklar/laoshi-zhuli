@@ -55,7 +55,7 @@ function render(){
     </section>
     <h3 class="center muted" style="font-family:var(--sans);font-weight:600;margin-top:18px">${t('portal.pick')}</h3>
     <div class="mods">
-      ${CI_MODULES.filter(m => !m.admin || (()=>{ try{ return localStorage.getItem('ci.admin') === '1'; }catch(e){ return false; } })()).map(m => `<a class="mod" href="${m.path}">
+      ${CI_MODULES.filter(m => (!m.admin || (()=>{ try{ return localStorage.getItem('ci.admin') === '1'; }catch(e){ return false; } })()) && (!m.teacher || (()=>{ try{ return localStorage.getItem('ci.admin') !== null; }catch(e){ return false; } })())).map(m => `<a class="mod" href="${m.path}">
         <div class="ico" style="background:${m.color}">${m.icon}</div>
         <span class="go">→</span>
         <h2>${t('mod.'+m.id+'.t')}</h2>
