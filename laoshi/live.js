@@ -228,7 +228,9 @@ function saveReview(sid, ov, status){
   const r = LZGrade.gradeSession(test(), D.keys || {}, s, ov); r.gradedAt = Date.now(); r.by = 'teacher'; r.reviewed = status === 'reviewed';
   const up = { ['sessions/' + D.tid + '/' + sid + '/review']: review, ['results/' + D.tid + '/' + sid]: r };
   if(status === 'needs_revision'){ up['sessions/' + D.tid + '/' + sid + '/status'] = 'active'; up['sessions/' + D.tid + '/' + sid + '/deadline'] = null; }
-  CI.db.ref().update(up).then(() => CI.toast(t('c.saved'), 'ok'), e => CI.toast(CI.errMsg(e), 'err'));
+  const before = D.res[sid] ? D.res[sid].score : null;
+  CI.db.ref().update(up).then(() => { CI.toast(t('c.saved'), 'ok');
+    CI.log('test.grade', { targetName: s.name, testId: D.tid, note: test().title, from: before, to: r.score, status, overrides: Object.keys(ov).length }); }, e => CI.toast(CI.errMsg(e), 'err'));
 }
 function drawReviewQueue(){
   const el = $('#lv-body'); const x = test();

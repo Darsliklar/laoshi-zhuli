@@ -5,10 +5,11 @@
 // Hammasi bitta ZIP bo'lib admin(lar)ning Telegram chatiga keladi. Holat: app_secrets.backup_last
 // 4) action:'health' — kunlik sog'liq tekshiruvi (GAS baholash, Firebase kalit, Telegram bot, zaxira, navbat, cron, saytlar); buzilsa admin'ga darhol xabar
 // 5) action:'zmiss' — Zhuli testlaridagi noto'g'ri javoblar (xitoycha so'zlar) → zhuli_missed → HSK Xotira takrorlash ro'yxati
+// 6) action:'restore' — oylik zaxiradan tiklash sinovi (oxirgi ZIP Telegram'dan olinadi)
 // 3) action:'pron' — talaffuz yozuvlari arxivi (ZIP + jadval) admin Telegram'iga, so'ng (del) audio o'chiriladi
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { importPKCS8, SignJWT } from 'npm:jose@5';
-import { zipSync, strToU8 } from 'npm:fflate@0.8.2';
+import { zipSync, unzipSync, strToU8, strFromU8 } from 'npm:fflate@0.8.2';
 
 const TOKEN = (Deno.env.get('TG_BOT_TOKEN') ?? '').trim();
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -77,15 +78,15 @@ async function backup(manual: boolean) {
   const { data: admins } = await sb.from('teachers').select('id').eq('role', 'admin');
   const ids = (admins ?? []).map((a: any) => a.id);
   const { data: links } = ids.length ? await sb.from('tg_links').select('chat_id').in('teacher_id', ids).not('chat_id', 'is', null) : { data: [] };
-  let sent = 0, err = '';
+  let sent = 0, err = '', fileId: string | null = null;
   for (const l of links ?? []) {
     const fd = new FormData();
     fd.append('chat_id', String((l as any).chat_id)); fd.append('caption', cap); fd.append('parse_mode', 'HTML');
     fd.append('document', new Blob([zip], { type: 'application/zip' }), `laoshi-zhuli-zaxira-${day}.zip`);
     const r = await (await fetch(`https://api.telegram.org/bot${TOKEN}/sendDocument`, { method: 'POST', body: fd })).json();
-    if (r.ok) sent++; else err = r.description || 'tg';
+    if (r.ok) { sent++; fileId = fileId || r.result?.document?.file_id || null; } else err = r.description || 'tg';
   }
-  const st = { at: new Date().toISOString(), ok: sent > 0, sent, firebase: fb.note, bytes: zip.length, fbBytes: fbAny ? files['laoshi-zhuli-firebase.json'].length : null, ms: Date.now() - started, error: sent ? null : (err || (links?.length ? 'tg' : 'no_admin_chat')) };
+  const st = { at: new Date().toISOString(), ok: sent > 0, sent, file_id: fileId, firebase: fb.note, bytes: zip.length, fbBytes: fbAny ? files['laoshi-zhuli-firebase.json'].length : null, ms: Date.now() - started, error: sent ? null : (err || (links?.length ? 'tg' : 'no_admin_chat')) };
   await setSecret('backup_last', JSON.stringify(st));
   return st;
 }
@@ -262,7 +263,7 @@ async function health(manual: boolean) {
   const day = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
   const line = (c: Chk) => `${c.ok ? (c.warn ? '🟡' : '✅') : '❌'} <b>${c.name}</b>: ${c.msg.replace(/[<>&]/g, '')}`;
   let text = '';
-  if (fails.length) text = `🚨 <b>Tizimda nosozlik!</b> — ${day}\n\n` + checks.map(line).join('\n') + `\n\nHisobot → Limitlar → 🩺 Tizim holati`;
+  if (fails.length) text = `🚨 <b>Tizimda nosozlik!</b> — ${day}\n\n` + checks.map(line).join('\n') + `\n\nHisobot → 🛡 Tizim → 🩺 Tizim holati`;
   else if (prev && prev.ok === false) text = `✅ <b>Tizim tiklandi</b> — ${day}\n\n` + checks.map(line).join('\n');
   else if (manual || warns.length || new Date().getUTCDay() === 1) text = `🩺 <b>Tizim holati</b> — ${day}\n\n` + checks.map(line).join('\n');
   if (text) {
@@ -328,12 +329,92 @@ async function zhuliMissed() {
   return st;
 }
 
+/* ---------------- 🧪 Zaxiradan tiklash sinovi (har oy): Telegram'ga yuborilgan oxirgi ZIP yuklab olinadi, ochiladi,
+   Supabase qismi vaqtinchalik jadvallarga haqiqatan tiklab ko'riladi, Firebase qismi tuzilishi va hajmi jonli baza bilan solishtiriladi */
+const FB_MUST = ['groups', 'groupStudents', 'tests', 'testKeys', 'results', 'codes', 'roster', 'teachers'];
+async function restoreTest(manual: boolean) {
+  const started = Date.now();
+  const checks: { name: string; ok: boolean; warn?: boolean; msg: string }[] = [];
+  const add = (name: string, ok: boolean, msg: string, warn = false) => checks.push({ name, ok, msg, warn });
+  const b = JSON.parse((await getSecret('backup_last')) || 'null');
+  const out: any = { at: new Date().toISOString(), manual, backup_at: b?.at || null, checks, tables: {}, fb: {} };
+  try {
+    if (!b?.file_id) throw new Error('Oxirgi zaxirada fayl ID yo\'q — keyingi zaxiradan keyin sinash mumkin (yoki «Hozir zaxira» bosing)');
+    const gf = await (await fetch(`https://api.telegram.org/bot${TOKEN}/getFile?file_id=${encodeURIComponent(b.file_id)}`)).json();
+    if (!gf.ok) throw new Error('Telegram fayl topilmadi: ' + (gf.description || ''));
+    const zr = await fetch(`https://api.telegram.org/file/bot${TOKEN}/${gf.result.file_path}`);
+    if (!zr.ok) throw new Error('Yuklab bo\'lmadi: HTTP ' + zr.status);
+    const zip = new Uint8Array(await zr.arrayBuffer());
+    add('Faylni yuklab olish', true, `${(zip.length / 1048576).toFixed(1)} MB, Telegram'dan`);
+    out.size = zip.length;
+    let files: Record<string, Uint8Array>;
+    try { files = unzipSync(zip); } catch (e) { throw new Error('ZIP buzilgan: ' + String(e).slice(0, 100)); }
+    add('ZIP ochilishi', true, Object.keys(files).length + ' ta fayl');
+    // --- Supabase qismi: har jadval vaqtinchalik nusxaga yoziladi (turlar, majburiy maydonlar, takroriy kalitlar tekshiriladi)
+    const sj = files['supabase-hsk-xotira.json'];
+    if (!sj) add('HSK Xotira (Supabase) qismi', false, 'faylda yo\'q');
+    else {
+      const supa = JSON.parse(strFromU8(sj)) as Record<string, any[]>;
+      let bad: string[] = [], tot = 0, lost = 0;
+      for (const [t, rows] of Object.entries(supa)) {
+        let restored = 0, err = '';
+        const CH = t === 'pron_subs' ? 40 : 500;
+        for (let i = 0; i < rows.length; i += CH) {
+          const { data, error } = await sb.rpc('_restore_probe', { p_table: t, p_rows: rows.slice(i, i + CH) });
+          if (error) { err = error.message; break; }
+          restored += data as number;
+        }
+        const { count: now } = await sb.from(t).select('*', { count: 'exact', head: true });
+        out.tables[t] = { backup: rows.length, restored, now: now ?? null, err: err || undefined };
+        tot += rows.length;
+        if (err || restored !== rows.length) { bad.push(`${t}: ${err ? err.slice(0, 80) : restored + '/' + rows.length}`); lost += rows.length - restored; }
+      }
+      add('HSK Xotira jadvallarini tiklash', !bad.length, bad.length ? 'muammo: ' + bad.slice(0, 4).join('; ') : `${Object.keys(supa).length} jadval, ${tot} qator — hammasi xatosiz tiklandi`);
+    }
+    // --- Firebase qismi: JSON to'liqligi va jonli baza bilan solishtirish
+    const fj = files['laoshi-zhuli-firebase.json'];
+    if (!fj) add('Laoshi Zhuli (Firebase) qismi', false, 'faylda yo\'q — zaxira faqat qisman olingan');
+    else {
+      const fb = JSON.parse(strFromU8(fj));
+      const miss = FB_MUST.filter((k) => !fb || !fb[k]);
+      add('Laoshi Zhuli tuzilishi', !miss.length, miss.length ? 'yo\'q bo\'limlar: ' + miss.join(', ') : 'barcha asosiy bo\'limlar bor (guruhlar, o\'quvchilar, testlar, kalitlar, natijalar, kodlar)');
+      const tok = await fbToken();
+      const live = await fetch(`${FB_DB}/.json?shallow=true&access_token=${encodeURIComponent(tok)}`).then((r) => r.json()).catch(() => null);
+      const drops: string[] = [];
+      for (const k of Object.keys(fb || {})) {
+        const n = fb[k] && typeof fb[k] === 'object' ? Object.keys(fb[k]).length : 1;
+        let nowN: number | null = null;
+        if (live && k in live) { const sh = await fetch(`${FB_DB}/${k}.json?shallow=true&access_token=${encodeURIComponent(tok)}`).then((r) => r.json()).catch(() => null); nowN = sh && typeof sh === 'object' ? Object.keys(sh).length : 1; }
+        out.fb[k] = { backup: n, now: nowN };
+        if (nowN != null && FB_MUST.includes(k) && n < nowN * 0.8) drops.push(`${k} ${n}/${nowN}`);
+      }
+      add('Laoshi Zhuli hajmi (jonli baza bilan)', !drops.length, drops.length ? 'zaxirada kam: ' + drops.join(', ') : `guruhlar ${out.fb.groups?.backup ?? 0}, testlar ${out.fb.tests?.backup ?? 0}, natija to'plamlari ${out.fb.results?.backup ?? 0} — jonli baza bilan mos`);
+    }
+    const ageD = (Date.now() - Date.parse(b.at)) / 86400e3;
+    add('Zaxira yangiligi', ageD <= 8, ageD < 1 ? 'bugungi' : Math.floor(ageD) + ' kun oldingi', ageD > 8);
+  } catch (e) { add('Sinov', false, String((e as Error)?.message || e).slice(0, 300)); }
+  out.ok = checks.every((c) => c.ok);
+  out.ms = Date.now() - started;
+  await setSecret('restore_last', JSON.stringify(out));
+  const day = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+  const text = `${out.ok ? '🧪 <b>Zaxiradan tiklash sinovi: muvaffaqiyatli</b>' : '🚨 <b>Zaxiradan tiklash sinovi: MUAMMO</b>'} — ${day}\n` +
+    (out.backup_at ? `🗄 Sinalgan zaxira: ${new Date(Date.parse(out.backup_at) + 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ')}\n\n` : '\n') +
+    checks.map((c) => `${c.ok ? '✅' : '❌'} <b>${c.name}</b>: ${c.msg.replace(/[<>&]/g, '')}`).join('\n') +
+    (out.ok ? '\n\nKerak bo\'lsa bu zaxiradan bazani tiklash mumkin.' : '\n\nHisobot → 🛡 Tizim → 🗄 Zaxira');
+  for (const c of await adminChats()) {
+    await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: c, text, parse_mode: 'HTML', disable_web_page_preview: true }) }).catch(() => {});
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   try {
     if (req.method !== 'POST') return json({ ok: true, service: 'zhuli-backup' });
     const body = await req.json().catch(() => ({}));
     if (!body.key || body.key !== (await getSecret('cron_key'))) return json({ ok: false }, 401);
     if (body.action === 'health' || body.action === 'health_now') return json(await health(body.action === 'health_now'));
+    if (body.action === 'restore' || body.action === 'restore_now') return json(await restoreTest(body.action === 'restore_now'));
     if (body.action === 'zmiss') {
       try { return json(await zhuliMissed()); }
       catch (e) { await setSecret('zmiss_last_run', JSON.stringify(Object.assign(JSON.parse((await getSecret('zmiss_last_run')) || '{}'), { error: String(e).slice(0, 300), errAt: new Date().toISOString() }))).catch(() => {}); return json({ ok: false, error: String(e) }, 500); }

@@ -164,6 +164,7 @@ G.newCode = async (gid, sid) => {
     ['codes/' + (await CI.codeIdx(s.code))]: null,
     ['codes/' + (await CI.codeIdx(code))]: { g: gid }
   });
+  CI.log('group.newCode', { targetName: s.name, groupId: gid });   // kodning o'zi jurnalga yozilmaydi
   return code;
 };
 G.renameStudent = async (gid, sid, name) => {
@@ -172,6 +173,7 @@ G.renameStudent = async (gid, sid, name) => {
     ['groupStudents/' + gid + '/' + sid + '/name']: name,
     ['roster/' + gid + '/' + (await CI.codeHash(gid, s.code)) + '/n']: name
   });
+  if(name !== s.name) CI.log('group.studentRename', { targetName: name, groupId: gid, note: s.name + ' → ' + name });
 };
 G.removeStudent = async (gid, sid) => {
   const s = G.students[gid][sid];

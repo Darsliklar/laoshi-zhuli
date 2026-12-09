@@ -40,20 +40,23 @@ CI.requireTeacher(app, () => { G.listen(() => draw()); draw(); }, { onProfile: (
 document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); });
 
 H.go = tab => { H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
+/* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
+const SECTIONS = [
+  { id: 'rep', tabs: ['res', 'month'] },
+  { id: 'adm', tabs: ['apps', 'promo'], admin: true },
+  { id: 'sys', tabs: ['health', 'limits', 'backup', 'audit'], admin: true }
+];
 function draw(){
   const admin = CI.isAdmin();
-  if(!admin && (H.tab === 'apps' || H.tab === 'promo' || H.tab === 'backup' || H.tab === 'limits')) H.tab = 'res';
-  const tabs = [['res'], ['month']].concat(admin ? [['apps'], ['promo'], ['backup'], ['limits']] : []);
+  const secs = SECTIONS.filter(x => admin || !x.admin);
+  if(!secs.some(x => x.tabs.includes(H.tab))) H.tab = 'res';
+  const cur = secs.find(x => x.tabs.includes(H.tab));
   app.innerHTML = CI.topbar({ title: t('hb.title'), sub: t('hb.sub'), right: CI.userMenu() }) +
-    `<div class="tabs no-print">${tabs.map(([v]) => `<button class="tab ${H.tab === v ? 'on' : ''}" onclick="HB.go('${v}')">${t('hb.tab.' + v)}</button>`).join('')}</div><div id="hb-body"></div>`;
+    (secs.length > 1 ? `<div class="hb-secs no-print">${secs.map(x => `<button class="hb-sec ${x === cur ? 'on' : ''}" onclick="HB.go('${x === cur ? H.tab : x.tabs[0]}')">${t('hb.sec.' + x.id)}</button>`).join('')}</div>` : '') +
+    `<div class="tabs no-print">${cur.tabs.map(v => `<button class="tab ${H.tab === v ? 'on' : ''}" onclick="HB.go('${v}')">${t('hb.tab.' + v)}</button>`).join('')}</div><div id="hb-body"></div>`;
   const body = $('#hb-body');
   if(!G.loaded){ body.innerHTML = `<p class="muted center">${t('hb.load')}</p>`; return; }
-  if(H.tab === 'res') drawRes(body);
-  else if(H.tab === 'month') drawMonth(body);
-  else if(H.tab === 'apps') H.drawApps(body);
-  else if(H.tab === 'promo') H.drawPromo(body);
-  else if(H.tab === 'backup') H.drawBackup(body);
-  else if(H.tab === 'limits') H.drawLimits(body);
+  ({ res: drawRes, month: drawMonth, apps: H.drawApps, promo: H.drawPromo, backup: H.drawBackup, limits: H.drawLimits, health: H.drawHealth, audit: H.drawAudit }[H.tab] || drawRes)(body);
 }
 H.draw = draw;
 

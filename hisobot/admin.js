@@ -219,6 +219,7 @@ H.promoPost = code => {
 /* ================================================================ ZAXIRA NUSXA */
 H.drawBackup = async body => {
   body.innerHTML = `<div class="card"><h2 style="margin-top:0">🗄 ${T('bk.title')}</h2><p class="muted">${T('bk.hint')}</p><div id="bk-box"><p class="muted">${CI.t('hb.load')}</p></div></div>
+    <div class="card" id="rt-box"><h2 style="margin-top:0;font-size:17px">🧪 ${T('rt.title')}</h2><p class="muted">${CI.t('hb.load')}</p></div>
     <div class="card"><h2 style="margin-top:0;font-size:17px">🔑 ${T('bk.setup')}</h2><ol style="line-height:1.75;padding-left:20px;margin:6px 0">${[1, 2, 3, 4, 5].map(i => `<li>${T('bk.s' + i)}</li>`).join('')}</ol>
       <p class="muted" style="font-size:13px">${T('bk.safe')}</p></div>
     <div class="card"><h2 style="margin-top:0;font-size:17px">♻️ ${T('bk.restore')}</h2><p class="muted" style="margin:0">${T('bk.restoreHint')}</p></div>`;
@@ -233,12 +234,73 @@ H.drawBackup = async body => {
       ${!r.linked ? `<div class="note">${T('bk.noChat')}</div>` : ''}
       <div class="flex mt"><button class="btn-brand" id="bk-now">📤 ${T('bk.now')}</button><span class="muted" style="font-size:13px">${T('bk.when')}</span></div>`;
     $('#bk-now').onclick = async e => {
-      e.currentTarget.disabled = true;
+      const btn = e.currentTarget; btn.disabled = true;
       try{ await H.rpc('t_backup', { p_now: true }); CI.toast('📤 ' + T('bk.sent'), 'ok'); setTimeout(() => H.rpc('t_backup', {}).then(draw).catch(() => {}), 9000); }
-      catch(err){ CI.toast(err.message, 'err'); e.currentTarget.disabled = false; }
+      catch(err){ CI.toast(err.message, 'err'); btn.disabled = false; }
     };
   };
   try{ draw(await H.rpc('t_backup', {})); }catch(e){ $('#bk-box').innerHTML = errBox(e); }
+  drawRestore();
+};
+/* 🧪 Zaxiradan tiklash sinovi: har oy 2-sanada server oxirgi zaxirani Telegram'dan olib, haqiqatan tiklab ko'radi */
+async function drawRestore(){
+  const box = $('#rt-box'); if(!box) return;
+  const show = r => {
+    if(!$('#rt-box')) return;
+    box.innerHTML = `<div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0;font-size:17px">🧪 ${T('rt.title')}</h2><button class="btn btn-sm" id="rt-now">▶ ${T('rt.now')}</button></div>
+      <p class="muted" style="font-size:13px">${T('rt.hint')}</p>` +
+      (!r ? `<div class="note yellow">${T('rt.never')}</div>` :
+      `<div class="note ${r.ok ? 'green' : 'red'}"><b>${r.ok ? '✅ ' + T('rt.ok') : '🚨 ' + T('rt.bad')}</b> · ${T('rt.at', { t: fmt(r.at), b: r.backup_at ? fmt(r.backup_at) : '—' })}</div>
+      <table class="tbl" style="margin-top:8px">${(r.checks || []).map(c => `<tr><td style="width:28px">${c.ok ? '✅' : '❌'}</td><td><b>${esc(c.name)}</b><div class="muted" style="font-size:12.5px">${esc(c.msg)}</div></td></tr>`).join('')}</table>
+      ${r.tables && Object.keys(r.tables).length ? `<details class="mt"><summary class="muted">${T('rt.tables')}</summary><table class="tbl" style="margin-top:6px"><tr><th></th><th>${T('rt.inBackup')}</th><th>${T('rt.restored')}</th><th>${T('rt.nowCol')}</th></tr>
+        ${Object.entries(r.tables).sort((a, b) => b[1].backup - a[1].backup).map(([k, x]) => `<tr><td>${esc(k)}</td><td>${x.backup}</td><td>${x.restored === x.backup ? '✅ ' : '❌ '}${x.restored}</td><td class="muted">${x.now ?? '—'}</td></tr>`).join('')}</table></details>` : ''}`);
+    $('#rt-now').onclick = async e => { e.currentTarget.disabled = true; e.currentTarget.textContent = '⏳ ' + T('rt.running');
+      try{ const before = r && r.at; await H.rpc('t_restore_test', { p_now: true });
+        for(let i = 0; i < 30; i++){ await new Promise(z => setTimeout(z, 4000)); const x = await H.rpc('t_restore_test', {}); if(x && x.at !== before){ show(x); return; } }
+        show(await H.rpc('t_restore_test', {})); }catch(err){ CI.toast(err.message, 'err'); show(r); } };
+  };
+  try{ show(await H.rpc('t_restore_test', {})); }catch(e){ box.innerHTML = `<h2 style="margin-top:0;font-size:17px">🧪 ${T('rt.title')}</h2>` + errBox(e); }
+}
+
+/* ================================================================ 📜 AMALLAR TARIXI (o'chirib bo'lmaydigan jurnal) */
+const AU_CAT = [['', 'all'], ['test.', 'test'], ['group.', 'group'], ['pay.', 'pay'], ['att.', 'att'], ['teacher.', 'teacher'], ['auth.', 'auth'], ['backup.', 'backup'], ['trash.', 'trash'], ['db.', 'db']];
+H.drawAudit = async body => {
+  H.au = H.au || { days: 30, cat: '', q: '' };
+  body.innerHTML = `<div class="card"><div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0">📜 ${T('au.title')}</h2>
+      <button class="btn-ghost btn-sm" id="au-ver">🔒 ${T('au.verify')}</button></div>
+    <p class="muted" style="font-size:13px">${T('au.hint')}</p><div id="au-vres"></div>
+    <div class="flex mt" style="flex-wrap:wrap;gap:8px">
+      <select id="au-cat" style="max-width:220px">${AU_CAT.map(([v, k]) => `<option value="${v}" ${H.au.cat === v ? 'selected' : ''}>${T('au.cat.' + k)}</option>`).join('')}</select>
+      <select id="au-days" style="max-width:150px">${[1, 7, 30, 90, 365].map(d => `<option value="${d}" ${H.au.days === d ? 'selected' : ''}>${T('au.days', { n: d })}</option>`).join('')}</select>
+      <input id="au-q" placeholder="🔍 ${T('au.search')}" value="${esc(H.au.q)}" style="flex:1;min-width:160px"></div></div>
+    <div class="card" id="au-list"><p class="muted">${CI.t('hb.load')}</p></div>`;
+  const load = async () => {
+    H.au = { cat: $('#au-cat').value, days: +$('#au-days').value, q: $('#au-q').value.trim() };
+    const box = $('#au-list'); box.innerHTML = `<p class="muted">${CI.t('hb.load')}</p>`;
+    try{
+      const rows = await H.rpc('t_audit_list', { p_days: H.au.days, p_action: H.au.cat || null, p_q: H.au.q || null, p_limit: 1000 });
+      if(!rows.length){ box.innerHTML = `<p class="muted">${T('au.empty')}</p>`; return; }
+      const lab = a => { const k = 'ha.au.a.' + a; const v = CI.t(k); return v !== k ? v : a; };
+      const det = d => { if(!d) return ''; const o = Object.assign({}, d); ['clientAt', 'page', 'groupId', 'testId', 'note'].forEach(k => delete o[k]);
+        const parts = Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => k + ': ' + (typeof v === 'object' ? JSON.stringify(v) : v));
+        return [d.note, parts.join(' · ')].filter(Boolean).join(' — '); };
+      let lastDay = '';
+      box.innerHTML = `<p class="muted" style="font-size:12.5px;margin-top:0">${T('au.count', { n: rows.length })}</p><div class="tbl au-tbl"><table>` + rows.map(r => {
+        const d = new Date(r.at), loc = LOC[CI.lang] || 'uz-UZ', p2 = n => String(n).padStart(2, '0'), day = p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear();
+        const head = day !== lastDay ? `<tr class="au-day"><td colspan="4" style="background:#f6f6f6;font-weight:700">${esc(day)}</td></tr>` : ''; lastDay = day;
+        return head + `<tr class="au-row"><td class="muted nowrap">${d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', hour12: false })}</td>
+          <td><b>${esc(lab(r.action))}</b> <span class="au-src">${r.src === 'db' ? '🛢 ' + T('au.srcDb') : '🌐 ' + T('au.srcWeb')}</span><div class="au-det">${esc(det(r.details))}</div></td>
+          <td>${esc(r.target || '')}${r.grp ? `<div class="muted" style="font-size:12px">👥 ${esc(r.grp)}</div>` : ''}</td>
+          <td class="muted nowrap">${esc(r.teacher_name || '—')}</td></tr>`; }).join('') + `</table></div>`;
+    }catch(e){ box.innerHTML = errBox(e); }
+  };
+  ['au-cat', 'au-days'].forEach(id => ($('#' + id).onchange = load));
+  let tm; $('#au-q').oninput = () => { clearTimeout(tm); tm = setTimeout(load, 400); };
+  $('#au-ver').onclick = async e => { const btn = e.currentTarget; btn.disabled = true;
+    try{ const v = await H.rpc('t_audit_verify', {});
+      $('#au-vres').innerHTML = v.ok ? `<div class="note green">🔒 ${T('au.verOk', { n: v.n })}</div>` : `<div class="note red">⚠️ ${T('au.verBad', { id: v.broken_id })}</div>`; }
+    catch(err){ CI.toast(err.message, 'err'); } btn.disabled = false; };
+  load();
 };
 
 /* ================================================================ LIMITLAR (bepul tariflar) */
@@ -248,10 +310,9 @@ H.drawLimits = async (body, fresh) => {
     return `<div style="margin:12px 0"><div class="flex" style="justify-content:space-between"><b>${label}</b><span>${fmtF(used)} / ${fmtF(lim)} · <b style="color:${c}">${p.toFixed(p < 10 ? 1 : 0)}%</b></span></div>
       <div style="height:10px;border-radius:6px;background:#eee;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:${Math.max(p, 0.5)}%;background:${c}"></i></div>${sub ? `<div class="muted" style="font-size:12.5px;margin-top:4px">${sub}</div>` : ''}</div>`; };
   body.innerHTML = `<div class="card"><div class="flex" style="justify-content:space-between"><h2 style="margin:0">📈 ${T('lm.title')}</h2><button class="btn-ghost btn-sm" id="lm-re">${T('lm.refresh')}</button></div>
-    <p class="muted">${T('lm.hint')}</p></div><div class="card" id="lm-hc"><h3 style="margin-top:0">🩺 ${T('hc.title')}</h3><p class="muted">${CI.t('hb.load')}</p></div><div class="card" id="lm-sb"><h3 style="margin-top:0">🟢 ${T('lm.sb')}</h3><p class="muted">${CI.t('hb.load')}</p></div>
+    <p class="muted">${T('lm.hint')}</p></div><div class="card" id="lm-sb"><h3 style="margin-top:0">🟢 ${T('lm.sb')}</h3><p class="muted">${CI.t('hb.load')}</p></div>
     <div class="card" id="lm-fb"><h3 style="margin-top:0">🔥 ${T('lm.fb')}</h3><p class="muted">${CI.t('hb.load')}</p></div>`;
   $('#lm-re').onclick = () => H.drawLimits(body, true);
-  drawHealth();
   const LP = H.rpc('t_limits', {});
   LP.then(r => {
     $('#lm-sb').innerHTML = `<h3 style="margin-top:0">🟢 ${T('lm.sb')}</h3>` + bar(T('lm.db'), r.db_bytes, r.db_limit, kb) + bar(T('lm.files'), r.storage_bytes, r.storage_limit, kb) +
@@ -278,6 +339,7 @@ H.drawLimits = async (body, fresh) => {
   } catch(e) { const box = $('#lm-fb'); if(box) box.innerHTML += `<div class="note red">${esc(e.message || e)}</div>`; }
 };
 /* 🩺 Tizim holati — har kuni 07:50 (Toshkent) server o'zi tekshiradi; nosozlik bo'lsa admin Telegram'iga darhol yozadi */
+H.drawHealth = body => { body.innerHTML = `<div class="card" id="lm-hc"><h3 style="margin-top:0">🩺 ${T('hc.title')}</h3><p class="muted">${CI.t('hb.load')}</p></div>`; drawHealth(); };
 async function drawHealth(now){
   const box = $('#lm-hc'); if(!box) return;
   const show = h => {

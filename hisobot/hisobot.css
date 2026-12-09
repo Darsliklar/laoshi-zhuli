@@ -40,3 +40,20 @@
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}.mx{max-height:calc(64vh / var(--z, 1))}}
 @media print{.no-print,.ci-bg,.topbar .tb-act{display:none!important}.mx{max-height:none;overflow:visible;border:none}.wrap{max-width:none}}
+
+/* Bo'lim guruhlari */
+.hb-secs{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
+.hb-sec{flex:1 1 0;min-width:150px;padding:11px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14.5px;cursor:pointer;text-align:center}
+.hb-sec.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hb-sec:hover:not(.on){border-color:var(--ink-soft)}
+.au-row td{vertical-align:top}
+.au-src{font-size:11px;padding:1px 6px;border-radius:6px;background:#eef;white-space:nowrap}
+.au-det{font-size:12px;color:var(--muted,#777);word-break:break-word}
+@media (max-width:640px){
+  .au-tbl table,.au-tbl tbody{display:block}
+  .au-row{display:grid;grid-template-columns:48px 1fr;gap:2px 8px;padding:9px 10px;border-bottom:1px solid var(--line)}
+  .au-row td{display:block;border:0!important;padding:0!important}
+  .au-row td:nth-child(3),.au-row td:nth-child(4){grid-column:2;font-size:13px}
+  .au-day{display:block}.au-day td{display:block}
+  .hb-sec{min-width:0;flex:1 1 30%;padding:9px 6px;font-size:13px}
+}

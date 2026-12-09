@@ -100,7 +100,7 @@ en:{
 "log.test.unlock":"Unlocked a student","log.test.retake":"Allowed a retake","log.test.sessionDelete":"Deleted a result","log.teacher.create":"Created an account","log.teacher.allow":"Allowed a teacher",
 "log.teacher.restrict":"Restricted a teacher","log.teacher.role":"Changed a role","log.teacher.force111":"Reset password to 111111","log.teacher.delete":"Deleted an account","log.announce.post":"Posted an announcement",
 "log.trash.restore":"Restored from trash","log.trash.purge":"Deleted forever","log.backup.download":"Downloaded a backup","log.backup.restore":"Restored a backup","log.backup.importOld":"Moved from the old database",
-"log.group.levelUp":"Moved a group to the next level","log.group.create":"Created a group","log.group.students":"Added students","log.group.studentRemove":"Removed a student","log.group.studentMove":"Moved a student to another group","log.group.studentMerge":"Merged duplicate student records","log.group.delete":"Deleted a group","log.att.finish":"Finished attendance"
+"log.test.grade":"Changed a grade manually","log.group.studentRename":"Renamed a student","log.group.newCode":"Gave a student a new code","log.group.levelUp":"Moved a group to the next level","log.group.create":"Created a group","log.group.students":"Added students","log.group.studentRemove":"Removed a student","log.group.studentMove":"Moved a student to another group","log.group.studentMerge":"Merged duplicate student records","log.group.delete":"Deleted a group","log.att.finish":"Finished attendance"
 },
 zh:{
 "l.title":"测验与汉字","l.tab.tests":"作业","l.tab.editor":"新建","l.tab.live":"成绩","l.tab.groups":"班级","l.tab.words":"词库","l.tab.library":"题库",
@@ -203,6 +203,6 @@ zh:{
 "log.test.unlock":"为学生解锁","log.test.retake":"允许重做","log.test.sessionDelete":"删除成绩","log.teacher.create":"创建账号","log.teacher.allow":"允许教师",
 "log.teacher.restrict":"限制教师","log.teacher.role":"修改角色","log.teacher.force111":"重置密码为 111111","log.teacher.delete":"删除账号","log.announce.post":"发布公告",
 "log.trash.restore":"从回收站恢复","log.trash.purge":"永久删除","log.backup.download":"下载备份","log.backup.restore":"从备份恢复","log.backup.importOld":"从旧数据库迁移",
-"log.group.levelUp":"将班级升到下一级","log.group.create":"创建班级","log.group.students":"添加学生","log.group.studentRemove":"移出学生","log.group.studentMove":"将学生转到另一个班","log.group.studentMerge":"合并重复的学生记录","log.group.delete":"删除班级","log.att.finish":"结束考勤"
+"log.test.grade":"手动修改成绩","log.group.studentRename":"修改学生姓名","log.group.newCode":"为学生生成新代码","log.group.levelUp":"将班级升到下一级","log.group.create":"创建班级","log.group.students":"添加学生","log.group.studentRemove":"移出学生","log.group.studentMove":"将学生转到另一个班","log.group.studentMerge":"合并重复的学生记录","log.group.delete":"删除班级","log.att.finish":"结束考勤"
 }
 });

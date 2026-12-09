@@ -100,7 +100,7 @@ uz:{
 "log.test.unlock":"O'quvchini blokdan chiqardi","log.test.retake":"Qayta topshirishga ruxsat berdi","log.test.sessionDelete":"Natijani o'chirdi","log.teacher.create":"Laoshi hisobini ochdi","log.teacher.allow":"Laoshiga ruxsat berdi",
 "log.teacher.restrict":"Laoshini chekladi","log.teacher.role":"Rolni o'zgartirdi","log.teacher.force111":"Parolni 111111 ga tiklandi","log.teacher.delete":"Laoshi hisobini o'chirdi","log.announce.post":"E'lon berdi",
 "log.trash.restore":"Korzinkadan tikladi","log.trash.purge":"Butunlay o'chirdi","log.backup.download":"Zaxira yuklab oldi","log.backup.restore":"Zaxiradan tikladi","log.backup.importOld":"Eski bazadan ko'chirdi",
-"log.group.levelUp":"Guruhni keyingi darajaga o'tkazdi","log.group.create":"Guruh yaratdi","log.group.students":"O'quvchi qo'shdi","log.group.studentRemove":"O'quvchini chiqardi","log.group.studentMove":"O'quvchini boshqa guruhga o'tkazdi","log.group.studentMerge":"O'quvchining takror yozuvlarini birlashtirdi","log.group.delete":"Guruhni o'chirdi","log.att.finish":"Davomatni yakunladi"
+"log.test.grade":"Bahoni qo'lda o'zgartirdi","log.group.studentRename":"O'quvchi ismini o'zgartirdi","log.group.newCode":"O'quvchiga yangi kod berdi","log.group.levelUp":"Guruhni keyingi darajaga o'tkazdi","log.group.create":"Guruh yaratdi","log.group.students":"O'quvchi qo'shdi","log.group.studentRemove":"O'quvchini chiqardi","log.group.studentMove":"O'quvchini boshqa guruhga o'tkazdi","log.group.studentMerge":"O'quvchining takror yozuvlarini birlashtirdi","log.group.delete":"Guruhni o'chirdi","log.att.finish":"Davomatni yakunladi"
 },
 ru:{
 "l.title":"Тесты и Ханьцзы","l.tab.tests":"Задания","l.tab.editor":"Новое","l.tab.live":"Результаты","l.tab.groups":"Группы","l.tab.words":"Слова","l.tab.library":"Библиотека",
@@ -203,6 +203,6 @@ ru:{
 "log.test.unlock":"Разблокировал ученика","log.test.retake":"Разрешил пересдачу","log.test.sessionDelete":"Удалил результат","log.teacher.create":"Создал учётную запись","log.teacher.allow":"Разрешил преподавателю",
 "log.teacher.restrict":"Ограничил преподавателя","log.teacher.role":"Изменил роль","log.teacher.force111":"Сбросил пароль на 111111","log.teacher.delete":"Удалил учётную запись","log.announce.post":"Опубликовал объявление",
 "log.trash.restore":"Восстановил из корзины","log.trash.purge":"Удалил навсегда","log.backup.download":"Скачал копию","log.backup.restore":"Восстановил из копии","log.backup.importOld":"Перенёс из старой базы",
-"log.group.levelUp":"Перевёл группу на следующий уровень","log.group.create":"Создал группу","log.group.students":"Добавил учеников","log.group.studentRemove":"Исключил ученика","log.group.studentMove":"Перевёл ученика в другую группу","log.group.studentMerge":"Объединил дубли ученика","log.group.delete":"Удалил группу","log.att.finish":"Завершил отметку посещаемости"
+"log.test.grade":"Изменил оценку вручную","log.group.studentRename":"Переименовал ученика","log.group.newCode":"Выдал ученику новый код","log.group.levelUp":"Перевёл группу на следующий уровень","log.group.create":"Создал группу","log.group.students":"Добавил учеников","log.group.studentRemove":"Исключил ученика","log.group.studentMove":"Перевёл ученика в другую группу","log.group.studentMerge":"Объединил дубли ученика","log.group.delete":"Удалил группу","log.att.finish":"Завершил отметку посещаемости"
 }
 });

@@ -201,7 +201,35 @@ CI.myName = () => (CI.profile && CI.profile.name) || (CI.user && CI.user.email) 
 CI.log = (action, info) => {
   if(!CI.db || !CI.user) return Promise.resolve();
   const rec = Object.assign({ at: CI.serverNow(), action, byUid: CI.me(), byName: CI.myName(), byEmail: CI.user.email || '' }, info || {});
+  CI.auditMirror(action, info);
   return CI.db.ref('logs').push(rec).catch(e => console.warn('log', e));
+};
+/* 📜 Har bir amal o'chirib bo'lmaydigan jurnalga ham yoziladi (Supabase audit_log, hash-zanjir).
+   Laoshi kimligi serverda sessiyadan aniqlanadi. Internet bo'lmasa navbatda turadi va keyingi safar yuboriladi. */
+CI.auditMirror = (action, info) => {
+  const i = Object.assign({}, info || {});
+  const g = i.groupId && CI.G && CI.G.groups && CI.G.groups[i.groupId];
+  const now = Date.now(); const item = { u: CI.me(), clientAt: now, a: action, t: i.targetName || i.title || null, g: g ? g.name : (i.groupName || null), d: Object.assign(i, { clientAt: Date.now(), page: location.pathname.split('/').slice(-2, -1)[0] || '' }) };
+  delete item.d.targetName;
+  let q = []; try{ q = JSON.parse(localStorage.getItem('lz.auditq') || '[]'); }catch(e){}
+  q.push(item); q = q.slice(-200);
+  try{ localStorage.setItem('lz.auditq', JSON.stringify(q)); }catch(e){}
+  CI.auditFlush();
+};
+CI.auditFlush = async () => {
+  if(CI._auditBusy || !CI.user) return; CI._auditBusy = true;
+  try{
+    if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js');
+    for(;;){
+      let q = []; try{ q = JSON.parse(localStorage.getItem('lz.auditq') || '[]'); }catch(e){}
+      const k = q.findIndex(x => !x.u || x.u === CI.me());   // boshqa laoshining navbatdagi yozuvi uning o'zi kirganda yuboriladi
+      if(k < 0) break;
+      const it = q[k];
+      await CI.sbRpc('t_audit_add', { p_action: String(it.a).replace(/[^a-zA-Z0-9_.]/g, '_').slice(0, 60) || 'x', p_target: it.t, p_grp: it.g, p_details: it.d });
+      q = JSON.parse(localStorage.getItem('lz.auditq') || '[]'); const j = q.findIndex(x => x.clientAt === it.clientAt && x.a === it.a && x.u === it.u); q.splice(j >= 0 ? j : 0, 1); localStorage.setItem('lz.auditq', JSON.stringify(q));
+    }
+  }catch(e){ console.warn('audit', e && e.message); }
+  CI._auditBusy = false;
 };
 /* Korzinka */
 CI.trashPut = (kind, ownerUid, title, payload, extra) => {
@@ -360,7 +388,7 @@ CI.requireTeacher = (el, ok, opts) => {
       CI.profile = p;
       try{ localStorage.setItem('ci.admin', p.role === 'admin' && p.active !== false ? '1' : '0'); }catch(e){}   // portalda admin bo'limlarini ko'rsatish uchun
       if(p.active === false){ started = false; draw('restricted'); return; }
-      if(!started){ started = true; ok(user, p); } else if(opts.onProfile) opts.onProfile(p);
+      if(!started){ started = true; ok(user, p); setTimeout(() => CI.auditFlush(), 4000); } else if(opts.onProfile) opts.onProfile(p);
     }, err => { el.innerHTML = `<div class="card narrow mt2"><div class="note red">${CI.errMsg(err)}</div><button class="btn-ghost" onclick="CI.logout()">${CI.t('auth.logout')}</button></div>`; });
   });
   document.addEventListener('ci:lang', () => { if(!CI.user && CI.$('#a-go')) showLogin(); });
