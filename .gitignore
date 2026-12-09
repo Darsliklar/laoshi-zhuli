@@ -20,3 +20,4 @@ id_ed25519*
 !.env.example
 *.secret
 secrets/
+tools/listen-bank.json
