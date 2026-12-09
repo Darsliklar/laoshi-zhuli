@@ -1,3 +1,22 @@
 node_modules/
 .DS_Store
 *.log
+
+# 🔐 Maxfiy kalitlar — HECH QACHON repoga tushmasin
+*-firebase-adminsdk-*.json
+*firebase-adminsdk*.json
+service-account*.json
+serviceAccount*.json
+*credentials*.json
+client_secret*.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.env
+.env.*
+!.env.example
+*.secret
+secrets/

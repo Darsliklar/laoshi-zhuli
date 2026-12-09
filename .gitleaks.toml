@@ -1,0 +1,9 @@
+# Gitleaks sozlamasi: standart qoidalar + loyiha istisnolari
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ochiq (maxfiy bo'lmagan) qiymatlar"
+# Firebase web apiKey va Supabase publishable/anon kalit brauzer uchun ochiq bo'ladi — ular maxfiy emas
+regexes = ['''AIza[0-9A-Za-z_-]{35}''', '''sb_publishable_[A-Za-z0-9_-]+''']
+paths = ['''node_modules/''', '''\.min\.js$''']

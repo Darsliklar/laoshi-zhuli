@@ -3,6 +3,7 @@
 // 1) Firebase Realtime Database to'liq JSON (servis hisobi: FIREBASE_SA_JSON secret — Firebase Console → Project settings → Service accounts → Generate new private key)
 // 2) Supabase (HSK Xotira) jadvallari — sessiya/maxfiy jadvallarsiz
 // Hammasi bitta ZIP bo'lib admin(lar)ning Telegram chatiga keladi. Holat: app_secrets.backup_last
+// 4) action:'health' — kunlik sog'liq tekshiruvi (GAS baholash, Firebase kalit, Telegram bot, zaxira, navbat, cron, saytlar); buzilsa admin'ga darhol xabar
 // 3) action:'pron' — talaffuz yozuvlari arxivi (ZIP + jadval) admin Telegram'iga, so'ng (del) audio o'chiriladi
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { importPKCS8, SignJWT } from 'npm:jose@5';
@@ -169,11 +170,115 @@ async function pronArchive(tasks: string[], del: boolean, why: string) {
   return st;
 }
 
+
+/* ---------------- 🩺 Kunlik sog'liq tekshiruvi */
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxFjYh373DF1Xoob8W8O0phN4nVinIlACTupiUCAJhO_d7ZV-ghMbMdvubxc1U2WMTN/exec';
+const SITE = 'https://darsliklar.github.io/laoshi-zhuli/';
+type Chk = { id: string; name: string; ok: boolean; warn?: boolean; msg: string; ms?: number };
+async function timed(id: string, name: string, f: () => Promise<{ ok: boolean; warn?: boolean; msg: string }>): Promise<Chk> {
+  const t0 = Date.now();
+  try {
+    const r = await Promise.race([f(), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout 25s')), 25000))]);
+    return { id, name, ...r, ms: Date.now() - t0 };
+  } catch (e) { return { id, name, ok: false, msg: String((e as Error)?.message || e).slice(0, 200), ms: Date.now() - t0 }; }
+}
+async function fbToken(): Promise<string> {
+  const raw = (Deno.env.get('FIREBASE_SA_JSON') ?? '').trim();
+  if (!raw) throw new Error('FIREBASE_SA_JSON sozlanmagan');
+  const sa = JSON.parse(raw);
+  const key = await importPKCS8(sa.private_key, 'RS256');
+  const jwt = await new SignJWT({ scope: 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email' })
+    .setProtectedHeader({ alg: 'RS256', typ: 'JWT' }).setIssuer(sa.client_email).setSubject(sa.client_email)
+    .setAudience('https://oauth2.googleapis.com/token').setIssuedAt().setExpirationTime('10m').sign(key);
+  const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }) });
+  const tj = await tr.json();
+  if (!tj.access_token) throw new Error('kalit rad etildi: ' + (tj.error_description || tj.error || tr.status));
+  return tj.access_token;
+}
+async function health(manual: boolean) {
+  const started = Date.now();
+  const checks = await Promise.all([
+    timed('gas', 'Baholash serveri (Google Apps Script)', async () => {
+      // mavjud bo'lmagan test bilan "grade": javob 'no_test' bo'lsa — server ishlayapti, kalit ham bazani o'qiy oldi
+      const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: 'grade', tid: '__health__', sid: 'check' }), redirect: 'follow' });
+      const txt = await r.text();
+      let j: any = null; try { j = JSON.parse(txt); } catch { /* */ }
+      if (!j) return { ok: false, msg: `HTTP ${r.status}: javob JSON emas (ruxsat «Все/Anyone» emasmi?)` };
+      if (j.error === 'no_test') return { ok: true, msg: 'ishlayapti, kalit bazani o\'qiyapti' };
+      return { ok: false, msg: 'xato: ' + String(j.error || JSON.stringify(j)).slice(0, 160) };
+    }),
+    timed('firebase', 'Firebase kaliti va bazasi', async () => {
+      const tok = await fbToken();
+      const r = await fetch(`${FB_DB}/.json?shallow=true&access_token=${encodeURIComponent(tok)}`);
+      if (!r.ok) return { ok: false, msg: 'baza ' + r.status };
+      const j = await r.json(); const n = j ? Object.keys(j).length : 0;
+      return { ok: n > 0, msg: n ? `kalit yaroqli, ${n} bo'lim o'qildi` : 'baza bo\'sh!' };
+    }),
+    timed('tg', 'Telegram bot', async () => {
+      if (!TOKEN) return { ok: false, msg: 'TG_BOT_TOKEN yo\'q' };
+      const j = await (await fetch(`https://api.telegram.org/bot${TOKEN}/getMe`)).json();
+      if (!j.ok) return { ok: false, msg: j.description || 'getMe xato' };
+      const w = await (await fetch(`https://api.telegram.org/bot${TOKEN}/getWebhookInfo`)).json().catch(() => null);
+      const pend = w?.result?.pending_update_count ?? 0, lastErr = w?.result?.last_error_date;
+      const recentErr = lastErr && (Date.now() / 1000 - lastErr) < 6 * 3600;
+      if (w?.result?.url && (recentErr || pend > 50)) return { ok: true, warn: true, msg: `@${j.result.username} javob beradi, lekin webhook: ${w.result.last_error_message || ''} (navbatda ${pend})` };
+      return { ok: true, msg: '@' + j.result.username + ' javob beryapti' };
+    }),
+    timed('backup', 'Haftalik zaxira nusxa', async () => {
+      const b = JSON.parse((await getSecret('backup_last')) || 'null');
+      if (!b?.at) return { ok: false, msg: 'hali birorta ham zaxira yo\'q' };
+      const days = (Date.now() - Date.parse(b.at)) / 86400e3;
+      const d = days < 1 ? 'bugun' : Math.floor(days) + ' kun oldin';
+      if (!b.ok) return { ok: false, msg: `oxirgisi (${d}) muvaffaqiyatsiz: ${b.error || ''}` };
+      if (days > 8) return { ok: false, msg: `oxirgi zaxira ${d} — haftalik zaxira ishlamay qolgan` };
+      if (b.firebase !== 'ok') return { ok: false, msg: `${d}: Firebase qismi olinmagan (${b.firebase})` };
+      return { ok: true, msg: `${d}, ${(b.bytes / 1048576).toFixed(1)} MB, Firebase ✓` };
+    }),
+    timed('db', 'Supabase baza, navbat va jadval ishlari', async () => {
+      const { data, error } = await sb.rpc('_health_db');
+      if (error) return { ok: false, msg: error.message };
+      const h = data as any, pct = Math.round(h.db_bytes / h.db_limit * 100);
+      const probs: string[] = [];
+      if (pct >= 80) probs.push(`baza ${pct}% to'lgan`);
+      if (h.queue_stuck > 0) probs.push(`${h.queue_stuck} ta TG xabar 1 soatdan beri yuborilmagan`);
+      if ((h.cron_fail || []).length) probs.push('xato bergan ishlar: ' + h.cron_fail.map((c: any) => `${c.jobname}×${c.n}`).join(', '));
+      if (h.net_fail > 3) probs.push(`${h.net_fail} ta ichki so'rov xato`);
+      const bad = pct >= 90 || (h.cron_fail || []).length > 0;
+      return { ok: !bad, warn: !bad && probs.length > 0, msg: probs.length ? probs.join('; ') : `joy ${pct}% band, navbat toza, ishlar xatosiz` };
+    }),
+    timed('site', 'Saytlar (Zhuli + HSK Xotira)', async () => {
+      const urls = [SITE, SITE + 'laoshi/', SITE + 'hsk-xotira/'];
+      const rs = await Promise.all(urls.map((u) => fetch(u, { redirect: 'follow' }).then((r) => r.status).catch(() => 0)));
+      const bad = urls.filter((_, i) => rs[i] !== 200);
+      return { ok: !bad.length, msg: bad.length ? 'ochilmayapti: ' + bad.map((u) => u.replace(SITE, '/') ).join(', ') : 'hammasi ochilyapti' };
+    }),
+  ]);
+  const fails = checks.filter((c) => !c.ok), warns = checks.filter((c) => c.ok && c.warn);
+  const prev = JSON.parse((await getSecret('health_last')) || 'null');
+  const st = { at: new Date().toISOString(), ok: !fails.length, warn: warns.length, ms: Date.now() - started, checks, manual };
+  await setSecret('health_last', JSON.stringify(st));
+  const day = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+  const line = (c: Chk) => `${c.ok ? (c.warn ? '🟡' : '✅') : '❌'} <b>${c.name}</b>: ${c.msg.replace(/[<>&]/g, '')}`;
+  let text = '';
+  if (fails.length) text = `🚨 <b>Tizimda nosozlik!</b> — ${day}\n\n` + checks.map(line).join('\n') + `\n\nHisobot → Limitlar → 🩺 Tizim holati`;
+  else if (prev && prev.ok === false) text = `✅ <b>Tizim tiklandi</b> — ${day}\n\n` + checks.map(line).join('\n');
+  else if (manual || warns.length || new Date().getUTCDay() === 1) text = `🩺 <b>Tizim holati</b> — ${day}\n\n` + checks.map(line).join('\n');
+  if (text) {
+    for (const c of await adminChats()) {
+      await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: c, text, parse_mode: 'HTML', disable_web_page_preview: true }) }).catch(() => {});
+    }
+  }
+  return st;
+}
+
 Deno.serve(async (req) => {
   try {
     if (req.method !== 'POST') return json({ ok: true, service: 'zhuli-backup' });
     const body = await req.json().catch(() => ({}));
     if (!body.key || body.key !== (await getSecret('cron_key'))) return json({ ok: false }, 401);
+    if (body.action === 'health' || body.action === 'health_now') return json(await health(body.action === 'health_now'));
     if (body.action === 'pron') {
       try { return json(await pronArchive(body.tasks || [], !!body.del, String(body.why || 'qo\'lda'))); }
       catch (e) { await setSecret('pron_archive_last', JSON.stringify({ at: new Date().toISOString(), error: String(e).slice(0, 300) })).catch(() => {}); return json({ ok: false, error: String(e) }, 500); }

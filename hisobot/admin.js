@@ -248,9 +248,10 @@ H.drawLimits = async (body, fresh) => {
     return `<div style="margin:12px 0"><div class="flex" style="justify-content:space-between"><b>${label}</b><span>${fmtF(used)} / ${fmtF(lim)} · <b style="color:${c}">${p.toFixed(p < 10 ? 1 : 0)}%</b></span></div>
       <div style="height:10px;border-radius:6px;background:#eee;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:${Math.max(p, 0.5)}%;background:${c}"></i></div>${sub ? `<div class="muted" style="font-size:12.5px;margin-top:4px">${sub}</div>` : ''}</div>`; };
   body.innerHTML = `<div class="card"><div class="flex" style="justify-content:space-between"><h2 style="margin:0">📈 ${T('lm.title')}</h2><button class="btn-ghost btn-sm" id="lm-re">${T('lm.refresh')}</button></div>
-    <p class="muted">${T('lm.hint')}</p></div><div class="card" id="lm-sb"><h3 style="margin-top:0">🟢 ${T('lm.sb')}</h3><p class="muted">${CI.t('hb.load')}</p></div>
+    <p class="muted">${T('lm.hint')}</p></div><div class="card" id="lm-hc"><h3 style="margin-top:0">🩺 ${T('hc.title')}</h3><p class="muted">${CI.t('hb.load')}</p></div><div class="card" id="lm-sb"><h3 style="margin-top:0">🟢 ${T('lm.sb')}</h3><p class="muted">${CI.t('hb.load')}</p></div>
     <div class="card" id="lm-fb"><h3 style="margin-top:0">🔥 ${T('lm.fb')}</h3><p class="muted">${CI.t('hb.load')}</p></div>`;
   $('#lm-re').onclick = () => H.drawLimits(body, true);
+  drawHealth();
   const LP = H.rpc('t_limits', {});
   LP.then(r => {
     $('#lm-sb').innerHTML = `<h3 style="margin-top:0">🟢 ${T('lm.sb')}</h3>` + bar(T('lm.db'), r.db_bytes, r.db_limit, kb) + bar(T('lm.files'), r.storage_bytes, r.storage_limit, kb) +
@@ -276,6 +277,24 @@ H.drawLimits = async (body, fresh) => {
       `<p class="muted" style="font-size:12.5px">${T('lm.at', { t: new Date(r.at).toLocaleString() })}</p>`;
   } catch(e) { const box = $('#lm-fb'); if(box) box.innerHTML += `<div class="note red">${esc(e.message || e)}</div>`; }
 };
+/* 🩺 Tizim holati — har kuni 07:50 (Toshkent) server o'zi tekshiradi; nosozlik bo'lsa admin Telegram'iga darhol yozadi */
+async function drawHealth(now){
+  const box = $('#lm-hc'); if(!box) return;
+  const show = h => {
+    if(!$('#lm-hc')) return;
+    const ago = h && h.at ? Math.round((Date.now() - Date.parse(h.at)) / 3600e3) : null;
+    box.innerHTML = `<div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0">🩺 ${T('hc.title')}</h3><button class="btn btn-sm" id="hc-now">🔄 ${T('hc.now')}</button></div>
+      <p class="muted" style="font-size:13px">${T('hc.hint')}</p>` +
+      (!h ? `<div class="note yellow">${T('hc.never')}</div>` :
+      `<div class="note ${h.ok ? (h.warn ? 'yellow' : 'green') : 'red'}"><b>${h.ok ? (h.warn ? '🟡 ' + T('hc.warn') : '✅ ' + T('hc.ok')) : '🚨 ' + T('hc.bad')}</b> · ${T('hc.at', { t: new Date(h.at).toLocaleString() })}${ago > 30 ? ' — ⚠️ ' + T('hc.stale') : ''}</div>
+      <table class="tbl" style="margin-top:8px">${(h.checks || []).map(c => `<tr><td style="width:28px">${c.ok ? (c.warn ? '🟡' : '✅') : '❌'}</td><td><b>${esc(T('hc.c.' + c.id))}</b><div class="muted" style="font-size:12.5px">${esc(c.msg)}</div></td><td class="muted" style="text-align:right;font-size:12px">${c.ms != null ? (c.ms / 1000).toFixed(1) + 's' : ''}</td></tr>`).join('')}</table>`);
+    $('#hc-now').onclick = async e => { e.currentTarget.disabled = true; e.currentTarget.textContent = '⏳ ' + T('hc.running');
+      try{ const before = h && h.at; await H.rpc('t_health', { p_now: true });
+        for(let i = 0; i < 15; i++){ await new Promise(r => setTimeout(r, 3000)); const x = await H.rpc('t_health', {}); if(x && x.at !== before){ show(x); return; } }
+        show(await H.rpc('t_health', {})); }catch(err){ CI.toast(err.message, 'err'); show(h); } };
+  };
+  try{ show(await H.rpc('t_health', {})); }catch(e){ box.innerHTML = `<h3 style="margin-top:0">🩺 ${T('hc.title')}</h3><div class="note red">${esc(e.message || e)}</div>`; }
+}
 /* Apps Script'ga so'rov (laoshi/core.js dagi L.gas bilan bir xil) */
 async function L_gas(payload){
   const r = await fetch(CI.cfg.appsScriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });

@@ -1,0 +1,31 @@
+#!/bin/sh
+# 🔐 Maxfiy kalit qo'riqchisi (mahalliy): commit'ga kalit/parol/token tushsa — commit TO'XTATILADI.
+# Yoqish: git config core.hooksPath .githooks
+# Firebase web apiKey (AIza…) ochiq kalit — config.js dagi u tekshirilmaydi.
+files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$files" ] && exit 0
+bad=0
+for f in $files; do
+  case "$f" in
+    *firebase-adminsdk*|*service-account*|*serviceAccount*|*.pem|*.key|*.p12|*.pfx|.env|.env.*|*credentials*.json|client_secret*)
+      echo "🔐 TO'XTATILDI: kalit fayli: $f"; bad=1; continue;;
+  esac
+  hits=$(git show ":$f" 2>/dev/null | grep -nE \
+    -e '-----BEGIN ([A-Z ]+ )?PRIVATE KEY-----' \
+    -e '"private_key"[[:space:]]*:[[:space:]]*"-----' \
+    -e '[0-9]{8,10}:AA[A-Za-z0-9_-]{33}' \
+    -e 'sb_secret_[A-Za-z0-9_-]{20,}' \
+    -e 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJ[^"'"'"' ]*c2VydmljZV9yb2xl' \
+    -e 'gh[pousr]_[A-Za-z0-9]{36,}' \
+    -e 'github_pat_[A-Za-z0-9_]{40,}' \
+    -e 'sk-(ant-|proj-)?[A-Za-z0-9_-]{30,}' \
+    -e 'AKIA[0-9A-Z]{16}' \
+    -e 'xox[abpr]-[A-Za-z0-9-]{10,}' \
+    2>/dev/null | cut -c1-12)
+  if [ -n "$hits" ]; then echo "🔐 TO'XTATILDI: $f ichida kalit/token bor (qatorlar: $(echo $hits | tr '\n' ' '))"; bad=1; fi
+done
+if [ $bad -ne 0 ]; then
+  echo "Kalitni fayldan olib tashlang (Script Properties / Supabase secrets / GitHub Secrets'da saqlang) va qayta commit qiling."
+  exit 1
+fi
+exit 0
