@@ -226,6 +226,7 @@ function settingsCard(){
     <div><label>${t('set.criteria')}</label><textarea rows="4" class="mono" onchange="L.editor.crit(this.value)">${esc((s.criteria||[]).map(c => c.min + '=' + c.grade).join('\n'))}</textarea>
       <div class="muted" style="font-size:12px">${t('set.criteriaHint')}</div></div>
     ${hasMulti ? `<div>${chk('partial', t('set.partial'), t('set.partialHint'))}</div>` : ''}
+    <div>${chk('zmissOff', '🔗 ' + t('set.zmissOff'), t('set.zmissOffHint'))}</div>
 
     ${hasHz ? `<h3>汉字 ${t('set.g.hanzi')}</h3>
     <div>${chk('requireTones', t('set.requireTones'), t('set.requireTonesHint'))}</div>

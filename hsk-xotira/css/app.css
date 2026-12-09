@@ -1115,3 +1115,7 @@ html{--z:1}
 .st-sub{font-size:12px;margin-top:2px;font-weight:400}
 .pr-keep{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;line-height:1.5}
 .pr-arch{margin:10px 0;padding:10px 12px;background:var(--surface2);border-radius:12px}
+
+/* v1.24 🔗 Zhuli test xatolari */
+.zm-card{align-items:flex-start;border-color:color-mix(in srgb,var(--bad) 40%,var(--line));background:color-mix(in srgb,var(--bad-soft) 55%,var(--surface))}
+.zm-w{font-size:20px;letter-spacing:1px;margin:4px 0}

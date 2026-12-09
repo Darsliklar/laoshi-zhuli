@@ -395,7 +395,7 @@
       (remDue() ? '<div class="install remind"><div class="ic">🔔</div><div><b>Bugun hali mashq qilmadingiz</b><div class="small muted">5 daqiqa ajrating — ' + goal() + ' juftlik maqsad sizni kutmoqda' + (st ? ', 🔥 ' + st + ' kunlik seriyani uzmang' : '') + '</div></div><button class="btn primary sm" id="remGo">Boshlash</button></div>' : '') +
       (due ? '<div class="install due"><div class="ic">📅</div><div><b>Bugungi takrorlash: ' + due + ' ta so\'z</b><div class="small muted">Unutishdan oldin takrorlang — Leitner usuli (1, 2, 4, 7, 15 kun)</div></div><button class="btn primary sm" id="dueGo">Boshlash</button></div>' : '') +
       (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
-      annCardHTML() + pollCardHTML() + wrapBannerHTML() + eventBannerHTML() + dailyCardHTML() + chestHTML() + prCardHTML() + tdCardHTML() + voiceCardHTML() + battleCardHTML() + predMiniHTML() + notifBannerHTML() +
+      annCardHTML() + '<div id="zmBox"></div>' + pollCardHTML() + wrapBannerHTML() + eventBannerHTML() + dailyCardHTML() + chestHTML() + prCardHTML() + tdCardHTML() + voiceCardHTML() + battleCardHTML() + predMiniHTML() + notifBannerHTML() +
       (!ST.games && !ST.xp && !(p && p.backup) ? '<div class="install"><div class="ic">📱</div><div><b>Telefon almashtirdingizmi?</b><div class="small muted">Eski natijalaringizni tiklash kodi bilan qaytaring</div></div><button class="btn sm" id="hRestore">Tiklash</button></div>' : '') +
       installBanner() +
       '<div class="section-title"><h2>HSK darajasini tanlang</h2></div>' +
@@ -455,7 +455,7 @@
     const nb = $('#nfGo', v); if (nb) nb.onclick = enableNotif;
     const eg = $('#evGo', v); if (eg) eg.onclick = openEnvelope;
     bindChest(v); fetchAccess(false);
-    loadVoiceCard(v); loadTdCard(v); loadPrCard(v); tgAsk(v); loadPollCard(v); loadBattle(v); loadAnn(v);
+    loadVoiceCard(v); loadTdCard(v); loadPrCard(v); tgAsk(v); loadPollCard(v); loadBattle(v); loadAnn(v); loadZmiss(v);
     $$('[data-pred]', v).forEach((c) => (c.onclick = () => { window.__predGo = 1; go('profile'); }));
     const nx = $('#nfX', v); if (nx) nx.onclick = () => { LS.set('hskm_nonotif', dayKey()); render(); };
     checkGifts(false);
@@ -4961,7 +4961,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.23';
+  const APP_VER = '1.24';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
@@ -5640,6 +5640,51 @@
     el.innerHTML = L.length ? '<div class="vlist">' + L.map((a) => '<div class="vrow"><div class="avatar">📢</div><div class="m"><div class="u" style="white-space:pre-wrap">' + esc(a.text) + '</div><div class="e">' + relTime(a.at) + '</div></div><div class="acts"><button data-anx="' + a.id + '" title="Ilovadan olib tashlash">' + IC.trash + '</button></div></div>').join('') + '</div>' : '<p class="small muted">Hali e\'lon yo\'q.</p>';
     $$('[data-anx]', el).forEach((b) => (b.onclick = async () => { try { await sbRpc('t_announce_delete', { p_pin: TP.pin, p_id: +b.dataset.anx }); drawTAnn(el, g, code); } catch (e) { toast(e.message, 'bad'); } }));
   }
+
+  /* ---- 🔗 Zhuli testidagi xatolar → takrorlash ro'yxati (server har kuni kechqurun yig'adi) ---- */
+  let _hzMap = null;
+  function hzMap() {
+    if (_hzMap) return _hzMap;
+    _hzMap = new Map();
+    words.slice().sort((a, b) => (a.level || 9) - (b.level || 9)).forEach((w) => { const h = String(w.hanzi || '').trim(); if (h && !_hzMap.has(h)) _hzMap.set(h, w.id); });
+    return _hzMap;
+  }
+  function zmWords(run) {
+    const M = hzMap(), out = [];
+    if (M.has(run)) return [M.get(run)];
+    for (let i = 0; i < run.length;) {
+      let hit = 0;
+      for (let L = Math.min(5, run.length - i); L >= 2; L--) { const id = M.get(run.substr(i, L)); if (id != null) { out.push(id); hit = L; break; } }
+      i += hit || 1;
+    }
+    return out;
+  }
+  function loadZmiss(v) {
+    const p = me(), box = $('#zmBox', v); if (!box || !p || !p.group || navigator.onLine === false || !words.length) return;
+    sbRpc('my_zmiss', { p_sid: sidOf(p) }).then((L) => {
+      if (!L || !L.length) return;
+      const ids = new Set(), titles = [];
+      L.forEach((r) => {
+        if (r.title && titles.indexOf(r.title) < 0) titles.push(r.title);
+        (r.items || []).forEach((it) => {
+          const src = (it.a && it.a.length) ? it.a : (it.q || []);
+          const got = []; src.forEach((run) => zmWords(run).forEach((id) => { if (got.indexOf(id) < 0) got.push(id); }));
+          got.slice(0, 3).forEach((id) => ids.add(id));
+        });
+      });
+      const list = [...ids].filter((id) => byId.has(id));
+      list.forEach((id) => { ST.mistakes[id] = (ST.mistakes[id] || 0) + 1; ST.box[id] = 1; if (!ST.due) ST.due = {}; ST.due[id] = Date.now() - 1000; });
+      if (list.length) saveST();
+      sbRpc('zmiss_ack', { p_sid: sidOf(p), p_ids: L.map((r) => r.id), p_words: list.length }).catch(() => {});
+      if (!list.length || !$('#zmBox')) return;
+      const sample = list.slice(0, 8).map((id) => esc(byId.get(id).hanzi)).join('、');
+      box.innerHTML = '<div class="install zm-card"><div class="ic">🔗</div><div style="flex:1"><b>Testdagi xatolar takrorlashga qo\'shildi: ' + list.length + ' ta so\'z</b>' +
+        '<div class="zm-w">' + sample + (list.length > 8 ? ' …' : '') + '</div><div class="small muted">📝 ' + esc(titles.slice(0, 2).join(', ')) + (titles.length > 2 ? ' …' : '') + '</div></div>' +
+        '<button class="btn primary sm" id="zmGo">Takrorlash</button></div>';
+      $('#zmGo', box).onclick = () => { box.innerHTML = ''; if (list.length < 4) return startDrill('due', { level: null, label: '📅 Bugungi takrorlash' }); startGame({ ids: list, level: null, lessons: [], types: { w: true, n: true, g: true }, mode: 'meaning', size: list.length >= 12 ? 'hard' : list.length >= 8 ? 'medium' : 'easy', teams: false, mistakesOnly: false, label: '🔗 Test xatolari' }); };
+    }).catch(() => {});
+  }
+
   function annCardHTML() { return '<div id="annBox"></div>'; }
   function loadAnn(v) {
     const p = me(), box = $('#annBox', v); if (!box || !p || !p.group || navigator.onLine === false) return;

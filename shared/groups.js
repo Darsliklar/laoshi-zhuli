@@ -15,6 +15,7 @@ CI.add({
 uz:{
   'g.merge':"Takror yozuvni birlashtirish", 'g.mergeT':"🔗 {name} — birlashtirish", 'g.mergeWith':"Qaysi yozuv bilan? (bir odamning ikkinchi nusxasi)", 'g.mergeKeep':"Qaysi kod qolsin? (o'quvchi hozir qaysi kod bilan kiryapti — o'shani qoldiring)", 'g.mergeHint':"Ikkinchi yozuvning test natijalari, davomati, to'lovlari, HSK Xotira XP, sovg'a va nishonlari qoldiriladigan yozuvga o'tkaziladi, keyin ikkinchisi o'chiriladi. Qaytarib bo'lmaydi.", 'g.mergeNone':"Guruhda birlashtirish uchun boshqa o'quvchi yo'q.", 'g.merging':"Birlashtirilmoqda…", 'g.merged':"✅ Birlashtirildi: {r} ta natija, {a} ta davomat, HSK Xotira: {x}", 'g.mergeBtn':"🔗 Birlashtirish",
   'g.bday':"Tug'ilgan kun", 'g.bdayDay':'Kun', 'g.bdayMonth':'Oy', 'g.bdayHint':"Shu kuni ertalab o'quvchiga (botga ulangan bo'lsa) va ota-onasiga xitoycha tabrik, HSK Xotira'da 🎁 sovg'a, sizga esa eslatma keladi. Yil kerak emas.", 'g.bdayClear':"O'chirish", 'g.bdayToday':"🎉 Bugun {name}ning tug'ilgan kuni!",
+  'g.up':"Keyingi darajaga o'tkazish", 'g.upT':"⬆️ {name} — keyingi daraja", 'g.upFrom':"Hozirgi daraja", 'g.upTo':"Yangi daraja", 'g.upName':"Guruhning yangi nomi", 'g.upClose':"Eski testlarni yopish (natijalar saqlanib qoladi)", 'g.upHint':"Saqlanadi: o'quvchilar, shaxsiy kodlar, XP, sovg'alar, eski test natijalari, davomat va to'lovlar. HSK Xotira'da HSK {to} darslari, so'zlari va testlari ochiladi; eski daraja takrorlash uchun ochiq qoladi.", 'g.upBtn':"⬆️ O'tkazish", 'g.upDone':"✅ {name}: HSK {from} → HSK {to}. O'quvchilar: {n}.", 'g.upSbErr':"Guruh nomi o'zgardi, lekin HSK Xotira'da daraja yangilanmadi: {e}", 'g.upMax':"Bu guruh allaqachon eng yuqori darajada (HSK 6).",
   'g.move':"Boshqa guruhga o'tkazish", 'g.moveTo':"{name} qaysi guruhga o'tkazilsin?", 'g.moveHint':"Shaxsiy kodi, test natijalari va HSK Xotira'dagi yutuqlari saqlanadi. Eski guruhdagi davomat va to'lov yozuvlari o'sha guruhda qoladi.", 'g.moved':"{name} → {group} ga o'tkazildi", 'g.noOther':"O'tkazish uchun boshqa guruh yo'q.",
   'g.title':"Guruhlar va o'quvchilar", 'g.new':'Yangi guruh', 'g.namePh':'Masalan: HSK1-A (dushanba, 14:00)', 'g.create':'Guruh yaratish',
   'g.none':"Hali guruh yo'q. Birinchi guruhni yarating.", 'g.students':"{n} o'quvchi", 'g.addStudents':"O'quvchilarni qo'shish",
@@ -34,6 +35,7 @@ uz:{
 ru:{
   'g.merge':'Объединить дубликат', 'g.mergeT':'🔗 {name} — объединение', 'g.mergeWith':'С какой записью? (второй экземпляр того же ученика)', 'g.mergeKeep':'Какой код оставить? (оставьте тот, которым ученик сейчас входит)', 'g.mergeHint':'Результаты тестов, посещаемость, оплаты, XP, подарки и значки HSK Xotira второй записи перейдут в оставляемую, затем вторая удалится. Отменить нельзя.', 'g.mergeNone':'В группе нет другого ученика для объединения.', 'g.merging':'Объединение…', 'g.merged':'✅ Объединено: результатов {r}, посещаемость {a}, HSK Xotira: {x}', 'g.mergeBtn':'🔗 Объединить',
   'g.bday':'День рождения', 'g.bdayDay':'День', 'g.bdayMonth':'Месяц', 'g.bdayHint':'В этот день утром ученику (если подключён к боту) и родителям придёт поздравление на китайском, в HSK Xotira — 🎁 подарок, а вам — напоминание. Год не нужен.', 'g.bdayClear':'Удалить', 'g.bdayToday':'🎉 Сегодня день рождения: {name}!',
+  'g.up':"Перевести на следующий уровень", 'g.upT':"⬆️ {name} — следующий уровень", 'g.upFrom':"Текущий уровень", 'g.upTo':"Новый уровень", 'g.upName':"Новое название группы", 'g.upClose':"Закрыть старые тесты (результаты сохранятся)", 'g.upHint':"Сохраняется: ученики, личные коды, XP, подарки, прежние результаты тестов, посещаемость и оплаты. В HSK Xotira откроются уроки, слова и тесты HSK {to}; прежний уровень останется открытым для повторения.", 'g.upBtn':"⬆️ Перевести", 'g.upDone':"✅ {name}: HSK {from} → HSK {to}. Учеников: {n}.", 'g.upSbErr':"Название группы изменено, но уровень в HSK Xotira не обновился: {e}", 'g.upMax':"Группа уже на высшем уровне (HSK 6).",
   'g.move':'Перевести в другую группу', 'g.moveTo':'В какую группу перевести {name}?', 'g.moveHint':'Личный код, результаты тестов и достижения в HSK Xotira сохранятся. Посещаемость и оплаты в старой группе останутся там.', 'g.moved':'{name} → {group}: переведён(а)', 'g.noOther':'Нет другой группы для перевода.',
   'g.title':'Группы и ученики', 'g.new':'Новая группа', 'g.namePh':'Например: HSK1-A (понедельник, 14:00)', 'g.create':'Создать группу',
   'g.none':'Групп пока нет. Создайте первую группу.', 'g.students':'учеников: {n}', 'g.addStudents':'Добавить учеников',
@@ -53,6 +55,7 @@ ru:{
 en:{
   'g.merge':'Merge duplicate', 'g.mergeT':'🔗 {name} — merge', 'g.mergeWith':'Merge with which record? (the same student entered twice)', 'g.mergeKeep':'Which code should stay? (keep the one the student signs in with now)', 'g.mergeHint':'Test results, attendance, payments, HSK Memory XP, gifts and badges of the other record move to the kept one, then the other is deleted. This cannot be undone.', 'g.mergeNone':'No other student in this group to merge with.', 'g.merging':'Merging…', 'g.merged':'✅ Merged: {r} results, {a} attendance marks, HSK Memory: {x}', 'g.mergeBtn':'🔗 Merge',
   'g.bday':'Birthday', 'g.bdayDay':'Day', 'g.bdayMonth':'Month', 'g.bdayHint':'On that morning the student (if linked to the bot) and parents get a greeting in Chinese, a 🎁 gift in HSK Memory, and you get a reminder. No year needed.', 'g.bdayClear':'Clear', 'g.bdayToday':'🎉 Today is {name}’s birthday!',
+  'g.up':"Move to next level", 'g.upT':"⬆️ {name} — next level", 'g.upFrom':"Current level", 'g.upTo':"New level", 'g.upName':"New group name", 'g.upClose':"Close old tests (results are kept)", 'g.upHint':"Kept: students, personal codes, XP, gifts, past test results, attendance and payments. HSK Memory opens HSK {to} lessons, words and tests; the old level stays open for review.", 'g.upBtn':"⬆️ Move up", 'g.upDone':"✅ {name}: HSK {from} → HSK {to}. Students: {n}.", 'g.upSbErr':"The group was renamed, but the level in HSK Memory was not updated: {e}", 'g.upMax':"This group is already at the top level (HSK 6).",
   'g.move':'Move to another group', 'g.moveTo':'Move {name} to which group?', 'g.moveHint':'The personal code, test results and HSK Memory progress are kept. Attendance and payments stay with the old group.', 'g.moved':'{name} moved to {group}', 'g.noOther':'There is no other group to move to.',
   'g.title':'Groups & students', 'g.new':'New group', 'g.namePh':'e.g. HSK1-A (Monday, 14:00)', 'g.create':'Create group',
   'g.none':'No groups yet. Create your first group.', 'g.students':'{n} students', 'g.addStudents':'Add students',
@@ -72,6 +75,7 @@ en:{
 zh:{
   'g.merge':'合并重复记录', 'g.mergeT':'🔗 {name}——合并', 'g.mergeWith':'与哪条记录合并？（同一学生的第二条记录）', 'g.mergeKeep':'保留哪个代码？（请保留学生现在使用的代码）', 'g.mergeHint':'另一条记录的测验成绩、考勤、缴费以及 HSK 记忆的 XP、礼物和徽章将转入保留的记录，然后删除另一条。此操作无法撤销。', 'g.mergeNone':'本班没有可合并的其他学生。', 'g.merging':'正在合并…', 'g.merged':'✅ 已合并：成绩 {r} 条，考勤 {a} 条，HSK 记忆：{x}', 'g.mergeBtn':'🔗 合并',
   'g.bday':'生日', 'g.bdayDay':'日', 'g.bdayMonth':'月', 'g.bdayHint':'当天早上，学生（如已连接机器人）和家长会收到中文祝福，HSK 记忆中会收到 🎁 礼物，您也会收到提醒。无需填写年份。', 'g.bdayClear':'清除', 'g.bdayToday':'🎉 今天是 {name} 的生日！',
+  'g.up':"升到下一级", 'g.upT':"⬆️ {name}——升级", 'g.upFrom':"当前级别", 'g.upTo':"新级别", 'g.upName':"班级新名称", 'g.upClose':"关闭旧测验（成绩保留）", 'g.upHint':"保留：学生、个人代码、XP、礼物、以往测验成绩、考勤和缴费。HSK 记忆将开放 HSK {to} 的课程、词语和测验；原级别仍可用于复习。", 'g.upBtn':"⬆️ 升级", 'g.upDone':"✅ {name}：HSK {from} → HSK {to}，学生 {n} 名。", 'g.upSbErr':"班级名称已修改，但 HSK 记忆中的级别未更新：{e}", 'g.upMax':"该班级已是最高级别（HSK 6）。",
   'g.move':'转到其他班级', 'g.moveTo':'把 {name} 转到哪个班级？', 'g.moveHint':'个人代码、测验成绩和 HSK 记忆进度都会保留。原班级的考勤和缴费记录留在原班级。', 'g.moved':'{name} 已转到 {group}', 'g.noOther':'没有可转入的其他班级。',
   'g.title':'班级与学生', 'g.new':'新建班级', 'g.namePh':'例如：HSK1-A（周一 14:00）', 'g.create':'创建班级',
   'g.none':'还没有班级，请创建第一个班级。', 'g.students':'{n} 名学生', 'g.addStudents':'添加学生',
@@ -285,6 +289,7 @@ function groupCard(gid, g){
           {label:'⬇ '+t('g.csv'), fn:`CI.G.exportCodes('${gid}')`},
           {label:'🔗 '+t('g.portal'), fn:`CI.G.uiPortal('${gid}')`},
           {label:'✏️ '+t('c.rename'), fn:`CI.G.uiRename('${gid}')`},
+          {label:'⬆️ '+t('g.up'), fn:`CI.G.uiPromote('${gid}')`},
           {label:'📝 '+t('g.note'), fn:`CI.G.uiNote('${gid}')`},
           g.ownerUid===CI.me()||CI.isAdmin() ? {label:'🤝 '+t('g.members'), fn:`CI.G.uiMembers('${gid}')`} : null,
           {label:(g.archived?'📤 '+t('g.unarchive'):'📦 '+t('g.archive')), fn:`CI.G.setField('${gid}','archived',${g.archived?'null':'true'})`},
@@ -346,6 +351,42 @@ G.uiBday = (gid, sid) => { const s = G.students[gid][sid]; const cur = s.bday ||
         if(d > new Date(2000, m, 0).getDate()) { CI.toast('✗ ' + d + '/' + m, 'err'); return false; }
         const v = String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
         G.setBday(gid, sid, v).then(() => CI.toast(t('c.saved'), 'ok'), e => CI.toast(CI.errMsg(e), 'err')); } }] });
+};
+
+/* ⬆️ Guruhni keyingi HSK darajaga o'tkazish: gid, kodlar, natijalar o'zgarmaydi; nom yangilanadi, HSK Xotira'da yangi daraja ochiladi */
+G.levelOf = name => { const m = String(name || '').match(/hsk\s*-?\s*([1-6])/i); return m ? +m[1] : 1; };
+G.renameLevel = (name, to) => /hsk\s*-?\s*[1-6]/i.test(name) ? String(name).replace(/(hsk\s*-?\s*)[1-6]/i, (x, p) => p + to) : 'HSK ' + to + ' · ' + name;
+G.uiPromote = gid => {
+  const g = G.groups[gid]; if(!g) return;
+  const from = G.levelOf(g.name); if(from >= 6) return CI.toast(t('g.upMax'), 'err');
+  const m = CI.modal({ title: t('g.upT', { name: esc(g.name) }), html: `
+    <div class="row"><div style="flex:0 0 130px"><label>${t('g.upFrom')}</label><input value="HSK ${from}" disabled></div>
+      <div style="flex:0 0 130px"><label>${t('g.upTo')}</label><select id="g-ut">${[1,2,3,4,5,6].filter(x => x > from).map(x => `<option value="${x}">HSK ${x}</option>`).join('')}</select></div></div>
+    <label class="mt">${t('g.upName')}</label><input id="g-un" maxlength="60" value="${esc(G.renameLevel(g.name, from + 1))}">
+    <label class="chk mt"><input type="checkbox" id="g-uc"> ${t('g.upClose')}</label>
+    <div class="note mt" style="font-size:13px" id="g-uh">${t('g.upHint', { to: from + 1 })}</div>`,
+    actions: [{ label: t('c.cancel'), cls: 'btn-ghost' }, { label: t('g.upBtn'), cls: 'btn-brand', keep: true, fn: (close, bg) => { run(close); return false; } }] });
+  const el = m.el, $ = x => CI.$(x, el);
+  $('#g-ut').onchange = () => { const to = +$('#g-ut').value; $('#g-un').value = G.renameLevel(g.name, to); $('#g-uh').textContent = t('g.upHint', { to }); };
+  let busy = false;
+  async function run(close){
+    if(busy) return; busy = true;
+    const to = +$('#g-ut').value, name = $('#g-un').value.trim() || g.name;
+    try{
+      if(name !== g.name) await G.setField(gid, 'name', name);
+      let sx = null, sErr = null;
+      try{ if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js'); sx = await CI.sbRpc('t_group_promote', { p_zgid: gid, p_to: to, p_name: name }); }catch(e){ sErr = e.message; }
+      let closed = 0;
+      if($('#g-uc').checked){
+        const tests = (await CI.db.ref('tests').orderByChild('groupId').equalTo(gid).once('value').catch(() => CI.db.ref('tests').once('value'))).val() || {};
+        for(const [tid, x] of Object.entries(tests)){ if(x && x.groupId === gid && x.status === 'open'){ try{ await CI.db.ref('tests/' + tid).update({ status: 'closed', updatedAt: Date.now() }); closed++; }catch(e){} } }
+      }
+      CI.log('group.levelUp', { targetName: name, groupId: gid, note: 'HSK ' + from + ' → HSK ' + to + (closed ? ' · closed ' + closed : '') });
+      close();
+      if(sErr) CI.toast(t('g.upSbErr', { e: sErr }), 'err');
+      else CI.toast(t('g.upDone', { name, from, to, n: sx ? sx.students : Object.keys(G.students[gid] || {}).length }), 'ok');
+    }catch(e){ busy = false; CI.toast(CI.errMsg(e), 'err'); }
+  }
 };
 /* Bir o'quvchining ikki yozuvini birlashtirish (keep qoladi, drop o'chadi). Natijalar results/{tid}/{sid}-n — qayta nomlanadi;
    sessions (urinish tarixi) Firebase qoidalari sababli ko'chmaydi — o'qituvchi hisobotlari natijalardan hisoblanadi. */

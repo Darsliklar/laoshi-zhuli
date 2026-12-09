@@ -45,7 +45,7 @@ uz:{
 "set.pin":"Kod","set.fullscreen":"To'liq ekran majburiy","set.fullscreenHint":"To'liq ekrandan chiqish ham \"chiqib ketish\" hisoblanadi","set.noCopy":"Nusxalash va qo'yishni taqiqlash","set.noCopyHint":"Matnni belgilash, Ctrl+C/V, o'ng tugma o'chiriladi",
 "set.showScore":"O'quvchiga ball ko'rsatilsinmi","set.showScore.now":"Darhol","set.showScore.end":"Test yopilgach","set.showScore.never":"Yo'q",
 "set.showAnswers":"To'g'ri javoblar ko'rsatilsinmi","set.showAnswers.now":"Darhol","set.showAnswers.end":"Test yopilgach","set.showAnswers.never":"Yo'q",
-"set.maxScore":"Maksimal ball","set.criteria":"Baho mezoni (foiz = baho)","set.criteriaHint":"Har qatorda: 86=5. Bo'sh — baho qo'yilmaydi.","set.partial":"Ko'p javobli savolga qisman ball","set.partialHint":"Aks holda faqat to'liq to'g'ri bo'lsa ball beriladi",
+"set.zmissOff":"Xato so'zlarni HSK Xotira'ga yubormaslik","set.zmissOffHint":"Odatda o'quvchi noto'g'ri javob bergan savollardagi xitoycha so'zlar ertasiga uning HSK Xotira'dagi takrorlash ro'yxatiga tushadi. Belgilansa, bu test uchun yuborilmaydi.","set.maxScore":"Maksimal ball","set.criteria":"Baho mezoni (foiz = baho)","set.criteriaHint":"Har qatorda: 86=5. Bo'sh — baho qo'yilmaydi.","set.partial":"Ko'p javobli savolga qisman ball","set.partialHint":"Aks holda faqat to'liq to'g'ri bo'lsa ball beriladi",
 "set.requireTones":"Pinyinda ton majburiy","set.requireTonesHint":"O'chirilsa \"ni hao\" ham to'g'ri hisoblanadi","set.tolerance":"Yozishda ruxsat etilgan xatolar","set.toleranceHint":"Har bir ieroglif uchun noto'g'ri chiziqlar soni",
 "set.hintAfter":"Necha xatodan keyin ko'rsatma","set.hintAfterHint":"0 — ko'rsatma yo'q","set.grid":"Katakcha turi","set.grid.tian":"田 (tian)","set.grid.mi":"米 (mi)",
 "hz.words":"So'zlar bazasi","hz.wordsHint":"Barcha laoshilar uchun umumiy ieroglif lug'ati. Undan bir bosishda yozish, pinyin, tarjima va diktant savollari yasaladi.",
@@ -100,7 +100,7 @@ uz:{
 "log.test.unlock":"O'quvchini blokdan chiqardi","log.test.retake":"Qayta topshirishga ruxsat berdi","log.test.sessionDelete":"Natijani o'chirdi","log.teacher.create":"Laoshi hisobini ochdi","log.teacher.allow":"Laoshiga ruxsat berdi",
 "log.teacher.restrict":"Laoshini chekladi","log.teacher.role":"Rolni o'zgartirdi","log.teacher.force111":"Parolni 111111 ga tiklandi","log.teacher.delete":"Laoshi hisobini o'chirdi","log.announce.post":"E'lon berdi",
 "log.trash.restore":"Korzinkadan tikladi","log.trash.purge":"Butunlay o'chirdi","log.backup.download":"Zaxira yuklab oldi","log.backup.restore":"Zaxiradan tikladi","log.backup.importOld":"Eski bazadan ko'chirdi",
-"log.group.create":"Guruh yaratdi","log.group.students":"O'quvchi qo'shdi","log.group.studentRemove":"O'quvchini chiqardi","log.group.studentMove":"O'quvchini boshqa guruhga o'tkazdi","log.group.studentMerge":"O'quvchining takror yozuvlarini birlashtirdi","log.group.delete":"Guruhni o'chirdi","log.att.finish":"Davomatni yakunladi"
+"log.group.levelUp":"Guruhni keyingi darajaga o'tkazdi","log.group.create":"Guruh yaratdi","log.group.students":"O'quvchi qo'shdi","log.group.studentRemove":"O'quvchini chiqardi","log.group.studentMove":"O'quvchini boshqa guruhga o'tkazdi","log.group.studentMerge":"O'quvchining takror yozuvlarini birlashtirdi","log.group.delete":"Guruhni o'chirdi","log.att.finish":"Davomatni yakunladi"
 },
 ru:{
 "l.title":"Тесты и Ханьцзы","l.tab.tests":"Задания","l.tab.editor":"Новое","l.tab.live":"Результаты","l.tab.groups":"Группы","l.tab.words":"Слова","l.tab.library":"Библиотека",
@@ -148,7 +148,7 @@ ru:{
 "set.pin":"Код","set.fullscreen":"Обязательный полный экран","set.fullscreenHint":"Выход из полного экрана тоже считается выходом из теста","set.noCopy":"Запретить копирование и вставку","set.noCopyHint":"Отключаются выделение текста, Ctrl+C/V, правая кнопка",
 "set.showScore":"Показывать ученику баллы","set.showScore.now":"Сразу","set.showScore.end":"После закрытия","set.showScore.never":"Нет",
 "set.showAnswers":"Показывать правильные ответы","set.showAnswers.now":"Сразу","set.showAnswers.end":"После закрытия","set.showAnswers.never":"Нет",
-"set.maxScore":"Максимальный балл","set.criteria":"Шкала оценок (процент = оценка)","set.criteriaHint":"В каждой строке: 86=5. Пусто — без оценки.","set.partial":"Частичный балл за вопрос с несколькими ответами","set.partialHint":"Иначе балл только за полностью верный ответ",
+"set.zmissOff":"Не отправлять ошибки в HSK Xotira","set.zmissOffHint":"Обычно китайские слова из вопросов, где ученик ошибся, на следующий день попадают в его список повторения в HSK Xotira. Если отмечено — для этого теста не отправляются.","set.maxScore":"Максимальный балл","set.criteria":"Шкала оценок (процент = оценка)","set.criteriaHint":"В каждой строке: 86=5. Пусто — без оценки.","set.partial":"Частичный балл за вопрос с несколькими ответами","set.partialHint":"Иначе балл только за полностью верный ответ",
 "set.requireTones":"Тоны в пиньине обязательны","set.requireTonesHint":"Если выключить, «ni hao» тоже засчитывается","set.tolerance":"Допустимые ошибки при письме","set.toleranceHint":"Неверных черт на один иероглиф",
 "set.hintAfter":"Подсказка после ошибок","set.hintAfterHint":"0 — без подсказки","set.grid":"Тип клетки","set.grid.tian":"田 (тянь)","set.grid.mi":"米 (ми)",
 "hz.words":"База слов","hz.wordsHint":"Общий для всех преподавателей словарь иероглифов. Из него в один клик создаются вопросы на письмо, пиньинь, перевод и диктант.",
@@ -203,6 +203,6 @@ ru:{
 "log.test.unlock":"Разблокировал ученика","log.test.retake":"Разрешил пересдачу","log.test.sessionDelete":"Удалил результат","log.teacher.create":"Создал учётную запись","log.teacher.allow":"Разрешил преподавателю",
 "log.teacher.restrict":"Ограничил преподавателя","log.teacher.role":"Изменил роль","log.teacher.force111":"Сбросил пароль на 111111","log.teacher.delete":"Удалил учётную запись","log.announce.post":"Опубликовал объявление",
 "log.trash.restore":"Восстановил из корзины","log.trash.purge":"Удалил навсегда","log.backup.download":"Скачал копию","log.backup.restore":"Восстановил из копии","log.backup.importOld":"Перенёс из старой базы",
-"log.group.create":"Создал группу","log.group.students":"Добавил учеников","log.group.studentRemove":"Исключил ученика","log.group.studentMove":"Перевёл ученика в другую группу","log.group.studentMerge":"Объединил дубли ученика","log.group.delete":"Удалил группу","log.att.finish":"Завершил отметку посещаемости"
+"log.group.levelUp":"Перевёл группу на следующий уровень","log.group.create":"Создал группу","log.group.students":"Добавил учеников","log.group.studentRemove":"Исключил ученика","log.group.studentMove":"Перевёл ученика в другую группу","log.group.studentMerge":"Объединил дубли ученика","log.group.delete":"Удалил группу","log.att.finish":"Завершил отметку посещаемости"
 }
 });

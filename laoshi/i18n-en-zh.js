@@ -45,7 +45,7 @@ en:{
 "set.pin":"Code","set.fullscreen":"Require full screen","set.fullscreenHint":"Leaving full screen also counts as leaving the test","set.noCopy":"Block copy and paste","set.noCopyHint":"Disables text selection, Ctrl+C/V and right-click",
 "set.showScore":"Show the score to students","set.showScore.now":"Immediately","set.showScore.end":"After closing","set.showScore.never":"No",
 "set.showAnswers":"Show correct answers","set.showAnswers.now":"Immediately","set.showAnswers.end":"After closing","set.showAnswers.never":"No",
-"set.maxScore":"Maximum score","set.criteria":"Grading scale (percent = grade)","set.criteriaHint":"One per line: 86=5. Empty — no grade.","set.partial":"Partial credit for multiple-answer questions","set.partialHint":"Otherwise points only for a fully correct answer",
+"set.zmissOff":"Don't send mistakes to HSK Xotira","set.zmissOffHint":"Normally the Chinese words from questions a student got wrong go to their HSK Xotira review list the next day. Tick to skip this for this test.","set.maxScore":"Maximum score","set.criteria":"Grading scale (percent = grade)","set.criteriaHint":"One per line: 86=5. Empty — no grade.","set.partial":"Partial credit for multiple-answer questions","set.partialHint":"Otherwise points only for a fully correct answer",
 "set.requireTones":"Tones required in pinyin","set.requireTonesHint":"If off, \"ni hao\" is also accepted","set.tolerance":"Allowed writing mistakes","set.toleranceHint":"Wrong strokes per character",
 "set.hintAfter":"Hint after mistakes","set.hintAfterHint":"0 — no hint","set.grid":"Grid type","set.grid.tian":"田 (tian)","set.grid.mi":"米 (mi)",
 "hz.words":"Word bank","hz.wordsHint":"A character dictionary shared by all teachers. One click turns words into writing, pinyin, translation and dictation questions.",
@@ -100,7 +100,7 @@ en:{
 "log.test.unlock":"Unlocked a student","log.test.retake":"Allowed a retake","log.test.sessionDelete":"Deleted a result","log.teacher.create":"Created an account","log.teacher.allow":"Allowed a teacher",
 "log.teacher.restrict":"Restricted a teacher","log.teacher.role":"Changed a role","log.teacher.force111":"Reset password to 111111","log.teacher.delete":"Deleted an account","log.announce.post":"Posted an announcement",
 "log.trash.restore":"Restored from trash","log.trash.purge":"Deleted forever","log.backup.download":"Downloaded a backup","log.backup.restore":"Restored a backup","log.backup.importOld":"Moved from the old database",
-"log.group.create":"Created a group","log.group.students":"Added students","log.group.studentRemove":"Removed a student","log.group.studentMove":"Moved a student to another group","log.group.studentMerge":"Merged duplicate student records","log.group.delete":"Deleted a group","log.att.finish":"Finished attendance"
+"log.group.levelUp":"Moved a group to the next level","log.group.create":"Created a group","log.group.students":"Added students","log.group.studentRemove":"Removed a student","log.group.studentMove":"Moved a student to another group","log.group.studentMerge":"Merged duplicate student records","log.group.delete":"Deleted a group","log.att.finish":"Finished attendance"
 },
 zh:{
 "l.title":"测验与汉字","l.tab.tests":"作业","l.tab.editor":"新建","l.tab.live":"成绩","l.tab.groups":"班级","l.tab.words":"词库","l.tab.library":"题库",
@@ -148,7 +148,7 @@ zh:{
 "set.pin":"代码","set.fullscreen":"必须全屏","set.fullscreenHint":"退出全屏也算离开测验","set.noCopy":"禁止复制和粘贴","set.noCopyHint":"禁用文字选择、Ctrl+C/V 和右键",
 "set.showScore":"向学生显示分数","set.showScore.now":"立即","set.showScore.end":"关闭后","set.showScore.never":"不显示",
 "set.showAnswers":"显示正确答案","set.showAnswers.now":"立即","set.showAnswers.end":"关闭后","set.showAnswers.never":"不显示",
-"set.maxScore":"满分","set.criteria":"评分标准（百分比 = 等级）","set.criteriaHint":"每行一条：86=5。留空则不评等级。","set.partial":"多选题按比例给分","set.partialHint":"否则只有完全正确才得分",
+"set.zmissOff":"不把错题词语发送到 HSK Xotira","set.zmissOffHint":"通常，学生答错题目中的中文词语会在第二天进入其 HSK Xotira 复习列表。勾选后本测验不发送。","set.maxScore":"满分","set.criteria":"评分标准（百分比 = 等级）","set.criteriaHint":"每行一条：86=5。留空则不评等级。","set.partial":"多选题按比例给分","set.partialHint":"否则只有完全正确才得分",
 "set.requireTones":"拼音必须标声调","set.requireTonesHint":"关闭后“ni hao”也算正确","set.tolerance":"书写允许的错误数","set.toleranceHint":"每个汉字允许错的笔画数",
 "set.hintAfter":"错几次后提示","set.hintAfterHint":"0 = 不提示","set.grid":"格子类型","set.grid.tian":"田字格","set.grid.mi":"米字格",
 "hz.words":"词库","hz.wordsHint":"所有教师共用的汉字词库。一键把词语生成书写、拼音、翻译和听写题。",
@@ -203,6 +203,6 @@ zh:{
 "log.test.unlock":"为学生解锁","log.test.retake":"允许重做","log.test.sessionDelete":"删除成绩","log.teacher.create":"创建账号","log.teacher.allow":"允许教师",
 "log.teacher.restrict":"限制教师","log.teacher.role":"修改角色","log.teacher.force111":"重置密码为 111111","log.teacher.delete":"删除账号","log.announce.post":"发布公告",
 "log.trash.restore":"从回收站恢复","log.trash.purge":"永久删除","log.backup.download":"下载备份","log.backup.restore":"从备份恢复","log.backup.importOld":"从旧数据库迁移",
-"log.group.create":"创建班级","log.group.students":"添加学生","log.group.studentRemove":"移出学生","log.group.studentMove":"将学生转到另一个班","log.group.studentMerge":"合并重复的学生记录","log.group.delete":"删除班级","log.att.finish":"结束考勤"
+"log.group.levelUp":"将班级升到下一级","log.group.create":"创建班级","log.group.students":"添加学生","log.group.studentRemove":"移出学生","log.group.studentMove":"将学生转到另一个班","log.group.studentMerge":"合并重复的学生记录","log.group.delete":"删除班级","log.att.finish":"结束考勤"
 }
 });

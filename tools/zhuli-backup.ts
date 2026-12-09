@@ -4,6 +4,7 @@
 // 2) Supabase (HSK Xotira) jadvallari — sessiya/maxfiy jadvallarsiz
 // Hammasi bitta ZIP bo'lib admin(lar)ning Telegram chatiga keladi. Holat: app_secrets.backup_last
 // 4) action:'health' — kunlik sog'liq tekshiruvi (GAS baholash, Firebase kalit, Telegram bot, zaxira, navbat, cron, saytlar); buzilsa admin'ga darhol xabar
+// 5) action:'zmiss' — Zhuli testlaridagi noto'g'ri javoblar (xitoycha so'zlar) → zhuli_missed → HSK Xotira takrorlash ro'yxati
 // 3) action:'pron' — talaffuz yozuvlari arxivi (ZIP + jadval) admin Telegram'iga, so'ng (del) audio o'chiriladi
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { importPKCS8, SignJWT } from 'npm:jose@5';
@@ -273,12 +274,70 @@ async function health(manual: boolean) {
   return st;
 }
 
+/* ---------------- 🔗 Zhuli test xatolari → HSK Xotira takrorlash ro'yxati (har kuni 22:40) */
+const CJK = /[\u3400-\u9fff\uf900-\ufaff]+/g;
+const cjk = (x: unknown) => (String(x ?? '').match(CJK) || []).filter((r) => r.length <= 12);
+async function fbGet(tok: string, path: string) {
+  const r = await fetch(`${FB_DB}/${path}.json?access_token=${encodeURIComponent(tok)}`);
+  if (!r.ok) throw new Error(path + ' ' + r.status);
+  return await r.json();
+}
+async function zhuliMissed() {
+  const started = Date.now();
+  const prev = JSON.parse((await getSecret('zmiss_last_run')) || 'null');
+  const since = prev?.upto || Date.now() - 14 * 86400e3; // birinchi marta — oxirgi 2 hafta
+  const tok = await fbToken();
+  const results = (await fbGet(tok, 'results')) || {};
+  const { data: sts } = await sb.from('students').select('id,zhuli_sid');
+  const known = new Set((sts ?? []).map((x: any) => x.zhuli_sid));
+  let upto = since, rows = 0, qs = 0, tests = 0;
+  for (const [tid, per] of Object.entries(results as Record<string, any>)) {
+    const fresh = Object.entries(per || {}).filter(([k, r]: [string, any]) => r && r.gradedAt > since && r.verdicts && known.has(k.split('-')[0]));
+    if (!fresh.length) continue;
+    const [test, keys] = await Promise.all([fbGet(tok, 'tests/' + tid), fbGet(tok, 'testKeys/' + tid).catch(() => null)]);
+    if (!test?.questions) continue;
+    if (test.settings && test.settings.zmissOff) continue;      // laoshi o'chirib qo'ygan test
+    const K = (keys && keys.answers) || {};
+    tests++;
+    const ins: any[] = [];
+    for (const [k, r] of fresh as [string, any][]) {
+      upto = Math.max(upto, r.gradedAt);
+      const items: any[] = [];
+      for (const [qid, v] of Object.entries(r.verdicts || {})) {
+        const bad = v === 'incorrect' || (typeof v === 'number' && v < 0.5);
+        if (!bad) continue;
+        const q = test.questions[qid]; if (!q) continue;
+        const key = K[qid] || {}; let a: string[] = [];
+        if (q.type === 'single' && key.c != null) a = cjk((q.options || [])[+key.c]);
+        else if (q.type === 'multi') a = ((key.c || []) as number[]).flatMap((i) => cjk((q.options || [])[+i]));
+        else if (key.accepted) a = (key.accepted as string[]).slice(0, 2).flatMap(cjk);
+        const qq = cjk(q.text).slice(0, 6);
+        if (a.length || qq.length) items.push({ a: a.slice(0, 6), q: qq });
+      }
+      if (!items.length) continue;
+      qs += items.length;
+      ins.push({ student_id: 'z_' + k.split('-')[0], tid, attempt: k, title: String(test.title || '').slice(0, 120), items });
+    }
+    for (let i = 0; i < ins.length; i += 200) {
+      const { error, count } = await sb.from('zhuli_missed').upsert(ins.slice(i, i + 200), { onConflict: 'student_id,tid,attempt', ignoreDuplicates: true, count: 'exact' });
+      if (error) throw new Error(error.message); rows += count ?? 0;
+    }
+  }
+  const st = { at: new Date().toISOString(), upto, tests, rows, questions: qs, ms: Date.now() - started };
+  await setSecret('zmiss_last_run', JSON.stringify(st));
+  return st;
+}
+
 Deno.serve(async (req) => {
   try {
     if (req.method !== 'POST') return json({ ok: true, service: 'zhuli-backup' });
     const body = await req.json().catch(() => ({}));
     if (!body.key || body.key !== (await getSecret('cron_key'))) return json({ ok: false }, 401);
     if (body.action === 'health' || body.action === 'health_now') return json(await health(body.action === 'health_now'));
+    if (body.action === 'zmiss') {
+      try { return json(await zhuliMissed()); }
+      catch (e) { await setSecret('zmiss_last_run', JSON.stringify(Object.assign(JSON.parse((await getSecret('zmiss_last_run')) || '{}'), { error: String(e).slice(0, 300), errAt: new Date().toISOString() }))).catch(() => {}); return json({ ok: false, error: String(e) }, 500); }
+    }
     if (body.action === 'pron') {
       try { return json(await pronArchive(body.tasks || [], !!body.del, String(body.why || 'qo\'lda'))); }
       catch (e) { await setSecret('pron_archive_last', JSON.stringify({ at: new Date().toISOString(), error: String(e).slice(0, 300) })).catch(() => {}); return json({ ok: false, error: String(e) }, 500); }
