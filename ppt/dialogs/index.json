@@ -1,0 +1,5 @@
+[
+ { "id": "hsk1", "title": "HSK 1 dialoglari", "file": "hsk1.json" },
+ { "id": "hsk2", "title": "HSK 2 dialoglari", "file": "hsk2.json" },
+ { "id": "hsk3", "title": "HSK 3 dialoglari", "file": "hsk3.json" }
+]

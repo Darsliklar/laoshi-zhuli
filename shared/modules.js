@@ -19,7 +19,7 @@ CI.add({
 uz:{
   'mod.hisobot.t':'Natijalar va hisobotlar', 'mod.hisobot.d':"Guruh bo'yicha HSK dars testlari natijalari jadvali (Excel), testni guruhga ochish, oylik hisobot (darslar, davomat, testlar, to'lovlar), kursga arizalar, promokodlar.", 'tag.report':'Hisobot', 'portal.apply':'Kursga yozilish', 'portal.applyText':"Hali o'qimaysizmi? Qisqa formani to'ldiring — biz siz bilan bog'lanamiz.",
   'mod.kanal.t':'Kanal menejeri', 'mod.kanal.d':"@samarkand_confucius_institute kanali uchun post tayyorlash, rejalashtirish va yuborish: rasm/video albomlar, shablonlar, tugmalar, Telegram ko'rinishi. Parol bilan himoyalangan, hamma narsa shifrlangan.", 'tag.tg':'Telegram', 'tag.admin':'Faqat admin',
-  'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':"So'zlarni yozing — Doggy rasmi, pinyin, o'zbekcha tarjima va misollar bilan slaydlar tayyor bo'ladi. Ierogliflarning yozilish tartibi, ovoz, katta ekran va PDF. Doskadan Alt+P bilan ochiladi.",
+  'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':"So'zlarni yozing — Doggy rasmi, pinyin, o'zbekcha tarjima va misollar bilan slaydlar tayyor bo'ladi. Ierogliflarning yozilish tartibi, ovoz, katta ekran va PDF. 💬 HSK 1–3 dialoglari ovoz bilan, rollarda o'qish, o'z JSON dialoglaringiz. Doskadan Alt+P.",
   'mod.hsk.t':'HSK Xotira', 'mod.hsk.d':"HSK 1–6 so'zlari uchun o'yinlar: xotira kartalari, talaffuz, diktant, gap tuzish, onlayn duel va sinf viktorinasi. O'qituvchi paneli va uyga vazifalar.", 'tag.game':"O'yin",
   'mod.laoshi.t':'Testlar va Hanzi', 'mod.laoshi.d':"Test va ieroglif topshiriqlari: yozish, pinyin, tarjima, diktant. Jonli natijalar, antichit sozlamalari, guruhlar va o'quvchi kodlari.",
   'mod.davomat.t':'Davomat', 'mod.davomat.d':"O'quvchi QR kodni skanerlab o'zini belgilaydi yoki laoshi qo'lda kiritadi. Guruh va sana bo'yicha hisobot, Excel.",
@@ -33,7 +33,7 @@ uz:{
 ru:{
   'mod.hisobot.t':'Результаты и отчёты', 'mod.hisobot.d':'Таблица результатов тестов HSK по группе (Excel), открытие теста группе, месячный отчёт (уроки, посещаемость, тесты, оплаты), заявки, промокоды.', 'tag.report':'Отчёт', 'portal.apply':'Записаться на курс', 'portal.applyText':'Ещё не учитесь у нас? Заполните короткую форму — мы свяжемся с вами.',
   'mod.kanal.t':'Менеджер канала', 'mod.kanal.d':'Подготовка, планирование и отправка постов в канал @samarkand_confucius_institute: альбомы фото/видео, шаблоны, кнопки, предпросмотр Telegram. Защищён паролем, всё зашифровано.', 'tag.tg':'Telegram', 'tag.admin':'Только админ',
-  'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':'Введите слова — получите слайды с картинкой Doggy, пиньинем, переводом и примерами. Порядок черт, озвучка, большой экран и PDF. С доски открывается по Alt+P.',
+  'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':'Введите слова — получите слайды с картинкой Doggy, пиньинем, переводом и примерами. Порядок черт, озвучка, большой экран и PDF. 💬 Диалоги HSK 1–3 с озвучкой, чтение по ролям, свои диалоги в JSON. С доски — Alt+P.',
   'mod.hsk.t':'HSK Память', 'mod.hsk.d':'Игры для слов HSK 1–6: карточки на память, произношение, диктант, составление фраз, онлайн-дуэль и викторина для класса. Панель преподавателя и домашние задания.', 'tag.game':'Игра',
   'mod.laoshi.t':'Тесты и Ханьцзы', 'mod.laoshi.d':'Тесты и задания по иероглифам: письмо, пиньинь, перевод, диктант. Живые результаты, настройки античита, группы и коды учеников.',
   'mod.davomat.t':'Посещаемость', 'mod.davomat.d':'Ученик отмечается, отсканировав QR-код, или преподаватель вносит вручную. Отчёты по группам и датам, Excel.',
@@ -47,7 +47,7 @@ ru:{
 en:{
   'mod.hisobot.t':'Results & reports', 'mod.hisobot.d':'Group results table for HSK lesson tests (Excel), open a test to a group, monthly report (lessons, attendance, tests, payments), applications, promo codes.', 'tag.report':'Reports', 'portal.apply':'Apply for a course', 'portal.applyText':'Not studying with us yet? Fill in a short form and we will contact you.',
   'mod.kanal.t':'Channel manager', 'mod.kanal.d':'Prepare, schedule and send posts to the @samarkand_confucius_institute channel: photo/video albums, templates, buttons, Telegram preview. Password-protected, everything encrypted.', 'tag.tg':'Telegram', 'tag.admin':'Admin only',
-  'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':'Type the words and get slides with a Doggy picture, pinyin, translations and examples. Stroke order, audio, big screen and PDF. Opens from the board with Alt+P.',
+  'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':'Type the words and get slides with a Doggy picture, pinyin, translations and examples. Stroke order, audio, big screen and PDF. 💬 HSK 1–3 dialogues with audio, role reading and your own JSON dialogues. From the board: Alt+P.',
   'mod.hsk.t':'HSK Memory', 'mod.hsk.d':'Games for HSK 1–6 vocabulary: memory cards, pronunciation, dictation, sentence building, online duel and class quiz. Teacher dashboard and homework.', 'tag.game':'Game',
   'mod.laoshi.t':'Tests & Hanzi', 'mod.laoshi.d':'Tests and character tasks: writing, pinyin, translation, dictation. Live results, anti-cheat settings, groups and student codes.',
   'mod.davomat.t':'Attendance', 'mod.davomat.d':'Students check in by scanning a QR code, or the teacher marks them manually. Reports by group and date, Excel.',
@@ -61,7 +61,7 @@ en:{
 zh:{
   'mod.hisobot.t':'成绩与报表', 'mod.hisobot.d':'按班级查看 HSK 课程测验成绩表（Excel）、向班级开放测验、月度报告（课次、出勤、测验、缴费）、报名申请、优惠码。', 'tag.report':'报表', 'portal.apply':'报名课程', 'portal.applyText':'还没有在这里学习？填写简短表格，我们会联系您。',
   'mod.kanal.t':'频道管理', 'mod.kanal.d':'为 @samarkand_confucius_institute 频道撰写、定时和发布帖子：图片/视频相册、模板、按钮、Telegram 预览。密码保护，全部加密。', 'tag.tg':'Telegram', 'tag.admin':'仅限管理员',
-  'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':'输入词语，即可生成带 Doggy 插图、拼音、翻译和例句的幻灯片。笔顺动画、朗读、大屏展示和 PDF。在白板中按 Alt+P 打开。',
+  'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':'输入词语，即可生成带 Doggy 插图、拼音、翻译和例句的幻灯片。笔顺动画、朗读、大屏展示和 PDF。💬 HSK 1–3 课文对话朗读、分角色朗读，可导入自己的 JSON 对话。白板中按 Alt+P 打开。',
   'mod.hsk.t':'HSK 记忆', 'mod.hsk.d':'HSK 1–6 词汇游戏：记忆卡片、发音、听写、连词成句、在线对战和课堂抢答。教师面板与家庭作业。', 'tag.game':'游戏',
   'mod.laoshi.t':'测验与汉字', 'mod.laoshi.d':'测验和汉字作业：书写、拼音、翻译、听写。实时成绩、防作弊设置、班级和学生代码。',
   'mod.davomat.t':'考勤', 'mod.davomat.d':'学生扫描二维码自行签到，或由老师手动记录。按班级和日期统计，可导出 Excel。',

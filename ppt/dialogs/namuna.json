@@ -1,0 +1,39 @@
+[
+  {
+    "lesson": 1,
+    "title": "你好！",
+    "texts": [
+      {
+        "text_number": 1,
+        "context": "在教室里，老师和学生打招呼。",
+        "lines": [
+          { "speaker": "王老师", "text": "你好！你叫什么名字？" },
+          { "speaker": "安妮", "text": "老师好！我叫安妮。" },
+          { "speaker": "王老师", "text": "很高兴认识你！", "pinyin": "Hěn gāoxìng rènshi nǐ!", "uz": "Tanishganimdan xursandman!" }
+        ]
+      },
+      {
+        "text_number": 2,
+        "context": "下课以后，两个学生聊天儿。",
+        "lines": [
+          { "speaker": "安妮", "text": "你是哪国人？" },
+          { "speaker": "陈天中", "text": "我是泰国人。你呢？", "uz": "Men Tailanddanman. Sen-chi?" }
+        ]
+      }
+    ]
+  },
+  {
+    "lesson": 2,
+    "title": "谢谢！",
+    "texts": [
+      {
+        "text_number": 1,
+        "context": "在商店里。",
+        "lines": [
+          { "speaker": "售货员", "text": "欢迎光临！" },
+          { "speaker": "安妮", "text": "谢谢！" }
+        ]
+      }
+    ]
+  }
+]
