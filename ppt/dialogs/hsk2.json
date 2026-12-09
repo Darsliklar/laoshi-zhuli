@@ -42,7 +42,8 @@
       "text": "好的，没问题！",
       "pinyin": "hǎo de, méi wèn tí!"
      }
-    ]
+    ],
+    "context_pinyin": "zài shí táng, ān nī hé bái jiā yuè yì qǐ chī wǔ fàn."
    },
    {
     "text_number": 2,
@@ -83,7 +84,8 @@
       "text": "好，再要一个西红柿鸡蛋汤，大家喝点儿汤。",
       "pinyin": "hǎo, zài yào yí gè xī hóng shì jī dàn tāng, dà jiā hē diǎnr tāng."
      }
-    ]
+    ],
+    "context_pinyin": "zài cān guǎn, lǐ wén qǐng chén tiān zhōng, ān nī hé bái jiā yuè chī fàn."
    },
    {
     "text_number": 3,
@@ -119,7 +121,8 @@
       "text": "你们喜欢就好，大家多吃点儿，别客气！",
       "pinyin": "nǐ men xǐ huān jiù hǎo, dà jiā duō chī diǎnr, bié kè qì!"
      }
-    ]
+    ],
+    "context_pinyin": "zài cān guǎn lǐ, fú wù yuán duān shàng le tā men diǎn de cài."
    }
   ]
  },
@@ -161,7 +164,8 @@
       "text": "可能来不及了。我们坐出租车去吧，坐出租车比较快。",
       "pinyin": "kě néng lái bù jí le. wǒ men zuò chū zū chē qù ba, zuò chū zū chē bǐ jiào kuài."
      }
-    ]
+    ],
+    "context_pinyin": "zài sù shè lóu xià, ān nī hé bái jiā yuè zhǔn bèi chū mén qù běi jīng dà xué zhǎo péng yǒu."
    },
    {
     "text_number": 2,
@@ -197,7 +201,8 @@
       "text": "那就好，谢谢师傅！",
       "pinyin": "nà jiù hǎo, xiè xiè shī fu!"
      }
-    ]
+    ],
+    "context_pinyin": "zài chū zū chē shàng, bái jiā yuè hé sī jī jiāo liú lù xiàn hé shí jiān."
    },
    {
     "text_number": 3,
@@ -233,7 +238,8 @@
       "text": "太感谢了，听说北大的食堂又便宜又好吃！",
       "pinyin": "tài gǎn xiè le, tīng shuō běi dà de shí táng yòu pián yí yòu hǎo chī!"
      }
-    ]
+    ],
+    "context_pinyin": "dào le běi jīng dà xué dōng mén, bái jiā yuè, ān nī hé wáng lǎo shī de péng yǒu jiàn miàn."
    }
   ]
  },
@@ -275,7 +281,8 @@
       "text": "好啊！人多一起旅游更热闹，咱们今天晚上就查查车票和酒店。",
       "pinyin": "hǎo a! rén duō yì qǐ lǚ yóu gèng rè nào, zán men jīn tiān wǎn shang jiù zhā zhā chē piào hé jiǔ diàn."
      }
-    ]
+    ],
+    "context_pinyin": "zài jiào shì lǐ, wáng lǎo shī hé xué shēng men tán lùn jí jiāng dào lái de jià qī ān pái."
    },
    {
     "text_number": 2,
@@ -311,7 +318,8 @@
       "text": "很近，出门往左走五分钟就到了。",
       "pinyin": "hěn jìn, chū mén wǎng zuǒ zǒu wǔ fēn zhōng jiù dào le."
      }
-    ]
+    ],
+    "context_pinyin": "zài xī ān de jiǔ diàn qián tái, chén tiān zhōng hé bái jiā yuè bàn lǐ rù zhù shǒu xù."
    },
    {
     "text_number": 3,
@@ -342,7 +350,8 @@
       "text": "让我看看拍得怎么样。哇，光线真好，我要发朋友圈分享给朋友们！",
       "pinyin": "ràng wǒ kàn kàn pāi de zěn me yàng. wā, guāng xiàn zhēn hǎo, wǒ yào fā péng yǒu quān fēn xiǎng gěi péng yǒu men!"
      }
-    ]
+    ],
+    "context_pinyin": "zài xī ān gǔ chéng qiáng shàng, bái jiā yuè hé chén tiān zhōng qí zì xíng chē yóu lǎn."
    }
   ]
  },
@@ -389,7 +398,8 @@
       "text": "虽然黑色比米色便宜，但我还是更喜欢米色的，能再便宜一点儿吗？",
       "pinyin": "suī rán hēi sè bǐ mǐ sè pián yí, dàn wǒ hái shì gèng xǐ huān mǐ sè de, néng zài pián yí yì diǎnr ma?"
      }
-    ]
+    ],
+    "context_pinyin": "zài fú zhuāng diàn lǐ, wáng yī xuě xiǎng gěi zì jǐ mǎi yí jiàn dà yī."
    },
    {
     "text_number": 2,
@@ -420,7 +430,8 @@
       "text": "那我买五斤烟台红富士吧，孩子们最爱吃甜苹果了。",
       "pinyin": "nà wǒ mǎi wǔ jīn yān tái hóng fù shì ba, hái zi men zuì ài chī tián píng guǒ le."
      }
-    ]
+    ],
+    "context_pinyin": "zài shuǐ guǒ chāo shì lǐ, liú míng zài bǐ jiào liǎng zhǒng píng guǒ de jià gé hé wèi dào."
    },
    {
     "text_number": 3,
@@ -429,7 +440,7 @@
      {
       "speaker": "刘明",
       "text": "一雪，咱们家客厅这台电视用了好几年了，画面不太清楚，换一台大的吧。",
-      "pinyin": "yì xuě, zán men jiā kè tīng zhè tái diàn shì yòng le hǎo jǐ nián le, huà miàn bù tài qīng chǔ, huàn yì tái dà de ba."
+      "pinyin": "yī xuě, zán men jiā kè tīng zhè tái diàn shì yòng le hǎo jǐ nián le, huà miàn bù tài qīng chǔ, huàn yì tái dà de ba."
      },
      {
       "speaker": "王一雪",
@@ -451,7 +462,8 @@
       "text": "那就买65英寸的吧，周末全家一起在家看大片！",
       "pinyin": "nà jiù mǎi 65 yīng cùn de ba, zhōu mò quán jiā yì qǐ zài jiā kàn dà piàn!"
      }
-    ]
+    ],
+    "context_pinyin": "liú míng hé wáng yī xuě zài jiā lǐ tǎo lùn mǎi xīn diàn shì de shì qíng."
    }
   ]
  },
@@ -488,7 +500,8 @@
       "text": "好，你顺便把冰箱里的饮料拿出来几瓶。",
       "pinyin": "hǎo, nǐ shùn biàn bǎ bīng xiāng lǐ de yǐn liào ná chū lái jǐ píng."
      }
-    ]
+    ],
+    "context_pinyin": "wáng yī xuě xià bān mǎi le hěn duō cài huí dào jiā mén kǒu, téng bù chū shǒu kāi mén."
    },
    {
     "text_number": 2,
@@ -519,7 +532,8 @@
       "text": "好的，咱们先复习一下生词，然后我请两位同学把课文读一遍。",
       "pinyin": "hǎo de, zán men xiān fù xí yí xià shēng cí, rán hòu wǒ qǐng liǎng wèi tóng xué bǎ kè wén dú yí biàn."
      }
-    ]
+    ],
+    "context_pinyin": "zài jiào shì lǐ, wáng lǎo shī ràng xué shēng men bǎ kè běn hé zuò yè ná chū lái."
    },
    {
     "text_number": 3,
@@ -550,7 +564,8 @@
       "text": "好啊，咱们一起把书按类别放好，这样找起来方便。",
       "pinyin": "hǎo a, zán men yì qǐ bǎ shū àn lèi bié fàng hǎo, zhè yàng zhǎo qǐ lái fāng biàn."
      }
-    ]
+    ],
+    "context_pinyin": "lǐ wén bān jìn le xīn gōng yù, qǐng chén tiān zhōng lái bāng máng zhěng lǐ fáng jiān."
    }
   ]
  },
@@ -592,7 +607,8 @@
       "text": "当然可以，周末下午我带你去浅水区练习。",
       "pinyin": "dāng rán kě yǐ, zhōu mò xià wǔ wǒ dài nǐ qù qiǎn shuǐ qū liàn xí."
      }
-    ]
+    ],
+    "context_pinyin": "zài xiào yuán lǐ, bái jiā yuè kàn dào lǐ wén bèi zhe yóu yǒng bāo."
    },
    {
     "text_number": 2,
@@ -623,7 +639,8 @@
       "text": "您说得对，从今天晚上起，我就坚持出去走走。",
       "pinyin": "nín shuō de duì, cóng jīn tiān wǎn shang qǐ, wǒ jiù jiān chí chū qù zǒu zǒu."
      }
-    ]
+    ],
+    "context_pinyin": "zài yī yuàn de xiū xi shì lǐ, liú míng hé hú yī shēng liáo qǐ gè zì de shēng huó xí guàn."
    },
    {
     "text_number": 3,
@@ -654,7 +671,8 @@
       "text": "太有意思了！下次你去练习的时候，也带上我一起去看看吧。",
       "pinyin": "tài yǒu yì sī le! xià cì nǐ qù liàn xí de shí hou, yě dài shàng wǒ yì qǐ qù kàn kàn ba."
      }
-    ]
+    ],
+    "context_pinyin": "ān nī zài xiàng chén tiān zhōng liǎo jiě tài jí quán."
    }
   ]
  },
@@ -691,7 +709,8 @@
       "text": "我还要亲手做一张母亲节贺卡，写上我想对妈妈说的话。",
       "pinyin": "wǒ hái yào qīn shǒu zuò yì zhāng mǔ qīn jié hè kǎ, xiě shàng wǒ xiǎng duì mā ma shuō de huà."
      }
-    ]
+    ],
+    "context_pinyin": "zài shāng chǎng lǐ, liú xiǎo xuě hé bà ba liú míng yì qǐ wèi mā ma tiāo xuǎn mǔ qīn jié lǐ wù."
    },
    {
     "text_number": 2,
@@ -722,7 +741,8 @@
       "text": "太好了，这些礼物既有纪念意义又方便携带。",
       "pinyin": "tài hǎo le, zhè xiē lǐ wù jì yǒu jì niàn yì yì yòu fāng biàn xié dài."
      }
-    ]
+    ],
+    "context_pinyin": "bái jiā yuè zài jì niàn pǐn shāng diàn lǐ gěi fǎ guó de jiā rén tiāo xuǎn zhōng guó tè chǎn."
    },
    {
     "text_number": 3,
@@ -753,7 +773,8 @@
       "text": "当然不用！我已经订好餐厅了，今晚全家出去吃大餐庆祝！",
       "pinyin": "dāng rán bù yòng! wǒ yǐ jīng dìng hǎo cān tīng le, jīn wǎn quán jiā chū qù chī dà cān qìng zhù!"
      }
-    ]
+    ],
+    "context_pinyin": "wáng yī xuě shōu dào le zhàng fū hé hái zi sòng de mǔ qīn jié lǐ wù, fēi cháng gǎn dòng."
    }
   ]
  },
@@ -790,7 +811,8 @@
       "text": "好的，可千万别冻感冒了，下周咱们还有口语考试呢。",
       "pinyin": "hǎo de, kě qiān wàn bié dòng gǎn mào le, xià zhōu zán men hái yǒu kǒu yǔ kǎo shì ne."
      }
-    ]
+    ],
+    "context_pinyin": "zǎo shang qǐ chuáng hòu, bái jiā yuè kàn zhe chuāng wài, hé ān nī liáo qǐ tiān qì de biàn huà."
    },
    {
     "text_number": 2,
@@ -821,7 +843,8 @@
       "text": "下雪天路滑，大家出去玩儿的时候一定要注意安全，小心别摔倒了。",
       "pinyin": "xià xuě tiān lù huá, dà jiā chū qù wánr de shí hou yí dìng yào zhù yì ān quán, xiǎo xīn bié shuāi dǎo le."
      }
-    ]
+    ],
+    "context_pinyin": "dōng tiān lái le, běi jīng xià qǐ le jīn nián de dì yī chǎng xuě, xué shēng men fēi cháng xīng fèn."
    },
    {
     "text_number": 3,
@@ -852,7 +875,8 @@
       "text": "有时间的话去冰雪大世界看看，听说那里的冰雕特别壮观。",
       "pinyin": "yǒu shí jiān de huà qù bīng xuě dà shì jiè kàn kàn, tīng shuō nà lǐ de bīng diāo tè bié zhuàng guān."
      }
-    ]
+    ],
+    "context_pinyin": "yáng tóng lè chū chāi qù hā ěr bīn, gěi běi jīng de wáng yī xuě dǎ diàn huà shuō dāng dì de tiān qì."
    }
   ]
  },
@@ -889,7 +913,8 @@
       "text": "补个胎很便宜，也就十块钱左右，十几分钟就能修好。",
       "pinyin": "bǔ gè tāi hěn pián yí, yě jiù shí kuài qián zuǒ yòu, shí jǐ fēn zhōng jiù néng xiū hǎo."
      }
-    ]
+    ],
+    "context_pinyin": "zài xiào yuán lǐ, chén tiān zhōng tuī zhe zì xíng chē, yù dào le lǐ wén."
    },
    {
     "text_number": 2,
@@ -920,7 +945,8 @@
       "text": "咱们是好朋友，这么客气干嘛。不过既然你请客，那我就不客气啦！",
       "pinyin": "zán men shì hǎo péng yǒu, zhè me kè qì gàn má. bù guò jì rán nǐ qǐng kè, nà wǒ jiù bù kè qì lā!"
      }
-    ]
+    ],
+    "context_pinyin": "xià wǔ, lǐ wén yòu yù dào le chén tiān zhōng, xún wèn chē xiū hǎo le méi yǒu."
    },
    {
     "text_number": 3,
@@ -951,7 +977,8 @@
       "text": "好的，下午两点我正好在家，麻烦师傅准时过来。",
       "pinyin": "hǎo de, xià wǔ liǎng diǎn wǒ zhèng hǎo zài jiā, má fán shī fu zhǔn shí guò lái."
      }
-    ]
+    ],
+    "context_pinyin": "jiā lǐ de xǐ yī jī huài le, wáng yī xuě dǎ diàn huà qǐng wéi xiū shī fu shàng mén xiū lǐ."
    }
   ]
  },
@@ -988,7 +1015,8 @@
       "text": "我跟你一样，也爱看书，另外我还特别喜欢摄影，周末经常拿着相机到处拍风景。",
       "pinyin": "wǒ gēn nǐ yí yàng, yě ài kàn shū, lìng wài wǒ hái tè bié xǐ huān shè yǐng, zhōu mò jīng cháng ná zhe xiàng jī dào chù pāi fēng jǐng."
      }
-    ]
+    ],
+    "context_pinyin": "kè yú shí jiān, ān nī hé bái jiā yuè zài sù shè lǐ liáo gè zì de xìng qù ài hào."
    },
    {
     "text_number": 2,
@@ -1019,7 +1047,8 @@
       "text": "那我们可有口福了，谢谢你啊！",
       "pinyin": "nà wǒ men kě yǒu kǒu fú le, xiè xiè nǐ a!"
      }
-    ]
+    ],
+    "context_pinyin": "zài gōng sī chá shuǐ jiān, yáng tóng lè hé wáng yī xuě liáo qǐ zhōu mò de xiū xián fāng shì."
    },
    {
     "text_number": 3,
@@ -1045,7 +1074,8 @@
       "text": "大家的爱好都这么丰富多彩！有健康的爱好，生活才会更有乐趣。",
       "pinyin": "dà jiā de ài hào dōu zhè me fēng fù duō cǎi! yǒu jiàn kāng de ài hào, shēng huó cái huì gèng yǒu lè qù."
      }
-    ]
+    ],
+    "context_pinyin": "wáng lǎo shī zǔ zhī bān lǐ de xué shēng kāi yí gè \"wǒ de ài hào\" zhǔ tí bān huì."
    }
   ]
  },
@@ -1082,7 +1112,8 @@
       "text": "感谢您的理解与配合！",
       "pinyin": "gǎn xiè nín de lǐ jiě yǔ pèi hé!"
      }
-    ]
+    ],
+    "context_pinyin": "zài cān tīng lǐ, yí wèi kè rén zhèng zhǔn bèi diǎn yān, fú wù yuán zǒu guò lái lǐ mào dì quàn zǔ."
    },
    {
     "text_number": 2,
@@ -1108,7 +1139,8 @@
       "text": "对，博物馆里要保持安静，也不能用手触摸展品。",
       "pinyin": "duì, bó wù guǎn lǐ yào bǎo chí ān jìng, yě bù néng yòng shǒu chù mō zhǎn pǐn."
      }
-    ]
+    ],
+    "context_pinyin": "zài bó wù guǎn cān guān shí, ān nī tí xǐng chén tiān zhōng zhù yì cān guān guī dìng."
    },
    {
     "text_number": 3,
@@ -1134,7 +1166,8 @@
       "text": "嗯，老师在学校里也经常这样教育我们。",
       "pinyin": "ǹg, lǎo shī zài xué xiào lǐ yě jīng cháng zhè yàng jiào yù wǒ men."
      }
-    ]
+    ],
+    "context_pinyin": "zài dì tiě chē xiāng lǐ, liú xiǎo xuě gěi yí wèi bào xiǎo hái de ā yí ràng zuò."
    }
   ]
  },
@@ -1176,7 +1209,8 @@
       "text": "多听录音模仿发音，每天坚持练习写二十个汉字，慢慢就习惯了。",
       "pinyin": "duō tīng lù yīn mó fǎng fā yīn, měi tiān jiān chí liàn xí xiě èr shí gè hàn zì, màn màn jiù xí guàn le."
      }
-    ]
+    ],
+    "context_pinyin": "zài guó jì wén huà jié shàng, yí wèi zhōng guó jì zhě cǎi fǎng bái jiā yuè."
    },
    {
     "text_number": 2,
@@ -1202,7 +1236,8 @@
       "text": "是啊，语言就是在每天的交流和运用中一点点提高的。",
       "pinyin": "shì a, yǔ yán jiù shì zài měi tiān de jiāo liú hé yùn yòng zhōng yì diǎn diǎn tí gāo de."
      }
-    ]
+    ],
+    "context_pinyin": "wáng yī fēi zài bàn gōng shì lǐ pī gǎi xué shēng de zuò wén, hé lǐ wén liáo qǐ xué shēng men de jìn bù."
    },
    {
     "text_number": 3,
@@ -1228,7 +1263,8 @@
       "text": "刚开始上路的时候手心直出汗，现在练熟了，一点儿也不紧张了。等拿到驾照，周末我就开车带你们去郊游！",
       "pinyin": "gāng kāi shǐ shàng lù de shí hou shǒu xīn zhí chū hàn, xiàn zài liàn shú le, yì diǎnr yě bù jǐn zhāng le. děng ná dào jià zhào, zhōu mò wǒ jiù kāi chē dài nǐ men qù jiāo yóu!"
      }
-    ]
+    ],
+    "context_pinyin": "liú míng zài xué kāi chē, wáng yī xuě wèn tā xué de zěn me yàng le."
    }
   ]
  },
@@ -1270,7 +1306,8 @@
       "text": "好，你安心看病，好好休息，落下的课我以后抽时间给你补上。",
       "pinyin": "hǎo, nǐ ān xīn kàn bìng, hǎo hǎo xiū xi, là xià de kè wǒ yǐ hòu chōu shí jiān gěi nǐ bǔ shàng."
      }
-    ]
+    ],
+    "context_pinyin": "zǎo shang, ān nī jué de shēn tǐ bù shū fú, gěi wáng lǎo shī dǎ diàn huà qǐng jià."
    },
    {
     "text_number": 2,
@@ -1301,7 +1338,8 @@
       "text": "感冒冲剂一天三次，一次一袋，用温开水冲服；退烧药如果体温超过三十八度五再吃。这几天饮食要清淡，多喝水，多睡觉。",
       "pinyin": "gǎn mào chōng jì yì tiān sān cì, yí cì yí dài, yòng wēn kāi shuǐ chōng fú; tuì shāo yào rú guǒ tǐ wēn chāo guò sān shí bā dù wǔ zài chī. zhè jǐ tiān yǐn shí yào qīng dàn, duō hē shuǐ, duō shuì jiào."
      }
-    ]
+    ],
+    "context_pinyin": "zài xiào yī yuàn, yī shēng gěi ān nī zuò le jiǎn chá."
    },
    {
     "text_number": 3,
@@ -1332,7 +1370,8 @@
       "text": "在异国他乡有你们这些好朋友照顾，我心里真温暖！",
       "pinyin": "zài yì guó tā xiāng yǒu nǐ men zhè xiē hǎo péng yǒu zhào gù, wǒ xīn lǐ zhēn wēn nuǎn!"
      }
-    ]
+    ],
+    "context_pinyin": "wǎn shang, lǐ wén hé chén tiān zhōng mǎi le yì xiē shuǐ guǒ qù sù shè kàn wàng ān nī."
    }
   ]
  },
@@ -1369,7 +1408,8 @@
       "text": "太感谢您的提醒了，我今晚就帮他们把票订好。",
       "pinyin": "tài gǎn xiè nín de tí xǐng le, wǒ jīn wǎn jiù bāng tā men bǎ piào dìng hǎo."
      }
-    ]
+    ],
+    "context_pinyin": "bái jiā yuè de fù mǔ lái dào běi jīng lǚ yóu, wáng lǎo shī tuī jiàn yóu lǎn lù xiàn."
    },
    {
     "text_number": 2,
@@ -1395,7 +1435,8 @@
       "text": "爸、妈，咱们站在这块石碑前面合张影吧，留作纪念！",
       "pinyin": "bà, mā, zán men zhàn zài zhè kuài shí bēi qián miàn hé zhāng yǐng ba, liú zuò jì niàn!"
      }
-    ]
+    ],
+    "context_pinyin": "zài cháng chéng shàng, bái jiā yuè hé fù mǔ bèi yǎn qián de jǐng sè zhèn hàn le."
    },
    {
     "text_number": 3,
@@ -1421,7 +1462,8 @@
       "text": "那是冰糖葫芦，用山楂做的，外面裹着一层脆脆的糖衣，酸甜可口，我买两串给你们尝尝！",
       "pinyin": "nà shì bīng táng hú lu, yòng shān zhā zuò de, wài miàn guǒ zhe yì céng cuì cuì de táng yī, suān tián kě kǒu, wǒ mǎi liǎng chuàn gěi nǐ men cháng cháng!"
      }
-    ]
+    ],
+    "context_pinyin": "chú le míng shèng gǔ jì, bái jiā yuè hái dài fù mǔ guàng le lǎo běi jīng de hú tòng hé nán luó gǔ xiàng."
    }
   ]
  },
@@ -1458,7 +1500,8 @@
       "text": "大家回国以后，记得常在群里发消息，分享各自的生活。",
       "pinyin": "dà jiā huí guó yǐ hòu, jì de cháng zài qún lǐ fā xiāo xī, fēn xiǎng gè zì de shēng huó."
      }
-    ]
+    ],
+    "context_pinyin": "xué qī jié shù le, bān lǐ jǔ xíng jié yè diǎn lǐ, dà jiā yī yī bù shě."
    },
    {
     "text_number": 2,
@@ -1494,7 +1537,8 @@
       "text": "一定会的！王老师再见！李文再见！家月再见！",
       "pinyin": "yí dìng huì de! wáng lǎo shī zài jiàn! lǐ wén zài jiàn! jiā yuè zài jiàn!"
      }
-    ]
+    ],
+    "context_pinyin": "zài shǒu dōu guó jì jī chǎng, wáng lǎo shī hé lǐ wén lái gěi jí jiāng huí guó de ān nī hé chén tiān zhōng sòng xíng."
    },
    {
     "text_number": 3,
@@ -1525,7 +1569,8 @@
       "text": "太好了！无论大家在世界的哪个角落，汉语永远是连接我们的桥梁！",
       "pinyin": "tài hǎo le! wú lùn dà jiā zài shì jiè de nǎ gè jiǎo luò, hàn yǔ yǒng yuǎn shì lián jiē wǒ men de qiáo liáng!"
      }
-    ]
+    ],
+    "context_pinyin": "huí dào gè zì de guó jiā hòu, dà jiā tōng guò shì pín diàn huà jì xù bǎo chí lián xì."
    }
   ]
  }

@@ -53,7 +53,7 @@
         texts: texts.map(function (T, j) {
           if (!Array.isArray(T.lines) || !T.lines.length) throw new Error((i + 1) + '-dars, ' + (j + 1) + "-matnda \"lines\" yo'q");
           return {
-            text_number: T.text_number != null ? T.text_number : j + 1, context: String(T.context || ''),
+            text_number: T.text_number != null ? T.text_number : j + 1, context: String(T.context || ''), context_pinyin: String(T.context_pinyin || ''),
             lines: T.lines.map(function (l) {
               if (!l || !l.text) throw new Error((i + 1) + "-darsda bo'sh gap bor");
               return { speaker: String(l.speaker || ''), text: String(l.text), pinyin: l.pinyin ? String(l.pinyin) : '', uz: l.uz ? String(l.uz) : '' };
@@ -159,7 +159,7 @@
       '<div class="dl-head"><span class="dl-seal">' + esc((sources.filter(function (s) { return s.id === st.src; })[0] || {}).title || '') + '</span>' +
       '<span class="dl-pos">' + (st.li + 1) + '-dars · 课文' + esc(T.text_number) + '</span></div>' +
       '<h2 class="dl-title">第' + esc(L.lesson) + '课 · ' + esc(L.title) + '</h2>' +
-      (T.context ? '<div class="dl-ctx">' + esc(T.context) + (st.py ? '<div class="dl-ctx-py">' + esc(pinyinOf(T.context)) + '</div>' : '') + '</div>' : '') +
+      (T.context ? '<div class="dl-ctx">' + esc(T.context) + (st.py ? '<div class="dl-ctx-py">' + esc(T.context_pinyin || pinyinOf(T.context)) + '</div>' : '') + '</div>' : '') +
       '<div id="dlgLines">' + T.lines.map(function (l, i) {
         var c = COLORS[Math.max(0, sp.indexOf(l.speaker)) % COLORS.length];
         var py = l.pinyin || pinyinOf(l.text);
@@ -271,6 +271,19 @@
       '#dlgApp:fullscreen{background:var(--paper);padding:24px 4vw;overflow:auto}' +
       '#dlgApp:fullscreen .dl-zh{font-size:34px}#dlgApp:fullscreen .dl-py{font-size:19px}#dlgApp:fullscreen .dl-title{font-size:42px}' +
       '#dlgApp:fullscreen .dl-ctx{font-size:20px}#dlgApp:fullscreen .dl-who{font-size:17px}' +
+      '@media (min-width:1000px){#app.dlg-mode{max-width:min(1500px,96vw)}' +
+      '#app.dlg-mode .dl-bar select,#app.dlg-mode .dl-bar .btn{height:clamp(36px,2.6vw,44px);font-size:clamp(13.5px,1vw,16px)}' +
+      '#app.dlg-mode .dl-bar label{font-size:clamp(13px,1vw,16px)}#app.dlg-mode #dlgTexts button{height:clamp(32px,2.4vw,40px);font-size:clamp(13px,1vw,17px);padding:0 16px}' +
+      '#app.dlg-mode #dlgStage{padding:clamp(22px,2.2vw,40px) clamp(22px,3vw,56px)}' +
+      '#app.dlg-mode .dl-head{font-size:clamp(12.5px,.95vw,16px)}#app.dlg-mode .dl-title{font-size:clamp(30px,2.8vw,52px)}' +
+      '#app.dlg-mode .dl-ctx{font-size:clamp(16px,1.35vw,24px);padding:clamp(10px,1vw,18px) clamp(14px,1.4vw,24px)}#app.dlg-mode .dl-ctx-py{font-size:clamp(12.5px,1vw,17px)}' +
+      '#app.dlg-mode .dl-line{margin:clamp(12px,1.1vw,20px) 0;gap:clamp(10px,1vw,18px)}' +
+      '#app.dlg-mode .dl-who{font-size:clamp(13px,1.1vw,19px);padding:clamp(6px,.5vw,9px) clamp(11px,1vw,16px)}' +
+      '#app.dlg-mode .dl-bubble{padding:clamp(10px,1vw,18px) clamp(14px,1.4vw,24px)}' +
+      '#app.dlg-mode .dl-zh{font-size:clamp(22px,2.2vw,40px)}#app.dlg-mode .dl-py,#app.dlg-mode .dl-uz{font-size:clamp(14px,1.25vw,22px)}' +
+      '#app.dlg-mode .dl-say{width:clamp(34px,2.8vw,48px);height:clamp(34px,2.8vw,48px);font-size:clamp(13px,1vw,18px)}' +
+      '#app.dlg-mode .dl-help{font-size:clamp(12.5px,.9vw,15px)}}' +
+      '#dlgApp:fullscreen .dl-zh{font-size:clamp(30px,2.8vw,54px)}#dlgApp:fullscreen .dl-py,#dlgApp:fullscreen .dl-uz{font-size:clamp(18px,1.5vw,28px)}' +
       '.dl-help{font-size:12.5px;color:var(--ink-faint);margin-top:10px;line-height:1.5}' +
       '@media (max-width:560px){.dl-wrap .nav-arrow{display:none}.dl-zh{font-size:19px}#dlgStage{padding:16px}}' +
       '@media print{#modeTabs,.dl-bar,.dl-say,.dl-help{display:none!important}}';
