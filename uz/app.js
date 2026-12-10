@@ -54,7 +54,7 @@
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ME) flush(); });
 
   /* ---------- ovoz: laoshi yozgan audio (bazada) yoki audio/ papkasidagi mp3 ---------- */
-  let AU = null, AUIDX = null; const AUC = {};
+  let AU = null, AUIDX = null; const AUC = {}; let VOICE = LS.get('uzx_voice', 'f');
   async function audioIndex() { if (AUIDX) return AUIDX; try { AUIDX = new Set(await (await fetch('audio/index.json', { cache: 'no-cache' })).json()); } catch (e) { AUIDX = new Set(); } return AUIDX; }
   const fileOf = (w) => (w.k === 's' ? 'gap-' : 'soz-') + String(w.id).padStart(3, '0') + '.mp3';
   const hasAudio = (w) => w.a || (AUIDX && AUIDX.has(fileOf(w)));
@@ -63,7 +63,7 @@
       if (AU) AU.pause();
       let src = AUC[w.id];
       if (!src && w.a) { const r = await rpc('uz_audio', { p_tok: TOK, p_id: w.id }); if (r && r.a) src = AUC[w.id] = 'data:' + (r.m || 'audio/mpeg') + ';base64,' + r.a; }
-      if (!src && (await audioIndex()).has(fileOf(w))) src = 'audio/' + fileOf(w);
+      if (!src && (await audioIndex()).has(fileOf(w))) src = 'audio/' + VOICE + '/' + fileOf(w);
       if (!src) return toast('暂无录音 · Hali ovoz yozilmagan');
       AU = new Audio(src); if (btn) btn.classList.add('on'); await AU.play();
     } catch (e) { toast('无法播放 · Ovoz ochilmadi', 'bad'); }
@@ -101,7 +101,8 @@
     const loc = LS.get('uzx_state_' + ME.sid, null);
     if (loc && loc.gain > 0) { ST = loc.st; GAIN = loc.gain; flush(); }        // internetsiz yig'ilgan XP
     await audioIndex();
-    $('#topR').innerHTML = '<span class="pill">⭐ <b id="xpTop">' + ME.xp + '</b> XP</span><button class="btn sm" id="out" title="退出 · Chiqish">退出</button>';
+    $('#topR').innerHTML = '<button class="btn sm" id="voice" title="声音 · Ovoz">' + (VOICE === 'f' ? '👩' : '👨') + '</button><span class="pill">⭐ <b id="xpTop">' + ME.xp + '</b> XP</span><button class="btn sm" id="out" title="退出 · Chiqish">退出</button>';
+    $('#voice').onclick = () => { VOICE = VOICE === 'f' ? 'm' : 'f'; LS.set('uzx_voice', VOICE); $('#voice').textContent = VOICE === 'f' ? '👩' : '👨'; toast(VOICE === 'f' ? '👩 女声 · Ayol ovozi' : '👨 男声 · Erkak ovozi'); const w = W.find((x) => hasAudio(x)); if (w) say(w); };
     $('#out').onclick = () => { if (!confirm('退出？Chiqasizmi?')) return; flush(); LS.del('uzx_tok'); TOK = null; ME = null; vLogin(); };
     route();
   }
@@ -159,7 +160,7 @@
         $('#no').onclick = () => { mark(w, false); next(); };
         $('#yes').onclick = () => { mark(w, true); okN++; xp(1); next(); };
       }
-      if (!flip && hasAudio(w) && i === 0) {}
+      if (!flip && hasAudio(w)) say(w);
     };
     const next = () => { i++; flip = false; schedSave(); draw(); };
     draw();

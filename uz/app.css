@@ -73,3 +73,6 @@ main{max-width:720px;margin:0 auto;padding:14px 14px 90px}
 @keyframes tin{from{transform:translateY(10px);opacity:0}}
 .say{border:0;background:var(--blue-soft);color:var(--blue);width:44px;height:44px;border-radius:50%;font-size:20px;flex:0 0 auto}
 .say.off{background:var(--surface2);color:var(--faint)}
+.btn,.pill{white-space:nowrap}
+.brand b{white-space:nowrap}
+@media (max-width:480px){.brand b{font-size:15px}.brand span{display:none}.logo{width:34px;height:34px;font-size:14px}.top-r{gap:5px}.top-r .btn.sm{padding:6px 9px}.top-r .pill{padding:2px 7px}}
