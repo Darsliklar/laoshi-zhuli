@@ -2022,6 +2022,7 @@
       '<div class="tiles" style="margin-top:10px"><div class="tile"><b>' + st.students.filter((s) => s.week_xp > 0).length + '/' + nSt + '</b><span>7 kunda faol</span></div><div class="tile"><b>' + Math.round(st.students.reduce((a, s) => a + s.week_secs, 0) / 60) + '</b><span>daqiqa (7 kun)</span></div></div></div></div>' +
       (notJoined.length ? '<div class="install" style="margin-top:14px"><div class="ic">📵</div><div><b>Ilovaga hali kirmagan: ' + notJoined.length + ' ta</b><div class="small muted">' + notJoined.map((s) => esc(s.name)).join(', ') + '<br>Ular HSK Xotira\'ni ochib, Laoshi Zhuli kodini kiritsa bas — natijalari shu yerga tushadi. Sovg\'ani hozirdan yuborsangiz, kirganda ochadi.</div></div></div>' : '') +
       (inactive.length && nSt ? '<div class="install remind" style="margin-top:14px"><div class="ic">😴</div><div><b>3 kundan beri mashq qilmagan: ' + inactive.length + ' ta</b><div class="small muted">' + inactive.map((s) => esc(s.name)).join(', ') + '</div></div></div>' : '') +
+      (g.lang === 'uz' ? '<div class="section-title"><h3>🇺🇿 O\'zbekcha Xotira <span class="small muted">(乌兹别克语记忆)</span></h3><button class="btn sm primary" id="tgUzW">📖 So\'zlar va ovozlar</button></div><div class="card-ui" id="tgUz"><span class="small muted">Yuklanmoqda…</span></div>' : '') +
       '<div class="section-title"><h3>O\'quvchilar</h3><div class="row" style="gap:6px;align-items:center"><span class="small muted">bosing — batafsil</span><button class="btn sm" id="tgRep">📊 Hisobot (Excel/PDF)</button></div></div>' +
       '<div class="card-ui ttable-wrap"><table class="ttable"><thead><tr><th></th><th>Ism</th><th>7 kun XP</th><th>Mashq</th><th>Aniqlik</th><th>Oxirgi</th><th></th></tr></thead><tbody>' +
       (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + stSub(s) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + (s.joined === false ? '<span class="small muted">📵 kirmagan</span>' : relTime(s.last_result)) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
@@ -2071,6 +2072,7 @@
     $('#tgTd', v).onclick = () => tdForm(g, code, tdRef);
     const prRef = () => drawTPr($('#tgPrL'), g, code); prRef();
     $('#tgPr', v).onclick = () => prForm(g, code, prRef);
+    if (g.lang === 'uz') { const uzRef = () => drawTUz(code, $('#tgUz', v)); uzRef(); $('#tgUzW', v).onclick = () => uzWords(code, uzRef); }
     $('#tgDel', v).onclick = async () => { if (!(await confirmBox('Guruhni o\'chirish', '«' + g.name + '» guruhi, uning vazifalari va natijalari o\'chiriladi. Bu amalni qaytarib bo\'lmaydi.', 'O\'chirish', true))) return; try { await sbRpc('t_delete_group', { p_pin: TP.pin, p_code: code }); go('teacher'); } catch (e) { toast(e.message, 'bad'); } };
   }
   async function tStudent(s, code) {
@@ -5019,7 +5021,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.26';
+  const APP_VER = '1.27';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
@@ -5237,6 +5239,68 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
   const DLG_RC = { A: 'dlg-a', B: 'dlg-b' };
+
+
+  /* ---- 🇺🇿 O'zbek tili guruhi: O'zbekcha Xotira (alohida ilova /uz/) — o'quvchilar natijasi, so'zlar va ovozlar ---- */
+  const UZ_APP = new URL('../uz/', location.href).href;
+  async function drawTUz(code, box) {
+    if (!box) return;
+    let d; try { d = await sbRpc('t_uz_list', { p_pin: TP.pin, p_code: code }); } catch (e) { box.innerHTML = '<span class="small muted">❌ ' + esc(e.message) + '</span>'; return; }
+    const W = d.words.filter((w) => !w.hidden), na = W.filter((w) => !w.a).length;
+    box.innerHTML = '<div class="small muted" style="margin-bottom:8px">Xitoylik o\'quvchilar uchun alohida ilova: kartochkalar, juftlash, test, gap tuzish, takrorlash. So\'zlar shu guruhning Zhuli testlaridan olingan. Kirish — o\'sha shaxsiy kod.</div>' +
+      '<div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn sm" id="uzOpen">↗ Ilovani ochish</button><button class="btn sm" id="uzCopy">🔗 Havolani nusxalash</button><button class="btn sm" id="uzShare">📤 Ulashish</button></div>' +
+      '<div class="tiles"><div class="tile"><b>' + W.filter((w) => w.k === 'w').length + '</b><span>so\'z</span></div><div class="tile"><b>' + W.filter((w) => w.k === 's').length + '</b><span>gap</span></div><div class="tile"><b>' + (W.length - na) + '/' + W.length + '</b><span>ovozi bor</span></div></div>' +
+      (d.students.length ? '<div class="ttable-wrap" style="margin-top:10px"><table class="ttable"><thead><tr><th>O\'quvchi</th><th>Shu hafta</th><th>Jami XP</th><th>Biladi</th><th>Oxirgi</th></tr></thead><tbody>' +
+        d.students.map((x) => '<tr><td>' + esc(x.avatar || '🙂') + ' ' + esc(x.name) + '</td><td>' + x.wxp + '</td><td>' + x.xp + '</td><td>' + x.known + '</td><td class="small muted">' + (x.at ? relTime(x.at) : '—') + '</td></tr>').join('') + '</tbody></table></div>' : '');
+    $('#uzOpen', box).onclick = () => window.open(UZ_APP, '_blank');
+    $('#uzCopy', box).onclick = () => copyText(UZ_APP);
+    $('#uzShare', box).onclick = () => shareLink('乌兹别克语记忆 · O\'zbekcha Xotira — 用你的个人代码登录', UZ_APP);
+  }
+  async function uzWords(code, onClose) {
+    let d, tab = 'w', q = '', recId = 0, R = null, au = null;
+    const m = modal('<h2>📖 O\'zbekcha so\'zlar va ovozlar</h2><div id="uzM"><p class="small muted">Yuklanmoqda…</p></div><div class="actions"><button class="btn primary" data-a="ok">Yopish</button></div>', { wide: true });
+    const box = $('#uzM', m.el);
+    const load = async () => { d = await sbRpc('t_uz_list', { p_pin: TP.pin, p_code: code }); draw(); };
+    const save = async (args) => { try { await sbRpc('t_uz_save', Object.assign({ p_pin: TP.pin, p_code: code, p_id: null, p_uz: null, p_zh: null, p_kind: tab, p_hidden: null, p_delete: false }, args)); await load(); } catch (e) { toast(e.message, 'bad'); } };
+    const setAudio = async (id, blob) => {
+      if (blob && blob.size > 420000) return toast('Fayl juda katta (400 KB dan oshmasin)', 'warn');
+      try { await sbRpc('t_uz_audio', { p_pin: TP.pin, p_code: code, p_id: id, p_audio: blob ? await blobB64(blob) : null, p_mime: blob ? (blob.type || 'audio/mpeg') : null }); toast(blob ? '🔊 Saqlandi' : 'Ovoz o\'chirildi', 'ok'); await load(); } catch (e) { toast(e.message, 'bad'); }
+    };
+    function draw() {
+      const L = d.words.filter((w) => w.k === tab && (!q || (w.uz + ' ' + w.zh).toLowerCase().includes(q.toLowerCase())));
+      box.innerHTML = '<p class="small muted" style="margin-top:0">🎙 — o\'zingiz yozing (eng yaxshi bepul ovoz), ⬆ — tayyor mp3 yuklang. 👁 bilan so\'zni o\'quvchilardan yashirish mumkin.</p>' +
+        '<div class="pf-kind"><button class="' + (tab === 'w' ? 'on' : '') + '" data-t="w">So\'zlar (' + d.words.filter((w) => w.k === 'w').length + ')</button><button class="' + (tab === 's' ? 'on' : '') + '" data-t="s">Gaplar (' + d.words.filter((w) => w.k === 's').length + ')</button></div>' +
+        '<div class="row" style="gap:6px;margin-bottom:8px"><input class="input" id="uzQ" placeholder="🔍 Qidirish" value="' + esc(q) + '" style="flex:1"></div>' +
+        '<div class="card-ui" style="padding:10px"><div class="row" style="gap:6px"><input class="input" id="uzNu" placeholder="O\'zbekcha" style="flex:1"><input class="input" id="uzNz" placeholder="中文" style="flex:1"><button class="btn sm primary" id="uzAdd">＋</button></div></div>' +
+        '<div class="vlist uz-list">' + L.map((w) => '<div class="vrow uz-row' + (w.hidden ? ' off' : '') + '" data-id="' + w.id + '"><div class="m" style="flex:1;min-width:0"><div class="u"><b>' + esc(w.uz) + '</b></div><div class="small muted">' + esc(w.zh) + '</div></div>' +
+          '<div class="row" style="gap:4px;flex-wrap:nowrap">' + (w.a ? '<button class="btn sm" data-pl="' + w.id + '" title="Tinglash">🔊</button>' : '') +
+          '<button class="btn sm ' + (recId === w.id ? 'danger' : w.a ? '' : 'primary') + '" data-rc="' + w.id + '" title="Ovoz yozish">' + (recId === w.id ? '⏹' : '🎙') + '</button>' +
+          '<label class="btn sm" title="mp3 yuklash">⬆<input type="file" accept="audio/*" data-up="' + w.id + '" hidden></label>' +
+          '<button class="btn sm" data-ed="' + w.id + '" title="Tahrirlash">✏️</button><button class="btn sm" data-hd="' + w.id + '" title="' + (w.hidden ? 'Ko\'rsatish' : 'Yashirish') + '">' + (w.hidden ? '🙈' : '👁') + '</button></div></div>').join('') + '</div>';
+      $$('[data-t]', box).forEach((b) => (b.onclick = () => { tab = b.dataset.t; draw(); }));
+      const qi = $('#uzQ', box); qi.oninput = () => { q = qi.value; const p = qi.selectionStart; draw(); const n = $('#uzQ', box); n.focus(); n.setSelectionRange(p, p); };
+      $('#uzAdd', box).onclick = () => { const u = $('#uzNu', box).value.trim(), z = $('#uzNz', box).value.trim(); if (!u || !z) return toast('Ikkalasini yozing', 'warn'); save({ p_uz: u, p_zh: z }); };
+      $$('[data-pl]', box).forEach((b) => (b.onclick = async () => { try { const r = await sbRpc('t_uz_audio_get', { p_pin: TP.pin, p_code: code, p_id: +b.dataset.pl }); if (au) au.pause(); au = new Audio(b64url(r.a, r.m)); au.play(); } catch (e) { toast(e.message, 'bad'); } }));
+      $$('[data-up]', box).forEach((inp) => (inp.onchange = () => { const f = inp.files[0]; if (f) setAudio(+inp.dataset.up, f); }));
+      $$('[data-hd]', box).forEach((b) => (b.onclick = () => { const w = d.words.find((x) => x.id === +b.dataset.hd); save({ p_id: w.id, p_uz: w.uz, p_zh: w.zh, p_kind: w.k, p_hidden: !w.hidden }); }));
+      $$('[data-ed]', box).forEach((b) => (b.onclick = () => {
+        const w = d.words.find((x) => x.id === +b.dataset.ed), row = b.closest('.uz-row');
+        row.innerHTML = '<div class="row" style="gap:6px;flex:1"><input class="input" data-eu value="' + esc(w.uz) + '" style="flex:1"><input class="input" data-ez value="' + esc(w.zh) + '" style="flex:1"><button class="btn sm primary" data-sv>✓</button><button class="btn sm danger" data-dl title="O\'chirish">🗑</button></div>';
+        $('[data-sv]', row).onclick = () => save({ p_id: w.id, p_uz: $('[data-eu]', row).value, p_zh: $('[data-ez]', row).value, p_kind: w.k });
+        $('[data-dl]', row).onclick = async () => { if (await confirmBox('O\'chirish', '«' + w.uz + '» butunlay o\'chirilsinmi? (Yashirish uchun 👁 tugmasi bor)', 'O\'chirish')) save({ p_id: w.id, p_delete: true }); };
+      }));
+      $$('[data-rc]', box).forEach((b) => (b.onclick = async () => {
+        const id = +b.dataset.rc;
+        if (recId === id) { R.stop(); return; }
+        if (recId) return toast('Avval joriy yozuvni to\'xtating', 'warn');
+        R = recorder(12);
+        const ok = await R.start(async (blob, secs) => { recId = 0; if (blob.size < 1200 || secs < 0.6) { toast('Juda qisqa', 'warn'); draw(); return; } await setAudio(id, blob); });
+        if (ok !== false) { recId = id; draw(); }
+      }));
+    }
+    m.el.querySelector('[data-a="ok"]').onclick = () => { if (R && recId) R.stop(); if (au) au.pause(); m.close(); onClose && onClose(); };
+    try { await load(); } catch (e) { box.innerHTML = '<p class="small muted">❌ ' + esc(e.message) + '</p>'; }
+  }
 
   async function vPron(v, code) {
     const p = me();
