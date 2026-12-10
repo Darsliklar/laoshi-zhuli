@@ -347,7 +347,21 @@
   #app.present-mode .trans-grid .trans-cell:nth-child(3) .val{font-size:clamp(26px, 3.2vw, 56px); font-weight:700;}
   #app.present-mode .trans-grid .val{font-size:clamp(15px, 1.5vw, 26px);}
   #app.present-mode .trans-grid .val.empty{display:none;}
-  #app.present-mode .slide-card > div:not(.hanzi-head):not(.photo-block):not(.trans-grid){display:none;}
+  #app.present-mode .slide-card > div:not(.hanzi-head):not(.photo-block):not(.trans-grid):not(.examples){display:none;}
+  /* Misollar ham katta ekranda: chap ustunda, tarjimalar ostida */
+  #app.present-mode .slide-card{grid-template-areas:"head photo" "trans photo" "ex photo"; row-gap:2.2vh; padding:4vh 4vw 10vh;}
+  #app.present-mode .examples{display:block; grid-area:ex; margin:0;}
+  #app.present-mode .examples h4{display:none;}
+  #app.present-mode .example{padding:1vh 1.4vw; margin-bottom:1vh;}
+  #app.present-mode .example-zh{font-size:clamp(20px, min(2.1vw, 3.8vh), 40px);}
+  #app.present-mode .mini-play{width:clamp(28px,2.2vw,40px); height:clamp(28px,2.2vw,40px); font-size:clamp(12px,1vw,16px);}
+  #app.present-mode .example-pinyin{font-size:clamp(15px, 1.3vw, 24px);}
+  #app.present-mode .example-tr{font-size:clamp(15px, 1.3vw, 24px);}
+  #app.present-mode .diff-dot{display:none;}
+  #app.present-mode .play-btn{font-size:clamp(14px,1.2vw,20px); padding:10px 20px;}
+  #app.present-mode .rate-row{font-size:clamp(12px,1vw,16px);}
+  #app.present-mode .pinyin{font-size:clamp(26px, min(2.8vw, 5vh), 52px);}
+  #app.present-mode .hanzi-big{font-size:clamp(80px, min(10vw, 17vh), 200px);}
   #presentToolbar{
     position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
     display:flex; gap:8px; background:var(--paper-raised); border:1px solid var(--line);
@@ -1727,9 +1741,9 @@
 
 })();
 </script>
-<script src="gate.js?v=20261210b"></script>
-<script src="lessons.js?v=20261210b"></script>
-<script src="dialogs.js?v=20261210b"></script>
+<script src="gate.js?v=20261210c"></script>
+<script src="lessons.js?v=20261210c"></script>
+<script src="dialogs.js?v=20261210c"></script>
 <script>
 /* Laoshi Zhuli: doska (TeachBoard) ichida ochilganda (?embed=1) — "Doskaga qaytish" tugmasi va Alt+P.
    Sahifa yopilmaydi, faqat yashiriladi — shuning uchun slaydlar, tanlangan so'z va holat o'zgarmaydi. */
