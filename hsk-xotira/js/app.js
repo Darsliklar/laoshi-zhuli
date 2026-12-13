@@ -601,12 +601,14 @@
     return pool;
   }
   function vSetup(v, arg) {
-    const L = Number(arg) || 1;
+    // #setup/2 yoki #setup/2.5,6 — daraja va darslar (dars xulosasidagi «So'zlarni mashq qilish» havolasi)
+    const sa = String(arg || '').split('.'), L = parseInt(sa[0], 10) || 1;
+    const preLs = sa[1] ? sa[1].split(',').map(Number).filter((x) => x > 0) : null;
     if (!levelWords(L).length) { go('home'); return; }
     if (!lvAllowed(L)) { toast('🔒 HSK ' + L + ' — o\'qituvchingiz hali ruxsat bermagan', 'warn'); go('home'); return; }
     const sel = {
       level: L,
-      lessons: (S.lastLessons[L] || []).filter((x) => lessonsOf(L).some((l) => l[0] === x)),
+      lessons: (preLs || S.lastLessons[L] || []).filter((x) => lessonsOf(L).some((l) => l[0] === x)),
       types: Object.assign({}, S.types), mode: S.mode, size: S.size, teams: S.teams, mistakesOnly: false, act: S.act || 'memory'
     };
     const lessons = lessonsOf(L);
@@ -5021,7 +5023,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.28';
+  const APP_VER = '1.29';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }

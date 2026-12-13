@@ -122,6 +122,7 @@ function drawLesson(){
       <div class="flex">
         <button class="btn-brand" onclick="ATT.qrSetup()">📱 ${t('a.qrStart')}</button>
         <button class="btn-ghost" onclick="ATT.allPresent()">✓ ${t('a.allPresent')}</button>
+        ${A.summary && (meta.closedAt || Object.keys(A.rec).length) ? `<button class="btn-ghost" onclick="ATT.summary()">📨 ${CI.t('ls.btn')}</button>` : ''}
         <span class="spacer"></span>
         ${meta.open ? `<button class="btn-red" onclick="ATT.finish()">⏹ ${t('a.finish')}</button>` :
           meta.closedAt ? `<button class="btn-ghost btn-sm" onclick="ATT.reopen()">↺ ${t('a.reopen')}</button>` : ''}
@@ -182,7 +183,7 @@ A.finish = async () => {
   up['attTickets/' + A.gid + '/' + k] = null;
   if(markAbs) unmarked.forEach(([sid,s]) => up['attendance/' + A.gid + '/' + k + '/rec/' + sid] = { st: 'a', at: Date.now(), via: 'hand', n: s.name, by: CI.me() });
   presClose();
-  CI.db.ref().update(up).then(() => CI.log('att.finish', { targetName: G.groups[A.gid].name, groupId: A.gid, note: k }), e => CI.toast(CI.errMsg(e), 'err'));
+  CI.db.ref().update(up).then(() => { CI.log('att.finish', { targetName: G.groups[A.gid].name, groupId: A.gid, note: k }); if(A.summary) setTimeout(() => A.summary(), 400); }, e => CI.toast(CI.errMsg(e), 'err'));
 };
 A.reopen = () => CI.db.ref('attendance/' + A.gid + '/' + keyOf() + '/meta').update({ closedAt: null }).then(() => A.qrSetup());
 
