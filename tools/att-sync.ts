@@ -17,6 +17,26 @@ async function fbToken() {
   if (!tj.access_token) throw new Error('oauth');
   return tj.access_token as string;
 }
+// Bugungi darslar: davomat qilinganmi (har 15 daqiqada) → _att_check (laoshi → admin eslatmalari)
+async function check(tok: string) {
+  const loc = new Date(Date.now() + 5 * 3600e3), today = loc.toISOString().slice(0, 10), wd = ((loc.getUTCDay() + 6) % 7) + 1;
+  const mins = loc.getUTCHours() * 60 + loc.getUTCMinutes();
+  const { data: groups } = await sb.from('groups').select('code, zhuli_gid, sched').not('sched', 'is', null).not('zhuli_gid', 'is', null);
+  const due = (groups ?? []).filter((g: any) => (g.sched?.days || []).includes(wd) && /^\d\d:\d\d$/.test(g.sched?.time || '') &&
+    mins >= (+g.sched.time.slice(0, 2)) * 60 + (+g.sched.time.slice(3)) + 100);   // dars tugaganidan 10 daqiqa keyin (90 daq dars)
+  const out: any[] = [];
+  for (const g of due) {
+    const { data: st } = await sb.from('students').select('zhuli_sid').eq('group_code', g.code).not('zhuli_sid', 'is', null);
+    const ids = new Set((st ?? []).map((x: any) => x.zhuli_sid));
+    const q = `orderBy=%22$key%22&startAt=%22${today}%22&endAt=%22${today}%EF%A3%BF%22`;
+    const A = await (await fetch(`${FB_DB}/attendance/${encodeURIComponent(g.zhuli_gid)}.json?${q}&access_token=${tok}`)).json();
+    const marked = new Set<string>();
+    if (A && !A.error) for (const v of Object.values(A as Record<string, any>)) for (const [sid, r] of Object.entries(v?.rec || {})) if ((r as any)?.st && ids.has(sid)) marked.add(sid);
+    out.push({ gid: g.zhuli_gid, marked: marked.size, total: ids.size });
+  }
+  const { data, error } = out.length ? await sb.rpc('_att_check', { p: out }) : { data: { teacher: 0, admin: 0 }, error: null };
+  return { ok: !error, checked: out.length, ...(data || {}), error: error?.message ?? null };
+}
 const dayAdd = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
 Deno.serve(async (req) => {
@@ -25,6 +45,7 @@ Deno.serve(async (req) => {
     const { data: ck } = await sb.from('app_secrets').select('v').eq('k', 'cron_key').maybeSingle();
     if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
     const tok = encodeURIComponent(await fbToken());
+    if (body.mode === 'check') return json(await check(tok));
     const att = await (await fetch(`${FB_DB}/attendance.json?access_token=${tok}`)).json();
     if (!att || att.error) return json({ ok: false, error: 'fb', detail: att?.error ?? null }, 502);
     const [{ data: studs }, { data: groups }, { data: prev }] = await Promise.all([
@@ -63,6 +84,24 @@ Deno.serve(async (req) => {
       rows.push({ zsid: z, gid, streak, last_lesson: keys.length ? keys[keys.length - 1].slice(0, 10) : null, last_present: lastPresent,
         att30: c30.n ? Math.round(100 * c30.ok / c30.n) : null, n30: c30.n, prev30: cp.n ? Math.round(100 * cp.ok / cp.n) : null, nprev: cp.n });
     }
+    // Jadvali yo'q guruhlar: oxirgi 5 haftadagi darslardan kun va soatni taxmin qilish
+    const guess: any[] = [];
+    const d35 = dayAdd(today, -35);
+    for (const [gid, A] of Object.entries(att as Record<string, any>)) {
+      const keys = Object.keys(A || {}).filter((k) => k.slice(0, 10) > d35 && (A[k]?.rec || A[k]?.meta?.closedAt));
+      if (keys.length < 3) continue;
+      const wd: Record<number, Set<string>> = {}, tm: Record<string, number> = {};
+      for (const k of keys) {
+        const d = k.slice(0, 10), w = ((new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7) + 1;
+        (wd[w] ??= new Set()).add(d);
+        const sa = A[k]?.meta?.startedAt;
+        if (sa) { const t = new Date(sa + 5 * 3600e3); const m = t.getUTCHours() * 60 + (t.getUTCMinutes() < 30 ? 0 : 30); const key = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); tm[key] = (tm[key] || 0) + 1; }
+      }
+      const days = Object.entries(wd).filter(([, v]) => v.size >= 2).map(([k]) => +k).sort();
+      const best = Object.entries(tm).sort((a, b) => b[1] - a[1])[0];
+      if (days.length && best) guess.push({ gid, days, time: best[0] });
+    }
+    if (guess.length) await sb.rpc('_att_sched_guess', { p: guess });
     const { data: res, error } = await sb.rpc('_att_apply', { p: rows });
     if (error) return json({ ok: false, error: error.message }, 500);
     await sb.from('app_secrets').upsert({ k: 'att_sync', v: JSON.stringify({ at: new Date().toISOString(), ...res }) });

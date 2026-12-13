@@ -17,7 +17,7 @@ uz:{ 'hb.tab.pause':'⏸ Pauzadagilar', 'ps.hint':"{n} marta ketma-ket darsga ke
   'ps.resume':'▶ Davom ettirish', 'ps.archive':'📦 Arxivga', 'ps.payStop':"💰 To'lovni to'xtatish", 'ps.payOn':"💰 To'lov to'xtatilgan — qaytarish", 'ps.payStopped':"To'lov to'xtatildi", 'ps.payBack':"To'lov qaytarildi",
   'ps.resumeQ':"{name} uchun avtomatik xabarlar qayta yoqilsinmi? Eski qoldirilgan darslar hisobdan chiqadi.", 'ps.archT':'Arxiv guruhga o\'tkazish', 'ps.archHint':"O'quvchi kodi va natijalari saqlanadi, faqat guruhi o'zgaradi.", 'ps.archTo':'Qaysi guruhga',
   'ps.recent':'Oxirgi 14 kunda hal qilinganlar', 'ps.st.resumed':'▶ qaytdi', 'ps.st.archived':'📦 arxivga o\'tkazildi', 'ps.st.left':'🚪 ketdi', 'ps.by':'{who}', 'ps.byAuto':'darsga keldi', 'ps.byStudent':'o\'quvchi «kelaman» dedi',
-  'ps.drops':'📉 Davomati keskin tushganlar (oxirgi 30 kun)', 'ps.noDrops':"Yo'q", 'ps.days':'{n} kun' },
+  'ps.drops':'📉 Davomati keskin tushganlar (oxirgi 30 kun)', 'ps.les':'📋 Davomat qilinmagan darslar (30 kun)', 'ps.lesHint':"Dars tugaganidan 10 daqiqa keyin laoshiga, yana 2,5 soatdan keyin adminga xabar boradi. Kun oxirigacha belgilanmasa — dars davomatsiz qoladi: hech kim «keldi» ham, «kelmadi» ham deb yozilmaydi va ketma-ket kelmaslikka qo'shilmaydi.", 'ps.date':'Sana', 'ps.marked':'Belgilangan', 'ps.lesMissed':'davomatsiz qoldi', 'ps.lesLate':'keyin belgilandi', 'ps.lesAdmin':'adminga xabar berildi', 'ps.lesTeacher':'laoshiga eslatildi', 'ps.noDrops':"Yo'q", 'ps.days':'{n} kun' },
 ru:{ 'hb.tab.pause':'⏸ На паузе', 'ps.hint':'Ученику, пропустившему {n} урока подряд, автоматические сообщения (итоги урока, задание «догнать», напоминание перед уроком) приостанавливаются, а бот спрашивает «Продолжите?». Придёт на урок — всё вернётся само. Каждый день в 20:30 новости приходят вам в Telegram.',
   'ps.n':'Сколько пропусков подряд до паузы', 'ps.save':'Сохранить', 'ps.saved':'Сохранено', 'ps.sync':'Посещаемость обновлена: {t}', 'ps.active':'На паузе', 'ps.none':'Сейчас на паузе никого нет 🎉',
   'ps.student':'Ученик', 'ps.group':'Группа', 'ps.streak':'Подряд', 'ps.since':'На паузе с', 'ps.answer':'Ответ', 'ps.att':'Посещаемость (раньше → сейчас)',
@@ -25,7 +25,7 @@ ru:{ 'hb.tab.pause':'⏸ На паузе', 'ps.hint':'Ученику, пропу
   'ps.resume':'▶ Возобновить', 'ps.archive':'📦 В архив', 'ps.payStop':'💰 Остановить оплату', 'ps.payOn':'💰 Оплата остановлена — вернуть', 'ps.payStopped':'Оплата остановлена', 'ps.payBack':'Оплата возвращена',
   'ps.resumeQ':'Снова включить автосообщения для {name}? Старые пропуски не будут учитываться.', 'ps.archT':'Перевести в архивную группу', 'ps.archHint':'Код и результаты ученика сохраняются, меняется только группа.', 'ps.archTo':'В какую группу',
   'ps.recent':'Решено за 14 дней', 'ps.st.resumed':'▶ вернулся', 'ps.st.archived':'📦 в архиве', 'ps.st.left':'🚪 ушёл', 'ps.by':'{who}', 'ps.byAuto':'пришёл на урок', 'ps.byStudent':'ученик ответил «приду»',
-  'ps.drops':'📉 Резко упала посещаемость (30 дней)', 'ps.noDrops':'Нет', 'ps.days':'{n} дн.' },
+  'ps.drops':'📉 Резко упала посещаемость (30 дней)', 'ps.les':'📋 Уроки без посещаемости (30 дней)', 'ps.lesHint':'Через 10 минут после урока — напоминание учителю, ещё через 2,5 часа — администратору. Если до конца дня не отмечено — урок остаётся без посещаемости.', 'ps.date':'Дата', 'ps.marked':'Отмечено', 'ps.lesMissed':'без посещаемости', 'ps.lesLate':'отмечено позже', 'ps.lesAdmin':'сообщено админу', 'ps.lesTeacher':'напомнили учителю', 'ps.noDrops':'Нет', 'ps.days':'{n} дн.' },
 en:{ 'hb.tab.pause':'⏸ Paused', 'ps.hint':'After {n} missed lessons in a row a student stops getting automatic messages (lesson summary, catch-up task, pre-class reminder) and the bot asks «Will you continue?». Coming back to class resumes everything. News reaches your Telegram daily at 20:30.',
   'ps.n':'Missed lessons in a row before pause', 'ps.save':'Save', 'ps.saved':'Saved', 'ps.sync':'Attendance last read: {t}', 'ps.active':'Paused', 'ps.none':'Nobody is paused now 🎉',
   'ps.student':'Student', 'ps.group':'Group', 'ps.streak':'In a row', 'ps.since':'Paused since', 'ps.answer':'Answer', 'ps.att':'Attendance (before → now)',
@@ -33,7 +33,7 @@ en:{ 'hb.tab.pause':'⏸ Paused', 'ps.hint':'After {n} missed lessons in a row a
   'ps.resume':'▶ Resume', 'ps.archive':'📦 Archive', 'ps.payStop':'💰 Stop payments', 'ps.payOn':'💰 Payments stopped — restore', 'ps.payStopped':'Payments stopped', 'ps.payBack':'Payments restored',
   'ps.resumeQ':'Turn automatic messages back on for {name}? Old absences will not count.', 'ps.archT':'Move to archive group', 'ps.archHint':'The student keeps code and results; only the group changes.', 'ps.archTo':'Target group',
   'ps.recent':'Resolved in the last 14 days', 'ps.st.resumed':'▶ back', 'ps.st.archived':'📦 archived', 'ps.st.left':'🚪 left', 'ps.by':'{who}', 'ps.byAuto':'came to class', 'ps.byStudent':'student said «I\'ll come»',
-  'ps.drops':'📉 Sharp attendance drop (30 days)', 'ps.noDrops':'None', 'ps.days':'{n} d' },
+  'ps.drops':'📉 Sharp attendance drop (30 days)', 'ps.les':'📋 Lessons without attendance (30 days)', 'ps.lesHint':'10 minutes after class the teacher is reminded, 2.5 hours later the admin. If still unmarked by the end of the day, the lesson stays without attendance.', 'ps.date':'Date', 'ps.marked':'Marked', 'ps.lesMissed':'no attendance', 'ps.lesLate':'marked later', 'ps.lesAdmin':'admin notified', 'ps.lesTeacher':'teacher reminded', 'ps.noDrops':'None', 'ps.days':'{n} d' },
 zh:{ 'hb.tab.pause':'⏸ 暂停名单', 'ps.hint':'连续缺课{n}次的学生将暂停自动消息（课后总结、补课作业、课前提醒），机器人会询问“还继续上课吗？”。来上课后自动恢复。每天20:30把新情况发到您的Telegram。',
   'ps.n':'连续缺课几次后暂停', 'ps.save':'保存', 'ps.saved':'已保存', 'ps.sync':'考勤最后读取：{t}', 'ps.active':'暂停中', 'ps.none':'目前没有暂停的学生 🎉',
   'ps.student':'学生', 'ps.group':'班级', 'ps.streak':'连续', 'ps.since':'暂停时间', 'ps.answer':'回答', 'ps.att':'出勤率（之前 → 现在）',
@@ -41,7 +41,7 @@ zh:{ 'hb.tab.pause':'⏸ 暂停名单', 'ps.hint':'连续缺课{n}次的学生�
   'ps.resume':'▶ 恢复', 'ps.archive':'📦 移入存档', 'ps.payStop':'💰 停止收费', 'ps.payOn':'💰 已停止收费——恢复', 'ps.payStopped':'已停止收费', 'ps.payBack':'已恢复收费',
   'ps.resumeQ':'为{name}重新开启自动消息？之前的缺课不再计算。', 'ps.archT':'移入存档班', 'ps.archHint':'学生代码和成绩保留，只改变班级。', 'ps.archTo':'目标班级',
   'ps.recent':'近14天已处理', 'ps.st.resumed':'▶ 已回来', 'ps.st.archived':'📦 已存档', 'ps.st.left':'🚪 已离开', 'ps.by':'{who}', 'ps.byAuto':'来上课了', 'ps.byStudent':'学生回答“会来”',
-  'ps.drops':'📉 出勤率骤降（30天）', 'ps.noDrops':'无', 'ps.days':'{n}天' }
+  'ps.drops':'📉 出勤率骤降（30天）', 'ps.les':'📋 未考勤的课（30天）', 'ps.lesHint':'下课10分钟后提醒老师，再过2.5小时通知管理员。当天未考勤的课不计考勤。', 'ps.date':'日期', 'ps.marked':'已标记', 'ps.lesMissed':'未考勤', 'ps.lesLate':'后来补记', 'ps.lesAdmin':'已通知管理员', 'ps.lesTeacher':'已提醒老师', 'ps.noDrops':'无', 'ps.days':'{n}天' }
 });
 
 const fmtD = s => s ? CI.fmtKey(CI.dayKey(new Date(s))) : '—';
@@ -51,7 +51,8 @@ let D = null, STOP = {};
 H.drawPause = async body => {
   body.innerHTML = `<p class="muted center">${CI.t('hb.load')}</p>`;
   try{
-    [D, STOP] = await Promise.all([H.rpc('t_att_pauses', {}), CI.db.ref('payCfg/stopped').once('value').then(s => s.val() || {}).catch(() => ({}))]);
+    let L; [D, STOP, L] = await Promise.all([H.rpc('t_att_pauses', {}), CI.db.ref('payCfg/stopped').once('value').then(s => s.val() || {}).catch(() => ({})), H.rpc('t_att_lessons', {}).catch(() => [])]);
+    D.lessons = L;
   }catch(e){ body.innerHTML = `<div class="note red">${esc(CI.t('hb.sbErr', { e: e.message || e }))}</div>`; return; }
   paint(body);
 };
@@ -68,6 +69,9 @@ function paint(body){
         <td class="nowrap">${p.prev30 != null ? p.prev30 + '%' : '—'} → <b>${p.att30 != null ? p.att30 + '%' : '—'}</b></td>
         <td class="nowrap"><button class="btn-ghost btn-sm" data-res="${p.id}">${T('resume')}</button> <button class="btn-ghost btn-sm" data-arc="${p.id}">${T('archive')}</button>
           <button class="btn-ghost btn-sm" data-pay="${p.id}">${isStop(p) ? T('payOn') : T('payStop')}</button></td></tr>`).join('')}</tbody></table></div>` : `<div class="card center muted">${T('none')}</div>`}
+    <h2 style="font-size:18px">${T('les')}</h2><p class="muted" style="font-size:12.5px;margin-top:-6px">${T('lesHint')}</p>
+    ${(D.lessons || []).length ? `<div class="tbl mb"><table><thead><tr><th>${T('date')}</th><th>${T('group')}</th><th>Laoshi</th><th>${T('marked')}</th><th></th></tr></thead><tbody>${D.lessons.map(l => `<tr><td class="nowrap">${CI.fmtKey(l.day)} · ${esc(l.ltime || '')}</td><td>${esc(l.gname || '')}</td><td>${esc(l.tname || '—')}</td>
+      <td>${l.marked != null ? l.marked + '/' + l.total : '—'}</td><td style="font-size:12.5px">${l.missed ? '❌ ' + T('lesMissed') : l.marked >= l.total ? '✅ ' + T('lesLate') : l.stage >= 2 ? '🚨 ' + T('lesAdmin') : '⚠️ ' + T('lesTeacher')}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${T('noDrops')}</p>`}
     <h2 style="font-size:18px">${T('drops')}</h2>
     ${D.drops.length ? `<div class="tbl mb"><table><tbody>${D.drops.map(d => `<tr><td><b>${esc(d.name)}</b></td><td class="muted" style="font-size:13px">${esc(d.group_name)}</td><td class="nowrap">${d.prev30}% → <b style="color:#BE3A2B">${d.att30}%</b></td><td class="muted nowrap">${fmtD(d.drop_at)}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${T('noDrops')}</p>`}
     ${done.length ? `<h2 style="font-size:16px" class="muted">${T('recent')}</h2><div class="tbl"><table><tbody>${done.map(p => `<tr style="opacity:.75"><td>${esc(p.name)}</td><td class="muted" style="font-size:13px">${esc(p.group_name || '')}</td>
