@@ -52,6 +52,24 @@ zh:{ 'f.title':'课程报名', 'f.sub':'报名汉语课程，只需2分钟。我
   'f.ok':'谢谢！报名已收到', 'f.okText':'报名编号：#{id}。我们会尽快联系您。', 'f.okTg':'关注我们的频道', 'f.again':'再报一个' }
 });
 
+CI.add({
+uz:{ 't.title':'Daraja testi', 't.intro':"Darajangizni aniqlab, sizni mos guruhga joylashtiramiz. Taxminan 10 daqiqa, 20 tagacha savol. Savollar javobingizga qarab osonlashadi yoki qiyinlashadi.", 't.tip':"Bilmasangiz, taxmin qilmang — «Bilmayman» tugmasini bosing. Shunda natija aniqroq chiqadi.",
+  't.start':'Testni boshlash', 't.skip':'Testsiz yuborish', 't.q':'{n}-savol', 't.fill':"Bo'sh joyga mos so'zni tanlang", 't.py':'Pinyinga mos so\'zni tanlang', 't.idk':'🤷 Bilmayman', 't.time':'Vaqt tugadi — natija hisoblanmoqda', 't.lvl':'Taxminiy darajangiz', 't.lvl0':"Boshlang'ich — HSK 1 dan boshlaysiz", 't.lvlN':'HSK {n} — keyingi daraja: {next}', 't.ok':"{ok} / {n} to'g'ri" },
+ru:{ 't.title':'Тест уровня', 't.intro':'Определим ваш уровень и подберём подходящую группу. Около 10 минут, до 20 вопросов. Вопросы становятся легче или сложнее в зависимости от ответов.', 't.tip':'Если не знаете — не угадывайте, нажмите «Не знаю». Так результат будет точнее.',
+  't.start':'Начать тест', 't.skip':'Отправить без теста', 't.q':'Вопрос {n}', 't.fill':'Выберите слово для пропуска', 't.py':'Выберите слово по пиньиню', 't.idk':'🤷 Не знаю', 't.time':'Время вышло — считаем результат', 't.lvl':'Ваш примерный уровень', 't.lvl0':'Начальный — начнёте с HSK 1', 't.lvlN':'HSK {n} — следующий уровень: {next}', 't.ok':'Верно: {ok} из {n}' },
+en:{ 't.title':'Level test', 't.intro':'We will estimate your level and place you in the right group. About 10 minutes, up to 20 questions. Questions get easier or harder depending on your answers.', 't.tip':"If you don't know, don't guess — press «I don't know». The result will be more accurate.",
+  't.start':'Start the test', 't.skip':'Send without the test', 't.q':'Question {n}', 't.fill':'Choose the word that fits the gap', 't.py':'Choose the word for this pinyin', 't.idk':"🤷 I don't know", 't.time':"Time's up — calculating", 't.lvl':'Your estimated level', 't.lvl0':'Beginner — you will start from HSK 1', 't.lvlN':'HSK {n} — next level: {next}', 't.ok':'{ok} of {n} correct' },
+zh:{ 't.title':'水平测试', 't.intro':'我们将评估您的水平，并为您安排合适的班级。约10分钟，最多20题。题目会根据您的回答变难或变容易。', 't.tip':'不会的题请不要猜，点击“不知道”，这样结果更准确。',
+  't.start':'开始测试', 't.skip':'不测试，直接提交', 't.q':'第{n}题', 't.fill':'选择合适的词填空', 't.py':'选择与拼音对应的词', 't.idk':'🤷 不知道', 't.time':'时间到，正在计算结果', 't.lvl':'您的大概水平', 't.lvl0':'零基础——从HSK 1开始', 't.lvlN':'HSK {n}——下一级：{next}', 't.ok':'答对 {ok} / {n}' }
+});
+
+/* ---- Daraja testi: ?test=1 — majburan yoqilgan, ?test=0 — o'chirilgan, aks holda admin sozlamasi (apply_cfg) ---- */
+const QS = new URLSearchParams(location.search).get('test');
+let TEST = QS === '1' ? true : QS === '0' ? false : null;
+if(TEST === null) fetch(SB + '/rest/v1/rpc/apply_cfg', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SBK, Authorization: 'Bearer ' + SBK }, body: '{}' })
+  .then(r => r.json()).then(d => { TEST = !!(d && d.test); }).catch(() => { TEST = false; });
+const loadBank = () => window.ARIZA_TEST ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'test-bank.js?v=1'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+
 const V = { course: OPT.course[0][0], goal: new Set() };
 const app = $('#app');
 const radios = (k) => `<div class="ch" data-k="${k}">${OPT[k].map((o, i) => `<label class="${V[k] === o[0] ? 'sel' : ''}"><input type="radio" name="${k}" value="${i}" ${V[k] === o[0] ? 'checked' : ''}>${esc(lbl(o))}</label>`).join('')}</div>`;
@@ -108,21 +126,87 @@ async function send(){
   if(bad.length){ bad.forEach(s => { const e = $(s); if(e) e.classList.add('err-f'); }); $(bad[0]).scrollIntoView({ behavior: 'smooth', block: 'center' }); return msg(bad.includes('#f-phone') && bad.length === 1 ? t('f.e.phone') : t('f.e.req')); }
   if(!$('#f-ok').checked) return msg(t('f.e.consent'));
   const fresh = V.studied !== OPT.studied[0][0];
-  const p = { name, phone: digits.length === 9 ? '+998' + digits : (phone.startsWith('+') ? '+' : '+') + digits, tg: $('#f-tg').value.trim(), age: V.age || '', course: V.course || '', target: V.target || '',
+  V._p = { name, phone: digits.length === 9 ? '+998' + digits : '+' + digits, tg: $('#f-tg').value.trim(), age: V.age || '', course: V.course || '', target: V.target || '',
     goal: [...V.goal].join(', '), studied: V.studied, duration: fresh ? (V.duration || '') : '', level: fresh ? (V.level || '') : '', hsk_cert: fresh ? (V.hsk_cert || '') : '',
     time_pref: V.time_pref || '', days: V.days || '', source: V.source || '', note: $('#f-note').value.trim(), lang: CI.lang };
-  const b = $('#f-go'); b.disabled = true; b.textContent = t('f.sending'); msg('');
+  // Oldin o'qiganlar uchun daraja testi (yoqilgan bo'lsa). Noldan boshlovchilarga test kerak emas.
+  if(TEST === null){ const b = $('#f-go'); b.disabled = true; for(let i = 0; i < 30 && TEST === null; i++) await new Promise(r => setTimeout(r, 100)); b.disabled = false; }
+  if(TEST && fresh) return testIntro();
+  submit($('#f-go'));
+}
+async function submit(b){
+  const p = Object.assign({}, V._p);
+  if(V._test){ p.test_level = V._test.level; p.test = { n: V._test.n, ok: V._test.ok, secs: V._test.secs, per: V._test.per }; }
+  const label = b ? b.innerHTML : ''; if(b){ b.disabled = true; b.textContent = t('f.sending'); } msg('');
   try{
     const r = await fetch(SB + '/rest/v1/rpc/apply_submit', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SBK, Authorization: 'Bearer ' + SBK }, body: JSON.stringify({ p }) });
     const d = await r.json().catch(() => null);
     if(!r.ok){ const m = (d && d.message) || ''; throw new Error(/too_often/.test(m) ? t('f.e.often') : /bad_phone/.test(m) ? t('f.e.phone') : /bad_name/.test(m) ? t('f.e.req') : t('f.e.net')); }
     done(d.id);
-  }catch(e){ b.disabled = false; b.textContent = '📨 ' + t('f.send'); msg(e.message && !/fetch/i.test(e.message) ? e.message : t('f.e.net')); }
+  }catch(e){ if(b){ b.disabled = false; b.innerHTML = label; } msg(e.message && !/fetch/i.test(e.message) ? e.message : t('f.e.net')); }
+}
+
+/* ================================================================ DARAJA TESTI
+   Moslashuvchan: har bosqichda 3 ta savol. 2+ to'g'ri → daraja oshadi, aks holda tushadi.
+   O'tilgan eng yuqori daraja — natija (0 = boshlang'ich). 10 daqiqa. */
+function testIntro(){
+  window.scrollTo(0, 0);
+  app.innerHTML = `<div class="top-r">${CI.langSwitcher()}</div><div class="card ok-box mt2" style="text-align:left"><div class="big" style="text-align:center">🧪</div>
+    <h2 style="justify-content:center;font-size:22px">${t('t.title')}</h2><p>${t('t.intro')}</p><div class="note mt">💡 ${t('t.tip')}</div>
+    <div id="f-msg"></div><button class="btn-red btn-block btn-lg mt" id="t-go">▶ ${t('t.start')}</button>
+    <p class="center mt"><a href="#" id="t-skip">${t('t.skip')}</a></p></div>`;
+  $('#t-go').onclick = async () => { $('#t-go').disabled = true; try{ await loadBank(); runTest(); }catch(e){ $('#t-go').disabled = false; msg(t('f.e.net')); } };
+  $('#t-skip').onclick = e => { e.preventDefault(); V._test = null; submit(e.currentTarget); };
+}
+function runTest(){
+  const BANK = window.ARIZA_TEST, MAXL = 5, PER = 3, LIMIT = 600;
+  const self = String(V._p.level || '').match(/HSK\s*([1-6])/i);
+  let lv = Math.min(MAXL, Math.max(1, self ? +self[1] : 1));
+  const used = new Set(), passed = {}, failed = {}, per = {};
+  let stageOk = 0, stageN = 0, qn = 0, okAll = 0, stages = 0, finished = false;
+  const t0 = Date.now();
+  const pick = l => { const pool = (BANK[l] || []).filter((q, i) => !used.has(l + ':' + i)); if(!pool.length) return null; const q = pool[Math.floor(Math.random() * pool.length)]; used.add(l + ':' + BANK[l].indexOf(q)); return q; };
+  const timer = setInterval(() => { const left = LIMIT - Math.floor((Date.now() - t0) / 1000); const el = $('#t-tm'); if(el) el.textContent = Math.floor(Math.max(0, left) / 60) + ':' + String(Math.max(0, left) % 60).padStart(2, '0'); if(left <= 0) finish(true); }, 500);
+  function finish(timeout){
+    if(finished) return; finished = true; clearInterval(timer);
+    const lvls = Object.keys(passed).map(Number); const level = lvls.length ? Math.max(...lvls) : 0;
+    V._test = { level, n: qn, ok: okAll, secs: Math.round((Date.now() - t0) / 1000), per };
+    window.scrollTo(0, 0);
+    app.innerHTML = `<div class="top-r">${CI.langSwitcher()}</div><div class="card ok-box mt2">${timeout ? `<p class="muted">⏰ ${t('t.time')}</p>` : ''}<div class="big">🎓</div>
+      <p class="muted" style="margin:0">${t('t.lvl')}</p><h2 style="justify-content:center;font-size:28px;margin:6px 0">${level ? 'HSK ' + level : '🌱'}</h2>
+      <p>${level ? t('t.lvlN', { n: level, next: level >= MAXL ? 'HSK 5–6' : 'HSK ' + (level + 1) }) : t('t.lvl0')}</p><p class="muted">${t('t.ok', { ok: okAll, n: qn })}</p>
+      <div id="f-msg"></div><button class="btn-red btn-block btn-lg mt" id="t-send">📨 ${t('f.send')}</button></div>`;
+    $('#t-send').onclick = e => submit(e.currentTarget);
+  }
+  function stageEnd(){
+    stages++; const ok = stageOk >= 2; stageOk = 0; stageN = 0;
+    if(ok){ passed[lv] = 1; if(lv >= MAXL || failed[lv + 1] || stages >= 7) return finish(); lv++; }
+    else { failed[lv] = 1; if(lv <= 1 || passed[lv - 1] || stages >= 7) return finish(); lv--; }
+    ask();
+  }
+  function ask(){
+    if(finished) return;
+    const q = pick(lv); if(!q) return stageEnd();
+    qn++; stageN++;
+    const [prompt, ans, opts, kind] = q;
+    app.innerHTML = `<div class="card mt2"><div class="flex" style="justify-content:space-between;color:var(--ink-soft);font-size:13.5px"><b>${t('t.q', { n: qn })}</b><span>⏱ <b id="t-tm">10:00</b></span></div>
+      <div style="height:6px;background:#EFE7DC;border-radius:9px;margin:8px 0 14px"><i style="display:block;height:100%;width:${Math.min(100, Math.round(qn / 18 * 100))}%;background:var(--red);border-radius:9px"></i></div>
+      <p class="muted" style="margin:0 0 6px">${kind === 'p' ? t('t.py') : t('t.fill')}</p>
+      <div style="font-family:var(--serif);font-size:${kind === 'p' ? 26 : 28}px;line-height:1.5;text-align:center;padding:14px 6px;background:#FBF8F3;border-radius:14px">${esc(prompt)}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">${opts.map((o, i) => `<button class="btn-ghost btn-lg t-o" data-i="${i}" style="font-family:var(--serif);font-size:22px;padding:14px">${esc(o)}</button>`).join('')}</div>
+      <button class="btn-ghost btn-block mt t-o" data-i="-1">${t('t.idk')}</button></div>`;
+    app.querySelectorAll('.t-o').forEach(btn => btn.onclick = () => {
+      const i = +btn.dataset.i, right = i >= 0 && opts[i] === ans;
+      per[lv] = per[lv] || [0, 0]; per[lv][1]++; if(right){ per[lv][0]++; stageOk++; okAll++; }
+      if(stageN >= PER) stageEnd(); else ask();
+    });
+  }
+  ask();
 }
 function done(id){
   window.scrollTo(0, 0);
   app.innerHTML = `<div class="top-r">${CI.langSwitcher()}</div><div class="card ok-box mt2"><div class="big">🎉</div><h2 style="justify-content:center;font-size:22px">${t('f.ok')}</h2>
-    <p class="muted">${t('f.okText', { id })}</p>
+    <p class="muted">${t('f.okText', { id })}</p>${V._test ? `<p>🎓 ${t('t.lvl')}: <b>${V._test.level ? 'HSK ' + V._test.level : t('t.lvl0')}</b></p>` : ''}
     <a class="btn btn-brand mt" href="https://t.me/xiaogou_hsk" target="_blank" rel="noopener">✈️ ${t('f.okTg')}</a>
     <p class="mt"><a href="#" id="f-again">${t('f.again')}</a></p></div>`;
   $('#f-again').onclick = e => { e.preventDefault(); location.reload(); };

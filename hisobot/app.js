@@ -42,7 +42,7 @@ document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); }
 H.go = tab => { H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
 /* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
 const SECTIONS = [
-  { id: 'rep', tabs: ['res', 'month'] },
+  { id: 'rep', tabs: ['res', 'month', 'risk'] },
   { id: 'adm', tabs: ['apps', 'promo'], admin: true },
   { id: 'sys', tabs: ['health', 'limits', 'backup', 'audit'], admin: true }
 ];
@@ -56,9 +56,10 @@ function draw(){
     `<div class="tabs no-print">${cur.tabs.map(v => `<button class="tab ${H.tab === v ? 'on' : ''}" onclick="HB.go('${v}')">${t('hb.tab.' + v)}</button>`).join('')}</div><div id="hb-body"></div>`;
   const body = $('#hb-body');
   if(!G.loaded){ body.innerHTML = `<p class="muted center">${t('hb.load')}</p>`; return; }
-  ({ res: drawRes, month: drawMonth, apps: H.drawApps, promo: H.drawPromo, backup: H.drawBackup, limits: H.drawLimits, health: H.drawHealth, audit: H.drawAudit }[H.tab] || drawRes)(body);
+  ({ res: drawRes, month: drawMonth, apps: H.drawApps, promo: H.drawPromo, backup: H.drawBackup, limits: H.drawLimits, health: H.drawHealth, audit: H.drawAudit, risk: H.drawRisk }[H.tab] || drawRes)(body);
 }
 H.draw = draw;
+H.loadTests = f => loadTests(f); H.loadRes = (tid, f) => loadRes(tid, f);
 
 function groupSelect(id, onchange){
   const gs = groupsList();

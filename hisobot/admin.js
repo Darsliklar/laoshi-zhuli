@@ -22,22 +22,41 @@ const fmt = s => { try{ return new Date(s).toLocaleString(LOC[CI.lang] || 'uz-UZ
 const LI = { uz: 1, ru: 2, en: 3, zh: 4 };
 const ansTr = (k, v) => { const O = (window.ARIZA_OPT || {})[k]; if(!O || !v) return v;
   return String(v).split(', ').map(x => { const o = O.find(z => z[0] === x); return o ? o[LI[CI.lang] || 1] : x; }).join(', '); };
+CI.add({
+uz:{ 'ha.tst':'Daraja testi', 'ha.tstHint':'Oddiy havola va QR uchun. Quyidagi ikki QR har doim o\'z holatida ishlaydi.', 'ha.tstOn':'Yoqilgan — arizadan keyin 10 daqiqalik test', 'ha.tstOff':'O\'chirilgan — faqat ariza',
+  'ha.qrT':'Testli QR', 'ha.qrTd':'Ariza + daraja testi (masalan, ochiq eshiklar kuni, HSK 3+ guruhlarga yig\'ish)', 'ha.qr0':'Testsiz QR', 'ha.qr0d':'Faqat ariza, 2 daqiqa (masalan, ko\'chadagi e\'lon, yangi boshlovchilar)',
+  'ha.qrMain':'Oddiy havola ({link}) yuqoridagi tugmaga qarab testli yoki testsiz ochiladi.', 'ha.tst0':'Boshlang\'ich (HSK 1 dan)', 'ha.tstRes':'Test natijasi', 'ha.posterT':'Ariza oxirida 10 daqiqalik daraja testi bor' },
+ru:{ 'ha.tst':'Тест уровня', 'ha.tstHint':'Для обычной ссылки и QR. Два QR ниже всегда работают в своём режиме.', 'ha.tstOn':'Включён — после заявки тест на 10 минут', 'ha.tstOff':'Выключен — только заявка',
+  'ha.qrT':'QR с тестом', 'ha.qrTd':'Заявка + тест уровня (день открытых дверей, набор в HSK 3+)', 'ha.qr0':'QR без теста', 'ha.qr0d':'Только заявка, 2 минуты (объявления, начинающие)',
+  'ha.qrMain':'Обычная ссылка ({link}) открывается с тестом или без — по переключателю выше.', 'ha.tst0':'Начальный (с HSK 1)', 'ha.tstRes':'Результат теста', 'ha.posterT':'В конце заявки — тест уровня на 10 минут' },
+en:{ 'ha.tst':'Level test', 'ha.tstHint':'For the plain link and QR. The two QR codes below always keep their own mode.', 'ha.tstOn':'On — a 10-minute test after the form', 'ha.tstOff':'Off — form only',
+  'ha.qrT':'QR with test', 'ha.qrTd':'Form + level test (open day, recruiting HSK 3+ groups)', 'ha.qr0':'QR without test', 'ha.qr0d':'Form only, 2 minutes (posters, beginners)',
+  'ha.qrMain':'The plain link ({link}) opens with or without the test depending on the switch above.', 'ha.tst0':'Beginner (from HSK 1)', 'ha.tstRes':'Test result', 'ha.posterT':'A 10-minute level test at the end of the form' },
+zh:{ 'ha.tst':'水平测试', 'ha.tstHint':'用于普通链接和二维码。下面两个二维码始终按各自模式工作。', 'ha.tstOn':'已开启——报名后进行10分钟测试', 'ha.tstOff':'已关闭——只填报名表',
+  'ha.qrT':'带测试的二维码', 'ha.qrTd':'报名＋水平测试（开放日、招收HSK 3+班）', 'ha.qr0':'不带测试的二维码', 'ha.qr0d':'只报名，2分钟（海报、零基础）',
+  'ha.qrMain':'普通链接（{link}）是否带测试由上面的开关决定。', 'ha.tst0':'零基础（从HSK 1开始）', 'ha.tstRes':'测试结果', 'ha.posterT':'报名最后有10分钟水平测试' }
+});
 const errBox = e => `<div class="note red">${esc(CI.t('hb.sbErr', { e: e.message || e }))}</div>`;
 
 /* ================================================================ ARIZALAR */
 H.appF = CI.ls.get('hb.appF') || 'open';
 H.apps = null;
 H.drawApps = async body => {
-  const link = FORM();
-  body.innerHTML = `<div class="card no-print"><div class="qr-box"><div class="qr" id="ap-qr">${CI.qrSvg(link, { margin: 1 })}</div>
-      <div style="flex:1;min-width:240px"><h2 style="margin-top:0">📝 ${T('form')}</h2>
-      <p class="muted" style="margin:4px 0 8px">${T('formHint')}</p>
-      <div class="linkbox"><input readonly value="${esc(link)}"><button class="btn-ghost btn-sm" onclick="CI.copy(${CI.jsq(link)}, this)">${CI.t('c.copy')}</button></div>
-      <div class="flex mt"><a class="btn btn-ghost btn-sm" href="${esc(link)}" target="_blank">↗ ${CI.t('c.open')}</a><button class="btn-ghost btn-sm" onclick="HB.qrDl()">⬇ QR (PNG)</button><button class="btn-ghost btn-sm" onclick="HB.qrPrint()">🖨 ${T('qrPrint')}</button></div></div></div></div>
+  const link = FORM(), lT = link + '?test=1', l0 = link + '?test=0';
+  const qrCard = (u, h, d, k) => `<div class="qr-box" style="flex:1;min-width:280px"><div class="qr">${CI.qrSvg(u, { margin: 1 })}</div>
+      <div style="flex:1;min-width:160px"><h3 style="margin:0 0 4px">${h}</h3><p class="muted" style="margin:0 0 8px;font-size:13px">${d}</p>
+      <div class="linkbox"><input readonly value="${esc(u)}"><button class="btn-ghost btn-sm" onclick="CI.copy(${CI.jsq(u)}, this)">${CI.t('c.copy')}</button></div>
+      <div class="flex mt"><a class="btn btn-ghost btn-sm" href="${esc(u)}" target="_blank">↗</a><button class="btn-ghost btn-sm" onclick="HB.qrDl('${k}')">⬇ QR</button><button class="btn-ghost btn-sm" onclick="HB.qrPrint('${k}')">🖨</button></div></div></div>`;
+  body.innerHTML = `<div class="card no-print"><h2 style="margin-top:0">📝 ${T('form')}</h2><p class="muted" style="margin:4px 0 10px">${T('formHint')}</p>
+      <div class="flex" style="gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:#FBF8F3;border-radius:12px">
+        <b>🧪 ${T('tst')}</b><span id="ap-tst" class="muted">…</span><span style="flex:1"></span><span class="muted" style="font-size:12.5px">${T('tstHint')}</span></div>
+      <div class="flex" style="gap:14px;flex-wrap:wrap;align-items:stretch">${qrCard(lT, '🧪 ' + T('qrT'), T('qrTd'), 't')}${qrCard(l0, '📝 ' + T('qr0'), T('qr0d'), '0')}</div>
+      <p class="muted" style="font-size:12.5px;margin:10px 0 0">${T('qrMain', { link: esc(link) })}</p></div>
     <div class="hb-bar no-print"><div><label>${T('show')}</label><select onchange="HB.setAppF(this.value)">
       ${[['open', T('f.open')], ['all', T('f.all')]].concat(STS.map(s => [s[0], stName(s[0])])).map(([v, n]) => `<option value="${v}" ${v === H.appF ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
       <div style="flex:1"></div><div><button class="btn-ghost btn-sm" onclick="HB.appsReload()">↻</button> <button class="btn-brand btn-sm" onclick="HB.appsXl()">⬇ Excel</button></div></div>
     <div id="ap-list"><p class="muted center">${CI.t('hb.load')}</p></div>`;
+  tstPaint();
   try{
     if(!H.apps) H.apps = await H.rpc('t_apps', { p_status: null });
     const list = H.apps.filter(a => H.appF === 'all' || (H.appF === 'open' ? ['new', 'called', 'waiting'].includes(a.status) : a.status === H.appF));
@@ -46,10 +65,19 @@ H.drawApps = async body => {
       (list.length ? list.map(appCard).join('') : `<div class="card center muted">${T('none')}</div>`);
   }catch(e){ $('#ap-list').innerHTML = errBox(e); }
 };
+H.tstOn = null;
+async function tstPaint(set){
+  const b = $('#ap-tst'); if(!b) return;
+  try{ const r = await H.rpc('t_apply_cfg', set == null ? {} : { p_test: set }); H.tstOn = !!r.test; }catch(e){ b.innerHTML = esc(e.message); return; }
+  b.innerHTML = `<label class="flex" style="gap:8px;cursor:pointer;margin:0;color:var(--ink)"><input type="checkbox" ${H.tstOn ? 'checked' : ''} onchange="HB.tstSet(this.checked)" style="width:20px;height:20px"> ${H.tstOn ? '✅ ' + T('tstOn') : '⏸ ' + T('tstOff')}</label>`;
+  if(set != null) CI.toast(CI.t('hb.saved'), 'ok');
+}
+H.tstSet = on => tstPaint(!!on);
+const tLevel = a => a.test_level == null ? '' : (a.test_level === 0 ? T('tst0') : 'HSK ' + a.test_level) + (a.test && a.test.n ? ` · ${a.test.ok}/${a.test.n}` : '') + (a.test && a.test.secs ? ` · ${Math.round(a.test.secs / 60)} min` : '');
 function appCard(a){
   const rows = LK.filter(k => a[k]).map(k => `<dt>${lbl(k)}</dt><dd>${k === 'phone' ? `<a href="tel:${esc(a.phone)}">${esc(a.phone)}</a>` : k === 'tg' ? `<a href="https://t.me/${esc(String(a.tg).replace(/^@/, ''))}" target="_blank">${esc(a.tg)}</a>` : k === 'lang' ? esc(String(a.lang).toUpperCase()) : esc(ansTr(k, a[k]))}</dd>`).join('');
   return `<div class="app-card"><h3>#${a.id} ${esc(a.name)} ${CI.pill(stCls(a.status), esc(stName(a.status)))}</h3><div class="muted" style="font-size:12.5px">${fmt(a.created_at)}${a.handled_by ? ' · ' + esc(a.handled_by) + ' — ' + fmt(a.handled_at) : ''}</div>
-    <dl>${rows}${a.admin_note ? `<dt>📌 ${T('adminNote')}</dt><dd>${esc(a.admin_note)}</dd>` : ''}</dl>
+    <dl>${a.test_level != null ? `<dt>🧪 ${T('tstRes')}</dt><dd><b>${esc(tLevel(a))}</b></dd>` : ''}${rows}${a.admin_note ? `<dt>📌 ${T('adminNote')}</dt><dd>${esc(a.admin_note)}</dd>` : ''}</dl>
     <div class="act no-print">${a.status !== 'enrolled' ? `<button class="btn-brand btn-sm" onclick="HB.appEnroll(${a.id})">➕ ${T('enroll')}</button>` : ''}
       <select id="ap-s-${a.id}">${STS.map(x => `<option value="${x[0]}" ${x[0] === a.status ? 'selected' : ''}>${esc(stName(x[0]))}</option>`).join('')}</select>
       <input id="ap-n-${a.id}" placeholder="${esc(T('notePh'))}" value="${esc(a.admin_note || '')}" style="flex:1;min-width:180px">
@@ -74,7 +102,7 @@ H.appEnroll = id => {
   const a = (H.apps || []).find(z => z.id === id); if(!a) return;
   const gs = G.mine(false); if(!gs.length) return CI.toast(CI.t('g.none'), 'err');
   // Ariza darajasiga mos guruhni oldindan tanlash (masalan «HSK 1» → nomida HSK1/HSK 1 bo'lgan guruh)
-  const want = String(a.level && !/bilmay/i.test(a.level) ? a.level : (/noldan/i.test(a.studied || '') ? 'HSK 1' : a.target || '')).match(/hsk\s*([1-6])/i);
+  const want = a.test_level != null ? [null, String(Math.max(1, a.test_level))] : String(a.level && !/bilmay/i.test(a.level) ? a.level : (/noldan/i.test(a.studied || '') ? 'HSK 1' : a.target || '')).match(/hsk\s*([1-6])/i);
   const pre = want ? (gs.find(([, g]) => new RegExp('hsk\\s*-?\\s*' + want[1], 'i').test(g.name)) || [])[0] : null;
   CI.modal({ title: '➕ ' + T('enroll'), html: `
     <label>${T('enrollName')}</label><input id="en-name" maxlength="80" value="${esc(a.name)}">
@@ -113,16 +141,17 @@ function showMsg(a, st, gid){
 
 H.appsXl = () => {
   const keys = LK.filter(k => k !== 'lang');
-  const rows = [['#', T('date'), CI.t('hb.student'), T('status')].concat(keys.map(k => T('l.' + k)), [T('adminNote')])];
-  (H.apps || []).forEach(a => rows.push([a.id, fmt(a.created_at), a.name, T('st.' + a.status)].concat(keys.map(k => ansTr(k, a[k]) || ''), [a.admin_note || ''])));
+  const rows = [['#', T('date'), CI.t('hb.student'), T('status'), T('tstRes')].concat(keys.map(k => T('l.' + k)), [T('adminNote')])];
+  (H.apps || []).forEach(a => rows.push([a.id, fmt(a.created_at), a.name, T('st.' + a.status), tLevel(a)].concat(keys.map(k => ansTr(k, a[k]) || ''), [a.admin_note || ''])));
   CI.downloadXlsx(CI.safeName(T('sheet')) + '_' + CI.dayKey() + '.xlsx', [{ name: T('sheet'), rows, cols: [5, 16, 24, 14, 16, 16, 8, 14, 12, 14, 14, 14, 12, 22, 14, 14, 14, 30, 30] }]);
 };
-H.qrDl = async () => { const png = await CI.qrPng(FORM(), 1024); const a = document.createElement('a'); a.href = png; a.download = 'ariza-QR.png'; a.click(); };
-H.qrPrint = () => {
+const FL = k => FORM() + (k === 't' ? '?test=1' : k === '0' ? '?test=0' : '');
+H.qrDl = async k => { const png = await CI.qrPng(FL(k), 1024); const a = document.createElement('a'); a.href = png; a.download = 'ariza-QR' + (k === 't' ? '-test' : k === '0' ? '-testsiz' : '') + '.png'; a.click(); };
+H.qrPrint = k => {
   const w = window.open('', '_blank'); if(!w) return;
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(T('form'))}</title><style>body{font-family:Inter,Arial,sans-serif;text-align:center;padding:40px}h1{font-size:40px;margin:0 0 6px}h2{font-weight:500;color:#555;margin:0 0 24px}.q{width:420px;height:420px;margin:0 auto}.q svg{width:100%;height:100%}p{font-size:20px}</style>
-    <h1>${esc(T('posterH'))}</h1><h2>${esc(CI.t('inst.name'))}</h2><div class="q">${CI.qrSvg(FORM(), { margin: 1 })}</div>
-    <p>${esc(T('posterP'))}</p><p style="font-size:14px;color:#777">${esc(FORM())}</p><script>setTimeout(()=>print(),300)<\/script>`);
+    <h1>${esc(T('posterH'))}</h1><h2>${esc(CI.t('inst.name'))}</h2><div class="q">${CI.qrSvg(FL(k), { margin: 1 })}</div>
+    <p>${esc(T('posterP'))}</p>${k === 't' ? `<p>🧪 ${esc(T('posterT'))}</p>` : ''}<p style="font-size:14px;color:#777">${esc(FL(k))}</p><script>setTimeout(()=>print(),300)<\/script>`);
   w.document.close();
 };
 
