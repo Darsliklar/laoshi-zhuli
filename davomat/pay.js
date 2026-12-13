@@ -11,8 +11,9 @@
 'use strict';
 const CI = window.CI, G = CI.G, A = window.ATT, t = (k,v) => CI.t(k,v), esc = CI.esc, $ = CI.$;
 const PST = ['paid','part','none','free'];
-const P_CLS = { paid:'p-green', part:'p-yellow', none:'p-red', free:'p-blue' };
-const P_FG = { paid:'#00865A', part:'#96650a', none:'#BE3A2B', free:'#3D6B8E' };
+CI.add({ uz:{ 'p.st.stop':"⏸ To'xtatilgan" }, ru:{ 'p.st.stop':'⏸ Остановлено' }, en:{ 'p.st.stop':'⏸ Stopped' }, zh:{ 'p.st.stop':'⏸ 已停止' } });
+const P_CLS = { paid:'p-green', part:'p-yellow', none:'p-red', free:'p-blue', stop:'p-gray' };
+const P_FG = { paid:'#00865A', part:'#96650a', none:'#BE3A2B', free:'#3D6B8E', stop:'#8A9199' };
 
 CI.add({
 uz:{
@@ -117,7 +118,10 @@ function model(gid){
   const rows = G.sortedStudents(gid).map(([sid, s]) => ({ sid, name: s.name, removed: false, rec: recs[sid] || null }));
   Object.entries(recs).forEach(([sid, r]) => { if(sid[0] !== '_' && !(G.students[gid] || {})[sid]) rows.push({ sid, name: r.n || sid, removed: true, rec: r }); });
   rows.forEach(r => Object.assign(r, calc(r.rec, fee)));
-  const tot = { n: rows.filter(r => !r.removed).length, paid:0, part:0, none:0, free:0, collected:0, expected:0, debt:0 };
+  // ⏸ To'lovi to'xtatilgan (Hisobotlar → Pauzadagilar): qarzdor hisoblanmaydi
+  const stop = (((PS.cfg || {}).stopped) || {})[gid] || {};
+  rows.forEach(r => { if(stop[r.sid] && r.st !== 'paid' && r.st !== 'free'){ r.st = 'stop'; r.due = 0; r.debt = 0; r.stopped = true; } });
+  const tot = { n: rows.filter(r => !r.removed).length, paid:0, part:0, none:0, free:0, stop:0, collected:0, expected:0, debt:0 };
   rows.forEach(r => { if(!r.removed || r.rec){ tot[r.st]++; tot.collected += r.amt; if(!r.removed){ tot.expected += r.due; tot.debt += r.debt; } } });
   return { fee, rows, tot };
 }

@@ -49,10 +49,11 @@ H.rkG = CI.ls.get('rk.g') || '*';
 async function groupRisk(gid, tests, admin){
   const now = new Date(), from = CI.dayKey(new Date(Date.now() - 30 * DAY));
   const cm = monthKey(now), pm = monthKey(new Date(now.getFullYear(), now.getMonth() - 1, 15));
-  const [att, payC, payP, act] = await Promise.all([
+  const [att, payC, payP, stopped, act] = await Promise.all([
     CI.db.ref('attendance/' + gid).once('value').then(s => s.val() || {}).catch(() => ({})),
     admin ? CI.db.ref('payments/' + cm + '/' + gid).once('value').then(s => s.val() || {}).catch(() => ({})) : null,
     admin ? CI.db.ref('payments/' + pm + '/' + gid).once('value').then(s => s.val() || {}).catch(() => ({})) : null,
+    admin ? CI.db.ref('payCfg/stopped/' + gid).once('value').then(s => s.val() || {}).catch(() => ({})) : {},
     H.rpc('t_risk_act', { p_gid: gid }).catch(() => []),
     G.loadStudents(gid)
   ]);
@@ -84,7 +85,7 @@ async function groupRisk(gid, tests, admin){
     const attP = mk >= 3 ? Math.round(ok / mk * 100) : null;
     if(attP != null && attP < 80){ score += attP < 60 ? 15 : 7; why.push(['a', T('att', { p: attP })]); }
     // 2) to'lov (faqat admin)
-    if(admin){
+    if(admin && !stopped[sid]){
       const c = payC[sid], p = payP[sid];
       if((!c || c.st === 'none') && now.getDate() > 10){ score += 25; why.push(['p', T('unpaid', { m: cm })]); }
       else if(c && c.st === 'part'){ score += 10; why.push(['p', T('part', { m: cm })]); }

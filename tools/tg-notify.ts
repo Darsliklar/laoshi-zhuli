@@ -5,6 +5,7 @@
 // 3) {key, action:'dc_morning'|'dc_evening'|'dc_check'} -> @xiaogou_hsk kanaliga kunlik chellenj posti.
 // 4) notify_queue.to_channel = true -> kanalga (a'lochilar, promokod e'lonlari), btn_text/btn_url -> tugma.
 //    notify_queue.photo_id -> lesson_photos dagi rasm (doska surati) sendPhoto bilan.
+// 7) callback_query: «Davom etasizmi?» (ap:ID:y|p|n) -> _att_answer, javob adminga kechki hisobotda.
 // 6) {key, action:'tgcheck'} -> har kuni: o'quvchi botni bloklaganmi (sendChatAction), blokdan chiqarganlar qayta ulanadi.
 // 5) {key, action:'listen'} -> 🎧 kunlik tinglash: audio + savol kanalga (_listen_pick har kuni 08:45 chaqiradi).
 // Bot tokeni: Supabase -> Edge Functions -> Secrets -> TG_BOT_TOKEN
@@ -39,9 +40,10 @@ async function setup() {
   const me = await tg('getMe', {});
   if (!me.ok) return { ok: false, error: 'getMe', me };
   await setSecret('bot_username', me.result.username);
-  const wh = await tg('setWebhook', { url: SELF, secret_token: await hookSecret(), allowed_updates: ['message'], drop_pending_updates: false });
+  const wh = await tg('setWebhook', { url: SELF, secret_token: await hookSecret(), allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
   await setSecret('webhook_ok', wh.ok ? '1' : '0');
-  return { ok: true, bot: me.result.username, webhook: wh };
+  const info = await tg('getWebhookInfo', {});
+  return { ok: true, bot: me.result.username, webhook: wh, allowed: info.result?.allowed_updates ?? null, pending: info.result?.pending_update_count ?? null };
 }
 
 // Guruh chatida (group/supergroup): /ulash KOD, /uzish
@@ -65,7 +67,19 @@ async function handleGroup(m: any) {
   }
 }
 
+// «Davom etasizmi?» tugmalari (ap:<pause_id>:<y|p|n>) — javob adminning kechki hisobotiga tushadi
+async function handleCb(cq: any) {
+  const mt = String(cq.data || '').match(/^ap:(\d+):([ypn])$/);
+  if (!mt) { await tg('answerCallbackQuery', { callback_query_id: cq.id }); return; }
+  const { data: r } = await sb.rpc('_att_answer', { p_id: +mt[1], p_chat: cq.from.id, p_a: mt[2] });
+  if (!r || !r.ok) { await tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Bu so\'rov sizga tegishli emas yoki eskirgan.' }); return; }
+  const ans = mt[2] === 'y' ? "✅ «Darslarga kelaman» — kutamiz! Dars xulosalari va eslatmalar yana keladi." : mt[2] === 'p' ? "⏸ «Vaqtincha to'xtadim» — tushunarli. Qaytganingizda darsga kelsangiz kifoya." : "🚪 «Endi o'qimayman» — javobingiz ustozga yetkazildi. Rahmat!";
+  await tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Rahmat! Javobingiz ustozga yetkazildi.' });
+  if (cq.message) await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: String(cq.message.text || '') + '\n\n' + ans });
+}
+
 async function handleUpdate(u: any) {
+  if (u.callback_query) return await handleCb(u.callback_query);
   const m = u.message; if (!m || !m.text) return;
   if (m.chat?.type === 'group' || m.chat?.type === 'supergroup') return await handleGroup(m);
   if (m.chat?.type !== 'private') return;
@@ -200,7 +214,7 @@ async function sendPhoto(chat: number | string, pid: number, caption: string) {
 async function run() {
   if (!(await getSecret('bot_username')) || (await getSecret('webhook_ok')) !== '1') await setup();
   await sb.rpc('_notify_collect');
-  const { data: q } = await sb.from('notify_queue').select('id, teacher_id, chat_id, voice_id, photo_id, text, tries, to_channel, btn_text, btn_url').is('sent_at', null).lt('tries', 5).order('id').limit(80);
+  const { data: q } = await sb.from('notify_queue').select('id, teacher_id, chat_id, voice_id, photo_id, text, tries, to_channel, btn_text, btn_url, kb').is('sent_at', null).lt('tries', 5).order('id').limit(80);
   let sent = 0; const okChats = new Set<number>();
   for (const it of q ?? []) {
     let chat = it.chat_id as number | string | null;
@@ -209,7 +223,7 @@ async function run() {
     if (!chat) { await sb.from('notify_queue').update({ sent_at: new Date().toISOString(), tries: 99 }).eq('id', it.id); continue; }
     const r = it.voice_id ? await sendVoice(chat as number, it.voice_id, it.text)
       : it.photo_id ? await sendPhoto(chat, it.photo_id, it.text)
-      : await tg('sendMessage', { chat_id: chat, text: it.text, parse_mode: 'HTML', disable_web_page_preview: true, ...(it.btn_url ? { reply_markup: { inline_keyboard: [[{ text: it.btn_text || 'Ochish', url: it.btn_url }]] } } : {}) });
+      : await tg('sendMessage', { chat_id: chat, text: it.text, parse_mode: 'HTML', disable_web_page_preview: true, ...(it.kb ? { reply_markup: it.kb } : it.btn_url ? { reply_markup: { inline_keyboard: [[{ text: it.btn_text || 'Ochish', url: it.btn_url }]] } } : {}) });
     if (r.ok) { sent++; if (it.chat_id) okChats.add(it.chat_id); await sb.from('notify_queue').update({ sent_at: new Date().toISOString() }).eq('id', it.id); }
     else {
       await sb.from('notify_queue').update({ tries: (it.tries ?? 0) + 1 }).eq('id', it.id);
