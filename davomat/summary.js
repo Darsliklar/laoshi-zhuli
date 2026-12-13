@@ -18,25 +18,25 @@ uz:{ 'ls.btn':'Dars xulosasi', 'ls.title':'Darsdan keyingi xulosa', 'ls.load':'Y
   'ls.photos':'Doska rasmi', 'ls.addPhoto':"📷 Rasm qo'shish", 'ls.msgLang':'Xabar tili', 'ls.preview':'Xabar (tahrirlash mumkin)', 'ls.absPreview':'Kelmaganlarga', 'ls.regen':'↻ Qayta tuzish',
   'ls.to':'Kimga', 'ls.toSt':"O'quvchilarga — ilovada hammaga, Telegramda {n} kishi", 'ls.toAbs':'Kelmaganlarga alohida matn ({n} kishi)', 'ls.toPar':'Ota-onalarga ({n} ta ulangan)', 'ls.toChat':'Guruh Telegram chatiga', 'ls.chatOn':'ulangan: {t}', 'ls.chatOff':'ulanmagan',
   'ls.link':'Ulash', 'ls.unlink':'Uzish', 'ls.linkHow':"1) @{bot} ni guruh chatiga qo'shing.<br>2) Guruhda shu buyruqni yozing: <b class=\"code\">/ulash {code}</b><br>Kod 24 soat amal qiladi. Ulangach, shu oynani qayta oching.",
-  'ls.send':'📨 Yuborish', 'ls.skip':"Hozir emas", 'ls.sent':'✅ Yuborildi: {s} o\'quvchi, {p} ota-ona{c}', 'ls.sentChat':', guruh chati', 'ls.e.empty':"Xabar bo'sh", 'ls.e.fast':'Hozirgina yuborildi — 2 daqiqadan keyin qayta urinib ko\'ring', 'ls.last':'Oxirgi xulosa: {d} · HSK {l}, {n}-dars', 'ls.maxPhotos':"Ko'pi bilan 3 ta rasm" },
+  'ls.send':'📨 Yuborish', 'ls.skip':"Hozir emas", 'ls.sent':'✅ Yuborildi: {s} o\'quvchi, {p} ota-ona{c}', 'ls.sentChat':', guruh chati', 'ls.e.empty':"Xabar bo'sh", 'ls.e.fast':'Hozirgina yuborildi — 2 daqiqadan keyin qayta urinib ko\'ring', 'ls.last':'Oxirgi xulosa: {d} · HSK {l}, {n}-dars', 'ls.maxPhotos':"Ko'pi bilan 3 ta rasm", 'ls.cu':"📝 Kelmaganlarga shu dars so'zlaridan shaxsiy vazifa (5 kun)", 'ls.tgSt':'📲 ulangan: {ok} · ⛔ bloklagan: {bl} · ulanmagan: {no}', 'ls.tgWho':'Kimlar?', 'ls.sched':'🗓 Dars jadvali', 'ls.time':'Soat', 'ls.warm':"⏰ Dars oldidan eslatma (2 soat oldin, Telegramda — o'tgan dars so'zlarini takrorlash)", 'ls.schedSave':'Saqlash', 'ls.schedOk':'Jadval saqlandi', 'ls.days':'Du,Se,Ch,Pa,Ju,Sh,Ya', 'ls.sentCu':' · {n} kishiga vazifa' },
 ru:{ 'ls.btn':'Итоги урока', 'ls.title':'Итоги урока', 'ls.load':'Загрузка…', 'ls.noSb':'Группа не связана с HSK Xotira — отправить итоги нельзя.',
   'ls.level':'Уровень', 'ls.lesson':'Урок', 'ls.topic':'Тема', 'ls.words':'Новые слова', 'ls.wordsN':'{n} слов (из учебника)', 'ls.noWords':'Без слов', 'ls.hw':'Домашнее задание', 'ls.hwExtra':'Дополнительно (необязательно)', 'ls.hwExtraPh':'Например: упр. 3 на стр. 25',
   'ls.photos':'Фото доски', 'ls.addPhoto':'📷 Добавить фото', 'ls.msgLang':'Язык сообщения', 'ls.preview':'Сообщение (можно править)', 'ls.absPreview':'Отсутствовавшим', 'ls.regen':'↻ Собрать заново',
   'ls.to':'Кому', 'ls.toSt':'Ученикам — в приложении всем, в Telegram {n}', 'ls.toAbs':'Отсутствовавшим — отдельный текст ({n})', 'ls.toPar':'Родителям ({n} подключено)', 'ls.toChat':'В Telegram-чат группы', 'ls.chatOn':'подключён: {t}', 'ls.chatOff':'не подключён',
   'ls.link':'Подключить', 'ls.unlink':'Отключить', 'ls.linkHow':'1) Добавьте @{bot} в чат группы.<br>2) Напишите в группе: <b class="code">/ulash {code}</b><br>Код действует 24 часа. После подключения откройте это окно заново.',
-  'ls.send':'📨 Отправить', 'ls.skip':'Не сейчас', 'ls.sent':'✅ Отправлено: {s} учеников, {p} родителей{c}', 'ls.sentChat':', чат группы', 'ls.e.empty':'Сообщение пустое', 'ls.e.fast':'Только что отправлено — попробуйте через 2 минуты', 'ls.last':'Последние итоги: {d} · HSK {l}, урок {n}', 'ls.maxPhotos':'Не больше 3 фото' },
+  'ls.send':'📨 Отправить', 'ls.skip':'Не сейчас', 'ls.sent':'✅ Отправлено: {s} учеников, {p} родителей{c}', 'ls.sentChat':', чат группы', 'ls.e.empty':'Сообщение пустое', 'ls.e.fast':'Только что отправлено — попробуйте через 2 минуты', 'ls.last':'Последние итоги: {d} · HSK {l}, урок {n}', 'ls.maxPhotos':'Не больше 3 фото', 'ls.cu':'📝 Отсутствовавшим — личное задание по словам урока (5 дней)', 'ls.tgSt':'📲 подключено: {ok} · ⛔ заблокировали: {bl} · не подключены: {no}', 'ls.tgWho':'Кто?', 'ls.sched':'🗓 Расписание', 'ls.time':'Время', 'ls.warm':'⏰ Напоминание перед уроком (за 2 часа, в Telegram — повторить слова прошлого урока)', 'ls.schedSave':'Сохранить', 'ls.schedOk':'Расписание сохранено', 'ls.days':'Пн,Вт,Ср,Чт,Пт,Сб,Вс', 'ls.sentCu':' · задание {n} ученикам' },
 en:{ 'ls.btn':'Lesson summary', 'ls.title':'Lesson summary', 'ls.load':'Loading…', 'ls.noSb':'This group is not linked to HSK Memory — cannot send a summary.',
   'ls.level':'Level', 'ls.lesson':'Lesson', 'ls.topic':'Topic', 'ls.words':'New words', 'ls.wordsN':'{n} words (from the textbook)', 'ls.noWords':'No words', 'ls.hw':'Homework', 'ls.hwExtra':'Extra (optional)', 'ls.hwExtraPh':'E.g. exercise 3 on page 25',
   'ls.photos':'Board photo', 'ls.addPhoto':'📷 Add photo', 'ls.msgLang':'Message language', 'ls.preview':'Message (editable)', 'ls.absPreview':'For absent students', 'ls.regen':'↻ Rebuild',
   'ls.to':'Send to', 'ls.toSt':'Students — everyone in the app, {n} on Telegram', 'ls.toAbs':'Absent students — separate text ({n})', 'ls.toPar':'Parents ({n} linked)', 'ls.toChat':'Group Telegram chat', 'ls.chatOn':'linked: {t}', 'ls.chatOff':'not linked',
   'ls.link':'Link', 'ls.unlink':'Unlink', 'ls.linkHow':'1) Add @{bot} to the group chat.<br>2) Send in the group: <b class="code">/ulash {code}</b><br>The code is valid for 24 hours. Reopen this window after linking.',
-  'ls.send':'📨 Send', 'ls.skip':'Not now', 'ls.sent':'✅ Sent: {s} students, {p} parents{c}', 'ls.sentChat':', group chat', 'ls.e.empty':'The message is empty', 'ls.e.fast':'Just sent — try again in 2 minutes', 'ls.last':'Last summary: {d} · HSK {l}, lesson {n}', 'ls.maxPhotos':'Up to 3 photos' },
+  'ls.send':'📨 Send', 'ls.skip':'Not now', 'ls.sent':'✅ Sent: {s} students, {p} parents{c}', 'ls.sentChat':', group chat', 'ls.e.empty':'The message is empty', 'ls.e.fast':'Just sent — try again in 2 minutes', 'ls.last':'Last summary: {d} · HSK {l}, lesson {n}', 'ls.maxPhotos':'Up to 3 photos', 'ls.cu':'📝 Absent students get a personal task on this lesson\'s words (5 days)', 'ls.tgSt':'📲 linked: {ok} · ⛔ blocked: {bl} · not linked: {no}', 'ls.tgWho':'Who?', 'ls.sched':'🗓 Class schedule', 'ls.time':'Time', 'ls.warm':'⏰ Reminder before class (2 hours before, on Telegram — review last lesson\'s words)', 'ls.schedSave':'Save', 'ls.schedOk':'Schedule saved', 'ls.days':'Mo,Tu,We,Th,Fr,Sa,Su', 'ls.sentCu':' · task for {n}' },
 zh:{ 'ls.btn':'课后总结', 'ls.title':'课后总结', 'ls.load':'加载中…', 'ls.noSb':'该班未关联HSK记忆，无法发送总结。',
   'ls.level':'级别', 'ls.lesson':'课', 'ls.topic':'主题', 'ls.words':'生词', 'ls.wordsN':'{n}个生词（课本）', 'ls.noWords':'不发生词', 'ls.hw':'作业', 'ls.hwExtra':'补充（选填）', 'ls.hwExtraPh':'例如：第25页练习3',
   'ls.photos':'板书照片', 'ls.addPhoto':'📷 添加照片', 'ls.msgLang':'消息语言', 'ls.preview':'消息（可修改）', 'ls.absPreview':'发给缺课学生', 'ls.regen':'↻ 重新生成',
   'ls.to':'发送给', 'ls.toSt':'学生——App内全部，Telegram {n}人', 'ls.toAbs':'缺课学生单独发送（{n}人）', 'ls.toPar':'家长（已绑定{n}个）', 'ls.toChat':'班级Telegram群', 'ls.chatOn':'已绑定：{t}', 'ls.chatOff':'未绑定',
   'ls.link':'绑定', 'ls.unlink':'解绑', 'ls.linkHow':'1) 把 @{bot} 拉进班级群。<br>2) 在群里发送：<b class="code">/ulash {code}</b><br>代码24小时内有效。绑定后重新打开此窗口。',
-  'ls.send':'📨 发送', 'ls.skip':'暂不', 'ls.sent':'✅ 已发送：学生{s}人，家长{p}人{c}', 'ls.sentChat':'，班级群', 'ls.e.empty':'消息为空', 'ls.e.fast':'刚刚已发送，请2分钟后再试', 'ls.last':'上次总结：{d} · HSK {l} 第{n}课', 'ls.maxPhotos':'最多3张照片' }
+  'ls.send':'📨 发送', 'ls.skip':'暂不', 'ls.sent':'✅ 已发送：学生{s}人，家长{p}人{c}', 'ls.sentChat':'，班级群', 'ls.e.empty':'消息为空', 'ls.e.fast':'刚刚已发送，请2分钟后再试', 'ls.last':'上次总结：{d} · HSK {l} 第{n}课', 'ls.maxPhotos':'最多3张照片', 'ls.cu':'📝 给缺课学生布置本课生词的个人作业（5天）', 'ls.tgSt':'📲 已绑定：{ok} · ⛔ 已屏蔽：{bl} · 未绑定：{no}', 'ls.tgWho':'名单', 'ls.sched':'🗓 上课时间', 'ls.time':'时间', 'ls.warm':'⏰ 课前提醒（提前2小时，Telegram——复习上节课生词）', 'ls.schedSave':'保存', 'ls.schedOk':'已保存', 'ls.days':'一,二,三,四,五,六,日', 'ls.sentCu':' · {n}人收到作业' }
 });
 
 /* Xabar shablonlari — laoshi tanlagan tilda (o'zbek guruhidagi xitoyliklar uchun — xitoycha) */
@@ -72,6 +72,16 @@ const shrink = file => new Promise((ok, no) => {
   img.onerror = () => { URL.revokeObjectURL(url); no(new Error('img')); }; img.src = url;
 });
 
+// Guruh nomidan jadvalni taxmin qilish: «16:00 seshanba-payshanba-shanba», «周一三五9:00», «周2/4/6»
+function guessSched(name){
+  const s = String(name || '').toLowerCase(), days = new Set();
+  const UZ = [['dush', 1], ['sesh', 2], ['chor', 3], ['pay', 4], ['jum', 5], ['shan', 6], ['yak', 7]];
+  UZ.forEach(([k, d]) => { if(s.includes(k)) days.add(d); });
+  const zh = s.match(/周([一二三四五六日天1-7\/、,，]+)/);
+  if(zh) [...zh[1]].forEach(c => { const d = '一二三四五六'.indexOf(c) + 1 || ('日天'.includes(c) ? 7 : +c || 0); if(d >= 1 && d <= 7) days.add(d); });
+  const tm = (s.match(/(\d{1,2})[:.](\d{2})/) || []);
+  return { days: [...days].sort(), time: tm[1] ? tm[1].padStart(2, '0') + ':' + tm[2] : '', warm: true };
+}
 A.summary = async () => {
   const gid = A.gid, g = G.groups[gid]; if(!g) return;
   const m = CI.modal({ title: '📨 ' + T('title'), wide: true, html: `<p class="muted">${T('load')}</p>`, actions: [{ label: CI.t('c.close'), cls: 'btn-ghost' }] });
@@ -86,9 +96,14 @@ A.summary = async () => {
   const S = {
     L: +(info.level || lvFromName || 1), ls: 1, topic: meta.topic || '', useWords: info.lang !== 'uz', useHw: !!info.hw, extra: '', photos: [],
     lang: info.lang === 'uz' ? 'zh' : (['uz', 'ru', 'zh'].includes(CI.lang) ? CI.lang : 'uz'),
-    toSt: true, toAbs: absent.length > 0, toPar: (info.parents || 0) > 0, toChat: !!(info.chat && info.chat.on), dirty: false, absDirty: false
+    toSt: true, toAbs: absent.length > 0, catchup: absent.length > 0, sched: info.sched || guessSched(g.name), toPar: (info.parents || 0) > 0, toChat: !!(info.chat && info.chat.on), dirty: false, absDirty: false
   };
   if(info.last && info.last.level === S.L && info.last.lesson){ const L = lessonsOf(S.L); S.ls = L.find(x => x > info.last.lesson) || info.last.lesson; }
+  const tgLine = () => {
+    const L = info.tgs || [], c = { ok: 0, blocked: 0, none: 0 }; L.forEach(x => c[x.st] = (c[x.st] || 0) + 1);
+    const bad = L.filter(x => x.st !== 'ok');
+    return `<div class="muted" style="font-size:12.5px;margin:-2px 0 6px 28px">${esc(T('tgSt', { ok: c.ok, bl: c.blocked, no: c.none }))}${bad.length ? ` <details style="display:inline"><summary style="display:inline;cursor:pointer;text-decoration:underline">${T('tgWho')}</summary> ${bad.map(x => (x.st === 'blocked' ? '⛔ ' : '') + esc(x.name)).join(', ')}</details>` : ''}</div>`;
+  };
   const playUrl = () => CI.siteRoot() + 'hsk-xotira/#setup/' + S.L + '.' + S.ls;
   function build(){
     const P = TPL[S.lang] || TPL.uz, out = [fill(P.head, { d: CI.fmtKey(A.date) })];
@@ -133,10 +148,17 @@ A.summary = async () => {
       ${absent.length ? `<details ${S.absDirty ? 'open' : ''}><summary class="muted" style="cursor:pointer;margin-top:6px">${T('absPreview')}: ${esc(absent.map(([, s]) => s.name).join(', '))}</summary><textarea id="ls-abs" rows="6" style="width:100%;font-size:14px"></textarea></details>` : ''}
       <label class="mt">${T('to')}</label>
       <label class="chk"><input type="checkbox" id="ls-tSt" ${S.toSt ? 'checked' : ''}> ${T('toSt', { n: info.tg || 0 })}</label>
+      ${tgLine()}
       ${absent.length ? `<label class="chk"><input type="checkbox" id="ls-tAbs" ${S.toAbs ? 'checked' : ''}> ${T('toAbs', { n: absent.length })}</label>` : ''}
+      ${absent.length && S.useWords ? `<label class="chk"><input type="checkbox" id="ls-cu" ${S.catchup ? 'checked' : ''}> ${T('cu')}</label>` : ''}
       <label class="chk"><input type="checkbox" id="ls-tPar" ${S.toPar ? 'checked' : ''} ${info.parents ? '' : 'disabled'}> ${T('toPar', { n: info.parents || 0 })}</label>
       <div class="flex" style="gap:8px;align-items:center;flex-wrap:wrap"><label class="chk" style="margin:0"><input type="checkbox" id="ls-tCh" ${S.toChat && chat ? 'checked' : ''} ${chat ? '' : 'disabled'}> ${T('toChat')} <span class="muted">— ${chat ? esc(T('chatOn', { t: info.chat.title || '✓' })) : T('chatOff')}</span></label>
         <button class="btn-ghost btn-sm" id="ls-link">${chat ? T('unlink') : '🔗 ' + T('link')}</button></div><div id="ls-how"></div>
+      <details class="mt" ${info.sched ? '' : 'open'}><summary style="cursor:pointer;font-weight:600">${T('sched')}${S.sched && S.sched.days && S.sched.days.length ? ` <span class="muted" style="font-weight:400">— ${esc(S.sched.days.map(d => T('days').split(',')[d - 1]).join(', '))} · ${esc(S.sched.time || '')}</span>` : ''}</summary>
+        <div class="flex mt" style="gap:6px;flex-wrap:wrap;align-items:center">${T('days').split(',').map((d, i) => `<label class="chk" style="margin:0;padding:4px 10px;border:1px solid var(--line);border-radius:99px"><input type="checkbox" data-day="${i + 1}" ${(S.sched.days || []).includes(i + 1) ? 'checked' : ''}> ${esc(d)}</label>`).join('')}
+          <span>${T('time')}</span><input type="time" id="ls-tm" value="${esc(S.sched.time || '')}" style="width:auto"></div>
+        <label class="chk"><input type="checkbox" id="ls-warm" ${S.sched.warm !== false ? 'checked' : ''}> ${T('warm')}</label>
+        <button class="btn-ghost btn-sm" id="ls-ssave">💾 ${T('schedSave')}</button></details>
       <div id="ls-err"></div>`;
     regen(false);
     const on = (id, ev, fn) => { const e = $('#' + id, body); if(e) e[ev] = fn; };
@@ -150,6 +172,12 @@ A.summary = async () => {
     on('ls-msg', 'oninput', e => { S.dirty = true; regen(false); });
     on('ls-abs', 'oninput', () => { S.absDirty = true; });
     on('ls-re', 'onclick', () => regen(true));
+    on('ls-cu', 'onchange', e => { S.catchup = e.target.checked; });
+    on('ls-ssave', 'onclick', async e => {
+      const days = [...body.querySelectorAll('[data-day]')].filter(x => x.checked).map(x => +x.dataset.day), tm = $('#ls-tm', body).value;
+      if(!days.length || !tm) return CI.toast(T('sched') + ': ?', 'err');
+      try{ S.sched = await CI.sbRpc('t_group_sched', { p_gid: gid, p_sched: { days, time: tm, warm: $('#ls-warm', body).checked } }); info.sched = S.sched; CI.toast(T('schedOk'), 'ok'); keep(); draw(); }catch(err){ CI.toast(CI.errMsg(err), 'err'); }
+    });
     ['tSt', 'tAbs', 'tPar', 'tCh'].forEach(k => on('ls-' + k, 'onchange', e => { S['to' + k.slice(1)] = e.target.checked; }));
     body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { S.photos.splice(+b.dataset.rm, 1); keep(); draw(); });
     on('ls-file', 'onchange', async e => {
@@ -178,9 +206,9 @@ A.summary = async () => {
     try{
       const r = await CI.sbRpc('t_lesson_summary', { p_gid: gid, p_text: txt, p_absent_text: S.toAbs && ab ? ab.value.trim() : '', p_absent: S.toAbs ? absent.map(([sid]) => sid) : [],
         p_students: S.toSt, p_parents: S.toPar, p_chat: S.toChat && !!(info.chat && info.chat.on), p_photos: S.photos.map(p => p.split(',')[1]),
-        p_btn_url: S.useWords ? playUrl() : null, p_level: S.L, p_lesson: S.ls, p_topic: S.topic.trim() || null });
+        p_btn_url: S.useWords ? playUrl() : null, p_level: S.L, p_lesson: S.ls, p_topic: S.topic.trim() || null, p_catchup: !!(S.catchup && S.useWords && absent.length) });
       m.close();
-      CI.toast(T('sent', { s: r.students, p: r.parents, c: r.chat ? T('sentChat') : '' }), 'ok');
+      CI.toast(T('sent', { s: r.students, p: r.parents, c: r.chat ? T('sentChat') : '' }) + (r.catchup ? T('sentCu', { n: r.catchup }) : ''), 'ok', 6000);
       CI.log && CI.log('att.summary', { targetName: g.name, groupId: gid, note: A.date + ' · HSK ' + S.L + '/' + S.ls });
     }catch(err){
       btn.disabled = false; btn.textContent = T('send');

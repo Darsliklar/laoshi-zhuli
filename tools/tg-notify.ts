@@ -5,6 +5,7 @@
 // 3) {key, action:'dc_morning'|'dc_evening'|'dc_check'} -> @xiaogou_hsk kanaliga kunlik chellenj posti.
 // 4) notify_queue.to_channel = true -> kanalga (a'lochilar, promokod e'lonlari), btn_text/btn_url -> tugma.
 //    notify_queue.photo_id -> lesson_photos dagi rasm (doska surati) sendPhoto bilan.
+// 6) {key, action:'tgcheck'} -> har kuni: o'quvchi botni bloklaganmi (sendChatAction), blokdan chiqarganlar qayta ulanadi.
 // 5) {key, action:'listen'} -> 🎧 kunlik tinglash: audio + savol kanalga (_listen_pick har kuni 08:45 chaqiradi).
 // Bot tokeni: Supabase -> Edge Functions -> Secrets -> TG_BOT_TOKEN
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -72,8 +73,8 @@ async function handleUpdate(u: any) {
   const sm = txt.match(/^\/start(?:@\w+)?\s+s_([a-z0-9]{8,24})$/);
   if (sm) {
     const { data: st } = await sb.from('student_tg').select('student_id, link_at').eq('link_code', sm[1]).maybeSingle();
-    if (!st || Date.now() - new Date(st.link_at).getTime() > 24 * 3600e3) { await tg('sendMessage', { chat_id: chat, text: "❌ Havola eskirgan. HSK Xotira → Profil → «Telegram bot» dan qayta ulang." }); return; }
-    await sb.from('student_tg').update({ chat_id: chat, link_code: null, linked_at: new Date().toISOString() }).eq('student_id', st.student_id);
+    if (!st || Date.now() - new Date(st.link_at).getTime() > 7 * 24 * 3600e3) { await tg('sendMessage', { chat_id: chat, text: "❌ Havola eskirgan. HSK Xotira → Profil → «Telegram bot» dan qayta ulang yoki ustozingizdan yangi havola so'rang." }); return; }
+    await sb.from('student_tg').update({ chat_id: chat, link_code: null, linked_at: new Date().toISOString(), blocked_chat: null, blocked_at: null, last_ok: new Date().toISOString() }).eq('student_id', st.student_id);
     const { data: s1 } = await sb.from('students').select('name').eq('id', st.student_id).maybeSingle();
     await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `✅ Salom${s1 ? ', <b>' + String(s1.name).replace(/[<>]/g, '') + '</b>' : ''}! HSK Xotira boti ulandi 🐶\n\nEndi sizga keladi:\n• 🔔 kechqurun eslatma — agar o'sha kuni mashq qilmagan bo'lsangiz\n• 🎁 ustozingizdan sovg'a kelganda\n• 🎙 yangi ustoz diktanti va 📝 uyga vazifa\n• 📚 darsdan keyin — bugun nima o'tildi\n• 🏆 kunlik chellenj natijangiz\n\nO'chirish: /stop` });
     return;
@@ -105,7 +106,7 @@ async function handleUpdate(u: any) {
   if (/^\/stop/.test(txt)) {
     await sb.from('tg_links').update({ chat_id: null }).eq('chat_id', chat);
     await sb.from('parent_chats').delete().eq('chat_id', chat);
-    await sb.from('student_tg').update({ chat_id: null }).eq('chat_id', chat);
+    await sb.from('student_tg').update({ chat_id: null, blocked_chat: null }).eq('chat_id', chat);
     await tg('sendMessage', { chat_id: chat, text: "🔕 Xabarnomalar o'chirildi." });
     return;
   }
@@ -200,7 +201,7 @@ async function run() {
   if (!(await getSecret('bot_username')) || (await getSecret('webhook_ok')) !== '1') await setup();
   await sb.rpc('_notify_collect');
   const { data: q } = await sb.from('notify_queue').select('id, teacher_id, chat_id, voice_id, photo_id, text, tries, to_channel, btn_text, btn_url').is('sent_at', null).lt('tries', 5).order('id').limit(80);
-  let sent = 0;
+  let sent = 0; const okChats = new Set<number>();
   for (const it of q ?? []) {
     let chat = it.chat_id as number | string | null;
     if (it.to_channel) chat = (await getSecret('channel_id')) || '@xiaogou_hsk';
@@ -209,17 +210,42 @@ async function run() {
     const r = it.voice_id ? await sendVoice(chat as number, it.voice_id, it.text)
       : it.photo_id ? await sendPhoto(chat, it.photo_id, it.text)
       : await tg('sendMessage', { chat_id: chat, text: it.text, parse_mode: 'HTML', disable_web_page_preview: true, ...(it.btn_url ? { reply_markup: { inline_keyboard: [[{ text: it.btn_text || 'Ochish', url: it.btn_url }]] } } : {}) });
-    if (r.ok) { sent++; await sb.from('notify_queue').update({ sent_at: new Date().toISOString() }).eq('id', it.id); }
+    if (r.ok) { sent++; if (it.chat_id) okChats.add(it.chat_id); await sb.from('notify_queue').update({ sent_at: new Date().toISOString() }).eq('id', it.id); }
     else {
       await sb.from('notify_queue').update({ tries: (it.tries ?? 0) + 1 }).eq('id', it.id);
       if ((r.error_code === 403 || (r.error_code === 400 && /chat not found/i.test(r.description || ''))) && !it.to_channel) {
-        if (it.chat_id) { await sb.from('parent_chats').delete().eq('chat_id', it.chat_id); await sb.from('student_tg').update({ chat_id: null }).eq('chat_id', it.chat_id); await sb.from('group_chats').update({ chat_id: null }).eq('chat_id', it.chat_id); }
+        if (it.chat_id) { await sb.from('parent_chats').delete().eq('chat_id', it.chat_id); await markBlocked(it.chat_id); await sb.from('group_chats').update({ chat_id: null }).eq('chat_id', it.chat_id); }
         else await sb.from('tg_links').update({ chat_id: null }).eq('teacher_id', it.teacher_id);
       }
     }
   }
+  if (okChats.size) await sb.from('student_tg').update({ last_ok: new Date().toISOString() }).in('chat_id', [...okChats]);
   await sb.from('notify_queue').delete().lt('created_at', new Date(Date.now() - 30 * 864e5).toISOString());
   return { ok: true, sent, pending: (q ?? []).length - sent };
+}
+// O'quvchi botni bloklagan (403): chat_id saqlab qo'yiladi — blokdan chiqarsa, kunlik tekshiruv o'zi qayta ulaydi
+async function markBlocked(chat: number) {
+  await sb.from('student_tg').update({ chat_id: null, blocked_chat: chat, blocked_at: new Date().toISOString() }).eq('chat_id', chat);
+}
+// Kunlik tekshiruv: ulangan va bloklagan o'quvchilarga ko'rinmas «typing» belgisi — 403 bo'lsa bloklagan, ok bo'lsa ochiq
+async function tgCheck() {
+  const { data: rows } = await sb.from('student_tg').select('student_id, chat_id, blocked_chat').or('chat_id.not.is.null,blocked_chat.not.is.null');
+  let ok = 0, blocked = 0, restored = 0, other = 0;
+  for (const x of rows ?? []) {
+    const chat = x.chat_id ?? x.blocked_chat;
+    const r = await tg('sendChatAction', { chat_id: chat, action: 'typing' });
+    if (r.ok) {
+      ok++;
+      if (!x.chat_id) { restored++; await sb.from('student_tg').update({ chat_id: chat, blocked_chat: null, blocked_at: null, last_ok: new Date().toISOString() }).eq('student_id', x.student_id); }
+      else await sb.from('student_tg').update({ last_ok: new Date().toISOString() }).eq('student_id', x.student_id);
+    } else if (r.error_code === 403 || (r.error_code === 400 && /chat not found/i.test(r.description || ''))) {
+      blocked++; if (x.chat_id) await sb.from('student_tg').update({ chat_id: null, blocked_chat: chat, blocked_at: new Date().toISOString() }).eq('student_id', x.student_id);
+    } else other++;
+    await new Promise((res) => setTimeout(res, 60));
+  }
+  const out = { at: new Date().toISOString(), total: (rows ?? []).length, ok, blocked, restored, other };
+  await setSecret('tg_check', JSON.stringify(out));
+  return { ok: true, ...out };
 }
 
 async function dc(kind: 'morning' | 'evening') {
@@ -288,6 +314,7 @@ Deno.serve(async (req) => {
     if (body.action === 'dc_morning') return json(await dc('morning'));
     if (body.action === 'dc_evening') return json(await dc('evening'));
     if (body.action === 'listen') return json(await listen());
+    if (body.action === 'tgcheck') return json(await tgCheck());
     if (body.action === 'dc_check') {
       const channel = (await getSecret('channel_id')) || '@xiaogou_hsk';
       const me = await tg('getMe', {});

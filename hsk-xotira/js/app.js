@@ -370,7 +370,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron, cnname: vCnName, listen: vListen }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron, cnname: vCnName, listen: vListen, lessons: vLessons }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v); bindUiLang(v);
     window.scrollTo(0, 0);
   }
@@ -394,7 +394,7 @@
       '</section>' + '<div class="install tg-ask" id="tgAsk" style="display:none"></div>' +
       (remDue() ? '<div class="install remind"><div class="ic">🔔</div><div><b>Bugun hali mashq qilmadingiz</b><div class="small muted">5 daqiqa ajrating — ' + goal() + ' juftlik maqsad sizni kutmoqda' + (st ? ', 🔥 ' + st + ' kunlik seriyani uzmang' : '') + '</div></div><button class="btn primary sm" id="remGo">Boshlash</button></div>' : '') +
       (due ? '<div class="install due"><div class="ic">📅</div><div><b>Bugungi takrorlash: ' + due + ' ta so\'z</b><div class="small muted">Unutishdan oldin takrorlang — Leitner usuli (1, 2, 4, 7, 15 kun)</div></div><button class="btn primary sm" id="dueGo">Boshlash</button></div>' : '') +
-      (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
+      (p && p.group ? '<div class="install grp" id="hGrp"><div class="ic">👥</div><div><b>' + esc(p.group.name) + '</b><div class="small muted" id="hGrpT">Uyga vazifalar va haftalik reyting</div></div><button class="btn sm ghost" id="hArch" title="Dars arxivi">📚</button><button class="btn sm" id="hGrpGo">Ochish</button></div>' : '') +
       annCardHTML() + '<div id="zmBox"></div>' + pollCardHTML() + wrapBannerHTML() + eventBannerHTML() + dailyCardHTML() + chestHTML() + prCardHTML() + tdCardHTML() + voiceCardHTML() + battleCardHTML() + predMiniHTML() + notifBannerHTML() +
       (!ST.games && !ST.xp && !(p && p.backup) ? '<div class="install"><div class="ic">📱</div><div><b>Telefon almashtirdingizmi?</b><div class="small muted">Eski natijalaringizni tiklash kodi bilan qaytaring</div></div><button class="btn sm" id="hRestore">Tiklash</button></div>' : '') +
       installBanner() +
@@ -450,7 +450,8 @@
     $$('[data-go-dog]', v).forEach((c) => (c.onclick = () => go('dog')));
     const hRs = $('#hRestore', v); if (hRs) hRs.onclick = restoreDialog;
     const dg = $('#dueGo', v); if (dg) dg.onclick = () => startDrill('due', { level: null, label: '📅 Bugungi takrorlash' });
-    const hg = $('#hGrpGo', v); if (hg) { hg.onclick = () => go('profile'); sbRpc('group_homework', { p_code: p.group.code }).then((hws) => { const open = hws.filter((h) => { const d = hwDone(h.code); return h.tasks.some((t, i) => !d[i]) && (!h.due || h.due >= dayKey()); }); const t = $('#hGrpT'); if (t && open.length) { t.innerHTML = '📝 <b>' + open.length + ' ta uyga vazifa</b> kutmoqda'; hg.className = 'btn primary sm'; hg.textContent = 'Vazifa'; hg.onclick = () => go('hw', open[0].code); } }).catch(() => {}); }
+    const ha = $('#hArch', v); if (ha) ha.onclick = () => go('lessons');
+    const hg = $('#hGrpGo', v); if (hg) { hg.onclick = () => go('profile'); sbRpc('group_homework', { p_code: p.group.code, p_sid: sidOf(p) }).then((hws) => { const open = hws.filter((h) => { const d = hwDone(h.code); return h.tasks.some((t, i) => !d[i]) && (!h.due || h.due >= dayKey()); }); const t = $('#hGrpT'); if (t && open.length) { t.innerHTML = '📝 <b>' + open.length + ' ta uyga vazifa</b> kutmoqda'; hg.className = 'btn primary sm'; hg.textContent = 'Vazifa'; hg.onclick = () => go('hw', open[0].code); } }).catch(() => {}); }
     bindInstall(v);
     const nb = $('#nfGo', v); if (nb) nb.onclick = enableNotif;
     const eg = $('#evGo', v); if (eg) eg.onclick = openEnvelope;
@@ -1835,6 +1836,28 @@
   const missedOf = (ids) => Array.from(ids || []).map((id) => (byId.get(id) || {}).hanzi).filter(Boolean);
   function hwDone(code) { const p = me(); return p ? (LS.get('hskm_hwdone', {})[p.id + ':' + code] || {}) : {}; }
 
+  /* ---- 📚 Dars arxivi: ustoz yuborgan dars xulosalari (Laoshi Zhuli → Davomat → «Dars xulosasi») ---- */
+  function vLessons(v) {
+    const p = me(); if (!p || !p.group) { go('home'); return; }
+    const code = p.group.code;
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="bk" aria-label="Orqaga">' + IC.back + '</button><div class="title"><b>📚 Dars arxivi</b><span>' + esc(p.group.name) + '</span></div></div><div id="lsL"><div class="empty">Yuklanmoqda…</div></div>';
+    $('#bk', v).onclick = () => go('home');
+    sbRpc('lesson_archive', { p_code: code }).then((L) => {
+      const el = $('#lsL', v); if (!el) return;
+      if (!L.length) { el.innerHTML = '<div class="empty">Hozircha dars xulosalari yo\'q.<br><span class="small muted">Ustozingiz darsdan keyin xulosa yuborganda shu yerda paydo bo\'ladi: mavzu, yangi so\'zlar, uy vazifasi va doska rasmi.</span></div>'; return; }
+      const fd = (d) => String(d).slice(8, 10) + '.' + String(d).slice(5, 7) + '.' + String(d).slice(0, 4);
+      el.innerHTML = L.map((x) => '<div class="card-ui ls-card"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><div><b>' + fd(x.day) + '</b>' + (x.level && x.lesson ? ' <span class="badge gray">HSK ' + x.level + ' · ' + x.lesson + '-dars</span>' : '') + (x.topic ? '<div class="small muted" style="margin-top:2px">📖 ' + esc(x.topic) + '</div>' : '') + '</div>' +
+        (x.level && x.lesson ? '<button class="btn sm primary" data-ls="' + x.level + '.' + x.lesson + '">' + IC.play + ' Mashq</button>' : '') + '</div>' +
+        '<div class="ls-text">' + esc(x.text) + '</div>' +
+        (x.photos.length ? '<div class="ls-ph">' + x.photos.map((id) => '<button class="ls-img" data-ph="' + id + '"><span class="small muted">📷</span></button>').join('') + '</div>' : '') + '</div>').join('');
+      $$('[data-ls]', el).forEach((b) => (b.onclick = () => go('setup', b.dataset.ls)));
+      // rasmlar ko'rinishga kelganda yuklanadi
+      const load = async (b) => { if (b.dataset.ok) return; b.dataset.ok = 1; try { const r = await sbRpc('lesson_photo', { p_code: code, p_id: +b.dataset.ph }); if (r && r.d) { b.innerHTML = '<img src="data:' + (r.m || 'image/jpeg') + ';base64,' + r.d + '" alt="Doska">'; b.onclick = () => { const m = modal('<img src="' + b.querySelector('img').src + '" style="width:100%;border-radius:12px" alt=""><div class="actions"><button class="btn primary" data-a="ok">Yopish</button></div>', { wide: true }); m.el.querySelector('[data-a="ok"]').onclick = () => m.close(); }; } else b.innerHTML = '<span class="small muted">—</span>'; } catch (e) { b.dataset.ok = ''; } };
+      const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } })) : null;
+      $$('[data-ph]', el).forEach((b) => (io ? io.observe(b) : load(b)));
+    }).catch((e) => { const el = $('#lsL', v); if (el) el.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+
   /* ---- Guruh kartasi (profil): reyting va uyga vazifalar ---- */
   function groupCardHTML() {
     const p = me(); if (!p) return '';
@@ -1842,6 +1865,7 @@
     if (!p.group) return '<div class="card-ui" style="margin-top:14px"><h3>👥 Guruh</h3><p class="small muted" style="margin:6px 0 10px">O\'qituvchingiz bergan guruh kodini kiriting — natijalaringiz o\'qituvchi paneliga boradi, haftalik reytingda qatnashasiz va uyga vazifalarni olasiz.</p><div class="row"><input class="input code-in" id="gCode" maxlength="6" placeholder="G1AB2C" autocomplete="off" style="text-transform:uppercase;letter-spacing:.12em;max-width:180px"><button class="btn primary" id="gJoin">Qo\'shilish</button></div></div>';
     return '<div class="card-ui" style="margin-top:14px"><h3 class="row" style="justify-content:space-between"><span>👥 ' + esc(p.group.name) + ' ' + (p.zsid ? '<span class="badge gray">Laoshi Zhuli</span></span>' : '<span class="badge gray">' + esc(p.group.code) + '</span></span><button class="btn sm ghost" id="gLeave">Chiqish</button>') + '</h3>' +
       '<div id="gHw" class="small muted" style="margin-top:8px">Uyga vazifalar yuklanmoqda…</div>' +
+      '<button class="btn sm" id="gArch" style="margin-top:10px">📚 Dars arxivi — o\'tilgan darslar</button>' +
       '<h3 style="margin-top:14px">🏆 Haftalik reyting <span class="small muted">(so\'nggi 7 kun, XP)</span></h3><div id="gLb" class="rank" style="margin-top:8px"><div class="small muted">Yuklanmoqda…</div></div>' +
       '<p class="small muted" style="margin:10px 0 0" id="gQ"></p></div>';
   }
@@ -1860,14 +1884,15 @@
       const sid = sidOf(p);
       el.innerHTML = rows.length ? rows.slice(0, 15).map((r, i) => '<div class="rk' + (r.sid === sid ? ' me' : '') + '"><span>' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) + '</span><span class="pa">' + esc(r.avatar || '👤') + '</span><b>' + esc(r.name) + (r.badges && r.badges.length ? ' <span class="lb-bdg" title="' + esc(r.badges.join(', ')) + '">' + esc(String(r.badges[0]).split(' ')[0]) + (r.badges.length > 1 ? '<small>+' + (r.badges.length - 1) + '</small>' : '') + '</span>' : '') + '</b><em>' + r.xp + ' XP · ' + r.games + ' mashq</em></div>').join('') + (rows.findIndex((r) => r.sid === sid) < 0 ? '<div class="small muted" style="padding:6px 2px">Siz bu hafta hali reytingda yo\'qsiz — bitta mashq bajaring!</div>' : '') : '<div class="small muted">Bu hafta hali hech kim mashq qilmagan. Birinchi bo\'ling!</div>';
     }).catch((e) => { const el = $('#gLb'); if (el) el.innerHTML = '<div class="small muted">' + esc(e.message) + '</div>'; });
-    Promise.all([sbRpc('group_homework', { p_code: code }), sbRpc('my_homework_done', { p_sid: sidOf(p) }).catch(() => [])]).then(([hws, done]) => {
+    const gaB = $('#gArch'); if (gaB) gaB.onclick = () => go('lessons');
+    Promise.all([sbRpc('group_homework', { p_code: code, p_sid: sidOf(p) }), sbRpc('my_homework_done', { p_sid: sidOf(p) }).catch(() => [])]).then(([hws, done]) => {
       const el = $('#gHw'); if (!el) return;
       if (!hws.length) { el.textContent = 'Hozircha uyga vazifa yo\'q.'; return; }
       el.innerHTML = '<div class="vlist">' + hws.map((h) => {
         const loc = hwDone(h.code), srv = done.filter((d) => d.hw === h.code).map((d) => d.task);
         const n = h.tasks.filter((t, i) => loc[i] || srv.indexOf(i) >= 0).length, all = n >= h.tasks.length;
         const late = h.due && h.due < dayKey() && !all;
-        return '<div class="vrow" data-hw="' + h.code + '" style="cursor:pointer"><div class="avatar">' + (all ? '✅' : '📝') + '</div><div class="m"><div class="u">' + esc(h.title) + '</div><div class="e">HSK ' + h.level + ' · ' + n + '/' + h.tasks.length + ' topshiriq' + (h.due ? ' · muddat ' + h.due : '') + (late ? ' · <span style="color:var(--bad)">muddati o\'tdi</span>' : '') + '</div></div><div class="acts"><button>' + IC.play + '</button></div></div>';
+        return '<div class="vrow" data-hw="' + h.code + '" style="cursor:pointer"><div class="avatar">' + (all ? '✅' : '📝') + '</div><div class="m"><div class="u">' + esc(h.title) + (h.personal ? ' <span class="badge">siz uchun</span>' : '') + '</div><div class="e">HSK ' + h.level + ' · ' + n + '/' + h.tasks.length + ' topshiriq' + (h.due ? ' · muddat ' + h.due : '') + (late ? ' · <span style="color:var(--bad)">muddati o\'tdi</span>' : '') + '</div></div><div class="acts"><button>' + IC.play + '</button></div></div>';
       }).join('') + '</div>';
       $$('[data-hw]', el).forEach((r) => (r.onclick = () => go('hw', r.dataset.hw)));
     }).catch((e) => { const el = $('#gHw'); if (el) el.textContent = e.message; });
@@ -2005,6 +2030,34 @@
     const seen = s.joined !== false && s.last_seen ? '🔑 kirgan: ' + relTime(s.last_seen) : '';
     return cn || seen ? '<div class="small muted st-sub">' + [cn, seen].filter(Boolean).join(' · ') + '</div>' : '';
   }
+  /* ---- 📲 O'quvchilarning Telegram bot holati: ✅ ulangan · ⛔ bloklagan · ulanmagan (har kuni 12:30 da tekshiriladi) ---- */
+  function tgIcon(t) { return t === 'ok' ? ' <span title="Telegram bot ulangan" style="font-size:12px">📲</span>' : t === 'blocked' ? ' <span title="Botni bloklagan" style="font-size:12px">⛔</span>' : ''; }
+  function tgBoxHTML(list) {
+    const n = { ok: 0, blocked: 0, none: 0 }; list.forEach((s) => { n[s.tg || 'none'] = (n[s.tg || 'none'] || 0) + 1; });
+    const bad = n.blocked + n.none;
+    return '<div class="install' + (bad ? ' remind' : '') + '" style="margin-top:14px"><div class="ic">📲</div><div style="flex:1"><b>Telegram bot: ' + n.ok + ' ulangan' + (n.blocked ? ' · ⛔ ' + n.blocked + ' bloklagan' : '') + (n.none ? ' · ' + n.none + ' ulanmagan' : '') + '</b>' +
+      '<div class="small muted">Dars xulosasi, vazifa va eslatmalar faqat ulanganlarga Telegramda keladi. Har bir o\'quvchiga shaxsiy havola yoki QR bering — bir bosishda ulanadi (🎁 50 suyak).</div></div>' +
+      (bad ? '<button class="btn primary sm" id="tgLinks">📲 Havolalar / QR</button>' : '') + '</div>';
+  }
+  async function tgLinksModal(g, code) {
+    let L; try { L = await sbRpc('t_tg_links', { p_pin: TP.pin, p_code: code }); } catch (e) { toast(e.message, 'bad'); return; }
+    if (!L.length) { toast('Hamma o\'quvchi ulangan ✅', 'ok'); return; }
+    const txt = '📲 HSK Xotira botiga ulaning — dars xulosalari, vazifa va sovg\'alar Telegramga keladi (🎁 50 suyak).\nO\'z ismingiz yonidagi havolani bosing → «Start»:\n\n' + L.map((x) => x.name + ': ' + x.link).join('\n');
+    const m = modal('<h2>📲 Botga ulash havolalari</h2><p class="small muted">Har bir havola faqat o\'sha o\'quvchiniki, 7 kun amal qiladi. Ro\'yxatni guruh chatiga tashlang yoki QR kartalarni chop etib darsda tarqating.</p>' +
+      '<div class="vlist" style="max-height:46vh;overflow:auto">' + L.map((x, i) => '<div class="vrow"><div class="avatar">' + (x.st === 'blocked' ? '⛔' : '📵') + '</div><div class="m"><div class="u">' + esc(x.name) + '</div><div class="e">' + (x.st === 'blocked' ? 'botni bloklagan — blokdan chiqarib «Start» bosishi kerak' : 'ulanmagan') + '</div></div><button class="btn sm" data-cp="' + i + '">Nusxa</button></div>').join('') + '</div>' +
+      '<div class="actions"><button class="btn" data-a="pr">🖨 QR kartalar</button><button class="btn" data-a="sh">Ulashish</button><button class="btn primary" data-a="cp">📋 Hammasini nusxalash</button></div>');
+    $$('[data-cp]', m.el).forEach((b) => (b.onclick = () => { const x = L[+b.dataset.cp]; copyText('📲 ' + x.name + ', HSK Xotira botiga ulaning (🎁 50 suyak): ' + x.link); }));
+    m.el.querySelector('[data-a="cp"]').onclick = () => copyText(txt);
+    m.el.querySelector('[data-a="sh"]').onclick = () => shareLink('📲 HSK Xotira boti — ' + g.name, txt);
+    m.el.querySelector('[data-a="pr"]').onclick = async () => {
+      try { await loadScript('js/vendor/qrcode.js'); } catch (e) {}
+      const w = window.open('', '_blank'); if (!w) return;
+      w.document.write('<!doctype html><meta charset="utf-8"><title>Telegram bot — ' + esc(g.name) + '</title><style>body{font-family:Arial,sans-serif;margin:16px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.c{border:1px dashed #999;border-radius:10px;padding:10px;text-align:center;break-inside:avoid}.c svg{width:130px;height:130px}.c b{display:block;font-size:15px;margin-top:4px}.c small{color:#555}</style>' +
+        '<h3 style="margin:0 0 10px">📲 ' + esc(g.name) + ' — HSK Xotira Telegram boti</h3><div class="g">' +
+        L.map((x) => '<div class="c">' + qrSVG(x.link) + '<b>' + esc(x.name) + '</b><small>Telefon kamerasi bilan skanerlang → «Start»</small></div>').join('') + '</div><script>setTimeout(()=>print(),400)<\/script>');
+      w.document.close();
+    };
+  }
   async function drawTGroup(v, code) {
     const [gs, st] = await Promise.all([sbRpc('t_groups', { p_pin: TP.pin }), sbRpc('t_group_stats', { p_pin: TP.pin, p_code: code })]);
     if (route().name !== 'teacher') return;
@@ -2025,9 +2078,10 @@
       (notJoined.length ? '<div class="install" style="margin-top:14px"><div class="ic">📵</div><div><b>Ilovaga hali kirmagan: ' + notJoined.length + ' ta</b><div class="small muted">' + notJoined.map((s) => esc(s.name)).join(', ') + '<br>Ular HSK Xotira\'ni ochib, Laoshi Zhuli kodini kiritsa bas — natijalari shu yerga tushadi. Sovg\'ani hozirdan yuborsangiz, kirganda ochadi.</div></div></div>' : '') +
       (inactive.length && nSt ? '<div class="install remind" style="margin-top:14px"><div class="ic">😴</div><div><b>3 kundan beri mashq qilmagan: ' + inactive.length + ' ta</b><div class="small muted">' + inactive.map((s) => esc(s.name)).join(', ') + '</div></div></div>' : '') +
       (g.lang === 'uz' ? '<div class="section-title"><h3>🇺🇿 O\'zbekcha Xotira <span class="small muted">(乌兹别克语记忆)</span></h3><button class="btn sm primary" id="tgUzW">📖 So\'zlar va ovozlar</button></div><div class="card-ui" id="tgUz"><span class="small muted">Yuklanmoqda…</span></div>' : '') +
+      tgBoxHTML(st.students) +
       '<div class="section-title"><h3>O\'quvchilar</h3><div class="row" style="gap:6px;align-items:center"><span class="small muted">bosing — batafsil</span><button class="btn sm" id="tgRep">📊 Hisobot (Excel/PDF)</button></div></div>' +
       '<div class="card-ui ttable-wrap"><table class="ttable"><thead><tr><th></th><th>Ism</th><th>7 kun XP</th><th>Mashq</th><th>Aniqlik</th><th>Oxirgi</th><th></th></tr></thead><tbody>' +
-      (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + stSub(s) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + (s.joined === false ? '<span class="small muted">📵 kirmagan</span>' : relTime(s.last_result)) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
+      (nSt ? st.students.map((s, i) => { const off = inactive.indexOf(s) >= 0; return '<tr data-s="' + esc(s.id) + '" class="' + (off ? 'off' : '') + '"><td>' + (i + 1) + '</td><td><span class="pa">' + esc(s.avatar || '👤') + '</span> ' + esc(s.name) + tgIcon(s.tg) + stSub(s) + '</td><td><b>' + s.week_xp + '</b></td><td>' + s.games + '</td><td>' + (s.acc ? s.acc + '%' : '—') + '</td><td>' + (s.joined === false ? '<span class="small muted">📵 kirmagan</span>' : relTime(s.last_result)) + '</td><td><button class="btn sm ghost" data-gift="' + esc(s.id) + '" title="Sovg\'a">🎁</button></td></tr>'; }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">Hali o\'quvchi qo\'shilmagan</td></tr>') + '</tbody></table></div>' +
       '<div class="section-title"><h3>📚 Darajalar va dars testlari</h3></div><div class="card-ui" id="tgAcc"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>🎤 Talaffuz chempionati <span class="small muted">(shu hafta)</span></h3></div><div class="card-ui" id="tgVoice"><span class="small muted">Yuklanmoqda…</span></div>' +
       '<div class="section-title"><h3>📢 E\'lonlar</h3><button class="btn sm primary" id="tgAnn">📢 Tezkor e\'lon</button></div><div class="card-ui" id="tgAnnL"><span class="small muted">Yuklanmoqda…</span></div>' +
@@ -2044,6 +2098,7 @@
       '<div class="row" style="margin-top:20px;justify-content:space-between"><button class="btn danger sm" id="tgDel">Guruhni o\'chirish</button><span class="small muted">Panel: ' + esc(TP.name) + '</span></div>';
     $('#tgX', v).onclick = () => go('teacher');
     $('#tgR', v).onclick = () => render();
+    const tlk = $('#tgLinks', v); if (tlk) tlk.onclick = () => tgLinksModal(g, code);
     $('#tgCopy', v).onclick = () => copyText(link);
     $('#tgShare', v).onclick = () => shareLink('«' + g.name + '» guruhiga qo\'shiling — HSK Xotira', link);
     const tp = $('#tgPlay', v); if (tp) tp.onclick = () => { const ids = []; st.missed.forEach((m) => { const w = words.find((x) => x.hanzi === m.hanzi); if (w) ids.push(w.id); }); startGame({ ids, level: null, lessons: [], types: { w: true, n: true, g: true }, mode: 'meaning', size: ids.length >= 12 ? 'hard' : ids.length >= 8 ? 'medium' : 'easy', teams: true, mistakesOnly: false, label: 'Guruh xatolari' }); };
@@ -5023,7 +5078,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.29';
+  const APP_VER = '1.30';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }
@@ -5108,25 +5163,29 @@
     tgWatch.t = setInterval(async () => {
       if (++n > 40) { clearInterval(tgWatch.t); return; }
       if (document.hidden) return;
-      try { const r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); if (r && r.linked) { clearInterval(tgWatch.t); toast('✅ Telegram bot ulandi! 🎁 Sovg\'angiz keldi', 'ok'); LS.set('hskm_tg_ok_' + sidOf(p), 1); onDone && onDone(); setTimeout(() => checkGifts(true), 800); } } catch (e) {}
+      try { const r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); if (r && r.linked) { clearInterval(tgWatch.t); toast('✅ Telegram bot ulandi! 🎁 Sovg\'angiz keldi', 'ok'); LS.set('hskm_tg_ok_' + sidOf(p), dayKey()); onDone && onDone(); setTimeout(() => checkGifts(true), 800); } } catch (e) {}
     }, 3000);
   }
   async function tgAsk(v) {
-    const p = me(), el = $('#tgAsk', v); if (!el || !p || !p.group || navigator.onLine === false || LS.get('hskm_tg_ok_' + sidOf(p), 0)) return;
+    const p = me(), el = $('#tgAsk', v); if (!el || !p || !p.group || navigator.onLine === false) return;
+    // ulangan bo'lsa ham kuniga bir marta tekshiriladi — botni bloklagan bo'lsa, banner qaytadi
+    if (LS.get('hskm_tg_ok_' + sidOf(p), 0) === dayKey()) return;
     if (prGate()) return;
     let r; try { r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); } catch (e) { return; }
     if (!r || !r.bot || !document.body.contains(el)) return;
-    if (r.linked) { LS.set('hskm_tg_ok_' + sidOf(p), 1); return; }
+    if (r.linked) { LS.set('hskm_tg_ok_' + sidOf(p), dayKey()); return; }
     const go1 = () => { window.open(tgLink(r), '_blank', 'noopener'); toast('Telegram\'da «Start» (Запустить) tugmasini bosing 👆', 'ok'); tgWatch(p, () => { el.remove(); }); };
     el.style.display = '';
-    el.innerHTML = '<img src="icons/kanal-logo.webp" alt="" class="tg-ask-img"><div style="flex:1"><b>Telegram botga ulaning — 🎁 50 suyak + nishon!</b><div class="small muted">Eslatmalar, ustoz sovg\'alari, yangi vazifa va diktantlar to\'g\'ridan-to\'g\'ri Telegramingizga keladi.</div></div><button class="btn primary sm" id="tgAskGo">📲 Ulash</button>';
+    el.innerHTML = r.blocked
+      ? '<img src="icons/kanal-logo.webp" alt="" class="tg-ask-img"><div style="flex:1"><b>⛔ Siz botni bloklab qo\'ygansiz</b><div class="small muted">Ustozingizning dars xulosalari va vazifalari kelmayapti. Tugmani bosing → Telegram\'da «Blokdan chiqarish» (Разблокировать) → «Start».</div></div><button class="btn primary sm" id="tgAskGo">📲 Qayta ulash</button>'
+      : '<img src="icons/kanal-logo.webp" alt="" class="tg-ask-img"><div style="flex:1"><b>Telegram botga ulaning — 🎁 50 suyak + nishon!</b><div class="small muted">Dars xulosalari, eslatmalar, ustoz sovg\'alari, yangi vazifa va diktantlar to\'g\'ridan-to\'g\'ri Telegramingizga keladi.</div></div><button class="btn primary sm" id="tgAskGo">📲 Ulash</button>';
     $('#tgAskGo', el).onclick = go1;
     const k = 'hskm_tgask_' + dayKey();
     if (LS.get(k, 0) || openModals.length) return;
     LS.set(k, 1);
-    const m = modal('<div class="tg-modal"><img src="icons/kanal-logo.webp" alt="" class="tg-modal-img"><h2>Telegram botga ulaning!</h2>' +
-      '<div class="tg-gift">🎁 Ulanganingiz zahoti: <b>50 🦴 suyak</b> + <b>«📲 Telegram do\'sti»</b> nishoni</div>' +
-      '<ul class="tg-list"><li>🔔 Mashq qilishni unutsangiz — kechqurun eslatma</li><li>🎁 Ustozingiz sovg\'a yuborsa — darhol xabar</li><li>📝 Yangi uyga vazifa, 🎙 diktant va 🎤 talaffuz mashqi</li><li>🎂 Tug\'ilgan kuningizda tabrik</li></ul>' +
+    const m = modal('<div class="tg-modal"><img src="icons/kanal-logo.webp" alt="" class="tg-modal-img"><h2>' + (r.blocked ? '⛔ Botni blokdan chiqaring' : 'Telegram botga ulaning!') + '</h2>' +
+      (r.blocked ? '<p class="small">Siz HSK Xotira botini bloklab qo\'ygansiz, shuning uchun ustozingizning dars xulosalari va vazifalari kelmayapti. Tugmani bosing → Telegram\'da <b>«Blokdan chiqarish»</b> (Разблокировать) → <b>«Start»</b>.</p>' : '<div class="tg-gift">🎁 Ulanganingiz zahoti: <b>50 🦴 suyak</b> + <b>«📲 Telegram do\'sti»</b> nishoni</div>') +
+      '<ul class="tg-list"><li>📚 Darsdan keyin — bugun nima o\'tildi (kelmagan bo\'lsangiz ham)</li><li>🔔 Mashq qilishni unutsangiz — kechqurun eslatma</li><li>🎁 Ustozingiz sovg\'a yuborsa — darhol xabar</li><li>📝 Yangi uyga vazifa, 🎙 diktant va 🎤 talaffuz mashqi</li><li>🎂 Tug\'ilgan kuningizda tabrik</li></ul>' +
       '<p class="small muted">Bir marta bosish kifoya: Telegram ochiladi → «Start» tugmasini bosasiz. Telefon raqamingiz so\'ralmaydi.</p>' +
       '<div class="actions"><button class="btn" data-a="no">Keyinroq</button><button class="btn primary" data-a="ok">📲 Ulash va sovg\'a olish</button></div></div>');
     m.el.querySelector('[data-a="no"]').onclick = () => m.close();
