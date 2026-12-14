@@ -1,7 +1,8 @@
 // HSK Xotira — Telegram: o'qituvchi xabarnomalari, o'quvchi va ota-ona xabarlari, kanal chellenji.
 // 1) pg_cron har 10 daqiqada {key, action:'run'} bilan chaqiradi -> navbatdagi xabarlarni yuboradi.
 // 2) Telegram webhook: /start KOD -> o'qituvchi, /start s_KOD -> o'quvchi, /start p_TOKEN -> ota-ona chatini ulaydi.
-//    Guruh chatida: /ulash KOD -> guruhning Telegram chati (darsdan keyingi xulosa shu yerga keladi), /uzish -> uzish.
+//    Guruh chatida (faqat guruh adminlari): /ulash KOD -> guruhning Telegram chati, /uzish -> uzish,
+//    /zuoye -> daraja va dars tugmalari, tanlangan dars uyga vazifasi guruhga va o'quvchilarga (_zy_start, _zy_cb).
 // 3) {key, action:'dc_morning'|'dc_evening'|'dc_check'} -> @xiaogou_hsk kanaliga kunlik chellenj posti.
 // 4) notify_queue.to_channel = true -> kanalga (a'lochilar, promokod e'lonlari), btn_text/btn_url -> tugma.
 //    notify_queue.photo_id -> lesson_photos dagi rasm (doska surati) sendPhoto bilan.
@@ -56,8 +57,15 @@ async function isGroupAdmin(m: any) {
 }
 async function handleGroup(m: any) {
   const chat = m.chat.id, txt = String(m.text || '').trim();
-  if (!/^\/(ulash|uzish)(?:@\w+)?(\s|$)/.test(txt)) return;
+  if (!/^\/(ulash|uzish|zuoye)(?:@\w+)?(\s|$)/.test(txt)) return;
   if (!(await isGroupAdmin(m))) { await tg('sendMessage', { chat_id: chat, reply_to_message_id: m.message_id, text: "⛔ Bu buyruq faqat guruh egasi yoki adminlari uchun." }); return; }
+  if (/^\/zuoye(?:@\w+)?$/.test(txt)) {
+    await tg('deleteMessage', { chat_id: chat, message_id: m.message_id });   // buyruqni o'chiramiz (bot admin bo'lsa)
+    const { data: r } = await sb.rpc('_zy_start', { p_chat: chat, p_from: m.from?.id ?? m.sender_chat?.id ?? 0 });
+    if (!r?.ok) { await tg('sendMessage', { chat_id: chat, text: r?.msg || 'Xato' }); return; }
+    await tg('sendMessage', { chat_id: chat, text: r.text, parse_mode: 'HTML', reply_markup: r.kb });
+    return;
+  }
   const lm = txt.match(/^\/ulash(?:@\w+)?\s+([A-Za-z0-9]{6,12})$/);
   if (lm) {
     const code = lm[1].toUpperCase();
@@ -98,7 +106,29 @@ async function handleLs(cq: any) {
   if (r.extra) await sb.rpc('_kick_notify');
 }
 
+// /zuoye tugmalari (zy:<id>:L<daraja> | n<dars> | b | x)
+async function handleZy(cq: any) {
+  const mt = String(cq.data || '').match(/^zy:(\d+):(\w+)$/);
+  const admin = cq.message ? await isGroupAdmin({ chat: cq.message.chat, from: cq.from }) : false;   // boshqa guruh adminlari ham bosa oladi
+  const { data: r } = await sb.rpc('_zy_cb', { p_id: +mt![1], p_from: cq.from.id, p_act: mt![2], p_admin: admin });
+  if (!r || !r.ok) { await tg('answerCallbackQuery', { callback_query_id: cq.id, text: r?.msg || 'Xato', show_alert: true }); return; }
+  await tg('answerCallbackQuery', { callback_query_id: cq.id, ...(r.notify ? { text: '✅ Yuborildi' } : {}) });
+  if (!cq.message) return;
+  if (r.delete) { await tg('deleteMessage', { chat_id: cq.message.chat.id, message_id: cq.message.message_id }); return; }
+  await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: r.edit, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: r.kb });
+  if (r.notify) await sb.rpc('_kick_notify');
+}
+const CMDS_V = '2';
+async function setCommands() {
+  await tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
+    { command: 'zuoye', description: '📝 Uyga vazifa yuborish (adminlar)' },
+    { command: 'ulash', description: '🔗 Chatni o\'quv guruhiga ulash: /ulash KOD' },
+    { command: 'uzish', description: '🔕 Chatni uzish' }] });
+  await setSecret('cmds_v', CMDS_V);
+}
+
 async function handleUpdate(u: any) {
+  if (u.callback_query && /^zy:/.test(String(u.callback_query.data || ''))) return await handleZy(u.callback_query);
   if (u.callback_query && /^ls:/.test(String(u.callback_query.data || ''))) return await handleLs(u.callback_query);
   if (u.callback_query) return await handleCb(u.callback_query);
   const m = u.message; if (!m || !m.text) return;
@@ -234,6 +264,7 @@ async function sendPhoto(chat: number | string, pid: number, caption: string) {
 
 async function run() {
   if (!(await getSecret('bot_username')) || (await getSecret('webhook_ok')) !== '1') await setup();
+  if ((await getSecret('cmds_v')) !== CMDS_V) await setCommands();
   await sb.rpc('_notify_collect');
   const { data: q } = await sb.from('notify_queue').select('id, teacher_id, chat_id, voice_id, photo_id, text, tries, to_channel, btn_text, btn_url, kb').is('sent_at', null).lt('tries', 5).order('id').limit(80);
   let sent = 0; const okChats = new Set<number>();
