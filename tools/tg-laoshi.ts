@@ -502,7 +502,8 @@ async function payDecide(chat: number, cbId: string, id: number, ok: boolean) {
 
 // ---------- 🏆 haftaning yulduzlari (shanba)
 const SITE = 'https://darsliklar.github.io/laoshi-zhuli';
-async function weekStars() {
+async function weekStars(dry = false) {
+  const preview: unknown[] = [];
   const end = todayKey(), start = new Date(new Date(end + 'T00:00:00Z').getTime() - 6 * 864e5).toISOString().slice(0, 10);
   const { data: gs } = await sb.from('groups').select('code, name, zhuli_gid').not('zhuli_gid', 'is', null);
   const { data: gcs } = await sb.from('group_chats').select('group_code, chat_id').not('chat_id', 'is', null);
@@ -531,6 +532,7 @@ async function weekStars() {
     const name = Object.fromEntries(list.map(([sid, s]) => [sid, s.name]));
     const top = Object.entries(sc).map(([sid, v]) => ({ sid, s: v.a + v.t, ...v })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s || b.t - a.t).slice(0, 3);
     if (!top.length) continue;
+    if (dry) { preview.push({ g: g.name, top: top.map((x) => `${name[x.sid]}: ${x.s} (${x.a}+${x.t})`) }); continue; }
     const { data: stu } = await sb.from('students').select('id, zhuli_sid').eq('group_code', g.code).in('zhuli_sid', top.map((x) => x.sid));
     const sidMap = Object.fromEntries((stu || []).map((s: any) => [s.zhuli_sid, s.id]));
     const rows = top.map((x, i) => ({ group_code: g.code, gname: g.name, week_end: end, rank: i + 1, student_id: sidMap[x.sid] || null, name: name[x.sid], score: x.s }));
@@ -548,8 +550,8 @@ async function weekStars() {
       if (st?.chat_id) await sb.from('notify_queue').insert({ chat_id: st.chat_id, text: `${M[w.rank - 1]} <b>Tabriklaymiz, ${h(w.name)}!</b>\nSiz «${h(g.name)}» guruhida haftaning ${w.rank}-yulduzisiz! 🌟\n\nSertifikatingizni oching, PDF qilib saqlang yoki chop eting:`, btn_text: '🏅 Sertifikat', btn_url: `${SITE}/sertifikat/yulduz.html?id=${w.id}` });
     }
   }
-  await sb.rpc('_kick_notify');
-  return { posted };
+  if (!dry) await sb.rpc('_kick_notify');
+  return dry ? { preview } : { posted };
 }
 
 // ---------- 🔔 /eslatma
@@ -907,7 +909,7 @@ export default async function handler(req: Request): Promise<Response> {
     }
     if (body.action === 'excuse') return json({ ok: true, ...(await excuseTick()) });
     if (body.action === 'qremind') return json({ ok: true, ...(await qRemind()) });
-    if (body.action === 'stars') { const r = await weekStars(); await sb.from('app_secrets').upsert({ k: 'stars_last', v: JSON.stringify({ at: new Date().toISOString(), ...r }) }); return json({ ok: true, ...r }); }
+    if (body.action === 'stars') { const r = await weekStars(!!body.dry); if (body.dry) return json({ ok: true, ...r }); await sb.from('app_secrets').upsert({ k: 'stars_last', v: JSON.stringify({ at: new Date().toISOString(), ...r }) }); return json({ ok: true, ...r }); }
     if (body.action === 'polls') return json({ ok: true, ...(await closePolls()) });
     if (body.action === 'parents') return json({ ok: true, ...(await parentsMonth()) });
     if (body.action === 'journal') return json({ ok: true, ...(await journal()) });
