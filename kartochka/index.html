@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#009758">
-<title>Dars kartochkalari · Laoshi Zhuli</title>
+<title>Kartochka, yozish daftari, diktant · Laoshi Zhuli</title>
 <link rel="icon" href="../shared/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -44,12 +44,35 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background
 .fold .half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2mm 3mm;width:100%}
 .fold .half.b{border-top:1px dashed #9CA3AF;transform:rotate(180deg)}
 .empty{color:var(--mut);padding:40px;text-align:center}
+/* ✍️ yozish daftari va 📝 diktant — oqib boradigan varaq (brauzer o'zi sahifalaydi) */
+.flow{width:210mm;min-height:297mm;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.12);padding:10mm 10mm 12mm}
+.fhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:1.5px solid #111;padding-bottom:2mm;margin-bottom:4mm;font-size:11pt}
+.fhead h2{margin:0;font-size:15pt}
+.fhead .ln{display:inline-block;min-width:42mm;border-bottom:1px solid #111;margin-left:2mm}
+.wb{break-inside:avoid;page-break-inside:avoid;margin-bottom:3mm}
+.wb .lab{font-size:10pt;margin-bottom:1mm;display:flex;gap:3mm;align-items:baseline}
+.wb .lab b{font-family:var(--serif);font-size:14pt}
+.wb .lab .p{color:var(--brand);font-weight:600}
+.cells{display:flex;flex-wrap:nowrap}
+.cell{flex:0 0 auto;border:1px solid #D06A6A;margin-right:-1px;position:relative;display:flex;align-items:center;justify-content:center;font-family:'KaiTi','STKaiti','Kaiti SC',var(--serif);line-height:1;color:#111;background-repeat:no-repeat;background-size:100% 100%}
+.cell.tr{color:#C9CDD2}
+.cell.ghost{color:transparent}
+.dt{width:100%;border-collapse:collapse;font-size:11pt}
+.dt td,.dt th{border-bottom:1px solid #D1D5DB;padding:1.6mm 2mm;vertical-align:middle;text-align:left}
+.dt th{font-size:9pt;color:var(--mut);font-weight:600;border-bottom:1.5px solid #111}
+.dt tr{break-inside:avoid;page-break-inside:avoid}
+.dt .n{width:8mm;color:var(--mut)}
+.dt .p{color:var(--brand);font-weight:600;white-space:nowrap}
+.akey{break-before:page;page-break-before:always}
+.akey .dt td{padding:1.2mm 2mm}
+.akey .hz2{font-family:var(--serif);font-size:15pt;font-weight:700}
 @page{size:A4 portrait;margin:0}
 @media print{
   body{background:#fff}
   .bar,.info,.noprint{display:none!important}
   #pages{padding:0;gap:0;display:block}
   .sheet{box-shadow:none;page-break-after:always;break-after:page}
+  .flow{box-shadow:none;min-height:0;padding:10mm}
   .sheet:last-child{page-break-after:auto;break-after:auto}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -57,14 +80,22 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background
 </head>
 <body>
 <div class="bar">
-  <h1>🖨 Dars kartochkalari</h1>
+  <h1>🖨 Chop etish</h1>
+  <label>Turi<select id="kind"><option value="cards">🃏 Kartochkalar</option><option value="write">✍️ Yozish daftari (田字格)</option><option value="dict">📝 Diktant varag'i</option></select></label>
   <label>Daraja<select id="lv"></select></label>
   <label>Darslar <div class="lss" id="lss"></div></label>
-  <label>Varaqda<select id="per"><option value="8">8 ta (katta)</option><option value="12">12 ta</option><option value="20">20 ta (kichik)</option></select></label>
-  <label>Chop etish<select id="mode"><option value="duplex">Ikki tomonlama (old: ieroglif, orqa: tarjima)</option><option value="fold">Bir tomonlama (buklanadigan)</option></select></label>
+  <label class="k-cards">Varaqda<select id="per"><option value="8">8 ta (katta)</option><option value="12">12 ta</option><option value="20">20 ta (kichik)</option></select></label>
+  <label class="k-cards">Chop etish<select id="mode"><option value="duplex">Ikki tomonlama (old: ieroglif, orqa: tarjima)</option><option value="fold">Bir tomonlama (buklanadigan)</option></select></label>
   <label>Tarjima<select id="tr"><option value="uz">O'zbekcha</option><option value="uzen">O'zbekcha + English</option><option value="en">English</option></select></label>
   <label>Guruh (ixtiyoriy)<input id="grp" placeholder="masalan: HSK 2 (16:00)" size="16"></label>
-  <label><span>&nbsp;</span><span style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:13px"><input type="checkbox" id="pyF"> pinyin oldida ham</span></label>
+  <label class="k-cards"><span>&nbsp;</span><span style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:13px"><input type="checkbox" id="pyF"> pinyin oldida ham</span></label>
+  <label class="k-write">Katak<select id="csz"><option value="12">kichik (12 mm)</option><option value="15">o'rta (15 mm)</option><option value="18">katta (18 mm)</option></select></label>
+  <label class="k-write">Namuna (kulrang)<select id="trc"><option value="0">yo'q</option><option value="2">2 ta</option><option value="3">3 ta</option><option value="5">5 ta</option></select></label>
+  <label class="k-write">Katak turi<select id="grid"><option value="tian">田 (xoch)</option><option value="mi">米 (xoch + diagonal)</option><option value="plain">oddiy</option></select></label>
+  <label class="k-write">Qator<select id="rows"><option value="1">har belgiga 1 qator</option><option value="2">har belgiga 2 qator</option></select></label>
+  <label class="k-dict">Ko'rsatish<select id="dshow"><option value="py">pinyin</option><option value="tr">tarjima</option><option value="both">pinyin + tarjima</option></select></label>
+  <label class="k-dict">Tartib<select id="dord"><option value="mix">aralash</option><option value="seq">darslikdagidek</option></select></label>
+  <label class="k-dict"><span>&nbsp;</span><span style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:13px"><input type="checkbox" id="dans" checked> javoblar varag'i</span></label>
   <button onclick="window.print()">🖨 Chop etish</button>
 </div>
 <div class="info" id="info"></div>
@@ -82,12 +113,16 @@ const lessonsOf = L => { const s = new Set(); B.rows.forEach(r => { if(r[ix('lev
 const S = {
   L: +q.get('l') || +LS('l') || 1,
   sel: new Set(String(q.get('n') || '').split(',').map(Number).filter(Boolean)),
+  kind: q.get('t') || LS('kind') || 'cards', csz: +(LS('csz') || 15), trc: +(LS('trc') ?? 3), grid: LS('grid') || 'tian', rows: +(LS('rows') || 1),
+  dshow: LS('dshow') || 'py', dord: LS('dord') || 'mix', dans: LS('dans') !== '0',
   per: +(q.get('p') || LS('per') || 12), mode: q.get('m') || LS('mode') || 'duplex', tr: LS('tr') || 'uz', pyF: LS('pyF') === '1', grp: q.get('g') || ''
 };
 const levels = [1, 2, 3, 4, 5, 6].filter(l => lessonsOf(l).length);
 if(!levels.includes(S.L)) S.L = levels[0];
 if(!S.sel.size){ const ls = lessonsOf(S.L); if(ls.length) S.sel.add(ls[0]); }
 $('#lv').innerHTML = levels.map(l => `<option value="${l}" ${l === S.L ? 'selected' : ''}>HSK ${l}</option>`).join('');
+$('#kind').value = S.kind; $('#csz').value = String(S.csz); $('#trc').value = String(S.trc); $('#grid').value = S.grid; $('#rows').value = String(S.rows);
+$('#dshow').value = S.dshow; $('#dord').value = S.dord; $('#dans').checked = S.dans;
 $('#per').value = String(S.per); $('#mode').value = S.mode; $('#tr').value = S.tr; $('#pyF').checked = S.pyF; $('#grp').value = S.grp;
 
 function words(){
@@ -105,6 +140,11 @@ const trHTML = w => S.tr === 'en' ? `<div class="tr">${esc(w.en)}</div>` : `<div
 const lsLabel = () => 'HSK ' + S.L + ' · ' + [...S.sel].sort((a, b) => a - b).map(n => n + '-dars').join(', ');
 
 function draw(){
+  document.querySelectorAll('.k-cards').forEach(e => e.style.display = S.kind === 'cards' ? '' : 'none');
+  document.querySelectorAll('.k-write').forEach(e => e.style.display = S.kind === 'write' ? '' : 'none');
+  document.querySelectorAll('.k-dict').forEach(e => e.style.display = S.kind === 'dict' ? '' : 'none');
+  if(S.kind === 'write') return drawWrite();
+  if(S.kind === 'dict') return drawDict();
   const W = words(), [cols, rows] = GRID[S.per] || GRID[12], per = cols * rows;
   const lbl = lsLabel();
   $('#info').innerHTML = W.length ? `<b>${W.length}</b> ta so'z · <b>${Math.ceil(W.length / per) * (S.mode === 'duplex' ? 2 : 1)}</b> varaq A4` +
@@ -135,6 +175,56 @@ function draw(){
   $('#pages').innerHTML = out;
   document.title = 'Kartochkalar · ' + lbl;
 }
+// ---------- ✍️ Yozish daftari: har belgi uchun qator — 1-katak namuna (qora), keyingilari kulrang (ustidan yozish), qolgani bo'sh
+function gridBg(){
+  if(S.grid === 'plain') return 'none';
+  const c = '%23E6A3A3', d = 'stroke-dasharray=%222 2%22';
+  const lines = `<line x1=%2250%22 y1=%220%22 x2=%2250%22 y2=%22100%22 stroke=%22${c}%22 ${d} stroke-width=%220.8%22/><line x1=%220%22 y1=%2250%22 x2=%22100%22 y2=%2250%22 stroke=%22${c}%22 ${d} stroke-width=%220.8%22/>` +
+    (S.grid === 'mi' ? `<line x1=%220%22 y1=%220%22 x2=%22100%22 y2=%22100%22 stroke=%22${c}%22 ${d} stroke-width=%220.6%22/><line x1=%22100%22 y1=%220%22 x2=%220%22 y2=%22100%22 stroke=%22${c}%22 ${d} stroke-width=%220.6%22/>` : '');
+  return `url('data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">' + decodeURIComponent(lines) + '</svg>')}')`;
+}
+function head(title){
+  return `<div class="fhead"><div><h2>${esc(title)}</h2><div style="font-size:10pt;color:var(--mut)">${esc(S.grp ? S.grp + ' · ' : '')}${esc(lsLabel())}</div></div>
+    <div>Ism: <span class="ln"></span>&nbsp;&nbsp; Sana: <span class="ln" style="min-width:24mm"></span></div></div>`;
+}
+function drawWrite(){
+  const W = words(); if(!W.length){ $('#pages').innerHTML = `<div class="empty">Bu darsda so'z topilmadi.</div>`; $('#info').innerHTML = ''; return; }
+  const sz = S.csz, n = Math.floor((190 + 1) / (sz - 0.26)), bg = gridBg();
+  const cell = (ch, cls) => `<span class="cell ${cls}" style="width:${sz}mm;height:${sz}mm;font-size:${(sz * 2.25).toFixed(1)}pt;background-image:${bg}">${esc(ch)}</span>`;
+  const row = ch => { let h = cell(ch, ''); for(let i = 1; i < n; i++) h += i <= S.trc ? cell(ch, 'tr') : cell(ch, 'ghost'); return `<div class="cells">${h}</div>`; };
+  const rowBlank = ch => { let h = ''; for(let i = 0; i < n; i++) h += cell(ch, 'ghost'); return `<div class="cells">${h}</div>`; };
+  const body = W.map((w, i) => {
+    const chars = [...w.hz].filter(c => /\p{Script=Han}/u.test(c));
+    return `<div class="wb"><div class="lab"><span style="color:var(--mut)">${i + 1}.</span><b>${esc(w.hz)}</b><span class="p">${esc(w.py)}</span><span>${esc(S.tr === 'en' ? w.en : w.uz)}</span></div>
+      ${chars.map(c => row(c) + (S.rows > 1 ? rowBlank(c) : '')).join('')}</div>`;
+  }).join('');
+  $('#pages').innerHTML = `<div class="flow">${head('✍️ Ieroglif yozish daftari · 汉字练习')}${body}</div>`;
+  $('#info').innerHTML = `<b>${W.length}</b> ta so'z · har qatorda ${n} katak: 1-si namuna, keyingi ${S.trc} tasi ustidan yozish uchun kulrang. Chop etishda <b>Masshtab: 100%</b>, <b>Hoshiyalar: yo'q</b>.`;
+  document.title = 'Yozish daftari · ' + lsLabel();
+}
+// ---------- 📝 Diktant: o'quvchi varag'i (pinyin/tarjima → ieroglif kataklari) + alohida javoblar varag'i
+function seeded(arr, seed){
+  const a = arr.slice(); let x = seed || 1;
+  for(let i = a.length - 1; i > 0; i--){ x = (x * 1103515245 + 12345) % 2147483648; const j = x % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function drawDict(){
+  let W = words(); if(!W.length){ $('#pages').innerHTML = `<div class="empty">Bu darsda so'z topilmadi.</div>`; $('#info').innerHTML = ''; return; }
+  if(S.dord === 'mix') W = seeded(W, S.L * 1000 + [...S.sel].reduce((a, b) => a + b, 0));
+  const bg = gridBg(), sz = 11;
+  const boxes = w => [...w.hz].filter(c => /\p{Script=Han}/u.test(c)).map(() => `<span class="cell ghost" style="width:${sz}mm;height:${sz}mm;background-image:${bg}"></span>`).join('');
+  const trOf = w => esc(S.tr === 'en' ? w.en : w.uz);
+  const cols = S.dshow === 'both' ? '<th>Pinyin</th><th>Tarjima</th>' : S.dshow === 'py' ? '<th>Pinyin</th>' : '<th>Tarjima</th>';
+  const cells = w => S.dshow === 'both' ? `<td class="p">${esc(w.py)}</td><td>${trOf(w)}</td>` : S.dshow === 'py' ? `<td class="p">${esc(w.py)}</td>` : `<td>${trOf(w)}</td>`;
+  const sheet = `<table class="dt"><thead><tr><th class="n">№</th>${cols}<th>汉字 · Ieroglif</th></tr></thead><tbody>
+    ${W.map((w, i) => `<tr><td class="n">${i + 1}</td>${cells(w)}<td><div class="cells">${boxes(w)}</div></td></tr>`).join('')}</tbody></table>
+    <div style="margin-top:5mm;font-size:11pt">Natija: ______ / ${W.length}</div>`;
+  const key = `<div class="akey">${head('🔑 Javoblar · 答案')}<table class="dt"><thead><tr><th class="n">№</th><th>汉字</th><th>Pinyin</th><th>Tarjima</th></tr></thead><tbody>
+    ${W.map((w, i) => `<tr><td class="n">${i + 1}</td><td class="hz2">${esc(w.hz)}</td><td class="p">${esc(w.py)}</td><td>${trOf(w)}</td></tr>`).join('')}</tbody></table></div>`;
+  $('#pages').innerHTML = `<div class="flow">${head('📝 Diktant · 听写')}${sheet}${S.dans ? key : ''}</div>`;
+  $('#info').innerHTML = `<b>${W.length}</b> ta so'z · kataklar soni so'zdagi ieroglif soniga teng.` + (S.dans ? ` Javoblar alohida (oxirgi) sahifada — o'quvchilarga tarqatishda uni olib qoling.` : '');
+  document.title = 'Diktant · ' + lsLabel();
+}
 function drawLessons(){
   $('#lss').innerHTML = lessonsOf(S.L).map(n => `<span data-n="${n}" class="${S.sel.has(n) ? 'on' : ''}">${n}</span>`).join('');
 }
@@ -145,6 +235,14 @@ $('#lss').addEventListener('click', e => {
 });
 $('#lss').title = "Bosib qo'shing yoki olib tashlang — bir nechta darsni birga chop etish mumkin";
 $('#lv').onchange = e => { S.L = +e.target.value; LS('l', S.L); const ls = lessonsOf(S.L); S.sel = new Set(ls.length ? [ls[0]] : []); drawLessons(); draw(); };
+$('#kind').onchange = e => { S.kind = e.target.value; LS('kind', S.kind); draw(); };
+$('#csz').onchange = e => { S.csz = +e.target.value; LS('csz', S.csz); draw(); };
+$('#trc').onchange = e => { S.trc = +e.target.value; LS('trc', S.trc); draw(); };
+$('#grid').onchange = e => { S.grid = e.target.value; LS('grid', S.grid); draw(); };
+$('#rows').onchange = e => { S.rows = +e.target.value; LS('rows', S.rows); draw(); };
+$('#dshow').onchange = e => { S.dshow = e.target.value; LS('dshow', S.dshow); draw(); };
+$('#dord').onchange = e => { S.dord = e.target.value; LS('dord', S.dord); draw(); };
+$('#dans').onchange = e => { S.dans = e.target.checked; LS('dans', S.dans ? '1' : '0'); draw(); };
 $('#per').onchange = e => { S.per = +e.target.value; LS('per', S.per); draw(); };
 $('#mode').onchange = e => { S.mode = e.target.value; LS('mode', S.mode); draw(); };
 $('#tr').onchange = e => { S.tr = e.target.value; LS('tr', S.tr); draw(); };
