@@ -133,20 +133,11 @@ async function handleZy(cq: any) {
   await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: r.edit, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: r.kb });
   if (r.notify) await sb.rpc('_kick_notify');
 }
-const CMDS_V = '5';
+const CMDS_V = '6';
+// Buyruqlar menyusi tg-laoshi'da saqlanadi (yangi buyruq qo'shilganda faqat o'sha funksiya yangilanadi)
 async function setCommands() {
-  await tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
-    { command: 'zuoye', description: '📝 Uyga vazifa yuborish (adminlar)' },
-    { command: 'ulanish', description: '🤖 Kim botga ulangan — tugma bilan (adminlar)' },
-    { command: 'ulash', description: '🔗 Chatni o\'quv guruhiga ulash: /ulash KOD' },
-    { command: 'uzish', description: '🔕 Chatni uzish' },
-    { command: 'lianjie', description: '🤖 Botga ulanish tugmasi (hamma uchun)' }] });
-  await tg('setMyCommands', { scope: { type: 'all_private_chats' }, commands: [
-    { command: 'start', description: '🐶 Boshlash / kod bilan ulanish' },
-    { command: 'natija', description: "📊 Mening natijalarim (o'quvchi)" },
-    { command: 'laoshi', description: "👩‍🏫 Laoshi paneli: kodlar, davomat, chiqarish" },
-    { command: 'stop', description: "🔕 Xabarlarni o'chirish" }] });
-  await setSecret('cmds_v', CMDS_V);
+  const r = await fetch(SB_URL + '/functions/v1/tg-laoshi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: await getSecret('cron_key'), action: 'cmds' }) });
+  if (r.ok) await setSecret('cmds_v', CMDS_V);
 }
 
 // tg-laoshi'ga yo'naltirish (laoshi paneli va /lianjie alohida funksiyada)
@@ -154,7 +145,7 @@ async function delegate(u: any) {
   const d = String(u.callback_query?.data || ''), m = u.message, txt = String(m?.text || '').trim();
   // tg-notify o'zi bajaradigan buyruqlardan boshqasi (va yangi a'zolar, lj: tugmalari) — tg-laoshi'ga
   const OWN = /^\/(start|stop|ulash|uzish|zuoye|ulanish)(?:@\w+)?(\s|$)/;
-  let go = (!!d && !/^(zy|ls|ap):/.test(d)) || !!m?.new_chat_members || (txt.startsWith('/') && !OWN.test(txt));
+  let go = (!!d && !/^(zy|ls|ap):/.test(d)) || !!m?.new_chat_members || (txt.startsWith('/') && !OWN.test(txt)) || (m?.chat?.type === 'private' && !!m?.reply_to_message);
   if (!go && m?.chat?.type === 'private' && txt && !/^\/start/.test(txt)) {
     const { data: s } = await sb.from('tg_state').select('expires_at').eq('k', 'st:' + m.chat.id).maybeSingle();
     go = !!s && new Date(s.expires_at).getTime() > Date.now();

@@ -7,6 +7,9 @@
 //  • /laoshi → guruh → ✅ Davomat (bugungi dars, tugmalar bilan); o'quvchi → 🚪 Guruhdan chiqarish (muzlatish + Telegram guruhdan chiqarish).
 //  • /join [KOD] (o'quvchi): kod bilan botga ulanadi → guruhning Telegram chatiga 1 martalik (24 soat, 1 kishi) taklif havolasi
 //    + qo'shilguncha bo'lgan oxirgi darslar va faol vazifalar (yangi a'zoga eski xabarlar ko'rinmasa ham).
+//  • /savol (o'quvchi → laoshi; laoshi xabarga Reply qiladi → javob o'quvchiga), /eslatma (kunlik eslatma soati), /ota (ota-ona havolasi).
+//  • Guruhda /sorov Savol | A | B (adminlar) — Telegram so'rovnomasi, 24 soatdan keyin yopiladi, natija laoshiga ({action:'polls'}).
+//  • {action:'parents'} — oyning 1-sanasi: ota-onalarga oylik hisobot; {action:'journal'} — har kuni 20:15 adminga muhim amallar jurnali.
 //  • {action:'pay'} (cron, oyning 6-sanasi, admin yoqqan bo'lsa) — to'lamaganlarga eslatma, adminga ro'yxat.
 //  • Firebase'ga yozish: FIREBASE_SA_JSON (service account), Laoshi Zhuli bilan bir xil yo'llar (groupStudents, roster, codes, logs).
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -272,6 +275,154 @@ async function join(chat: number, code: string) {
   await tg('sendMessage', { chat_id: chat, text: tx.slice(0, 4000), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: kb } });
 }
 
+// ---------- ❓ /savol
+async function ask(chat: number, msgId: number, q: string) {
+  const { data: T } = await sb.rpc('_tg_ask_target', { p_chat: chat });
+  if (!T) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "Avval botga ulaning: Laoshi Zhuli'dagi shaxsiy <b>kodingizni</b> yozib yuboring." });
+  if (!T.tchat) return tg('sendMessage', { chat_id: chat, text: "Ustozingiz hali botga ulanmagan — savolni darsda bering 🙏" });
+  if (T.today >= 5) return tg('sendMessage', { chat_id: chat, text: "Bugun 5 ta savol yubordingiz — ertaga yana yozishingiz mumkin 🙏" });
+  const r = await tg('sendMessage', { chat_id: T.tchat, parse_mode: 'HTML', text: `❓ <b>Savol</b> · ${h(T.name)} · ${h(T.gname)}\n\n${h(q.slice(0, 3000))}\n\n<i>Javob berish: shu xabarga «Javob berish» (Reply) qiling — matn, ovoz yoki rasm bo'lishi mumkin.</i>` });
+  if (!r.ok) return tg('sendMessage', { chat_id: chat, text: "Savolni yetkazib bo'lmadi — keyinroq urinib ko'ring." });
+  await sb.from('tg_questions').insert({ student_id: T.sid, teacher_id: T.tid, student_chat: chat, student_msg: msgId, teacher_chat: T.tchat, teacher_msg: r.result.message_id, q: q.slice(0, 3000) });
+  await tg('sendMessage', { chat_id: chat, reply_to_message_id: msgId, text: `✅ Savolingiz ustozga yuborildi (${T.tname}). Javob shu yerga keladi.` });
+}
+async function answer(m: any) {
+  const { data: q } = await sb.from('tg_questions').select('id, student_chat, student_msg, q').eq('teacher_chat', m.chat.id).eq('teacher_msg', m.reply_to_message.message_id).maybeSingle();
+  if (!q) return false;
+  await tg('sendMessage', { chat_id: q.student_chat, parse_mode: 'HTML', text: `💬 <b>Ustozingiz javobi</b>`, reply_parameters: { message_id: q.student_msg, allow_sending_without_reply: true } });
+  const c = await tg('copyMessage', { chat_id: q.student_chat, from_chat_id: m.chat.id, message_id: m.message_id });
+  await sb.from('tg_questions').update({ answered_at: new Date().toISOString() }).eq('id', q.id);
+  await tg('sendMessage', { chat_id: m.chat.id, reply_to_message_id: m.message_id, text: c.ok ? '✅ Javob o\'quvchiga yuborildi.' : '⚠️ Yuborib bo\'lmadi (o\'quvchi botni bloklagan bo\'lishi mumkin).' });
+  return true;
+}
+
+// ---------- 🔔 /eslatma
+async function remindMenu(e: Ed, note = '') {
+  const { data: s } = await sb.from('student_tg').select('student_id, remind, remind_at').eq('chat_id', e.chat).maybeSingle();
+  if (!s) return show(e, "Avval botga ulaning: Laoshi Zhuli'dagi shaxsiy <b>kodingizni</b> yozib yuboring.", []);
+  const cur = s.remind === false ? '🔕 o\'chiq' : `${s.remind_at ?? 19}:00`;
+  const hrs = [15, 16, 17, 18, 19, 20, 21, 22];
+  const kb: unknown[][] = [hrs.slice(0, 4), hrs.slice(4)].map((r) => r.map((x) => ({ text: (s.remind !== false && (s.remind_at ?? 19) === x ? '✅ ' : '') + x + ':00', callback_data: 'lj:e:' + x })));
+  kb.push([{ text: s.remind === false ? '🔔 Yoqish' : '🔕 O\'chirish', callback_data: s.remind === false ? 'lj:e:on' : 'lj:e:off' }]);
+  await show(e, (note ? note + '\n\n' : '') + `🔔 <b>Kunlik mashq eslatmasi</b>\nHozir: <b>${cur}</b>\n\nAgar o'sha kuni HSK Xotira'da mashq qilmagan bo'lsangiz, tanlagan vaqtingizda Doggy eslatadi 🐶`, kb);
+}
+async function remindSet(e: Ed, v: string) {
+  const up = v === 'off' ? { remind: false } : v === 'on' ? { remind: true } : { remind: true, remind_at: Math.min(22, Math.max(15, +v)), remind_day: null };
+  await sb.from('student_tg').update(up).eq('chat_id', e.chat);
+  await remindMenu(e, '✅ Saqlandi');
+}
+
+// ---------- 👨‍👩‍👧 /ota
+async function ota(chat: number) {
+  const { data: P } = await sb.rpc('_tg_parent_token', { p_chat: chat });
+  if (!P) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "Avval botga ulaning: Laoshi Zhuli'dagi shaxsiy <b>kodingizni</b> yozib yuboring." });
+  const { data: bu } = await sb.from('app_secrets').select('v').eq('k', 'bot_username').maybeSingle();
+  const link = `https://t.me/${bu?.v || 'rest_osbot'}?start=p_${P.token}`;
+  const share = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(`${P.name} — HSK Xotira: farzandingizning davomati va natijalari Telegram'da`);
+  await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', disable_web_page_preview: true,
+    text: `👨‍👩‍👧 <b>Ota-onangizni ulang</b>${P.n ? ` (hozir ${P.n} ta ulangan)` : ''}\n\nUlarga keladi:\n• har yakshanba — haftalik mashq hisoboti\n• har oy — davomat, testlar va to'lov holati\n• ketma-ket 2 dars kelmasangiz — o'sha kuni xabar\n\nHavola (faqat ota-onangizga yuboring):\n${link}`,
+    reply_markup: { inline_keyboard: [[{ text: '📤 Ota-onamga yuborish', url: share }]] } });
+}
+
+// ---------- 🗳 /sorov (guruhda, adminlar)
+async function sorov(m: any, rest: string) {
+  const chat = m.chat.id;
+  await tg('deleteMessage', { chat_id: chat, message_id: m.message_id });
+  const adm = m.sender_chat?.id === chat || (m.from && ['creator', 'administrator'].includes((await tg('getChatMember', { chat_id: chat, user_id: m.from.id })).result?.status));
+  if (!adm) return;
+  const parts = rest.split('|').map((x) => x.trim()).filter(Boolean);
+  if (!parts.length) {
+    if (m.from) await tg('sendMessage', { chat_id: m.from.id, parse_mode: 'HTML', text: "🗳 So'rovnoma: guruhda shunday yozing:\n<code>/sorov Shanba darsini 17:00 ga ko'chiramizmi? | Ha | Yo'q</code>\nVariantlarsiz yozsangiz: Ha / Yo'q / Bilmayman. 24 soatdan keyin yopiladi, natija sizga keladi." });
+    return;
+  }
+  const question = parts[0].slice(0, 300);
+  let opts = parts.slice(1).map((x) => x.slice(0, 100)).slice(0, 10);
+  if (opts.length < 2) opts = ['✅ Ha', "❌ Yo'q", '🤔 Bilmayman'];
+  const r = await tg('sendPoll', { chat_id: chat, question, options: opts.map((t) => ({ text: t })), is_anonymous: false });
+  if (!r.ok) { if (m.from) await tg('sendMessage', { chat_id: m.from.id, text: "So'rovnoma yaratib bo'lmadi: " + (r.description || '') }); return; }
+  await sb.from('tg_polls').insert({ chat_id: chat, message_id: r.result.message_id, from_id: m.from?.id ?? null, question, close_at: new Date(Date.now() + 24 * 3600e3).toISOString() });
+}
+async function closePolls() {
+  const { data: P } = await sb.from('tg_polls').select('*').is('closed_at', null).lte('close_at', new Date().toISOString()).limit(20);
+  let n = 0;
+  for (const p of P ?? []) {
+    const r = await tg('stopPoll', { chat_id: p.chat_id, message_id: p.message_id });
+    await sb.from('tg_polls').update({ closed_at: new Date().toISOString() }).eq('id', p.id);
+    if (!r.ok) continue;
+    const tot = r.result.total_voter_count || 0;
+    const lines = (r.result.options || []).map((o: any) => `• ${h(o.text)} — <b>${o.voter_count}</b>${tot ? ` (${Math.round(100 * o.voter_count / tot)}%)` : ''}`).join('\n');
+    const tx = `🗳 <b>So'rovnoma yopildi</b>\n«${h(p.question)}»\n\n${lines}\n\n👥 Jami ovoz: ${tot}`;
+    const d = p.from_id ? await tg('sendMessage', { chat_id: p.from_id, text: tx, parse_mode: 'HTML' }) : { ok: false };
+    if (!d.ok) await tg('sendMessage', { chat_id: p.chat_id, text: tx, parse_mode: 'HTML', reply_parameters: { message_id: p.message_id, allow_sending_without_reply: true } });
+    n++;
+  }
+  return { closed: n };
+}
+
+// ---------- 👨‍👩‍👧 oylik hisobot ota-onalarga
+async function parentsMonth() {
+  const now = todayKey(), cur = now.slice(0, 7);
+  const pd = new Date(Date.UTC(+cur.slice(0, 4), +cur.slice(5, 7) - 2, 1)), prev = pd.toISOString().slice(0, 7);
+  const MN = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+  const { data: L } = await sb.rpc('_tg_parent_list');
+  const cache: Record<string, any> = {};
+  const P: Record<string, any> = { [prev]: await fbGet('payments/' + prev), [cur]: await fbGet('payments/' + cur) };
+  let n = 0;
+  for (const x of (L || []) as any[]) {
+    if (!cache[x.gid]) {
+      const att = (await fetch(`${FB}/attendance/${x.gid}.json?orderBy=%22$key%22&startAt=%22${prev}%22&endAt=%22${prev}\uf8ff%22&access_token=${await fbToken()}`).then((r) => r.json()).catch(() => ({}))) || {};
+      const tests = (await fetch(`${FB}/tests.json?orderBy=%22groupId%22&equalTo=${encodeURIComponent(JSON.stringify(x.gid))}&access_token=${await fbToken()}`).then((r) => r.json()).catch(() => ({}))) || {};
+      const res: Record<string, any> = {};
+      for (const tid of Object.keys(tests)) res[tid] = (await fbGet('results/' + tid)) || {};
+      cache[x.gid] = { att, res };
+    }
+    const { att, res } = cache[x.gid];
+    let p = 0, a = 0, all = 0;
+    for (const les of Object.values(att as Record<string, any>)) { const st = les?.rec?.[x.zsid]?.st; if (!st) continue; all++; if (st === 'p' || st === 'l') p++; else if (st === 'a') a++; }
+    const ps: number[] = [];
+    for (const R of Object.values(res as Record<string, any>)) {
+      let best: number | null = null;
+      for (const [k, v] of Object.entries(R as Record<string, any>)) { if (!k.startsWith(x.zsid)) continue; const t = new Date(v?.submittedAt || v?.gradedAt || 0).toISOString().slice(0, 7); if (t !== prev) continue; const q = pct(v); if (q != null && (best == null || q > best)) best = q; }
+      if (best != null) ps.push(best);
+    }
+    const pst = (m: string) => { const r = P[m]?.[x.gid]?.[x.zsid]; const st = r?.st; return st === 'paid' ? "✅ to'langan" : st === 'free' ? '🆓 ozod' : st === 'part' ? '🟡 qisman' : (P[m]?.[x.gid]?._fee ? "❌ to'lanmagan" : '—'); };
+    const tx = `👨‍👩‍👧 <b>${h(x.name)}</b> · ${MN[pd.getUTCMonth()]} oyi hisoboti\n👥 ${h(x.gname)}\n\n` +
+      `📋 Davomat: ${all ? `<b>${Math.round(100 * p / all)}%</b> (${p}/${all} dars${a ? `, ${a} ta kelmagan` : ''})` : "ma'lumot yo'q"}\n` +
+      `📝 Testlar: ${ps.length ? `${ps.length} ta, o'rtacha <b>${Math.round(ps.reduce((s, v) => s + v, 0) / ps.length)}%</b>` : 'bu oy test yechilmagan'}\n` +
+      `💳 To'lov: ${MN[pd.getUTCMonth()]} — ${pst(prev)} · ${MN[+cur.slice(5, 7) - 1]} — ${pst(cur)}\n\nSavollar bo'lsa — ustozga yozing. Rahmat! 🐶`;
+    await sb.from('notify_queue').insert({ chat_id: x.chat, text: tx });
+    n++;
+  }
+  if (n) await sb.rpc('_kick_notify');
+  return { sent: n };
+}
+
+// ---------- 🔐 admin kunlik jurnali
+const JL: Record<string, string> = { 'group.newCode': '🔑 Kod yangilandi', 'group.studentRename': '✏️ Ism o\'zgardi', 'group.studentRemove': '🗑 O\'quvchi o\'chirildi', 'group.studentMove': '↔️ O\'quvchi ko\'chirildi',
+  'group.studentMerge': '🔗 Birlashtirildi', 'group.studentFreeze': '🧊 Muzlatildi / chiqarildi', 'group.studentUnfreeze': '♻️ Muzdan chiqarildi', 'group.delete': '🗑 Guruh o\'chirildi', 'group.levelUp': '⬆️ Daraja oshirildi',
+  'test.delete': '🗑 Test o\'chirildi', 'test.unlock': '🔓 Test qulfi ochildi', 'test.sessionDelete': '🗑 Urinish o\'chirildi', 'test.retake': '🔁 Qayta topshirish',
+  'pay.set': '💰 To\'lov o\'zgardi', 'pay.clear': '💰 To\'lov tozalandi', 'pay.fee': '💰 Oylik narx', 'pay.stop': '⏸ To\'lov to\'xtatildi',
+  'teacher.create': '👩‍🏫 Laoshi qo\'shildi', 'teacher.delete': '👩‍🏫 Laoshi o\'chirildi', 'teacher.role': '👩‍🏫 Rol o\'zgardi', 'auth.password': '🔐 Parol o\'zgardi',
+  'backup.restore': '♻️ Zaxiradan tiklandi', 'backup.download': '⬇️ Zaxira yuklandi', 'trash.purge': '🗑 Savat tozalandi', 'trash.restore': '♻️ Savatdan tiklandi' };
+async function journal() {
+  const since = Date.now() - 24 * 3600e3;
+  const L = (await fetch(`${FB}/logs.json?orderBy=%22at%22&startAt=${since}&access_token=${await fbToken()}`).then((r) => r.json()).catch(() => ({}))) || {};
+  const G = ((await fbGet('groups')) || {}) as Record<string, any>;
+  const rows = Object.values(L as Record<string, any>).filter((x) => x && JL[x.action]).sort((a, b) => a.at - b.at);
+  if (!rows.length) return { rows: 0 };
+  const by: Record<string, string[]> = {};
+  for (const x of rows) {
+    const t = new Date(x.at + 5 * 3600e3).toISOString().slice(11, 16);
+    (by[x.action] ??= []).push(`${t} · ${h(x.byName || '?')}${x.targetName ? ' → ' + h(String(x.targetName).slice(0, 40)) : ''}${x.groupId && G[x.groupId] ? ' (' + h(String(G[x.groupId].name).slice(0, 30)) + ')' : ''}${x.note && !String(x.note).includes('@') ? ' · ' + h(String(x.note).slice(0, 40)) : ''}`);
+  }
+  let tx = `🔐 <b>Kunlik jurnal</b> · oxirgi 24 soat · ${rows.length} ta muhim amal\n`;
+  for (const [a, l] of Object.entries(by)) tx += `\n<b>${JL[a]}</b> (${l.length})\n` + l.slice(0, 12).map((s) => '  ' + s).join('\n') + (l.length > 12 ? `\n  … yana ${l.length - 12}` : '') + '\n';
+  const { data: admins } = await sb.from('teachers').select('id').eq('role', 'admin');
+  for (const a of admins ?? []) await sb.from('notify_queue').insert({ teacher_id: a.id, text: tx.slice(0, 4000), btn_text: '📜 Audit jurnali', btn_url: 'https://darsliklar.github.io/laoshi-zhuli/hisobot/' });
+  await sb.rpc('_kick_notify');
+  return { rows: rows.length };
+}
+
 // ---------- /lianjie — guruhda «botga ulaning» xabari
 async function lianjie(m: any) {
   const chat = m.chat.id;
@@ -388,6 +539,7 @@ async function handle(u: any) {
     if ((m = d.match(/^lj:r:([A-Z0-9]{4,12}):([A-Za-z0-9_-]{3,40})$/)))
       return show(e, "🔄 Kod yangilansinmi?\n\nEski kod darhol ishlamay qoladi: o'quvchi Laoshi Zhuli va HSK Xotira'ga yangi kod bilan kiradi (natijalari saqlanadi).", [
         [{ text: '✅ Ha, yangilash', callback_data: `lj:R:${m[1]}:${m[2]}` }, { text: '❌ Yo\'q', callback_data: `lj:s:${m[1]}:${m[2]}` }]]);
+    if ((m = d.match(/^lj:e:(1[5-9]|2[0-2]|on|off)$/))) return remindSet(e, m[1]);
     if ((m = d.match(/^lj:at:([A-Z0-9]{4,12})$/))) return attView(e, m[1]);
     if ((m = d.match(/^lj:a:([A-Z0-9]{4,12}):([A-Za-z0-9_-]{3,40})$/))) return attSet(e, m[1], m[2], 'cycle');
     if ((m = d.match(/^lj:ap:([A-Z0-9]{4,12})$/))) return attSet(e, m[1], null, 'rest_p');
@@ -404,16 +556,33 @@ async function handle(u: any) {
     }
     return;
   }
-  const m = u.message; if (!m || (!m.text && !m.new_chat_members)) return;
-  const txt = String(m.text).trim(), chat = m.chat.id;
+  const m = u.message; if (!m) return;
+  const txt = String(m.text || '').trim(), chat = m.chat.id;
+  // laoshi savolga Reply qildi (matn, ovoz, rasm…)
+  if (m.chat.type === 'private' && m.reply_to_message && (await answer(m))) return;
+  if (!m.text && !m.new_chat_members) return;
   if ((m.chat.type === 'group' || m.chat.type === 'supergroup') && m.new_chat_members) return welcome(m);
-  if (m.chat.type === 'group' || m.chat.type === 'supergroup') { if (/^\/lianjie(?:@\w+)?$/.test(txt)) await lianjie(m); return; }
+  if (m.chat.type === 'group' || m.chat.type === 'supergroup') {
+    if (/^\/lianjie(?:@\w+)?$/.test(txt)) return lianjie(m);
+    const sm = txt.match(/^\/sorov(?:@\w+)?(?:\s+([\s\S]+))?$/); if (sm) return sorov(m, sm[1] || '');
+    return;
+  }
   if (m.chat.type !== 'private') return;
   if (/^\/natija(?:@\w+)?$/.test(txt)) return natija(chat);
+  if (/^\/eslatma(?:@\w+)?$/.test(txt)) return remindMenu({ chat });
+  if (/^\/ota(?:@\w+)?$/.test(txt)) return ota(chat);
+  { const qm = txt.match(/^\/savol(?:@\w+)?(?:\s+([\s\S]+))?$/);
+    if (qm) { if (qm[1] && qm[1].trim().length >= 3) return ask(chat, m.message_id, qm[1].trim()); await state('st:' + chat, 'ask', {}, 15); return tg('sendMessage', { chat_id: chat, text: "❓ Savolingizni yozib yuboring — ustozingizga yetkazaman.\nBekor qilish: /bekor" }); } }
   { const jm = txt.match(/^\/join(?:@\w+)?(?:\s+([A-Za-z0-9 -]{4,14}))?$/); if (jm) return join(chat, (jm[1] || '').toUpperCase().replace(/[^A-Z0-9]/g, '')); }
   if (/^\/laoshi(?:@\w+)?$/.test(txt)) { await state('st:' + chat, null); return groupsMenu({ chat }); }
   if (/^\/lianjie(?:@\w+)?$/.test(txt)) return tg('sendMessage', { chat_id: chat, text: "Bu buyruq o'quvchilar Telegram guruhida ishlaydi." });
   const st = await state('st:' + chat);
+  if (st && st.kind === 'ask') {
+    await state('st:' + chat, null);
+    if (/^\/bekor/.test(txt)) return tg('sendMessage', { chat_id: chat, text: 'Bekor qilindi.' });
+    if (txt.length < 3) return tg('sendMessage', { chat_id: chat, text: 'Savol juda qisqa. /savol bilan qayta urinib ko\'ring.' });
+    return ask(chat, m.message_id, txt);
+  }
   if (st && st.kind === 'rename') {
     if (/^\/bekor/.test(txt)) { await state('st:' + chat, null); return studentView({ chat }, st.data.code, st.data.sid); }
     const name = txt.replace(/\s+/g, ' ').trim();
@@ -423,11 +592,34 @@ async function handle(u: any) {
   }
 }
 
-Deno.serve(async (req) => {
+// Deploy: Supabase'dagi index.ts faqat shu faylni (commit SHA bilan) import qiladi va Deno.serve(handler) chaqiradi.
+export default async function handler(req: Request): Promise<Response> {
   try {
     const body = await req.json().catch(() => ({}));
     const { data: ck } = await sb.from('app_secrets').select('v').eq('k', 'cron_key').maybeSingle();
     if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
+    if (body.action === 'cmds') {
+      await tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
+        { command: 'zuoye', description: '📝 Uyga vazifa yuborish (adminlar)' },
+        { command: 'sorov', description: "🗳 So'rovnoma: /sorov Savol | A | B (adminlar)" },
+        { command: 'ulanish', description: '🤖 Kim botga ulangan (adminlar)' },
+        { command: 'lianjie', description: '🤖 Botga ulanish tugmasi (hamma uchun)' },
+        { command: 'ulash', description: "🔗 Chatni o'quv guruhiga ulash: /ulash KOD" },
+        { command: 'uzish', description: '🔕 Chatni uzish' }] });
+      const r = await tg('setMyCommands', { scope: { type: 'all_private_chats' }, commands: [
+        { command: 'start', description: '🐶 Boshlash / kod bilan ulanish' },
+        { command: 'join', description: "👥 Guruh chatiga qo'shilish: /join KOD" },
+        { command: 'natija', description: '📊 Mening natijalarim' },
+        { command: 'savol', description: '❓ Ustozga savol' },
+        { command: 'eslatma', description: '🔔 Eslatma vaqti' },
+        { command: 'ota', description: '👨‍👩‍👧 Ota-onani ulash' },
+        { command: 'laoshi', description: '👩‍🏫 Laoshi paneli' },
+        { command: 'stop', description: "🔕 Xabarlarni o'chirish" }] });
+      return json({ ok: !!r.ok });
+    }
+    if (body.action === 'polls') return json({ ok: true, ...(await closePolls()) });
+    if (body.action === 'parents') return json({ ok: true, ...(await parentsMonth()) });
+    if (body.action === 'journal') return json({ ok: true, ...(await journal()) });
     if (body.action === 'pay') { const r = await payRemind(); await sb.from('app_secrets').upsert({ k: 'pay_remind_last', v: JSON.stringify({ at: new Date().toISOString(), ...r }) }); return json({ ok: true, ...r }); }
     await handle(body.update || {});
     return json({ ok: true });
@@ -435,4 +627,4 @@ Deno.serve(async (req) => {
     try { await sb.from('app_secrets').upsert({ k: 'tg_laoshi_err', v: JSON.stringify({ at: new Date().toISOString(), error: String(e) }) }); } catch (_) { /* */ }
     return json({ ok: false, error: String(e) }, 500);
   }
-});
+}
