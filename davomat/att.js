@@ -125,6 +125,7 @@ function drawLesson(){
         <button class="btn-brand" onclick="ATT.qrSetup()">📱 ${t('a.qrStart')}</button>
         <button class="btn-ghost" onclick="ATT.allPresent()">✓ ${t('a.allPresent')}</button>
         ${A.summary && (meta.closedAt || Object.keys(A.rec).length) ? `<button class="btn-ghost" onclick="ATT.summary()">📨 ${CI.t('ls.btn')}</button>` : ''}
+        <a class="btn btn-ghost" target="_blank" rel="noopener" href="../kartochka/?g=${encodeURIComponent((G.groups[A.gid] || {}).name || '')}">🖨 ${CI.t('ls.cardsS')}</a>
         <span class="spacer"></span>
         ${meta.open ? `<button class="btn-red" onclick="ATT.finish()">⏹ ${t('a.finish')}</button>` :
           meta.closedAt ? `<button class="btn-ghost btn-sm" onclick="ATT.reopen()">↺ ${t('a.reopen')}</button>` : ''}

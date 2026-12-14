@@ -26,7 +26,7 @@ async function check(tok: string) {
     mins >= (+g.sched.time.slice(0, 2)) * 60 + (+g.sched.time.slice(3)) + 100);   // dars tugaganidan 10 daqiqa keyin (90 daq dars)
   const out: any[] = [];
   for (const g of due) {
-    const { data: st } = await sb.from('students').select('zhuli_sid').eq('group_code', g.code).not('zhuli_sid', 'is', null);
+    const { data: st } = await sb.from('students').select('zhuli_sid').eq('group_code', g.code).not('zhuli_sid', 'is', null).is('frozen_at', null);
     const ids = new Set((st ?? []).map((x: any) => x.zhuli_sid));
     const q = `orderBy=%22$key%22&startAt=%22${today}%22&endAt=%22${today}%EF%A3%BF%22`;
     const A = await (await fetch(`${FB_DB}/attendance/${encodeURIComponent(g.zhuli_gid)}.json?${q}&access_token=${tok}`)).json();
@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     const att = await (await fetch(`${FB_DB}/attendance.json?access_token=${tok}`)).json();
     if (!att || att.error) return json({ ok: false, error: 'fb', detail: att?.error ?? null }, 502);
     const [{ data: studs }, { data: groups }, { data: prev }] = await Promise.all([
-      sb.from('students').select('zhuli_sid, group_code').not('zhuli_sid', 'is', null),
+      sb.from('students').select('zhuli_sid, group_code').not('zhuli_sid', 'is', null).is('frozen_at', null),
       sb.from('groups').select('code, zhuli_gid'),
       sb.from('att_stats').select('zsid, ignore_before'),
     ]);

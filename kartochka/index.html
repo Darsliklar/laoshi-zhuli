@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#009758">
+<title>Dars kartochkalari · Laoshi Zhuli</title>
+<link rel="icon" href="../shared/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  🖨 Chop etiladigan dars kartochkalari (A4).
+  1-varaq: ieroglif (old tomon). 2-varaq: pinyin + tarjima (orqa tomon) — ustunlari teskari joylashgan,
+  shuning uchun ikki tomonlama chop etilsa (uzun qirra bo'yicha) har kartochkaning orqasiga o'z tarjimasi tushadi.
+  «Bir tomonlama» rejimda har kartochka ikki yarim: tepada ieroglif, pastda tarjima — o'rtasidan buklanadi.
+  Parametrlar: ?l=2&n=5 (HSK daraja, dars; bir necha dars: n=5,6) &g=guruh nomi &p=12 (varaqdagi kartochka) &m=duplex|fold &auto=1 (darhol chop etish)
+-->
+<style>
+:root{--brand:#009758;--ink:#1F2937;--mut:#6B7280;--line:#E5E7EB;--serif:'Noto Serif SC','Songti SC','STSong','SimSun',serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#F3F4F6}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.bar label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+.bar select,.bar input{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.bar button{font:inherit;font-weight:600;font-size:15px;padding:9px 16px;border:0;border-radius:10px;background:var(--brand);color:#fff;cursor:pointer}
+.bar button.g{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.bar h1{font-size:17px;margin:0 8px 0 0;align-self:center}
+.info{font-size:13px;color:var(--mut);padding:8px 16px}
+.info b{color:var(--ink)}
+.lss{display:flex;flex-wrap:wrap;gap:4px;max-width:560px}
+.lss span{font-size:13px;padding:3px 8px;border:1px solid var(--line);border-radius:99px;cursor:pointer;background:#fff;user-select:none}
+.lss span.on{background:var(--brand);border-color:var(--brand);color:#fff}
+#pages{padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.sheet{width:210mm;height:297mm;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.12);padding:8mm;display:grid;position:relative;overflow:hidden}
+.sheet .tag{position:absolute;top:2.5mm;left:8mm;right:8mm;display:flex;justify-content:space-between;font-size:8pt;color:#9CA3AF}
+.card{border:1px dashed #C7CBD1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3mm;position:relative;overflow:hidden;margin:-.5px}
+.card .no{position:absolute;top:1.6mm;left:2.2mm;font-size:7pt;color:#B0B5BC}
+.card .lv{position:absolute;bottom:1.6mm;right:2.2mm;font-size:7pt;color:#B0B5BC}
+.hz{font-family:var(--serif);font-weight:700;line-height:1.05;color:#111;word-break:keep-all}
+.py{font-size:15pt;font-weight:600;color:var(--brand);margin-bottom:2mm}
+.tr{font-size:12pt;line-height:1.25;color:#111}
+.en{font-size:9pt;color:var(--mut);margin-top:1.5mm}
+.fold .card{justify-content:stretch;padding:0}
+.fold .half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2mm 3mm;width:100%}
+.fold .half.b{border-top:1px dashed #9CA3AF;transform:rotate(180deg)}
+.empty{color:var(--mut);padding:40px;text-align:center}
+@page{size:A4 portrait;margin:0}
+@media print{
+  body{background:#fff}
+  .bar,.info,.noprint{display:none!important}
+  #pages{padding:0;gap:0;display:block}
+  .sheet{box-shadow:none;page-break-after:always;break-after:page}
+  .sheet:last-child{page-break-after:auto;break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>🖨 Dars kartochkalari</h1>
+  <label>Daraja<select id="lv"></select></label>
+  <label>Darslar <div class="lss" id="lss"></div></label>
+  <label>Varaqda<select id="per"><option value="8">8 ta (katta)</option><option value="12">12 ta</option><option value="20">20 ta (kichik)</option></select></label>
+  <label>Chop etish<select id="mode"><option value="duplex">Ikki tomonlama (old: ieroglif, orqa: tarjima)</option><option value="fold">Bir tomonlama (buklanadigan)</option></select></label>
+  <label>Tarjima<select id="tr"><option value="uz">O'zbekcha</option><option value="uzen">O'zbekcha + English</option><option value="en">English</option></select></label>
+  <label>Guruh (ixtiyoriy)<input id="grp" placeholder="masalan: HSK 2 (16:00)" size="16"></label>
+  <label><span>&nbsp;</span><span style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:13px"><input type="checkbox" id="pyF"> pinyin oldida ham</span></label>
+  <button onclick="window.print()">🖨 Chop etish</button>
+</div>
+<div class="info" id="info"></div>
+<div id="pages"></div>
+<script src="../hsk-xotira/js/data.js"></script>
+<script>
+(function(){
+'use strict';
+const B = window.HSK_BASE, F = B.fields, ix = k => F.indexOf(k);
+const q = new URLSearchParams(location.search);
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const LS = (k, v) => { try{ if(v === undefined) return localStorage.getItem('kt.' + k); localStorage.setItem('kt.' + k, v); }catch(e){ return null; } };
+const lessonsOf = L => { const s = new Set(); B.rows.forEach(r => { if(r[ix('level')] === L && r[ix('type')] === 'w') (r[ix('lessons')] || []).forEach(n => s.add(n)); }); return [...s].sort((a, b) => a - b); };
+const S = {
+  L: +q.get('l') || +LS('l') || 1,
+  sel: new Set(String(q.get('n') || '').split(',').map(Number).filter(Boolean)),
+  per: +(q.get('p') || LS('per') || 12), mode: q.get('m') || LS('mode') || 'duplex', tr: LS('tr') || 'uz', pyF: LS('pyF') === '1', grp: q.get('g') || ''
+};
+const levels = [1, 2, 3, 4, 5, 6].filter(l => lessonsOf(l).length);
+if(!levels.includes(S.L)) S.L = levels[0];
+if(!S.sel.size){ const ls = lessonsOf(S.L); if(ls.length) S.sel.add(ls[0]); }
+$('#lv').innerHTML = levels.map(l => `<option value="${l}" ${l === S.L ? 'selected' : ''}>HSK ${l}</option>`).join('');
+$('#per').value = String(S.per); $('#mode').value = S.mode; $('#tr').value = S.tr; $('#pyF').checked = S.pyF; $('#grp').value = S.grp;
+
+function words(){
+  const seen = new Set();
+  return B.rows.filter(r => r[ix('level')] === S.L && r[ix('type')] === 'w' && (r[ix('lessons')] || []).some(n => S.sel.has(n)))
+    .filter(r => { const k = r[ix('hanzi')]; if(seen.has(k)) return false; seen.add(k); return true; })
+    .map(r => ({ hz: r[ix('hanzi')], py: r[ix('pinyin')], uz: r[ix('uz')], en: r[ix('en')], ls: (r[ix('lessons')] || []).find(n => S.sel.has(n)) }));
+}
+const GRID = { 8: [2, 4], 12: [3, 4], 20: [4, 5] };
+function hzSize(hz, cols){
+  const n = [...hz].length, base = { 2: 64, 3: 50, 4: 38 }[cols];
+  return Math.round(n <= 1 ? base * 1.25 : n === 2 ? base : n === 3 ? base * .74 : n === 4 ? base * .6 : base * Math.max(.34, 2.3 / n));
+}
+const trHTML = w => S.tr === 'en' ? `<div class="tr">${esc(w.en)}</div>` : `<div class="tr">${esc(w.uz)}</div>${S.tr === 'uzen' && w.en ? `<div class="en">${esc(w.en)}</div>` : ''}`;
+const lsLabel = () => 'HSK ' + S.L + ' · ' + [...S.sel].sort((a, b) => a - b).map(n => n + '-dars').join(', ');
+
+function draw(){
+  const W = words(), [cols, rows] = GRID[S.per] || GRID[12], per = cols * rows;
+  const lbl = lsLabel();
+  $('#info').innerHTML = W.length ? `<b>${W.length}</b> ta so'z · <b>${Math.ceil(W.length / per) * (S.mode === 'duplex' ? 2 : 1)}</b> varaq A4` +
+    (S.mode === 'duplex' ? ` · Printerda <b>«Ikki tomonlama — uzun qirra bo'yicha»</b> (Long edge / 双面 长边翻转) ni tanlang. Printer ikki tomonlama bosmasa: avval toq varaqlarni, keyin qog'ozni aylantirib juft varaqlarni bosing.` : ` · Har kartochkani o'rtadagi chiziqdan buklang.`) +
+    ` Chop etish oynasida <b>Masshtab: 100%</b> va <b>Hoshiyalar: yo'q</b> bo'lsin.` : '';
+  if(!W.length){ $('#pages').innerHTML = `<div class="empty">Bu darsda so'z topilmadi. Boshqa darsni tanlang.</div>`; return; }
+  const style = `grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)`;
+  const tag = (side, p, P) => `<div class="tag"><span>${esc(S.grp ? S.grp + ' · ' : '')}${esc(lbl)}</span><span>${side} · ${p}/${P}</span></div>`;
+  const P = Math.ceil(W.length / per); let out = '';
+  for(let p = 0; p < P; p++){
+    const chunk = W.slice(p * per, p * per + per);
+    if(S.mode === 'fold'){
+      out += `<div class="sheet fold" style="${style}">${tag('✂️ buklang', p + 1, P)}${chunk.map((w, i) => `<div class="card"><span class="no">${p * per + i + 1}</span>
+        <div class="half"><div class="hz" style="font-size:${Math.round(hzSize(w.hz, cols) * .72)}pt">${esc(w.hz)}</div>${S.pyF ? `<div class="py" style="margin:2mm 0 0">${esc(w.py)}</div>` : ''}</div>
+        <div class="half b"><div class="py">${esc(w.py)}</div>${trHTML(w)}</div></div>`).join('')}</div>`;
+      continue;
+    }
+    // old tomon
+    const cells = Array.from({ length: per }, (_, i) => chunk[i] || null);
+    out += `<div class="sheet" style="${style}">${tag('Old tomon', p + 1, P)}${cells.map((w, i) => w ? `<div class="card"><span class="no">${p * per + i + 1}</span>
+      <div class="hz" style="font-size:${hzSize(w.hz, cols)}pt">${esc(w.hz)}</div>${S.pyF ? `<div class="py" style="margin:3mm 0 0">${esc(w.py)}</div>` : ''}</div>` : `<div class="card" style="border-color:transparent"></div>`).join('')}</div>`;
+    // orqa tomon: har qatorda ustunlar teskari (uzun qirra bo'yicha aylantirilganda joyiga tushadi)
+    const back = [];
+    for(let r = 0; r < rows; r++) for(let c = cols - 1; c >= 0; c--) back.push(cells[r * cols + c]);
+    out += `<div class="sheet" style="${style}">${tag('Orqa tomon', p + 1, P)}${back.map(w => w ? `<div class="card"><span class="no">${W.indexOf(w) + 1}</span>
+      <div class="py">${esc(w.py)}</div>${trHTML(w)}<span class="lv">${S.L}·${w.ls}</span></div>` : `<div class="card" style="border-color:transparent"></div>`).join('')}</div>`;
+  }
+  $('#pages').innerHTML = out;
+  document.title = 'Kartochkalar · ' + lbl;
+}
+function drawLessons(){
+  $('#lss').innerHTML = lessonsOf(S.L).map(n => `<span data-n="${n}" class="${S.sel.has(n) ? 'on' : ''}">${n}</span>`).join('');
+}
+$('#lss').addEventListener('click', e => {
+  const n = +(e.target.dataset || {}).n; if(!n) return;
+  if(S.sel.has(n)){ if(S.sel.size > 1) S.sel.delete(n); } else S.sel.add(n);
+  drawLessons(); draw();
+});
+$('#lss').title = "Bosib qo'shing yoki olib tashlang — bir nechta darsni birga chop etish mumkin";
+$('#lv').onchange = e => { S.L = +e.target.value; LS('l', S.L); const ls = lessonsOf(S.L); S.sel = new Set(ls.length ? [ls[0]] : []); drawLessons(); draw(); };
+$('#per').onchange = e => { S.per = +e.target.value; LS('per', S.per); draw(); };
+$('#mode').onchange = e => { S.mode = e.target.value; LS('mode', S.mode); draw(); };
+$('#tr').onchange = e => { S.tr = e.target.value; LS('tr', S.tr); draw(); };
+$('#pyF').onchange = e => { S.pyF = e.target.checked; LS('pyF', S.pyF ? '1' : '0'); draw(); };
+$('#grp').oninput = e => { S.grp = e.target.value; draw(); };
+drawLessons(); draw();
+if(q.get('auto') === '1') (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => window.print(), 400));
+})();
+</script>
+</body>
+</html>
