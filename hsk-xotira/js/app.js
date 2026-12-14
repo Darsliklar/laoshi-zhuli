@@ -356,9 +356,9 @@
       const app0 = $('#app'); app0.innerHTML = ''; const v0 = document.createElement('div'); v0.className = 'view'; app0.appendChild(v0); vLogin(v0); window.scrollTo(0, 0); return;
     }
     document.body.classList.toggle('parent-mode', r.name === 'parent');
-    if (!P.active && r.name !== 'teacher' && r.name !== 'cert' && r.name !== 'parent' && r.name !== 'dc') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
+    if (!P.active && r.name !== 'teacher' && r.name !== 'cert' && r.name !== 'parent' && r.name !== 'dc' && r.name !== 'dars') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
     // Majburiy talaffuz mashqi: tugamaguncha boshqa bo'limlar yopiq (faqat mashq, sozlamalar, o'qituvchi paneli)
-    { const gt = prGate(); if (gt && ['pron', 'settings', 'teacher', 'parent', 'cert'].indexOf(r.name) < 0) { if (!prGate.warned || Date.now() - prGate.warned > 4000) { toast('🎤 Avval ustoz bergan majburiy talaffuz mashqini bajaring', 'warn'); prGate.warned = Date.now(); } go('pron', gt.code); return; } }
+    { const gt = prGate(); if (gt && ['pron', 'settings', 'teacher', 'parent', 'cert', 'dars'].indexOf(r.name) < 0) { if (!prGate.warned || Date.now() - prGate.warned > 4000) { toast('🎤 Avval ustoz bergan majburiy talaffuz mashqini bajaring', 'warn'); prGate.warned = Date.now(); } go('pron', gt.code); return; } }
     if (r.name !== 'qd' && typeof QD !== 'undefined' && QD && QD.phase !== 'wait') qdLeave();
     if (lastRoute && lastRoute !== r.name) openModals.slice().forEach((m) => { try { m.close(); } catch (e) {} });
     lastRoute = r.name; document.body.dataset.route = r.name;
@@ -370,7 +370,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron, cnname: vCnName, listen: vListen, lessons: vLessons }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron, cnname: vCnName, listen: vListen, lessons: vLessons, dars: vDars }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v); bindUiLang(v);
     window.scrollTo(0, 0);
   }
@@ -1835,6 +1835,24 @@
   addEventListener('online', () => flushOut());
   const missedOf = (ids) => Array.from(ids || []).map((id) => (byId.get(id) || {}).hanzi).filter(Boolean);
   function hwDone(code) { const p = me(); return p ? (LS.get('hskm_hwdone', {})[p.id + ':' + code] || {}) : {}; }
+
+  /* ---- 📖 Ochiq dars sahifasi (#dars/<token>) — laoshi guruh chatiga tashlagan havola, kirishsiz ochiladi ---- */
+  async function vDars(v, token) {
+    v.innerHTML = '<div class="empty">⏳ Yuklanmoqda…</div>';
+    let r; try { r = await sbRpc('lesson_public', { p_token: String(token || '') }); } catch (e) { v.innerHTML = '<div class="empty">❌ ' + esc(e.message) + '</div>'; return; }
+    if (!r) { v.innerHTML = '<div class="empty">Havola noto\'g\'ri yoki eskirgan.</div>'; return; }
+    const fd = (d) => String(d).slice(8, 10) + '.' + String(d).slice(5, 7) + '.' + String(d).slice(0, 4);
+    const W = r.words || [];
+    v.innerHTML = '<div class="card-ui"><div class="small muted">📚 ' + esc(r.group) + ' · ' + fd(r.day) + '</div><h2 style="margin:4px 0 2px">' + (r.level && r.lesson ? 'HSK ' + r.level + ' · ' + r.lesson + '-dars' : 'Dars xulosasi') + '</h2>' + (r.topic ? '<div class="muted">📖 ' + esc(r.topic) + '</div>' : '') +
+      (r.level && r.lesson ? '<button class="btn primary" id="dGo" style="margin-top:12px;width:100%">' + IC.play + ' So\'zlarni mashq qilish</button>' : '') + '</div>' +
+      (W.length ? '<div class="section-title"><h3>🈶 Yangi so\'zlar (' + W.length + ')</h3></div><div class="card-ui"><div class="vlist">' + W.map((w) => '<div class="vrow"><button class="avatar" data-say="' + esc(w.h) + '" title="Tinglash" style="cursor:pointer">🔊</button><div class="m"><div class="u" style="font-size:19px">' + esc(w.h) + ' <span class="small muted">' + esc(w.p) + '</span></div><div class="e">' + esc(w.u || '') + '</div></div></div>').join('') + '</div></div>' : '') +
+      (r.photos ? '<div class="section-title"><h3>📷 Doska</h3></div><div class="ls-ph" id="dPh">' + Array.from({ length: r.photos }, (_, i) => '<button class="ls-img" data-i="' + (i + 1) + '"><span class="small muted">📷</span></button>').join('') + '</div>' : '') +
+      '<div class="card-ui" style="margin-top:14px"><div class="ls-text">' + esc(r.text) + '</div></div>' +
+      '<p class="small muted center" style="margin-top:14px">HSK Xotira — Samarqand Konfutsiy instituti</p>';
+    const go1 = $('#dGo', v); if (go1) go1.onclick = () => go('setup', r.level + '.' + r.lesson);
+    $$('[data-say]', v).forEach((b) => (b.onclick = () => speak(b.dataset.say)));
+    $$('[data-i]', v).forEach(async (b) => { try { const x = await sbRpc('lesson_public_photo', { p_token: String(token), p_i: +b.dataset.i }); if (x && x.d) { b.innerHTML = '<img src="data:' + (x.m || 'image/jpeg') + ';base64,' + x.d + '" alt="Doska">'; b.onclick = () => { const m = modal('<img src="' + b.querySelector('img').src + '" style="width:100%;border-radius:12px" alt=""><div class="actions"><button class="btn primary" data-a="ok">Yopish</button></div>'); m.el.querySelector('[data-a="ok"]').onclick = () => m.close(); }; } } catch (e) {} });
+  }
 
   /* ---- 📚 Dars arxivi: ustoz yuborgan dars xulosalari (Laoshi Zhuli → Davomat → «Dars xulosasi») ---- */
   function vLessons(v) {
@@ -3499,7 +3517,7 @@
     if (TP.pin) { AUTH.v = { type: 'teacher', at: Date.now() }; return true; }
     return false;
   }
-  const OPEN_ROUTES = ['teacher', 'cert', 'parent', 'dc'];
+  const OPEN_ROUTES = ['teacher', 'cert', 'parent', 'dc', 'dars'];
   async function sbInit() {
     await loadScript('js/vendor/supabase.js');
     if (!sbClient) sbClient = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, realtime: { params: { eventsPerSecond: 30 } } });
@@ -5078,7 +5096,7 @@
 
 
   /* ---- v1.14: yo'riqnoma, huquqiy ma'lumotlar, cookie ---- */
-  const APP_VER = '1.30';
+  const APP_VER = '1.31';
   function legalLinksHTML() {
     return '<p class="small muted legal-links" style="text-align:center;margin-top:10px"><a href="qollanma/" target="_blank" rel="noopener">📘 Yo\'riqnoma</a> · <a href="maxfiylik.html" target="_blank" rel="noopener">Maxfiylik</a> · <a href="shartlar.html" target="_blank" rel="noopener">Shartlar</a><br>© 2026 HSK Xotira · Laoshi Zhuli. Barcha huquqlar himoyalangan.</p>';
   }

@@ -5,6 +5,7 @@
 // 3) {key, action:'dc_morning'|'dc_evening'|'dc_check'} -> @xiaogou_hsk kanaliga kunlik chellenj posti.
 // 4) notify_queue.to_channel = true -> kanalga (a'lochilar, promokod e'lonlari), btn_text/btn_url -> tugma.
 //    notify_queue.photo_id -> lesson_photos dagi rasm (doska surati) sendPhoto bilan.
+// 8) callback_query ls:… — darsdan keyin laoshi xulosani botdan tasdiqlaydi (_lp_cb), guruhga forward uchun havola oladi.
 // 7) callback_query: «Davom etasizmi?» (ap:ID:y|p|n) -> _att_answer, javob adminga kechki hisobotda.
 // 6) {key, action:'tgcheck'} -> har kuni: o'quvchi botni bloklaganmi (sendChatAction), blokdan chiqarganlar qayta ulanadi.
 // 5) {key, action:'listen'} -> 🎧 kunlik tinglash: audio + savol kanalga (_listen_pick har kuni 08:45 chaqiradi).
@@ -78,7 +79,19 @@ async function handleCb(cq: any) {
   if (cq.message) await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: String(cq.message.text || '') + '\n\n' + ans });
 }
 
+// Dars xulosasi tasdig'i (ls:<prompt_id>:ok | no | pk:<daraja> | n:<daraja>.<dars>) — laoshi botdan tasdiqlaydi
+async function handleLs(cq: any) {
+  const mt = String(cq.data || '').match(/^ls:(\d+):(.+)$/);
+  const { data: r } = await sb.rpc('_lp_cb', { p_id: +mt![1], p_chat: cq.from.id, p_act: mt![2] });
+  if (!r || !r.ok) { await tg('answerCallbackQuery', { callback_query_id: cq.id, text: r?.msg || 'Xato', show_alert: true }); return; }
+  await tg('answerCallbackQuery', { callback_query_id: cq.id });
+  if (cq.message && r.edit) await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: r.edit, parse_mode: 'HTML', ...(r.kb ? { reply_markup: r.kb } : {}) });
+  for (const x of r.extra || []) await tg('sendMessage', { chat_id: cq.from.id, text: x.text, parse_mode: 'HTML', disable_web_page_preview: true, ...(x.kb ? { reply_markup: x.kb } : {}) });
+  if (r.extra) await sb.rpc('_kick_notify');
+}
+
 async function handleUpdate(u: any) {
+  if (u.callback_query && /^ls:/.test(String(u.callback_query.data || ''))) return await handleLs(u.callback_query);
   if (u.callback_query) return await handleCb(u.callback_query);
   const m = u.message; if (!m || !m.text) return;
   if (m.chat?.type === 'group' || m.chat?.type === 'supergroup') return await handleGroup(m);

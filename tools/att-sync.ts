@@ -30,9 +30,9 @@ async function check(tok: string) {
     const ids = new Set((st ?? []).map((x: any) => x.zhuli_sid));
     const q = `orderBy=%22$key%22&startAt=%22${today}%22&endAt=%22${today}%EF%A3%BF%22`;
     const A = await (await fetch(`${FB_DB}/attendance/${encodeURIComponent(g.zhuli_gid)}.json?${q}&access_token=${tok}`)).json();
-    const marked = new Set<string>();
-    if (A && !A.error) for (const v of Object.values(A as Record<string, any>)) for (const [sid, r] of Object.entries(v?.rec || {})) if ((r as any)?.st && ids.has(sid)) marked.add(sid);
-    out.push({ gid: g.zhuli_gid, marked: marked.size, total: ids.size });
+    const marked = new Set<string>(), absent = new Set<string>();
+    if (A && !A.error) for (const v of Object.values(A as Record<string, any>)) for (const [sid, r] of Object.entries(v?.rec || {})) if ((r as any)?.st && ids.has(sid)) { marked.add(sid); if ((r as any).st === 'a') absent.add(sid); }
+    out.push({ gid: g.zhuli_gid, marked: marked.size, total: ids.size, absent: [...absent] });
   }
   const { data, error } = out.length ? await sb.rpc('_att_check', { p: out }) : { data: { teacher: 0, admin: 0 }, error: null };
   return { ok: !error, checked: out.length, ...(data || {}), error: error?.message ?? null };
