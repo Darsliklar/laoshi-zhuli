@@ -9,11 +9,11 @@
 'use strict';
 const CI = window.CI, G = CI.G, H = window.HB, esc = CI.esc, $ = CI.$;
 const T = (k, v) => CI.t('ba.' + k, v);
-const KINDS = ['warm', 'prep', 'prompt', 'attcheck', 'pause', 'report', 'dc', 'listen', 'weekly', 'bday', 'welcome', 'pay'];
+const KINDS = ['warm', 'prep', 'prompt', 'attcheck', 'pause', 'report', 'dc', 'listen', 'weekly', 'bday', 'welcome', 'pay', 'parents', 'journal'];
 const OFF_DEF = ['pay'];   // standart bo'yicha o'chiq — admin o'zi yoqadi
 const GKINDS = ['warm', 'prep', 'prompt', 'attcheck'];
 CI.add({
-uz:{ 'ba.k.welcome':'👋 Yangi a\'zoni kutib olish', 'ba.d.welcome':"Telegram guruhga kim qo'shilsa — salom va «botga ulaning» tugmasi", 'ba.k.pay':"💳 To'lov eslatmasi", 'ba.d.pay':"Oyning 6-sanasida to'lamaganlarga botda muloyim eslatma, adminga ro'yxat (standart: o'chiq)", 'hb.tab.bot':'🤖 Bot va avtomatika',
+uz:{ 'ba.k.parents':'👨‍👩‍👧 Ota-onalar', 'ba.d.parents':"Ota-onaga oylik hisobot (1-sana) va farzand 2 dars ketma-ket kelmasa — o'sha kuni xabar", 'ba.k.journal':'📜 Kunlik jurnal', 'ba.d.journal':"Har kuni 20:15 da adminlarga o'chirish, muzlatish, kod reset kabi muhim amallar ro'yxati", 'ba.k.welcome':'👋 Yangi a\'zoni kutib olish', 'ba.d.welcome':"Telegram guruhga kim qo'shilsa — salom va «botga ulaning» tugmasi", 'ba.k.pay':"💳 To'lov eslatmasi", 'ba.d.pay':"Oyning 6-sanasida to'lamaganlarga botda muloyim eslatma, adminga ro'yxat (standart: o'chiq)", 'hb.tab.bot':'🤖 Bot va avtomatika',
   'ba.hint':"Bu yerda bot avtomatik yuboradigan barcha xabarlarni yoqasiz yoki to'xtatasiz. Laoshi qo'lda yuboradigan xabarlar (dars xulosasi, sovg'a, uy vazifasi) bunga bog'liq emas — ular har doim ishlaydi.",
   'ba.all':'Barcha avtomatik xabarlar', 'ba.on':'▶ Ishlayapti', 'ba.off':'⏸ To\'xtatilgan', 'ba.stopAll':'⏸ Hammasini to\'xtatish', 'ba.startAll':'▶ Ishga tushirish',
   'ba.stopQ':"Barcha avtomatik xabarlar to'xtatilsinmi? (eslatmalar, chellenj, tinglash, haftalik hisobot, tug'ilgan kun, davomat eslatmalari). Qo'lda yuboriladigan xabarlar ishlayveradi.",
@@ -35,7 +35,7 @@ uz:{ 'ba.k.welcome':'👋 Yangi a\'zoni kutib olish', 'ba.d.welcome':"Telegram g
   'ba.how2':"Bot «✅ Bu chat … guruhiga ulandi» deb javob beradi. Shundan keyin dars xulosalari shu chatga ham boradi. Guruhda <b>/zuoye</b> yozsangiz, bot daraja va darsni so'raydi va o'sha dars uyga vazifasini yuboradi. Uzish: /uzish yoki shu yerdagi «Uzish» tugmasi. Buyruqlarni faqat Telegram guruh adminlari ishlata oladi; buyruq xabari o'chirilishi uchun botni guruhda admin qiling (xabarlarni o'chirish huquqi bilan).",
   'ba.copy':'📋 Nusxa olish', 'ba.copied':'Nusxa olindi', 'ba.saved':'Saqlandi', 'ba.teachersNo':"Botga ulanmagan laoshilar (ularga eslatma va xulosa so'rovi bormaydi): {list}",
   'ba.tHow':"Laoshi botga ulanishi uchun: HSK Xotira → 👩‍🏫 O'qituvchi paneli → «Telegramni ulash».", 'ba.only':"har guruh uchun alohida ham — pastdagi jadvalda", 'ba.getCode':"Kod: pastdagi jadvalda kerakli guruh qatorida «🔗 Ulash» tugmasi" },
-ru:{ 'ba.k.welcome':'👋 Приветствие новичков', 'ba.d.welcome':'Новому участнику группы — приветствие и кнопка «подключиться к боту»', 'ba.k.pay':'💳 Напоминание об оплате', 'ba.d.pay':'6-го числа — вежливое напоминание неоплатившим, список админу (по умолчанию выкл.)', 'hb.tab.bot':'🤖 Бот и автоматизация',
+ru:{ 'ba.k.parents':'👨‍👩‍👧 Родители', 'ba.d.parents':'Ежемесячный отчёт родителям (1-го числа) и сообщение, если ребёнок пропустил 2 урока подряд', 'ba.k.journal':'📜 Ежедневный журнал', 'ba.d.journal':'Каждый день в 20:15 — админам список важных действий (удаление, заморозка, сброс кода)', 'ba.k.welcome':'👋 Приветствие новичков', 'ba.d.welcome':'Новому участнику группы — приветствие и кнопка «подключиться к боту»', 'ba.k.pay':'💳 Напоминание об оплате', 'ba.d.pay':'6-го числа — вежливое напоминание неоплатившим, список админу (по умолчанию выкл.)', 'hb.tab.bot':'🤖 Бот и автоматизация',
   'ba.hint':'Здесь включаются и останавливаются все автоматические сообщения бота. Сообщения, которые лаоши отправляет вручную (итоги урока, подарки, ДЗ), от этого не зависят.',
   'ba.all':'Все автоматические сообщения', 'ba.on':'▶ Работает', 'ba.off':'⏸ Остановлено', 'ba.stopAll':'⏸ Остановить всё', 'ba.startAll':'▶ Запустить',
   'ba.stopQ':'Остановить все автоматические сообщения? Ручные сообщения продолжат работать.',
@@ -57,7 +57,7 @@ ru:{ 'ba.k.welcome':'👋 Приветствие новичков', 'ba.d.welcom
   'ba.how2':'Бот ответит «✅ Этот чат подключён…». После этого итоги уроков придут и в чат. Отключить: /uzish в группе или кнопка здесь.',
   'ba.copy':'📋 Копировать', 'ba.copied':'Скопировано', 'ba.saved':'Сохранено', 'ba.teachersNo':'Лаоши без бота (им не придут напоминания и запрос итогов): {list}',
   'ba.tHow':'Лаоши подключается: HSK Xotira → 👩‍🏫 Панель учителя → «Подключить Telegram».', 'ba.only':'также отдельно для каждой группы — в таблице ниже', 'ba.getCode':'Код: кнопка «🔗 Подключить» в строке группы в таблице ниже' },
-en:{ 'ba.k.welcome':'👋 Welcome new members', 'ba.d.welcome':'Greeting and «link the bot» button for new group members', 'ba.k.pay':'💳 Payment reminder', 'ba.d.pay':'On the 6th: polite reminder to unpaid students, list to admin (off by default)', 'hb.tab.bot':'🤖 Bot & automation',
+en:{ 'ba.k.parents':'👨‍👩‍👧 Parents', 'ba.d.parents':'Monthly parent report (on the 1st) and a same-day alert after 2 missed lessons in a row', 'ba.k.journal':'📜 Daily journal', 'ba.d.journal':'Every day at 20:15 — admins get a list of sensitive actions (deletes, freezes, code resets)', 'ba.k.welcome':'👋 Welcome new members', 'ba.d.welcome':'Greeting and «link the bot» button for new group members', 'ba.k.pay':'💳 Payment reminder', 'ba.d.pay':'On the 6th: polite reminder to unpaid students, list to admin (off by default)', 'hb.tab.bot':'🤖 Bot & automation',
   'ba.hint':'Turn every automatic bot message on or off here. Messages a teacher sends by hand (lesson summary, gifts, homework) are not affected.',
   'ba.all':'All automatic messages', 'ba.on':'▶ Running', 'ba.off':'⏸ Stopped', 'ba.stopAll':'⏸ Stop all', 'ba.startAll':'▶ Start',
   'ba.stopQ':'Stop all automatic messages? Manual messages keep working.',
@@ -73,7 +73,7 @@ en:{ 'ba.k.welcome':'👋 Welcome new members', 'ba.d.welcome':'Greeting and «l
   'ba.how2':'The bot replies «✅ This chat is linked…». Lesson summaries will then go to the chat too. Unlink: /uzish in the group or the button here.',
   'ba.copy':'📋 Copy', 'ba.copied':'Copied', 'ba.saved':'Saved', 'ba.teachersNo':'Teachers not linked to the bot (no reminders or summary prompts): {list}',
   'ba.tHow':'Teachers link via HSK Xotira → 👩‍🏫 Teacher panel → «Link Telegram».', 'ba.only':'also per group — table below', 'ba.getCode':'Code: «🔗 Link» button in the group row below' },
-zh:{ 'ba.k.welcome':'👋 欢迎新成员', 'ba.d.welcome':'新成员入群时发送欢迎和“绑定机器人”按钮', 'ba.k.pay':'💳 缴费提醒', 'ba.d.pay':'每月6日提醒未缴费学生，并把名单发给管理员（默认关闭）', 'hb.tab.bot':'🤖 机器人与自动化',
+zh:{ 'ba.k.parents':'👨‍👩‍👧 家长', 'ba.d.parents':'每月1日给家长发月报；连续缺课2次当天通知家长', 'ba.k.journal':'📜 每日日志', 'ba.d.journal':'每天20:15把删除、冻结、重置代码等重要操作清单发给管理员', 'ba.k.welcome':'👋 欢迎新成员', 'ba.d.welcome':'新成员入群时发送欢迎和“绑定机器人”按钮', 'ba.k.pay':'💳 缴费提醒', 'ba.d.pay':'每月6日提醒未缴费学生，并把名单发给管理员（默认关闭）', 'hb.tab.bot':'🤖 机器人与自动化',
   'ba.hint':'在这里开启或停止机器人的所有自动消息。老师手动发送的消息（课堂总结、礼物、作业）不受影响。',
   'ba.all':'所有自动消息', 'ba.on':'▶ 运行中', 'ba.off':'⏸ 已停止', 'ba.stopAll':'⏸ 全部停止', 'ba.startAll':'▶ 启动', 'ba.stopQ':'停止所有自动消息？手动消息照常。',
   'ba.k.warm':'⏰ 课前热身', 'ba.d.warm':'课前2小时提醒学生复习', 'ba.k.prep':'🔔 课前5分钟提醒老师', 'ba.d.prep':'班级、时间、教室、二维码',
