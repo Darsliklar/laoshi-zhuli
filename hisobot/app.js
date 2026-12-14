@@ -184,9 +184,32 @@ H.testMenu = async key => {
   acts.push({ label: t('hb.openTest'), cls: 'btn-ghost', fn: () => { window.open(CI.siteRoot() + 'laoshi/#live/' + (mine || o).tid, '_blank'); } });
   acts.push({ label: t('c.close'), cls: 'btn-ghost' });
   const where = col.inst.map(z => `${esc(z.x.groupId ? gName(z.x.groupId) : t('hb.noGroup'))} ${CI.pill(z.x.status === 'open' ? 'p-green' : 'p-gray', z.x.status === 'open' ? t('hb.open') : z.x.status === 'closed' ? t('hb.closed') : t('hb.draft'))}`).join('<br>');
-  CI.modal({ title: esc(x.title), html: `<p style="line-height:1.9">${where}</p>
+  // shu guruhga ochilgan nusxalar — 2 marta (yoki ko'proq) ochilib qolsa, ortiqchasini (1 ta bo'lsa ham) o'chirish mumkin
+  const here = col.inst.filter(z => z.x.groupId === gid).sort((a, b) => (a.x.createdAt || 0) - (b.x.createdAt || 0));
+  const nRes = z => Object.keys(H.res[z.tid] || {}).length;
+  const hereHTML = here.length ? `<div class="mt" style="border-top:1px solid var(--line);padding-top:8px">
+      ${here.length > 1 ? `<div class="note red" style="margin-bottom:6px">⚠️ ${t('hb.dupOpen', { n: here.length, g: esc(gName(gid)) })}</div>` : ''}
+      ${here.map((z, i) => `<div class="flex" style="justify-content:space-between;align-items:center;gap:8px;padding:4px 0">
+        <span>${i + 1}. ${CI.pill(z.x.status === 'open' ? 'p-green' : 'p-gray', z.x.status === 'open' ? t('hb.open') : t('hb.closed'))} ${z.x.createdAt ? esc(CI.fmtD ? CI.fmtD(z.x.createdAt) : new Date(z.x.createdAt).toLocaleDateString()) : ''} · ${t('hb.nRes', { n: nRes(z) })}${z.x.ownerName ? ' · ' + esc(z.x.ownerName) : ''}</span>
+        ${canEditTest(z.x) ? `<button class="btn-ghost btn-sm" style="color:var(--red)" onclick="HB.delCopy('${z.tid}')">🗑 ${t('hb.delCopy')}</button>` : ''}</div>`).join('')}</div>` : '';
+  H._delCol = col;
+  CI.modal({ title: esc(x.title), html: `<p style="line-height:1.9">${where}</p>${hereHTML}
      ${mine ? `<div class="linkbox mt"><input readonly value="${esc(link)}"><button class="btn-ghost btn-sm" onclick="CI.copy(${CI.jsq(link)}, this)">${t('c.copy')}</button></div>`
        : `<div class="note mt">${t('hb.copyHint', { g: esc(gName(gid)) })}</div>`}`, actions: acts });
+};
+// Guruhga ochilgan test nusxasini o'chirish (savatga — CI.trashPut, tiklasa bo'ladi)
+H.delCopy = async tid => {
+  const col = H._delCol, z = col && col.inst.find(o => o.tid === tid); if(!z) return;
+  const n = Object.keys(H.res[tid] || {}).length;
+  if(!(await CI.confirm(t('hb.delCopyQ', { name: esc(z.x.title), g: esc(gName(z.x.groupId)), n }), { danger: true }))) return;
+  try{
+    const [k, s, r] = await Promise.all(['testKeys/', 'sessions/', 'results/'].map(p => CI.db.ref(p + tid).once('value').then(v => v.val()).catch(() => null)));
+    if(CI.trashPut) await CI.trashPut('test', z.x.ownerUid, z.x.title, { test: z.x, keys: k, sessions: s, results: r }, { refId: tid });
+    await CI.db.ref().update({ ['tests/' + tid]: null, ['testKeys/' + tid]: null, ['sessions/' + tid]: null, ['results/' + tid]: null });
+    CI.log('test.delete', { targetName: z.x.title, testId: tid, groupId: z.x.groupId, note: gName(z.x.groupId) });
+    document.querySelectorAll('.modal-bg,.modal-wrap,.ci-modal').forEach(m => m.remove());
+    H.tests = null; delete H.res[tid]; CI.toast(t('hb.delCopyOk'), 'ok'); draw();
+  }catch(e){ CI.toast(CI.errMsg(e), 'err'); }
 };
 async function copyHere(col){
   const src = col.inst.find(z => z.tid === col.tid) || col.rep, gid = H.gid;
