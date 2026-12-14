@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haftaning yulduzi · 本周之星</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<script src="lib/qrcode.js"></script>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ece7dc; font-family: 'Noto Sans', 'Noto Sans SC', sans-serif; color: #2b2418; }
+  .bar { display: flex; gap: 10px; justify-content: center; padding: 14px; flex-wrap: wrap; }
+  .bar button { font: 600 15px 'Noto Sans', sans-serif; padding: 10px 18px; border-radius: 10px; border: 0; cursor: pointer; background: #b8860b; color: #fff; }
+  .bar button.ghost { background: #fff; color: #5a4a2a; border: 1px solid #d6c9a8; }
+  .wrap { display: flex; justify-content: center; padding: 0 12px 24px; }
+  .cert { width: 297mm; height: 210mm; background: #fffdf7; position: relative; overflow: hidden; box-shadow: 0 6px 30px rgba(0,0,0,.18);
+    transform-origin: top center; }
+  .frame { position: absolute; inset: 9mm; border: 2.2mm solid #c9a227; border-radius: 3mm; }
+  .frame::after { content: ''; position: absolute; inset: 2.5mm; border: .5mm solid #c9a227; border-radius: 2mm; }
+  .corner { position: absolute; width: 34mm; height: 34mm; background: radial-gradient(circle at 0 0, #c9a22733 0 60%, transparent 61%); }
+  .c1 { top: 9mm; left: 9mm } .c2 { top: 9mm; right: 9mm; transform: scaleX(-1) } .c3 { bottom: 9mm; left: 9mm; transform: scaleY(-1) } .c4 { bottom: 9mm; right: 9mm; transform: scale(-1) }
+  .in { position: absolute; inset: 20mm 26mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .inst { font-size: 4.1mm; letter-spacing: .2mm; color: #6b5a35; line-height: 1.45; }
+  .inst b { font-weight: 700; }
+  .medal { font-size: 22mm; line-height: 1; margin: 5mm 0 1mm; }
+  h1 { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 15mm; margin: 0; color: #8a6a12; letter-spacing: 1.2mm; }
+  .zh { font-family: 'Noto Sans SC', sans-serif; font-size: 7mm; color: #b8860b; letter-spacing: 2mm; margin-top: 1mm; }
+  .given { margin-top: 6mm; font-size: 4.4mm; color: #6b5a35; }
+  .name { font-family: 'Great Vibes', 'Playfair Display', serif; font-size: 19mm; color: #2b2418; margin: 1mm 0 0; line-height: 1.15; border-bottom: .4mm solid #d9c48a; padding: 0 12mm 1mm; }
+  .why { margin-top: 5mm; font-size: 4.6mm; line-height: 1.55; max-width: 200mm; }
+  .foot { position: absolute; left: 26mm; right: 26mm; bottom: 19mm; display: flex; align-items: flex-end; justify-content: space-between; }
+  .dog { width: 30mm; }
+  .sig { text-align: center; font-size: 3.6mm; color: #6b5a35; }
+  .sig .ln { width: 62mm; border-top: .35mm solid #8a7a55; margin: 0 auto 1.5mm; }
+  .qr { text-align: center; font-size: 2.6mm; color: #8a7a55; }
+  .qr div { width: 24mm; height: 24mm; margin: 0 auto 1mm; }
+  .qr svg, .qr img { width: 100%; height: 100%; }
+  .msg { text-align: center; padding: 60px 20px; font-size: 18px; color: #5a4a2a; }
+  @media print { body { background: #fff; } .bar { display: none; } .wrap { padding: 0; } .cert { box-shadow: none; transform: none !important; } }
+</style>
+</head>
+<body>
+<div class="bar" id="bar" hidden>
+  <button onclick="window.print()">🖨 Chop etish / PDF saqlash</button>
+  <button class="ghost" onclick="share()">🔗 Ulashish</button>
+</div>
+<div class="wrap"><div id="root" class="msg">⏳ Yuklanmoqda…</div></div>
+<script>
+(function(){
+'use strict';
+const SB = 'https://tpxxsijbrgmtjjynzkqs.supabase.co', SBK = 'sb_publishable_9EhZ28gunFg3RWcOyOmkIg_j5jPHttj';
+const MN = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+const MEDAL = ['🥇','🥈','🥉'], RANK = ['1-o\'rin','2-o\'rin','3-o\'rin'], RANK_ZH = ['第一名','第二名','第三名'];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const root = document.getElementById('root');
+const id = new URLSearchParams(location.search).get('id') || '';
+window.share = () => { if(navigator.share) navigator.share({ title: document.title, url: location.href }).catch(()=>{}); else navigator.clipboard.writeText(location.href).then(()=>alert('Havola nusxalandi')); };
+function fit(){ const c = document.querySelector('.cert'); if(!c) return; const w = c.offsetWidth, k = Math.min(1, (window.innerWidth - 24) / w); c.style.transform = 'scale(' + k + ')'; c.parentElement.style.height = (c.offsetHeight * k) + 'px'; }
+async function load(){
+  if(!/^[0-9a-f-]{36}$/i.test(id)){ root.textContent = 'Sertifikat topilmadi.'; return; }
+  let d = null;
+  try{
+    const r = await fetch(SB + '/rest/v1/rpc/t_star', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SBK, Authorization: 'Bearer ' + SBK }, body: JSON.stringify({ p_id: id }) });
+    d = await r.json();
+  }catch(e){ root.textContent = 'Internet aloqasini tekshirib, sahifani yangilang.'; return; }
+  if(!d || !d.name){ root.textContent = 'Sertifikat topilmadi yoki o\'chirilgan.'; return; }
+  const end = new Date(d.week_end + 'T00:00:00Z'), st = new Date(end.getTime() - 6 * 864e5);
+  const dd = x => x.getUTCDate() + '-' + MN[x.getUTCMonth()];
+  const week = dd(st) + ' – ' + dd(end) + ' ' + end.getUTCFullYear() + '-yil';
+  const i = Math.max(0, Math.min(2, (d.rank || 1) - 1));
+  root.className = '';
+  root.innerHTML = `<div class="cert">
+    <div class="frame"></div><div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+    <div class="in">
+      <div class="inst"><b>Samarqand davlat chet tillari instituti qoshidagi Konfutsiy instituti</b><br>撒马尔罕国立外国语学院孔子学院</div>
+      <div class="medal">${MEDAL[i]}</div>
+      <h1>HAFTANING YULDUZI</h1>
+      <div class="zh">本周之星 · ${RANK_ZH[i]}</div>
+      <div class="given">Ushbu sertifikat taqdim etiladi</div>
+      <div class="name">${esc(d.name)}</div>
+      <div class="why">«${esc(d.gname)}» guruhida ${week} haftasida darslarga faol qatnashgani va testlardagi a'lo natijalari uchun <b>${RANK[i]}</b> (${esc(d.score)} ball).</div>
+    </div>
+    <div class="foot">
+      <img class="dog" src="../hsk-xotira/icons/doggy-print.png" alt="">
+      <div class="sig"><div class="ln"></div>Ustoz · 老师<br>${end.getUTCDate()}.${String(end.getUTCMonth()+1).padStart(2,'0')}.${end.getUTCFullYear()}</div>
+      <div class="qr"><div id="qr"></div>Tekshirish · 验证</div>
+    </div></div>`;
+  try{ const q = qrcode(0, 'M'); q.addData(location.href); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 2, margin: 0 }); }catch(e){}
+  document.getElementById('bar').hidden = false;
+  document.title = d.name + ' · Haftaning yulduzi';
+  fit(); window.addEventListener('resize', fit);
+}
+load();
+})();
+</script>
+</body>
+</html>
