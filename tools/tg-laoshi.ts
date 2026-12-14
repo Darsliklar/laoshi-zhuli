@@ -5,6 +5,8 @@
 //  • 👋 Guruhga yangi a'zo qo'shilsa — kutib olish va «botga ulaning» (yoki ulangan bo'lsa — ismi bilan).
 //  • /natija (o'quvchi, shaxsiy chat) — testlar, davomat, XP, bajarilmagan vazifalar.
 //  • /laoshi → guruh → ✅ Davomat (bugungi dars, tugmalar bilan); o'quvchi → 🚪 Guruhdan chiqarish (muzlatish + Telegram guruhdan chiqarish).
+//  • /join [KOD] (o'quvchi): kod bilan botga ulanadi → guruhning Telegram chatiga 1 martalik (24 soat, 1 kishi) taklif havolasi
+//    + qo'shilguncha bo'lgan oxirgi darslar va faol vazifalar (yangi a'zoga eski xabarlar ko'rinmasa ham).
 //  • {action:'pay'} (cron, oyning 6-sanasi, admin yoqqan bo'lsa) — to'lamaganlarga eslatma, adminga ro'yxat.
 //  • Firebase'ga yozish: FIREBASE_SA_JSON (service account), Laoshi Zhuli bilan bir xil yo'llar (groupStudents, roster, codes, logs).
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -69,6 +71,7 @@ async function welcome(m: any) {
   for (const u of m.new_chat_members || []) {
     if (u.is_bot) continue;
     const { data: st } = await sb.from('student_tg').select('student_id').eq('chat_id', u.id).maybeSingle();
+    if (st) await sb.from('group_invites').update({ joined_at: new Date().toISOString() }).eq('student_id', st.student_id).is('joined_at', null);
     const nm = h([u.first_name, u.last_name].filter(Boolean).join(' ') || 'do\'stim');
     if (st) { await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `👋 Xush kelibsiz, <b>${nm}</b>! 🐶 Siz botga ulangansiz — dars xulosalari va vazifalar shaxsan sizga ham keladi.` }); continue; }
     await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `👋 Xush kelibsiz, <b>${nm}</b>!\n\n🤖 Botga ulaning — 🎁 <b>50 suyak</b>: tugmani bosing → «Start» → Laoshi Zhuli kodingizni yozing. Dars xulosalari, uyga vazifa va eslatmalar shaxsan sizga keladi.`,
@@ -219,6 +222,56 @@ async function kick(e: Ed, code: string, sid: string) {
     [[{ text: "⬅️ Ro'yxat", callback_data: 'lj:g:' + code }]]);
 }
 
+// ---------- 🔗 /join — guruh chatiga 1 martalik havola
+async function linkByCode(chat: number, code: string) {
+  const { data: okTry } = await sb.rpc('_tg_try', { p_chat: chat });
+  if (!okTry) return "⏳ Juda ko'p urinish. 1 soatdan keyin qayta urinib ko'ring.";
+  const c = await (await fetch(`${FB}/codes/${await sha('code:' + code)}.json`)).json().catch(() => null);
+  const gid = c && typeof c.g === 'string' && /^[A-Za-z0-9_-]{3,40}$/.test(c.g) ? c.g : '';
+  const r = gid ? await (await fetch(`${FB}/roster/${gid}/${await sha(gid + ':' + code)}.json`)).json().catch(() => null) : null;
+  if (!r || typeof r.s !== 'string') return "❌ Bunday kod topilmadi. Ustozingiz bergan shaxsiy kodni yozing: <code>/join AB12CD</code>";
+  const { data: L } = await sb.rpc('_tg_link_code', { p_gid: gid, p_sid: r.s, p_name: String(r.n || ''), p_chat: chat });
+  return L?.ok ? '' : "❌ Ulab bo'lmadi. Ustozingizga xabar bering.";
+}
+async function join(chat: number, code: string) {
+  if (code) { const err = await linkByCode(chat, code); if (err) return tg('sendMessage', { chat_id: chat, text: err, parse_mode: 'HTML' }); }
+  const { data: J } = await sb.rpc('_tg_join_info', { p_chat: chat });
+  if (!J) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "👋 Guruhga qo'shilish uchun ustozingiz bergan shaxsiy kodni yozing:\n<code>/join AB12CD</code>" });
+  const dd = (d: string) => d ? d.slice(8, 10) + '.' + d.slice(5, 7) : '';
+  let head = `✅ <b>${h(J.name)}</b> · ${h(J.gname)}`;
+  if (!J.gchat) {
+    await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: head + "\n\nℹ️ Guruhingizning Telegram chati hali botga ulanmagan — havolani ustozingizdan so'rang. Dars xulosalari va vazifalar baribir shu yerga keladi 🐶" });
+  } else {
+    const mem = await tg('getChatMember', { chat_id: J.gchat, user_id: chat });
+    const st = mem.ok ? mem.result.status : '';
+    if (['member', 'administrator', 'creator', 'restricted'].includes(st)) {
+      await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: head + `\n\n👥 Siz allaqachon «${h(J.title || J.gname)}» Telegram guruhidasiz.` });
+    } else {
+      if (J.prev) await tg('revokeChatInviteLink', { chat_id: J.gchat, invite_link: J.prev });   // eski havola ishlamay qoladi
+      const inv = await tg('createChatInviteLink', { chat_id: J.gchat, name: String(J.name).slice(0, 32), member_limit: 1, expire_date: Math.floor(Date.now() / 1000) + 24 * 3600 });
+      if (!inv.ok) {
+        await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: head + "\n\n⚠️ Hozir havola yaratib bo'lmadi (bot guruhda admin emas). Ustozingizga ayting — ular sizni qo'shadi." });
+        const { data: g } = await sb.from('groups').select('teacher_id').eq('code', J.code).maybeSingle();
+        if (g?.teacher_id) await sb.from('notify_queue').insert({ teacher_id: g.teacher_id, text: `⚠️ <b>${h(J.name)}</b> «${h(J.gname)}» Telegram guruhiga qo'shilmoqchi, lekin bot havola yarata olmadi.\nBotni Telegram guruhda admin qiling («Taklif havolalari» huquqi bilan) yoki o'quvchini qo'lda qo'shing.` });
+      } else {
+        await sb.rpc('_tg_invite_save', { p_sid: J.sid, p_chat: J.gchat, p_link: inv.result.invite_link });
+        await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: head + `\n\n👥 «${h(J.title || J.gname)}» Telegram guruhiga qo'shilish havolasi — <b>faqat siz uchun, 1 martalik</b>, 24 soat amal qiladi. Boshqalarga yubormang.`,
+          reply_markup: { inline_keyboard: [[{ text: "👥 Guruhga qo'shilish", url: inv.result.invite_link }]] } });
+      }
+    }
+  }
+  // eski xabarlar ko'rinmasa ham — oxirgi darslar va faol vazifalar
+  const L = (J.lessons || []) as any[], H = (J.hw || []) as any[];
+  if (!L.length && !H.length) return;
+  let tx = `📚 <b>Guruhda oxirgi darslar</b>${L.length ? '' : ': hali yo\'q'}`;
+  L.forEach((l) => { tx += `\n• ${dd(l.day)} · HSK ${l.level || '—'}${l.lesson ? ', ' + l.lesson + '-dars' : ''}${l.topic ? ' — ' + h(l.topic) : ''}`; });
+  if (H.length) tx += `\n\n📝 <b>Faol vazifalar</b>` + H.map((x) => `\n• ${h(x.title)}${x.due ? ' — ' + dd(x.due) + ' gacha' : ''}`).join('');
+  const kb: unknown[][] = [];
+  L.filter((l) => l.token).slice(0, 3).forEach((l) => kb.push([{ text: `📖 ${dd(l.day)} darsi`, url: 'https://darsliklar.github.io/laoshi-zhuli/hsk-xotira/#dars/' + l.token }]));
+  H.slice(0, 3).forEach((x) => kb.push([{ text: '🎮 ' + String(x.title).slice(0, 40), url: 'https://darsliklar.github.io/laoshi-zhuli/hsk-xotira/#hw/' + x.code }]));
+  await tg('sendMessage', { chat_id: chat, text: tx.slice(0, 4000), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: kb } });
+}
+
 // ---------- /lianjie — guruhda «botga ulaning» xabari
 async function lianjie(m: any) {
   const chat = m.chat.id;
@@ -357,6 +410,7 @@ async function handle(u: any) {
   if (m.chat.type === 'group' || m.chat.type === 'supergroup') { if (/^\/lianjie(?:@\w+)?$/.test(txt)) await lianjie(m); return; }
   if (m.chat.type !== 'private') return;
   if (/^\/natija(?:@\w+)?$/.test(txt)) return natija(chat);
+  { const jm = txt.match(/^\/join(?:@\w+)?(?:\s+([A-Za-z0-9 -]{4,14}))?$/); if (jm) return join(chat, (jm[1] || '').toUpperCase().replace(/[^A-Z0-9]/g, '')); }
   if (/^\/laoshi(?:@\w+)?$/.test(txt)) { await state('st:' + chat, null); return groupsMenu({ chat }); }
   if (/^\/lianjie(?:@\w+)?$/.test(txt)) return tg('sendMessage', { chat_id: chat, text: "Bu buyruq o'quvchilar Telegram guruhida ishlaydi." });
   const st = await state('st:' + chat);
