@@ -4,7 +4,7 @@
 //    Guruh chatida (faqat guruh adminlari): /ulash KOD -> guruhning Telegram chati, /uzish -> uzish,
 //    /zuoye -> daraja va dars tugmalari, tanlangan dars uyga vazifasi guruhga (_zy_start, _zy_cb),
 //    /ulanish -> kim botga ulangan/ulanmagan + «Botga ulanish» tugmasi.
-// 10) /laoshi (shaxsiy), /lianjie (guruh), lj:* tugmalari va laoshi kutayotgan javoblar -> tg-laoshi funksiyasiga yo'naltiriladi.
+// 10) tg-notify bajarmaydigan barcha buyruqlar (/laoshi, /natija, /lianjie…), yangi a'zolar, lj:* tugmalari va laoshi kutayotgan javoblar -> tg-laoshi.
 // 9) Shaxsiy chatda o'quvchi Laoshi Zhuli kodini yozadi -> kod Firebase'da tekshiriladi -> _tg_link_code (soatiga 6 urinish).
 // 3) {key, action:'dc_morning'|'dc_evening'|'dc_check'} -> @xiaogou_hsk kanaliga kunlik chellenj posti.
 // 4) notify_queue.to_channel = true -> kanalga (a'lochilar, promokod e'lonlari), btn_text/btn_url -> tugma.
@@ -133,7 +133,7 @@ async function handleZy(cq: any) {
   await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: r.edit, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: r.kb });
   if (r.notify) await sb.rpc('_kick_notify');
 }
-const CMDS_V = '4';
+const CMDS_V = '5';
 async function setCommands() {
   await tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
     { command: 'zuoye', description: '📝 Uyga vazifa yuborish (adminlar)' },
@@ -143,7 +143,8 @@ async function setCommands() {
     { command: 'lianjie', description: '🤖 Botga ulanish tugmasi (hamma uchun)' }] });
   await tg('setMyCommands', { scope: { type: 'all_private_chats' }, commands: [
     { command: 'start', description: '🐶 Boshlash / kod bilan ulanish' },
-    { command: 'laoshi', description: "👩‍🏫 Laoshi paneli: o'quvchilar kodlari" },
+    { command: 'natija', description: "📊 Mening natijalarim (o'quvchi)" },
+    { command: 'laoshi', description: "👩‍🏫 Laoshi paneli: kodlar, davomat, chiqarish" },
     { command: 'stop', description: "🔕 Xabarlarni o'chirish" }] });
   await setSecret('cmds_v', CMDS_V);
 }
@@ -151,7 +152,9 @@ async function setCommands() {
 // tg-laoshi'ga yo'naltirish (laoshi paneli va /lianjie alohida funksiyada)
 async function delegate(u: any) {
   const d = String(u.callback_query?.data || ''), m = u.message, txt = String(m?.text || '').trim();
-  let go = /^lj:/.test(d) || /^\/(laoshi|lianjie)(?:@\w+)?$/.test(txt);
+  // tg-notify o'zi bajaradigan buyruqlardan boshqasi (va yangi a'zolar, lj: tugmalari) — tg-laoshi'ga
+  const OWN = /^\/(start|stop|ulash|uzish|zuoye|ulanish)(?:@\w+)?(\s|$)/;
+  let go = (!!d && !/^(zy|ls|ap):/.test(d)) || !!m?.new_chat_members || (txt.startsWith('/') && !OWN.test(txt));
   if (!go && m?.chat?.type === 'private' && txt && !/^\/start/.test(txt)) {
     const { data: s } = await sb.from('tg_state').select('expires_at').eq('k', 'st:' + m.chat.id).maybeSingle();
     go = !!s && new Date(s.expires_at).getTime() > Date.now();

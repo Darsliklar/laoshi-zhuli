@@ -9,10 +9,11 @@
 'use strict';
 const CI = window.CI, G = CI.G, H = window.HB, esc = CI.esc, $ = CI.$;
 const T = (k, v) => CI.t('ba.' + k, v);
-const KINDS = ['warm', 'prep', 'prompt', 'attcheck', 'pause', 'report', 'dc', 'listen', 'weekly', 'bday'];
+const KINDS = ['warm', 'prep', 'prompt', 'attcheck', 'pause', 'report', 'dc', 'listen', 'weekly', 'bday', 'welcome', 'pay'];
+const OFF_DEF = ['pay'];   // standart bo'yicha o'chiq — admin o'zi yoqadi
 const GKINDS = ['warm', 'prep', 'prompt', 'attcheck'];
 CI.add({
-uz:{ 'hb.tab.bot':'🤖 Bot va avtomatika',
+uz:{ 'ba.k.welcome':'👋 Yangi a\'zoni kutib olish', 'ba.d.welcome':"Telegram guruhga kim qo'shilsa — salom va «botga ulaning» tugmasi", 'ba.k.pay':"💳 To'lov eslatmasi", 'ba.d.pay':"Oyning 6-sanasida to'lamaganlarga botda muloyim eslatma, adminga ro'yxat (standart: o'chiq)", 'hb.tab.bot':'🤖 Bot va avtomatika',
   'ba.hint':"Bu yerda bot avtomatik yuboradigan barcha xabarlarni yoqasiz yoki to'xtatasiz. Laoshi qo'lda yuboradigan xabarlar (dars xulosasi, sovg'a, uy vazifasi) bunga bog'liq emas — ular har doim ishlaydi.",
   'ba.all':'Barcha avtomatik xabarlar', 'ba.on':'▶ Ishlayapti', 'ba.off':'⏸ To\'xtatilgan', 'ba.stopAll':'⏸ Hammasini to\'xtatish', 'ba.startAll':'▶ Ishga tushirish',
   'ba.stopQ':"Barcha avtomatik xabarlar to'xtatilsinmi? (eslatmalar, chellenj, tinglash, haftalik hisobot, tug'ilgan kun, davomat eslatmalari). Qo'lda yuboriladigan xabarlar ishlayveradi.",
@@ -34,7 +35,7 @@ uz:{ 'hb.tab.bot':'🤖 Bot va avtomatika',
   'ba.how2':"Bot «✅ Bu chat … guruhiga ulandi» deb javob beradi. Shundan keyin dars xulosalari shu chatga ham boradi. Guruhda <b>/zuoye</b> yozsangiz, bot daraja va darsni so'raydi va o'sha dars uyga vazifasini yuboradi. Uzish: /uzish yoki shu yerdagi «Uzish» tugmasi. Buyruqlarni faqat Telegram guruh adminlari ishlata oladi; buyruq xabari o'chirilishi uchun botni guruhda admin qiling (xabarlarni o'chirish huquqi bilan).",
   'ba.copy':'📋 Nusxa olish', 'ba.copied':'Nusxa olindi', 'ba.saved':'Saqlandi', 'ba.teachersNo':"Botga ulanmagan laoshilar (ularga eslatma va xulosa so'rovi bormaydi): {list}",
   'ba.tHow':"Laoshi botga ulanishi uchun: HSK Xotira → 👩‍🏫 O'qituvchi paneli → «Telegramni ulash».", 'ba.only':"har guruh uchun alohida ham — pastdagi jadvalda", 'ba.getCode':"Kod: pastdagi jadvalda kerakli guruh qatorida «🔗 Ulash» tugmasi" },
-ru:{ 'hb.tab.bot':'🤖 Бот и автоматизация',
+ru:{ 'ba.k.welcome':'👋 Приветствие новичков', 'ba.d.welcome':'Новому участнику группы — приветствие и кнопка «подключиться к боту»', 'ba.k.pay':'💳 Напоминание об оплате', 'ba.d.pay':'6-го числа — вежливое напоминание неоплатившим, список админу (по умолчанию выкл.)', 'hb.tab.bot':'🤖 Бот и автоматизация',
   'ba.hint':'Здесь включаются и останавливаются все автоматические сообщения бота. Сообщения, которые лаоши отправляет вручную (итоги урока, подарки, ДЗ), от этого не зависят.',
   'ba.all':'Все автоматические сообщения', 'ba.on':'▶ Работает', 'ba.off':'⏸ Остановлено', 'ba.stopAll':'⏸ Остановить всё', 'ba.startAll':'▶ Запустить',
   'ba.stopQ':'Остановить все автоматические сообщения? Ручные сообщения продолжат работать.',
@@ -56,7 +57,7 @@ ru:{ 'hb.tab.bot':'🤖 Бот и автоматизация',
   'ba.how2':'Бот ответит «✅ Этот чат подключён…». После этого итоги уроков придут и в чат. Отключить: /uzish в группе или кнопка здесь.',
   'ba.copy':'📋 Копировать', 'ba.copied':'Скопировано', 'ba.saved':'Сохранено', 'ba.teachersNo':'Лаоши без бота (им не придут напоминания и запрос итогов): {list}',
   'ba.tHow':'Лаоши подключается: HSK Xotira → 👩‍🏫 Панель учителя → «Подключить Telegram».', 'ba.only':'также отдельно для каждой группы — в таблице ниже', 'ba.getCode':'Код: кнопка «🔗 Подключить» в строке группы в таблице ниже' },
-en:{ 'hb.tab.bot':'🤖 Bot & automation',
+en:{ 'ba.k.welcome':'👋 Welcome new members', 'ba.d.welcome':'Greeting and «link the bot» button for new group members', 'ba.k.pay':'💳 Payment reminder', 'ba.d.pay':'On the 6th: polite reminder to unpaid students, list to admin (off by default)', 'hb.tab.bot':'🤖 Bot & automation',
   'ba.hint':'Turn every automatic bot message on or off here. Messages a teacher sends by hand (lesson summary, gifts, homework) are not affected.',
   'ba.all':'All automatic messages', 'ba.on':'▶ Running', 'ba.off':'⏸ Stopped', 'ba.stopAll':'⏸ Stop all', 'ba.startAll':'▶ Start',
   'ba.stopQ':'Stop all automatic messages? Manual messages keep working.',
@@ -72,7 +73,7 @@ en:{ 'hb.tab.bot':'🤖 Bot & automation',
   'ba.how2':'The bot replies «✅ This chat is linked…». Lesson summaries will then go to the chat too. Unlink: /uzish in the group or the button here.',
   'ba.copy':'📋 Copy', 'ba.copied':'Copied', 'ba.saved':'Saved', 'ba.teachersNo':'Teachers not linked to the bot (no reminders or summary prompts): {list}',
   'ba.tHow':'Teachers link via HSK Xotira → 👩‍🏫 Teacher panel → «Link Telegram».', 'ba.only':'also per group — table below', 'ba.getCode':'Code: «🔗 Link» button in the group row below' },
-zh:{ 'hb.tab.bot':'🤖 机器人与自动化',
+zh:{ 'ba.k.welcome':'👋 欢迎新成员', 'ba.d.welcome':'新成员入群时发送欢迎和“绑定机器人”按钮', 'ba.k.pay':'💳 缴费提醒', 'ba.d.pay':'每月6日提醒未缴费学生，并把名单发给管理员（默认关闭）', 'hb.tab.bot':'🤖 机器人与自动化',
   'ba.hint':'在这里开启或停止机器人的所有自动消息。老师手动发送的消息（课堂总结、礼物、作业）不受影响。',
   'ba.all':'所有自动消息', 'ba.on':'▶ 运行中', 'ba.off':'⏸ 已停止', 'ba.stopAll':'⏸ 全部停止', 'ba.startAll':'▶ 启动', 'ba.stopQ':'停止所有自动消息？手动消息照常。',
   'ba.k.warm':'⏰ 课前热身', 'ba.d.warm':'课前2小时提醒学生复习', 'ba.k.prep':'🔔 课前5分钟提醒老师', 'ba.d.prep':'班级、时间、教室、二维码',
@@ -99,7 +100,7 @@ H.drawBot = async body => {
   draw();
 };
 function draw(){
-  const c = D.cfg || {}, on = k => c[k] !== false, all = on('all');
+  const c = D.cfg || {}, on = k => OFF_DEF.includes(k) ? c[k] === true : c[k] !== false, all = on('all');
   const gs = D.groups || [];
   const noT = [...new Set(gs.filter(g => g.tname && !g.t_tg).map(g => g.tname))];
   BODY.innerHTML = `
