@@ -2,7 +2,9 @@
 // 1) pg_cron har 10 daqiqada {key, action:'run'} bilan chaqiradi -> navbatdagi xabarlarni yuboradi.
 // 2) Telegram webhook: /start KOD -> o'qituvchi, /start s_KOD -> o'quvchi, /start p_TOKEN -> ota-ona chatini ulaydi.
 //    Guruh chatida (faqat guruh adminlari): /ulash KOD -> guruhning Telegram chati, /uzish -> uzish,
-//    /zuoye -> daraja va dars tugmalari, tanlangan dars uyga vazifasi guruhga va o'quvchilarga (_zy_start, _zy_cb).
+//    /zuoye -> daraja va dars tugmalari, tanlangan dars uyga vazifasi guruhga (_zy_start, _zy_cb),
+//    /ulanish -> kim botga ulangan/ulanmagan + «Botga ulanish» tugmasi.
+// 9) Shaxsiy chatda o'quvchi Laoshi Zhuli kodini yozadi -> kod Firebase'da tekshiriladi -> _tg_link_code (soatiga 6 urinish).
 // 3) {key, action:'dc_morning'|'dc_evening'|'dc_check'} -> @xiaogou_hsk kanaliga kunlik chellenj posti.
 // 4) notify_queue.to_channel = true -> kanalga (a'lochilar, promokod e'lonlari), btn_text/btn_url -> tugma.
 //    notify_queue.photo_id -> lesson_photos dagi rasm (doska surati) sendPhoto bilan.
@@ -57,8 +59,20 @@ async function isGroupAdmin(m: any) {
 }
 async function handleGroup(m: any) {
   const chat = m.chat.id, txt = String(m.text || '').trim();
-  if (!/^\/(ulash|uzish|zuoye)(?:@\w+)?(\s|$)/.test(txt)) return;
+  if (!/^\/(ulash|uzish|zuoye|ulanish)(?:@\w+)?(\s|$)/.test(txt)) return;
   if (!(await isGroupAdmin(m))) { await tg('sendMessage', { chat_id: chat, reply_to_message_id: m.message_id, text: "⛔ Bu buyruq faqat guruh egasi yoki adminlari uchun." }); return; }
+  if (/^\/ulanish(?:@\w+)?$/.test(txt)) {
+    await tg('deleteMessage', { chat_id: chat, message_id: m.message_id });
+    const { data: r } = await sb.rpc('_tg_group_status', { p_chat: chat });
+    if (!r?.ok) { await tg('sendMessage', { chat_id: chat, text: '❌ Bu chat hali o\'quv guruhiga ulanmagan (/ulash KOD).' }); return; }
+    const bot = (await getSecret('bot_username')) || 'rest_osbot';
+    const miss = String(r.missing || '').replace(/[<>&]/g, '');
+    const tx = `🤖 <b>Botga ulaning — 🎁 50 suyak!</b>\n👥 ${String(r.group).replace(/[<>&]/g, '')}\n\n✅ Ulangan: <b>${r.n_ok} / ${r.n_all}</b>\n\n` +
+      `Dars xulosalari, uyga vazifa, eslatmalar va ustoz sovg'alari shaxsan Telegramingizga keladi.\n\n` +
+      `👇 Tugmani bosing → «Start» → Laoshi Zhuli kodingizni yozing.` + (miss ? `\n\n⏳ Hali ulanmaganlar: ${miss.slice(0, 3000)}` : '\n\n🎉 Hamma ulangan!');
+    await tg('sendMessage', { chat_id: chat, text: tx, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '🤖 Botga ulanish', url: `https://t.me/${bot}?start=kod` }]] } });
+    return;
+  }
   if (/^\/zuoye(?:@\w+)?$/.test(txt)) {
     await tg('deleteMessage', { chat_id: chat, message_id: m.message_id });   // buyruqni o'chiramiz (bot admin bo'lsa)
     const { data: r } = await sb.rpc('_zy_start', { p_chat: chat, p_from: m.from?.id ?? m.sender_chat?.id ?? 0 });
@@ -118,10 +132,11 @@ async function handleZy(cq: any) {
   await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: r.edit, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: r.kb });
   if (r.notify) await sb.rpc('_kick_notify');
 }
-const CMDS_V = '2';
+const CMDS_V = '3';
 async function setCommands() {
   await tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
     { command: 'zuoye', description: '📝 Uyga vazifa yuborish (adminlar)' },
+    { command: 'ulanish', description: '🤖 Kim botga ulangan — tugma bilan (adminlar)' },
     { command: 'ulash', description: '🔗 Chatni o\'quv guruhiga ulash: /ulash KOD' },
     { command: 'uzish', description: '🔕 Chatni uzish' }] });
   await setSecret('cmds_v', CMDS_V);
@@ -173,6 +188,28 @@ async function handleUpdate(u: any) {
     await sb.from('parent_chats').delete().eq('chat_id', chat);
     await sb.from('student_tg').update({ chat_id: null, blocked_chat: null }).eq('chat_id', chat);
     await tg('sendMessage', { chat_id: chat, text: "🔕 Xabarnomalar o'chirildi." });
+    return;
+  }
+  // O'quvchi Laoshi Zhuli kodini yozadi -> botga ulanadi
+  if (!txt.startsWith('/') && /^[A-Za-z0-9 -]{4,14}$/.test(txt)) {
+    const code = txt.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length < 4 || code.length > 12) return;
+    const { data: okTry } = await sb.rpc('_tg_try', { p_chat: chat });
+    if (!okTry) { await tg('sendMessage', { chat_id: chat, text: "⏳ Juda ko'p urinish. 1 soatdan keyin qayta urinib ko'ring yoki ustozingizdan kodni so'rang." }); return; }
+    const FB = 'https://laoshi-zhuli-default-rtdb.firebaseio.com';
+    const sha = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const c = await (await fetch(`${FB}/codes/${await sha('code:' + code)}.json`)).json().catch(() => null);
+    const gid = c && typeof c.g === 'string' && /^[A-Za-z0-9_-]{3,40}$/.test(c.g) ? c.g : '';
+    const r = gid ? await (await fetch(`${FB}/roster/${gid}/${await sha(gid + ':' + code)}.json`)).json().catch(() => null) : null;
+    if (!r || typeof r.s !== 'string') { await tg('sendMessage', { chat_id: chat, text: "❌ Bunday kod topilmadi. Laoshi Zhuli'ga (test va HSK Xotira'ga) kiradigan shaxsiy kodingizni yozing — ustozingizdan so'rashingiz mumkin." }); return; }
+    const { data: L } = await sb.rpc('_tg_link_code', { p_gid: gid, p_sid: r.s, p_name: String(r.n || ''), p_chat: chat });
+    if (!L?.ok) { await tg('sendMessage', { chat_id: chat, text: "❌ Ulab bo'lmadi. Ustozingizga xabar bering." }); return; }
+    const e = (x: string) => String(x || '').replace(/[<>&]/g, '');
+    await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `✅ <b>${e(L.name)}</b>, siz botga ulandingiz!${L.again ? '' : ' 🎁 HSK Xotira\'da sizga 50 suyak!'}\n👥 ${e(L.group)} · guruhda ulanganlar: ${L.n_ok}/${L.n_all}\n\nEndi sizga keladi:\n• 📚 darsdan keyin — bugun nima o'tildi\n• 📝 uyga vazifa va 🎙 diktantlar\n• 🔔 eslatmalar va 🎁 ustoz sovg'alari\n\nO'chirish: /stop` });
+    return;
+  }
+  if (/^\/start(?:@\w+)?(\s+kod)?$/.test(txt) || !txt.startsWith('/')) {
+    await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "👋 Salom! Bu — <b>HSK Xotira</b> boti 🐶\n\n<b>O'quvchi</b> bo'lsangiz: Laoshi Zhuli'dagi shaxsiy <b>kodingizni</b> yozib yuboring (masalan: <code>AB12CD</code>) — bot sizni guruhingizga ulaydi va 🎁 50 suyak beradi." });
     return;
   }
   if (/^\/start/.test(txt)) {
