@@ -47,9 +47,17 @@ async function setup() {
   return { ok: true, bot: me.result.username, webhook: wh, allowed: info.result?.allowed_updates ?? null, pending: info.result?.pending_update_count ?? null };
 }
 
-// Guruh chatida (group/supergroup): /ulash KOD, /uzish
+// Guruh chatida (group/supergroup): /ulash KOD, /uzish — faqat Telegram guruhining egasi yoki adminlari
+async function isGroupAdmin(m: any) {
+  if (m.sender_chat && m.sender_chat.id === m.chat.id) return true;   // anonim admin
+  if (!m.from) return false;
+  const r = await tg('getChatMember', { chat_id: m.chat.id, user_id: m.from.id });
+  return !!r.ok && (r.result.status === 'creator' || r.result.status === 'administrator');
+}
 async function handleGroup(m: any) {
   const chat = m.chat.id, txt = String(m.text || '').trim();
+  if (!/^\/(ulash|uzish)(?:@\w+)?(\s|$)/.test(txt)) return;
+  if (!(await isGroupAdmin(m))) { await tg('sendMessage', { chat_id: chat, reply_to_message_id: m.message_id, text: "⛔ Bu buyruq faqat guruh egasi yoki adminlari uchun." }); return; }
   const lm = txt.match(/^\/ulash(?:@\w+)?\s+([A-Za-z0-9]{6,12})$/);
   if (lm) {
     const code = lm[1].toUpperCase();
