@@ -125,17 +125,16 @@ function draw(){
     <h3 style="margin-top:0">${T('groups')}</h3>
     <p class="muted" style="font-size:13px">${T('schedHint')}</p>
     ${noT.length ? `<p style="font-size:13px;color:var(--red)">⚠️ ${T('teachersNo', { list: noT.map(esc).join(', ') })}<br><span class="muted">${T('tHow')}</span></p>` : ''}
-    <div class="tbl"><table><thead><tr><th>${T('group')}</th><th>${T('sched')}</th><th>${T('teacher')}</th><th>${T('students')}</th><th>${T('chat')}</th>
+    <div class="tbl"><table><thead><tr><th>${T('group')}</th><th>${T('chat')}</th><th>${T('teacher')}</th><th>${T('students')}</th>
       ${GKINDS.map(k => `<th style="font-size:12px;text-align:center" title="${esc(T('d.' + k))}">${T('k.' + k).split(' ')[0]}</th>`).join('')}</tr></thead><tbody>
     ${gs.map(g => {
       const s = g.sched || {}, ok = !!(s.time && !s.auto && (s.days || []).length);
       const sc = s.time ? `${(s.days || []).map(d => DAYS[d - 1]).join(',')} ${esc(s.time)}${s.room ? ' · 🚪' + esc(s.room) : ''}${s.auto ? ` <span class="muted">(${T('auto')})</span>` : ''}` : '';
-      return `<tr><td><b>${esc(g.name)}</b>${g.lang === 'uz' ? ' <span class="muted">🇺🇿</span>' : ''}</td>
-        <td class="nowrap" style="font-size:13px">${sc || `<span class="muted">${T('noSched')}</span>`}${s.time && !ok ? `<br><span class="muted" style="font-size:11.5px">${T('noSched')}</span>` : ''}</td>
+      return `<tr><td><b>${esc(g.name)}</b>${g.lang === 'uz' ? ' <span class="muted">🇺🇿</span>' : ''}<br><span style="font-size:12px" class="muted">🗓 </span><span style="font-size:12px">${sc || `<span class="muted">${T('noSched')}</span>`}${s.time && !ok ? `<br><span class="muted" style="font-size:11.5px">${T('noSched')}</span>` : ''}</span></td>
+        <td style="font-size:13px">${g.chat && g.chat.on ? `${T('chatOn')}${g.chat.title ? '<br><span class="muted">' + esc(g.chat.title) + '</span>' : ''}<br><button class="btn-ghost btn-xs" onclick="HB.botUnlink('${g.zhuli_gid}','${esc(g.name).replace(/'/g, '')}')">${T('unlink')}</button>`
+          : g.zhuli_gid ? `<span class="muted">${T('chatNo')}</span><br><button class="btn-p btn-sm" style="margin-top:4px" onclick="HB.botLink('${g.zhuli_gid}','${esc(g.name).replace(/'/g, '')}')">${T('link')}</button>` : '—'}</td>
         <td style="font-size:13px">${esc(g.tname || '—')}<br><span style="font-size:12px">${g.tname ? (g.t_tg ? T('tOk') : T('tNo')) : ''}</span></td>
         <td class="nowrap">${g.n_tg}/${g.n}</td>
-        <td style="font-size:13px">${g.chat && g.chat.on ? `${T('chatOn')}${g.chat.title ? '<br><span class="muted">' + esc(g.chat.title) + '</span>' : ''}<br><button class="btn-ghost btn-xs" onclick="HB.botUnlink('${g.zhuli_gid}','${esc(g.name).replace(/'/g, '')}')">${T('unlink')}</button>`
-          : g.zhuli_gid ? `<span class="muted">${T('chatNo')}</span><br><button class="btn-ghost btn-xs" onclick="HB.botLink('${g.zhuli_gid}','${esc(g.name).replace(/'/g, '')}')">${T('link')}</button>` : '—'}</td>
         ${GKINDS.map(k => { const need = (k === 'prep' || k === 'prompt') ? ok : !!s.time;   // xulosa so'rovi va 5 daq eslatma — faqat tasdiqlangan jadvalda
           return `<td style="text-align:center">${sw(need && s[k] !== false, `onchange="HB.botG('${g.code}','${k}',this.checked)"`, !need || !all || !on(k))}</td>`; }).join('')}
       </tr>`; }).join('')}
