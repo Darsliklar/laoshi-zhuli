@@ -1,6 +1,7 @@
 // Laoshi Zhuli davomati (Firebase) → Supabase att_stats: ketma-ket kelmaganlar, oxirgi kelgan kuni, 30 kunlik davomat.
 // pg_cron har soatda {key: cron_key} bilan chaqiradi. Natija _att_apply() ga beriladi — u pauza, avto-qaytish va
 // «davomati keskin tushdi» belgilarini qo'yadi. Firebase'ga faqat o'qish uchun murojaat qilinadi.
+// mode 'check' — bugungi darslar davomati; mode 'dups' — bir guruhga 2+ marta ochilgan bir xil testlar (_dup_tests).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { importPKCS8, SignJWT } from 'npm:jose@5';
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -37,6 +38,28 @@ async function check(tok: string) {
   const { data, error } = out.length ? await sb.rpc('_att_check', { p: out }) : { data: { teacher: 0, admin: 0 }, error: null };
   return { ok: !error, checked: out.length, ...(data || {}), error: error?.message ?? null };
 }
+// Bir guruhga bir xil test (bir manbadan nusxa) 2+ marta ochilgan bo'lsa → _dup_tests (laoshiga xabar)
+async function dups(tok: string) {
+  const T = await (await fetch(`${FB_DB}/tests.json?access_token=${tok}`)).json();
+  if (!T || T.error) return { ok: false, error: 'fb' };
+  const root = (id: string) => { let r = id, n = 0; while (T[r]?.sourceId && T[T[r].sourceId] && n++ < 10) r = T[r].sourceId; return r; };
+  const by: Record<string, string[]> = {};
+  for (const [id, x] of Object.entries(T as Record<string, any>)) if (x && x.groupId) (by[x.groupId + '|' + root(id)] ??= []).push(id);
+  const out: any[] = [];
+  for (const [k, ids] of Object.entries(by)) {
+    if (ids.length < 2) continue;
+    const [gid, rt] = k.split('|');
+    const items = [];
+    for (const id of ids) {
+      const rs = await (await fetch(`${FB_DB}/results/${id}.json?shallow=true&access_token=${tok}`)).json();
+      items.push({ tid: id, at: T[id].createdAt || 0, st: T[id].status || '', owner: T[id].ownerName || '', n: rs && !rs.error ? Object.keys(rs).length : 0 });
+    }
+    items.sort((a, b) => a.at - b.at);
+    out.push({ gid, root: rt, title: T[rt]?.title || T[ids[0]].title || '', tids: ids, items, newest: Math.max(...items.map((x) => x.at)) });
+  }
+  const { data, error } = out.length ? await sb.rpc('_dup_tests', { p: out }) : { data: { alerts: 0 }, error: null };
+  return { ok: !error, groups: out.length, ...(data || {}), error: error?.message ?? null };
+}
 const dayAdd = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 
 Deno.serve(async (req) => {
@@ -46,6 +69,7 @@ Deno.serve(async (req) => {
     if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
     const tok = encodeURIComponent(await fbToken());
     if (body.mode === 'check') return json(await check(tok));
+    if (body.mode === 'dups') { const r = await dups(tok); await sb.from('app_secrets').upsert({ k: 'test_dups', v: JSON.stringify({ at: new Date().toISOString(), ...r }) }); return json(r); }
     const att = await (await fetch(`${FB_DB}/attendance.json?access_token=${tok}`)).json();
     if (!att || att.error) return json({ ok: false, error: 'fb', detail: att?.error ?? null }, 502);
     const [{ data: studs }, { data: groups }, { data: prev }] = await Promise.all([

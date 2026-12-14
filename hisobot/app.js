@@ -39,6 +39,9 @@ H.rpc = (fn, args) => CI.sbRpc(fn, args);
 CI.requireTeacher(app, () => { G.listen(() => draw()); draw(); }, { onProfile: () => draw() });
 document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); });
 
+/* Botdagi «🗑 O'chirish joyi» havolasi: ?g=<guruh>&tm=<test> — shu guruh natijalari va test oynasi ochiladi */
+(() => { const q = new URLSearchParams(location.search), g = q.get('g'), tm = q.get('tm');
+  if(g && tm){ H.tab = 'res'; H.gid = g; H.sec = 'ALL'; H.openTm = tm; history.replaceState(null, '', location.pathname); } })();
 H.go = tab => { H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
 /* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
 const SECTIONS = [
@@ -149,6 +152,7 @@ async function drawRes(body){
         <span>${t('hb.legend.na')}</span>${Object.keys(H.resErr).length ? `<span>${t('hb.legend.lk')}</span>` : ''}
         <span><span class="st-dot open"></span> ${t('hb.open')}</span><span><span class="st-dot closed"></span> ${t('hb.closed')}</span><span>👆 ${t('hb.legendClick')}</span></div>`;
     $('#hb-xl').onclick = resExcel;
+    if(H.openTm){ const tm = H.openTm; H.openTm = null; const c = cols.find(x => x.tid === tm || x.inst.some(o => o.tid === tm)); if(c) setTimeout(() => H.testMenu(c.tid), 200); }
   }catch(e){ const b = $('#hb-mx'); if(b) b.innerHTML = `<div class="note red">${esc(CI.errMsg(e))}</div>`; }
 }
 
@@ -190,7 +194,7 @@ H.testMenu = async key => {
   const hereHTML = here.length ? `<div class="mt" style="border-top:1px solid var(--line);padding-top:8px">
       ${here.length > 1 ? `<div class="note red" style="margin-bottom:6px">⚠️ ${t('hb.dupOpen', { n: here.length, g: esc(gName(gid)) })}</div>` : ''}
       ${here.map((z, i) => `<div class="flex" style="justify-content:space-between;align-items:center;gap:8px;padding:4px 0">
-        <span>${i + 1}. ${CI.pill(z.x.status === 'open' ? 'p-green' : 'p-gray', z.x.status === 'open' ? t('hb.open') : t('hb.closed'))} ${z.x.createdAt ? esc(CI.fmtD ? CI.fmtD(z.x.createdAt) : new Date(z.x.createdAt).toLocaleDateString()) : ''} · ${t('hb.nRes', { n: nRes(z) })}${z.x.ownerName ? ' · ' + esc(z.x.ownerName) : ''}</span>
+        <span>${i + 1}. ${CI.pill(z.x.status === 'open' ? 'p-green' : 'p-gray', z.x.status === 'open' ? t('hb.open') : t('hb.closed'))} 🕒 ${z.x.createdAt ? esc(CI.fmtDT(z.x.createdAt)) : '—'} · ${t('hb.nRes', { n: nRes(z) })}${z.x.ownerName ? ' · ' + esc(z.x.ownerName) : ''}</span>
         ${canEditTest(z.x) ? `<button class="btn-ghost btn-sm" style="color:var(--red)" onclick="HB.delCopy('${z.tid}')">🗑 ${t('hb.delCopy')}</button>` : ''}</div>`).join('')}</div>` : '';
   H._delCol = col;
   CI.modal({ title: esc(x.title), html: `<p style="line-height:1.9">${where}</p>${hereHTML}
