@@ -276,14 +276,30 @@ async function join(chat: number, code: string) {
 }
 
 // ---------- ❓ /savol
-async function ask(chat: number, msgId: number, q: string) {
+// O'quvchi xabaridagi fayl turi (bazaga hech narsa saqlanmaydi — Telegram'ning o'zida copyMessage)
+function mediaKind(m: any): string {
+  if (m.photo) return '🖼 rasm'; if (m.voice) return '🎤 ovozli xabar'; if (m.audio) return '🎵 audio';
+  if (m.video) return '🎬 video'; if (m.video_note) return '⏺ video xabar'; if (m.document) return '📎 fayl: ' + (m.document.file_name || '');
+  if (m.sticker) return '🙂 stiker'; return '';
+}
+async function ask(chat: number, msgId: number, q: string, media = '') {
   const { data: T } = await sb.rpc('_tg_ask_target', { p_chat: chat });
   if (!T) return tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "Avval botga ulaning: Laoshi Zhuli'dagi shaxsiy <b>kodingizni</b> yozib yuboring." });
   if (!T.tchat) return tg('sendMessage', { chat_id: chat, text: "Ustozingiz hali botga ulanmagan — savolni darsda bering 🙏" });
   if (T.today >= 5) return tg('sendMessage', { chat_id: chat, text: "Bugun 5 ta savol yubordingiz — ertaga yana yozishingiz mumkin 🙏" });
-  const r = await tg('sendMessage', { chat_id: T.tchat, parse_mode: 'HTML', text: `❓ <b>Savol</b> · ${h(T.name)} · ${h(T.gname)}\n\n${h(q.slice(0, 3000))}\n\n<i>Javob berish: shu xabarga «Javob berish» (Reply) qiling — matn, ovoz yoki rasm bo'lishi mumkin.</i>` });
+  const head = `❓ <b>Savol</b> · ${h(T.name)} · ${h(T.gname)}`, foot = `<i>Javob berish: shu xabarga «Javob berish» (Reply) qiling — matn, ovoz, rasm yoki fayl bo'lishi mumkin.</i>`;
+  let r: any;
+  if (!media) r = await tg('sendMessage', { chat_id: T.tchat, parse_mode: 'HTML', text: `${head}\n\n${h(q.slice(0, 3000))}\n\n${foot}` });
+  else {
+    // fayl/rasm/ovoz: o'quvchi xabarini ustozga nusxalaymiz, sarlavha izohga (caption) qo'yiladi
+    r = await tg('copyMessage', { chat_id: T.tchat, from_chat_id: chat, message_id: msgId, parse_mode: 'HTML', caption: `${head}${q ? '\n\n' + h(q.slice(0, 700)) : ''}\n\n${foot}` });
+    if (!r.ok) {   // izoh qabul qilmaydigan turlar (stiker, video xabar): avval sarlavha, keyin nusxa
+      r = await tg('sendMessage', { chat_id: T.tchat, parse_mode: 'HTML', text: `${head}\n\n${h(media)}\n\n${foot}` });
+      if (r.ok) await tg('copyMessage', { chat_id: T.tchat, from_chat_id: chat, message_id: msgId, reply_parameters: { message_id: r.result.message_id } });
+    }
+  }
   if (!r.ok) return tg('sendMessage', { chat_id: chat, text: "Savolni yetkazib bo'lmadi — keyinroq urinib ko'ring." });
-  await sb.from('tg_questions').insert({ student_id: T.sid, teacher_id: T.tid, student_chat: chat, student_msg: msgId, teacher_chat: T.tchat, teacher_msg: r.result.message_id, q: q.slice(0, 3000) });
+  await sb.from('tg_questions').insert({ student_id: T.sid, teacher_id: T.tid, student_chat: chat, student_msg: msgId, teacher_chat: T.tchat, teacher_msg: r.result.message_id, q: ((media ? '[' + media + '] ' : '') + q).slice(0, 3000) });
   await tg('sendMessage', { chat_id: chat, reply_to_message_id: msgId, text: `✅ Savolingiz ustozga yuborildi (${T.tname}). Javob shu yerga keladi.` });
 }
 async function answer(m: any) {
@@ -560,6 +576,12 @@ async function handle(u: any) {
   const txt = String(m.text || '').trim(), chat = m.chat.id;
   // laoshi savolga Reply qildi (matn, ovoz, rasm…)
   if (m.chat.type === 'private' && m.reply_to_message && (await answer(m))) return;
+  const media = m.chat.type === 'private' && !m.text ? mediaKind(m) : '';
+  if (media) {   // fayl/rasm/ovoz faqat savol holatida qabul qilinadi
+    const st0 = await state('st:' + chat);
+    if (st0 && st0.kind === 'ask') { await state('st:' + chat, null); return ask(chat, m.message_id, String(m.caption || '').trim(), media); }
+    return;
+  }
   if (!m.text && !m.new_chat_members) return;
   if ((m.chat.type === 'group' || m.chat.type === 'supergroup') && m.new_chat_members) return welcome(m);
   if (m.chat.type === 'group' || m.chat.type === 'supergroup') {
@@ -572,7 +594,7 @@ async function handle(u: any) {
   if (/^\/eslatma(?:@\w+)?$/.test(txt)) return remindMenu({ chat });
   if (/^\/ota(?:@\w+)?$/.test(txt)) return ota(chat);
   { const qm = txt.match(/^\/savol(?:@\w+)?(?:\s+([\s\S]+))?$/);
-    if (qm) { if (qm[1] && qm[1].trim().length >= 3) return ask(chat, m.message_id, qm[1].trim()); await state('st:' + chat, 'ask', {}, 15); return tg('sendMessage', { chat_id: chat, text: "❓ Savolingizni yozib yuboring — ustozingizga yetkazaman.\nBekor qilish: /bekor" }); } }
+    if (qm) { if (qm[1] && qm[1].trim().length >= 3) return ask(chat, m.message_id, qm[1].trim()); await state('st:' + chat, 'ask', {}, 15); return tg('sendMessage', { chat_id: chat, text: "❓ Savolingizni yuboring — matn, rasm, ovozli xabar, audio yoki fayl bo'lishi mumkin. Ustozingizga yetkazaman.\nBekor qilish: /bekor" }); } }
   { const jm = txt.match(/^\/join(?:@\w+)?(?:\s+([A-Za-z0-9 -]{4,14}))?$/); if (jm) return join(chat, (jm[1] || '').toUpperCase().replace(/[^A-Z0-9]/g, '')); }
   if (/^\/laoshi(?:@\w+)?$/.test(txt)) { await state('st:' + chat, null); return groupsMenu({ chat }); }
   if (/^\/lianjie(?:@\w+)?$/.test(txt)) return tg('sendMessage', { chat_id: chat, text: "Bu buyruq o'quvchilar Telegram guruhida ishlaydi." });
