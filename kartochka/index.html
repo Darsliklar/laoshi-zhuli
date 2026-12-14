@@ -114,7 +114,7 @@ const S = {
   L: +q.get('l') || +LS('l') || 1,
   sel: new Set(String(q.get('n') || '').split(',').map(Number).filter(Boolean)),
   kind: q.get('t') || LS('kind') || 'cards', csz: +(LS('csz') || 15), trc: +(LS('trc') ?? 3), grid: LS('grid') || 'tian', rows: +(LS('rows') || 1),
-  dshow: LS('dshow') || 'py', dord: LS('dord') || 'mix', dans: LS('dans') !== '0',
+  dshow: LS('dshow') || 'py', dord: LS('dord') || 'mix', dans: q.get('ans') === '0' ? false : LS('dans') !== '0', noAns: q.get('ans') === '0',   // ans=0 — o'quvchi havolasi: javoblar yo'q
   per: +(q.get('p') || LS('per') || 12), mode: q.get('m') || LS('mode') || 'duplex', tr: LS('tr') || 'uz', pyF: LS('pyF') === '1', grp: q.get('g') || ''
 };
 const levels = [1, 2, 3, 4, 5, 6].filter(l => lessonsOf(l).length);
@@ -122,6 +122,7 @@ if(!levels.includes(S.L)) S.L = levels[0];
 if(!S.sel.size){ const ls = lessonsOf(S.L); if(ls.length) S.sel.add(ls[0]); }
 $('#lv').innerHTML = levels.map(l => `<option value="${l}" ${l === S.L ? 'selected' : ''}>HSK ${l}</option>`).join('');
 $('#kind').value = S.kind; $('#csz').value = String(S.csz); $('#trc').value = String(S.trc); $('#grid').value = S.grid; $('#rows').value = String(S.rows);
+if(S.noAns){ const l = document.getElementById('dans').closest('label'); l.classList.remove('k-dict'); l.style.display = 'none'; }
 $('#dshow').value = S.dshow; $('#dord').value = S.dord; $('#dans').checked = S.dans;
 $('#per').value = String(S.per); $('#mode').value = S.mode; $('#tr').value = S.tr; $('#pyF').checked = S.pyF; $('#grp').value = S.grp;
 
