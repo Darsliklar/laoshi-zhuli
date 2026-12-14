@@ -42,6 +42,40 @@ function armIdle() {
 function failState() { try { return JSON.parse(localStorage.getItem(FAIL_KEY) || '{"n":0,"until":0}'); } catch { return { n: 0, until: 0 }; } }
 function setFail(s) { try { localStorage.setItem(FAIL_KEY, JSON.stringify(s)); } catch { /* */ } }
 
+/* ---------- parolni CCM_DATA_KEY bilan tiklash ----------
+   CCM_DATA_KEY — ma'lumotlarning o'z kaliti (GitHub Actions secret'ida turgan qiymat). U to'g'ri bo'lsa,
+   secrets.enc ochiladi, yangi parol bilan kalit qayta o'raladi va config.json repo'ga yoziladi. */
+function recoverByKey(done) {
+  const m = modal(`<h2>🔑 Parolni tiklash</h2>
+    <p class="small muted">Panel birinchi marta sozlanganda ko'rsatilgan <b>CCM_DATA_KEY</b> qiymatini kiriting (GitHub secret'ga qo'yilgan o'sha uzun kalit). GitHub secret'ning qiymatini GitHub'dan qayta ko'rib bo'lmaydi — uni o'zingiz saqlagan bo'lsangizgina tiklash mumkin.</p>
+    <label class="f">CCM_DATA_KEY</label><input type="password" id="rk" autocomplete="off" spellcheck="false">
+    <label class="f">Yangi parol (≥ 12 belgi)</label><input type="password" id="r1" autocomplete="new-password">
+    <label class="f">Takrorlang</label><input type="password" id="r2" autocomplete="new-password">
+    <div id="rm"></div><div class="foot"><button class="btn" data-a="no">Bekor</button><button class="btn primary" data-a="ok">Tiklash</button></div>`);
+  $('#rk', m.el).focus(); $('[data-a=no]', m.el).onclick = m.close;
+  const err = (t) => { $('#rm', m.el).innerHTML = `<div class="msg err">${esc(t)}</div>`; };
+  $('[data-a=ok]', m.el).onclick = async (e) => {
+    const key = $('#rk', m.el).value.trim(), a = $('#r1', m.el).value;
+    if (a.length < 12) return err('Yangi parol kamida 12 belgi bo\'lsin');
+    if (a !== $('#r2', m.el).value) return err('Yangi parollar mos emas');
+    let raw; try { raw = V.b64.to(key); } catch { raw = null; }
+    if (!raw || raw.length !== 32) return err("Bu CCM_DATA_KEY emas (32 baytli base64 kalit bo'lishi kerak)");
+    const b = e.currentTarget; b.disabled = true;
+    try {
+      await V.restoreSession(key);
+      let sec; try { sec = await loadSecretsPublic(); } catch { sec = null; }
+      if (!sec || !sec.ghToken) { V.lock(); b.disabled = false; return err("Kalit to'g'ri kelmadi — ma'lumotlar ochilmadi"); }
+      S.sec = sec;
+      G.setRepo({ owner: sec.owner, repo: sec.repo, branch: sec.branch || 'main', token: sec.ghToken });
+      const vault = await V.rewrap(a); const cfg = { ...S.cfg, vault };
+      await G.commit('panel: parol CCM_DATA_KEY orqali tiklandi', [{ path: P.config, bytes: new TextEncoder().encode(JSON.stringify(cfg, null, 2) + '\n') }]);
+      S.cfg = cfg; setFail({ n: 0, until: 0 }); m.close();
+      toast('✅ Yangi parol o\'rnatildi. Boshqa qurilmalarda 1–2 daqiqadan keyin yangi parol bilan kiriladi.', '', 9000);
+      done();
+    } catch (x) { V.lock(); b.disabled = false; err(x.message || String(x)); }
+  };
+}
+
 function lockScreen() {
   return new Promise((resolve) => {
     const box = document.createElement('div');
@@ -56,11 +90,13 @@ function lockScreen() {
         <label class="check" style="margin-top:8px"><input type="checkbox" name="rem"> Brauzer yopilguncha eslab qolish</label>
         <div class="msg ${msg0 ? 'info' : ''}" id="lmsg" ${msg0 ? '' : 'hidden'}>${esc(msg0)}</div>
         <button class="btn primary big" style="width:100%;margin-top:12px" type="submit">🔓 Kirish</button>
+        <p class="small" style="margin:12px 0 0;text-align:center"><a href="#" id="forgot">Parolni unutdingizmi? CCM_DATA_KEY bilan tiklash</a></p>
       </form>
       <p class="small muted" style="margin-top:14px">🔒 Barcha postlar va fayllar AES-256 bilan shifrlangan</p></div>`;
     document.body.appendChild(box);
     const form = $('form', box); const msg = $('#lmsg', box);
-    form.pw.focus();
+    form.pw.value = ''; form.pw.focus();   // brauzer boshqa saqlangan parolni avtomatik qo'yib qo'ymasin
+    $('#forgot', box).onclick = (e) => { e.preventDefault(); recoverByKey(() => { box.remove(); resolve(); }); };
     const say = (t, k = 'err') => { msg.hidden = false; msg.className = `msg ${k}`; msg.textContent = t; };
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -73,7 +109,9 @@ function lockScreen() {
         if (form.rem.checked) try { sessionStorage.setItem(SESSION_KEY, V.sessionKey()); } catch { /* */ }
         box.remove();
         resolve();
-      } catch {
+      } catch (err) {
+        // Faqat haqiqatan noto'g'ri parol urinish sifatida sanaladi; boshqa xatolar (brauzer, tarmoq) o'zi ko'rsatiladi
+        if (err && err.message !== "Parol noto'g'ri") { say('⚠️ ' + (err.message || err) + ' — sahifani yangilab qayta urinib ko\'ring.'); btn.disabled = false; return; }
         const n = fs.n + 1;
         setFail({ n, until: Date.now() + Math.min(2 ** n, 300) * 1000 });
         form.pw.value = '';
