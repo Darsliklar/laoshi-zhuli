@@ -396,8 +396,48 @@ CI.requireTeacher = (el, ok, opts) => {
 CI.logout = () => { CI.log('auth.logout'); return CI.auth.signOut(); };
 CI.userMenu = extra => CI.user ? CI.connBadge() + CI.menuHtml('ci-um', [
   {label: '👤 ' + CI.esc(CI.myName()), fn: ''},
-  {label: '🔑 ' + CI.t('auth.changePass'), fn: 'CI.changePassword()'}].concat(extra || [], [
+  {label: '🔑 ' + CI.t('auth.changePass'), fn: 'CI.changePassword()'},
+  {label: '📲 ' + CI.t('tg.menu'), fn: 'CI.tgModal()'}].concat(extra || [], [
   {label: '🚪 ' + CI.t('auth.logout'), fn: 'CI.logout()', danger: true}])) : '';
+/* 📲 Laoshining Telegram boti: ulash, xabarnomalar, uzish (server: t_tg_status, t_tg_link, t_tg_set).
+   Guruh chatlari va guruh avtomatikasi — Hisobotlar → «📲 Telegram». */
+CI.add({
+uz:{ 'tg.menu':'Telegram bot', 'tg.title':'📲 Telegram bot', 'tg.off':"Telegramingiz hali botga ulanmagan. Ulansangiz, bot sizga dars oldidan eslatma, darsdan keyin xulosa so'rovi, davomat eslatmasi va haftalik hisobotni yuboradi. Botda lug'at, /davomat, /reja va /hisobot ham ishlaydi.", 'tg.link':'📨 Telegramni ulash', 'tg.wait':"Telegram ochildi — botda <b>START</b> tugmasini bosing. Ochilmasa, havolani bosing:", 'tg.check':'🔄 Ulandimi? Tekshirish', 'tg.on':'✅ Telegram ulangan', 'tg.hw':"O'quvchi vazifani bajarganda xabar", 'tg.in':"3 kun mashq qilmaganlar (har kuni kechqurun)", 'tg.unlink':'Uzish', 'tg.unlinkQ':"Telegram uzilsinmi? Bot sizga xabar yubormay qo'yadi.", 'tg.groups':"👥 Guruhlarim va Telegram chatlari →", 'tg.saved':'Saqlandi', 'tg.notYet':"Hali ulanmadi — botda START bosganingizni tekshiring." },
+ru:{ 'tg.menu':'Telegram-бот', 'tg.title':'📲 Telegram-бот', 'tg.off':'Ваш Telegram ещё не подключён к боту. После подключения бот присылает напоминание перед уроком, запрос итогов после урока, напоминание о посещаемости и недельный отчёт. В боте также работают словарь, /davomat, /reja и /hisobot.', 'tg.link':'📨 Подключить Telegram', 'tg.wait':'Telegram открыт — нажмите в боте <b>START</b>. Если не открылся, нажмите ссылку:', 'tg.check':'🔄 Проверить подключение', 'tg.on':'✅ Telegram подключён', 'tg.hw':'Сообщать, когда ученик выполнил задание', 'tg.in':'Кто не занимался 3 дня (каждый вечер)', 'tg.unlink':'Отключить', 'tg.unlinkQ':'Отключить Telegram? Бот перестанет присылать вам сообщения.', 'tg.groups':'👥 Мои группы и чаты Telegram →', 'tg.saved':'Сохранено', 'tg.notYet':'Ещё не подключено — проверьте, что нажали START в боте.' },
+en:{ 'tg.menu':'Telegram bot', 'tg.title':'📲 Telegram bot', 'tg.off':'Your Telegram is not linked to the bot yet. Once linked, the bot sends you a reminder before class, a summary request after class, attendance reminders and a weekly report. The dictionary, /davomat, /reja and /hisobot also work in the bot.', 'tg.link':'📨 Link Telegram', 'tg.wait':'Telegram opened — press <b>START</b> in the bot. If it did not open, use the link:', 'tg.check':'🔄 Check the link', 'tg.on':'✅ Telegram linked', 'tg.hw':'Notify when a student finishes homework', 'tg.in':'Students inactive for 3 days (every evening)', 'tg.unlink':'Unlink', 'tg.unlinkQ':'Unlink Telegram? The bot will stop messaging you.', 'tg.groups':'👥 My groups and Telegram chats →', 'tg.saved':'Saved', 'tg.notYet':'Not linked yet — make sure you pressed START in the bot.' },
+zh:{ 'tg.menu':'Telegram 机器人', 'tg.title':'📲 Telegram 机器人', 'tg.off':'您的 Telegram 还没有绑定机器人。绑定后，机器人会发送课前提醒、课后总结确认、考勤提醒和每周报告。机器人里还可以查词典、使用 /davomat、/reja 和 /hisobot。', 'tg.link':'📨 绑定 Telegram', 'tg.wait':'已打开 Telegram，请在机器人中点击 <b>START</b>。没有打开的话，请点链接：', 'tg.check':'🔄 检查是否绑定', 'tg.on':'✅ Telegram 已绑定', 'tg.hw':'学生完成作业时通知我', 'tg.in':'3天没练习的学生（每天晚上）', 'tg.unlink':'解绑', 'tg.unlinkQ':'解绑 Telegram？机器人将不再给您发消息。', 'tg.groups':'👥 我的班级和 Telegram 群 →', 'tg.saved':'已保存', 'tg.notYet':'还没有绑定，请确认已在机器人中点击 START。' }
+});
+CI.tgModal = async done => {
+  const T = k => CI.t('tg.' + k), E = CI.esc;
+  try{ if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js'); }catch(e){ return CI.toast(CI.errMsg(e), 'err'); }
+  const m = CI.modal({ title: T('title'), html: '<div id="tg-b" class="muted">' + CI.t('c.loading') + '</div>', onClose: done, actions: [{ label: CI.t('c.close'), cls: 'btn-ghost' }] });
+  const box = m.el.querySelector('#tg-b'), q = s => box.querySelector(s);
+  const grp = /\/hisobot\//.test(location.pathname) ? '' : '<p class="mt"><a href="' + CI.root + 'hisobot/?tab=tg">' + T('groups') + '</a></p>';
+  const draw = async again => {
+    let s; try{ s = await CI.sbRpc('t_tg_status', {}); }catch(e){ box.innerHTML = '<div class="note red">' + E(CI.errMsg(e)) + '</div>'; return; }
+    box.className = '';
+    if(!s.linked){
+      box.innerHTML = (again ? '<div class="note red">' + T('notYet') + '</div>' : '') + '<p>' + T('off') + '</p><button class="btn-p" id="tg-l">' + T('link') + '</button>' + grp;
+      q('#tg-l').onclick = async () => {
+        const w = window.open('', '_blank');
+        let r; try{ r = await CI.sbRpc('t_tg_link', {}); }catch(e){ if(w) w.close(); return CI.toast(CI.errMsg(e), 'err'); }
+        const url = 'https://t.me/' + (r.bot || s.bot) + '?start=' + r.code;
+        if(w) w.location = url;
+        box.innerHTML = '<p>' + T('wait') + '<br><a href="' + E(url) + '" target="_blank" rel="noopener">' + E(url) + '</a></p><button class="btn-p" id="tg-c">' + T('check') + '</button>';
+        q('#tg-c').onclick = () => draw(true);
+      };
+      return;
+    }
+    box.innerHTML = '<p><b>' + T('on') + '</b> · @' + E(s.bot) + '</p>' +
+      '<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="tg-hw" ' + (s.hw ? 'checked' : '') + ' style="width:18px;height:18px">' + T('hw') + '</label>' +
+      '<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="tg-in" ' + (s.inactive ? 'checked' : '') + ' style="width:18px;height:18px">' + T('in') + '</label>' +
+      '<button class="btn-ghost btn-sm mt" id="tg-u">' + T('unlink') + '</button>' + grp;
+    const upd = () => CI.sbRpc('t_tg_set', { p_hw: q('#tg-hw').checked, p_inactive: q('#tg-in').checked, p_unlink: false }).then(() => CI.toast(T('saved'), 'ok'), e => CI.toast(CI.errMsg(e), 'err'));
+    q('#tg-hw').onchange = upd; q('#tg-in').onchange = upd;
+    q('#tg-u').onclick = async () => { if(!await CI.confirm(T('unlinkQ'), { danger: true })) return; try{ await CI.sbRpc('t_tg_set', { p_hw: null, p_inactive: null, p_unlink: true }); }catch(e){} draw(); };
+  };
+  draw();
+};
 CI.changePassword = () => {
   CI.modal({ title: '🔑 ' + CI.t('auth.changePass'), html: `<label>${CI.t('auth.curPass')}</label><input id="cp-0" type="password" autocomplete="current-password">
     <label>${CI.t('auth.newPass')}</label><input id="cp-1" type="password" autocomplete="new-password">
