@@ -22,7 +22,7 @@ uz:{ 'f.title':'Kursga yozilish', 'f.sub':"Xitoy tili kurslariga ariza qoldiring
   'f.consent':"Ma'lumotlarim faqat kursga yozish va men bilan bog'lanish uchun ishlatilishiga roziman.", 'f.privacy':'Maxfiylik siyosati',
   'f.send':'Arizani yuborish', 'f.sending':'Yuborilmoqda…', 'f.e.req':"Belgilangan maydonlarni to'ldiring", 'f.e.phone':"Telefon raqamini to'g'ri yozing", 'f.e.consent':'Roziligingizni belgilang',
   'f.e.often':"Siz yaqinda ariza yuborgansiz. Birozdan so'ng qayta urinib ko'ring.", 'f.e.net':"Yuborib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
-  'f.ok':'Rahmat! Arizangiz qabul qilindi', 'f.okText':"Ariza raqami: #{id}. Tez orada siz bilan bog'lanamiz.", 'f.okTg':'Yangiliklar uchun kanalimizga obuna bo\'ling', 'f.again':'Yana bitta ariza' },
+  'f.ok':'Rahmat! Arizangiz qabul qilindi', 'f.okText':"Ariza raqami: #{id}. Tez orada siz bilan bog'lanamiz.", 'f.okTg':'Yangiliklar uchun kanalimizga obuna bo\'ling', 'f.okBot':'Javobni Telegram\'da olish', 'f.okBotH':'Botda «Raqamni ulashish» ni bosing — qaror, birinchi dars sanasi va guruh havolasi shu yerga keladi.', 'f.again':'Yana bitta ariza' },
 ru:{ 'f.title':'Запись на курс', 'f.sub':'Оставьте заявку на курсы китайского языка — 2 минуты. Мы сами с вами свяжемся.',
   'f.s1':'О вас', 'f.name':'Имя и фамилия', 'f.phone':'Номер телефона', 'f.phoneH':'Например: +998 90 123 45 67', 'f.tg':'Telegram (необязательно)', 'f.tgH':'@username — чтобы написать вам', 'f.age':'Возраст',
   'f.s2':'Какой курс?', 'f.course':'Курс', 'f.target':'До какого уровня хотите учиться?', 'f.goal':'Зачем вам язык? (можно несколько)',
@@ -31,7 +31,7 @@ ru:{ 'f.title':'Запись на курс', 'f.sub':'Оставьте заяв�
   'f.consent':'Я согласен(на), что мои данные будут использованы только для записи на курс и связи со мной.', 'f.privacy':'Политика конфиденциальности',
   'f.send':'Отправить заявку', 'f.sending':'Отправка…', 'f.e.req':'Заполните отмеченные поля', 'f.e.phone':'Укажите правильный номер телефона', 'f.e.consent':'Отметьте согласие',
   'f.e.often':'Вы недавно уже отправили заявку. Попробуйте позже.', 'f.e.net':'Не удалось отправить. Проверьте интернет и попробуйте снова.',
-  'f.ok':'Спасибо! Заявка принята', 'f.okText':'Номер заявки: #{id}. Мы скоро свяжемся с вами.', 'f.okTg':'Подпишитесь на наш канал', 'f.again':'Ещё одна заявка' },
+  'f.ok':'Спасибо! Заявка принята', 'f.okText':'Номер заявки: #{id}. Мы скоро свяжемся с вами.', 'f.okTg':'Подпишитесь на наш канал', 'f.okBot':'Получить ответ в Telegram', 'f.okBotH':'В боте нажмите «Отправить номер» — решение, дата первого занятия и ссылка на группу придут туда.', 'f.again':'Ещё одна заявка' },
 en:{ 'f.title':'Course application', 'f.sub':'Apply for Chinese language courses — it takes 2 minutes. We will contact you.',
   'f.s1':'About you', 'f.name':'Full name', 'f.phone':'Phone number', 'f.phoneH':'e.g. +998 90 123 45 67', 'f.tg':'Telegram (optional)', 'f.tgH':'@username — so we can message you', 'f.age':'Age',
   'f.s2':'Which course?', 'f.course':'Course', 'f.target':'Which level do you aim for?', 'f.goal':'Why are you learning? (choose any)',
@@ -40,7 +40,7 @@ en:{ 'f.title':'Course application', 'f.sub':'Apply for Chinese language courses
   'f.consent':'I agree that my data will be used only to enrol me and contact me.', 'f.privacy':'Privacy policy',
   'f.send':'Send application', 'f.sending':'Sending…', 'f.e.req':'Please fill in the marked fields', 'f.e.phone':'Please enter a valid phone number', 'f.e.consent':'Please tick the consent box',
   'f.e.often':'You have just sent an application. Please try again later.', 'f.e.net':'Could not send. Check your connection and try again.',
-  'f.ok':'Thank you! Application received', 'f.okText':'Application #{id}. We will contact you soon.', 'f.okTg':'Follow our channel', 'f.again':'Another application' },
+  'f.ok':'Thank you! Application received', 'f.okText':'Application #{id}. We will contact you soon.', 'f.okTg':'Follow our channel', 'f.okBot':'Get the answer in Telegram', 'f.okBotH':'In the bot, tap “Share number” — the decision, first class date and group link will arrive there.', 'f.again':'Another application' },
 zh:{ 'f.title':'课程报名', 'f.sub':'报名汉语课程，只需2分钟。我们会主动联系您。',
   'f.s1':'个人信息', 'f.name':'姓名', 'f.phone':'电话号码', 'f.phoneH':'例如：+998 90 123 45 67', 'f.tg':'Telegram（选填）', 'f.tgH':'@用户名，方便联系您', 'f.age':'年龄',
   'f.s2':'报名课程', 'f.course':'课程', 'f.target':'想学到什么水平？', 'f.goal':'学习目的（可多选）',
@@ -49,7 +49,7 @@ zh:{ 'f.title':'课程报名', 'f.sub':'报名汉语课程，只需2分钟。我
   'f.consent':'我同意我的信息仅用于报名和联系我。', 'f.privacy':'隐私政策',
   'f.send':'提交报名', 'f.sending':'正在提交…', 'f.e.req':'请填写标记的必填项', 'f.e.phone':'请输入正确的电话号码', 'f.e.consent':'请勾选同意',
   'f.e.often':'您刚刚提交过报名，请稍后再试。', 'f.e.net':'提交失败，请检查网络后重试。',
-  'f.ok':'谢谢！报名已收到', 'f.okText':'报名编号：#{id}。我们会尽快联系您。', 'f.okTg':'关注我们的频道', 'f.again':'再报一个' }
+  'f.ok':'谢谢！报名已收到', 'f.okText':'报名编号：#{id}。我们会尽快联系您。', 'f.okTg':'关注我们的频道', 'f.okBot':'在Telegram中获取回复', 'f.okBotH':'在机器人中点击“分享号码”，录取结果、第一节课日期和群链接都会发到那里。', 'f.again':'再报一个' }
 });
 
 CI.add({
@@ -207,7 +207,9 @@ function done(id){
   window.scrollTo(0, 0);
   app.innerHTML = `<div class="top-r">${CI.langSwitcher()}</div><div class="card ok-box mt2"><div class="big">🎉</div><h2 style="justify-content:center;font-size:22px">${t('f.ok')}</h2>
     <p class="muted">${t('f.okText', { id })}</p>${V._test ? `<p>🎓 ${t('t.lvl')}: <b>${V._test.level ? 'HSK ' + V._test.level : t('t.lvl0')}</b></p>` : ''}
-    <a class="btn btn-brand mt" href="https://t.me/xiaogou_hsk" target="_blank" rel="noopener">✈️ ${t('f.okTg')}</a>
+    <a class="btn btn-brand mt" href="https://t.me/rest_osbot?start=ariza_${id}" target="_blank" rel="noopener">🤖 ${t('f.okBot')}</a>
+    <p class="muted" style="font-size:13px">${t('f.okBotH')}</p>
+    <a class="btn btn-ghost mt" href="https://t.me/xiaogou_hsk" target="_blank" rel="noopener">✈️ ${t('f.okTg')}</a>
     <p class="mt"><a href="#" id="f-again">${t('f.again')}</a></p></div>`;
   $('#f-again').onclick = e => { e.preventDefault(); location.reload(); };
 }
