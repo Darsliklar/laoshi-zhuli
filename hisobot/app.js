@@ -41,11 +41,12 @@ document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); }
 
 /* Botdagi «🗑 O'chirish joyi» havolasi: ?g=<guruh>&tm=<test> — shu guruh natijalari va test oynasi ochiladi */
 (() => { const q = new URLSearchParams(location.search), g = q.get('g'), tm = q.get('tm');
-  if(g && tm){ H.tab = 'res'; H.gid = g; H.sec = 'ALL'; H.openTm = tm; history.replaceState(null, '', location.pathname); } })();
+  if(g && tm){ H.tab = 'res'; H.gid = g; H.sec = 'ALL'; H.openTm = tm; history.replaceState(null, '', location.pathname); }
+  else if(q.get('tab') === 'tg'){ H.tab = 'tg'; history.replaceState(null, '', location.pathname); } })();
 H.go = tab => { H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
 /* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
 const SECTIONS = [
-  { id: 'rep', tabs: ['res', 'month', 'risk'] },
+  { id: 'rep', tabs: ['res', 'month', 'risk', 'tg'] },
   { id: 'adm', tabs: ['apps', 'pause', 'dups', 'bot', 'promo'], admin: true },
   { id: 'sys', tabs: ['health', 'limits', 'backup', 'audit'], admin: true }
 ];
@@ -59,7 +60,7 @@ function draw(){
     `<div class="tabs no-print">${cur.tabs.map(v => `<button class="tab ${H.tab === v ? 'on' : ''}" onclick="HB.go('${v}')">${t('hb.tab.' + v)}</button>`).join('')}</div><div id="hb-body"></div>`;
   const body = $('#hb-body');
   if(!G.loaded){ body.innerHTML = `<p class="muted center">${t('hb.load')}</p>`; return; }
-  ({ res: drawRes, month: drawMonth, apps: H.drawApps, promo: H.drawPromo, backup: H.drawBackup, limits: H.drawLimits, health: H.drawHealth, audit: H.drawAudit, risk: H.drawRisk, pause: H.drawPause, dups: H.drawDups, bot: H.drawBot }[H.tab] || drawRes)(body);
+  ({ res: drawRes, month: drawMonth, apps: H.drawApps, promo: H.drawPromo, backup: H.drawBackup, limits: H.drawLimits, health: H.drawHealth, audit: H.drawAudit, risk: H.drawRisk, pause: H.drawPause, dups: H.drawDups, bot: H.drawBot, tg: H.drawTg }[H.tab] || drawRes)(body);
 }
 H.draw = draw;
 H.loadTests = f => loadTests(f); H.loadRes = (tid, f) => loadRes(tid, f);
