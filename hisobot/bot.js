@@ -13,7 +13,7 @@ const KINDS = ['warm', 'prep', 'prompt', 'attcheck', 'pause', 'report', 'dc', 'l
 const OFF_DEF = ['pay'];   // standart bo'yicha o'chiq — admin o'zi yoqadi
 const GKINDS = ['warm', 'prep', 'prompt', 'attcheck'];
 CI.add({
-uz:{ 'ba.k.star':'🏆 Haftaning yulduzi', 'ba.d.star':"Shanba 18:00 da Telegram guruhga eng faol 3 o'quvchi va ularga sertifikat", 'ba.k.parents':'👨‍👩‍👧 Ota-onalar', 'ba.d.parents':"Ota-onaga oylik hisobot (1-sana) va farzand 2 dars ketma-ket kelmasa — o'sha kuni xabar", 'ba.k.journal':'📜 Kunlik jurnal', 'ba.d.journal':"Har kuni 20:15 da adminlarga o'chirish, muzlatish, kod reset kabi muhim amallar ro'yxati", 'ba.k.welcome':'👋 Yangi a\'zoni kutib olish', 'ba.d.welcome':"Telegram guruhga kim qo'shilsa — salom va «botga ulaning» tugmasi", 'ba.k.pay':"💳 To'lov eslatmasi", 'ba.d.pay':"Oyning 6-sanasida to'lamaganlarga botda muloyim eslatma, adminga ro'yxat (standart: o'chiq)", 'hb.tab.bot':'🤖 Bot va avtomatika',
+uz:{ 'ba.k.star':'🏆 Haftaning yulduzi', 'ba.d.star':"Shanba 18:00 da Telegram guruhga eng faol 3 o'quvchi va ularga sertifikat", 'ba.k.parents':'👨‍👩‍👧 Ota-onalar', 'ba.d.parents':"Ota-onaga oylik hisobot (1-sana) va farzand 2 dars ketma-ket kelmasa — o'sha kuni xabar", 'ba.k.journal':'📜 Kunlik jurnal', 'ba.d.journal':"Har kuni 20:15 da adminlarga o'chirish, muzlatish, kod reset kabi muhim amallar ro'yxati", 'ba.k.welcome':'👋 Yangi a\'zoni kutib olish', 'ba.d.welcome':"Telegram guruhga kim qo'shilsa — salom va «botga ulaning» tugmasi", 'ba.k.pay':"💳 To'lov eslatmasi", 'ba.d.pay':"Oyning 6-sanasida to'lamaganlarga botda muloyim eslatma, adminga ro'yxat (standart: o'chiq)", 'hb.tab.bot':'🤖 Bot va avtomatika', 'hb.tab.tg':'📲 Telegram', 'ba.meOn':'✅ Telegramingiz botga ulangan', 'ba.meOff':'❌ Telegramingiz botga ulanmagan', 'ba.meLink':'📨 Telegramni ulash', 'ba.meSet':'⚙️ Sozlash', 'ba.meWhy':"Bot sizga dars oldidan eslatma, darsdan keyin xulosa so'rovi va davomat eslatmasini yuboradi. Botda lug'at, /davomat, /reja va /hisobot ham ishlaydi.", 'ba.mine':'Mening guruhlarim', 'ba.noMine':"Sizga biriktirilgan guruh yo'q.", 'ba.allOff':"Administrator barcha avtomatik xabarlarni vaqtincha to'xtatgan.",
   'ba.hint':"Bu yerda bot avtomatik yuboradigan barcha xabarlarni yoqasiz yoki to'xtatasiz. Laoshi qo'lda yuboradigan xabarlar (dars xulosasi, sovg'a, uy vazifasi) bunga bog'liq emas — ular har doim ishlaydi.",
   'ba.all':'Barcha avtomatik xabarlar', 'ba.on':'▶ Ishlayapti', 'ba.off':'⏸ To\'xtatilgan', 'ba.stopAll':'⏸ Hammasini to\'xtatish', 'ba.startAll':'▶ Ishga tushirish',
   'ba.stopQ':"Barcha avtomatik xabarlar to'xtatilsinmi? (eslatmalar, chellenj, tinglash, haftalik hisobot, tug'ilgan kun, davomat eslatmalari). Qo'lda yuboriladigan xabarlar ishlayveradi.",
@@ -34,8 +34,8 @@ uz:{ 'ba.k.star':'🏆 Haftaning yulduzi', 'ba.d.star':"Shanba 18:00 da Telegram
   'ba.how':"1) Telegramda o'quvchilar guruhini oching → guruh nomi → «Qo'shish» (Add members) → <b>@{bot}</b> ni qidirib qo'shing.\n2) Shu guruhga quyidagi buyruqni yozing (24 soat amal qiladi):",
   'ba.how2':"Bot «✅ Bu chat … guruhiga ulandi» deb javob beradi. Shundan keyin dars xulosalari shu chatga ham boradi. Guruhda <b>/zuoye</b> yozsangiz, bot daraja va darsni so'raydi va o'sha dars uyga vazifasini yuboradi. Uzish: /uzish yoki shu yerdagi «Uzish» tugmasi. Buyruqlarni faqat Telegram guruh adminlari ishlata oladi; buyruq xabari o'chirilishi uchun botni guruhda admin qiling (xabarlarni o'chirish huquqi bilan).",
   'ba.copy':'📋 Nusxa olish', 'ba.copied':'Nusxa olindi', 'ba.saved':'Saqlandi', 'ba.teachersNo':"Botga ulanmagan laoshilar (ularga eslatma va xulosa so'rovi bormaydi): {list}",
-  'ba.tHow':"Laoshi botga ulanishi uchun: HSK Xotira → 👩‍🏫 O'qituvchi paneli → «Telegramni ulash».", 'ba.only':"har guruh uchun alohida ham — pastdagi jadvalda", 'ba.getCode':"Kod: pastdagi jadvalda kerakli guruh qatorida «🔗 Ulash» tugmasi" },
-ru:{ 'ba.k.star':'🏆 Звезда недели', 'ba.d.star':'В субботу в 18:00 — топ-3 активных учеников в группу Telegram и сертификаты', 'ba.k.parents':'👨‍👩‍👧 Родители', 'ba.d.parents':'Ежемесячный отчёт родителям (1-го числа) и сообщение, если ребёнок пропустил 2 урока подряд', 'ba.k.journal':'📜 Ежедневный журнал', 'ba.d.journal':'Каждый день в 20:15 — админам список важных действий (удаление, заморозка, сброс кода)', 'ba.k.welcome':'👋 Приветствие новичков', 'ba.d.welcome':'Новому участнику группы — приветствие и кнопка «подключиться к боту»', 'ba.k.pay':'💳 Напоминание об оплате', 'ba.d.pay':'6-го числа — вежливое напоминание неоплатившим, список админу (по умолчанию выкл.)', 'hb.tab.bot':'🤖 Бот и автоматизация',
+  'ba.tHow':"Laoshi o'zi ulanadi: Laoshi Zhuli → yuqoridagi ⋯ menyu → «📲 Telegram bot» (yoki Hisobotlar → 📲 Telegram).", 'ba.only':"har guruh uchun alohida ham — pastdagi jadvalda", 'ba.getCode':"Kod: pastdagi jadvalda kerakli guruh qatorida «🔗 Ulash» tugmasi" },
+ru:{ 'ba.k.star':'🏆 Звезда недели', 'ba.d.star':'В субботу в 18:00 — топ-3 активных учеников в группу Telegram и сертификаты', 'ba.k.parents':'👨‍👩‍👧 Родители', 'ba.d.parents':'Ежемесячный отчёт родителям (1-го числа) и сообщение, если ребёнок пропустил 2 урока подряд', 'ba.k.journal':'📜 Ежедневный журнал', 'ba.d.journal':'Каждый день в 20:15 — админам список важных действий (удаление, заморозка, сброс кода)', 'ba.k.welcome':'👋 Приветствие новичков', 'ba.d.welcome':'Новому участнику группы — приветствие и кнопка «подключиться к боту»', 'ba.k.pay':'💳 Напоминание об оплате', 'ba.d.pay':'6-го числа — вежливое напоминание неоплатившим, список админу (по умолчанию выкл.)', 'hb.tab.bot':'🤖 Бот и автоматизация', 'hb.tab.tg':'📲 Telegram', 'ba.meOn':'✅ Ваш Telegram подключён к боту', 'ba.meOff':'❌ Ваш Telegram не подключён к боту', 'ba.meLink':'📨 Подключить Telegram', 'ba.meSet':'⚙️ Настроить', 'ba.meWhy':'Бот присылает напоминание перед уроком, запрос итогов после урока и напоминание о посещаемости. В боте также работают словарь, /davomat, /reja и /hisobot.', 'ba.mine':'Мои группы', 'ba.noMine':'За вами не закреплено групп.', 'ba.allOff':'Администратор временно остановил все автоматические сообщения.',
   'ba.hint':'Здесь включаются и останавливаются все автоматические сообщения бота. Сообщения, которые лаоши отправляет вручную (итоги урока, подарки, ДЗ), от этого не зависят.',
   'ba.all':'Все автоматические сообщения', 'ba.on':'▶ Работает', 'ba.off':'⏸ Остановлено', 'ba.stopAll':'⏸ Остановить всё', 'ba.startAll':'▶ Запустить',
   'ba.stopQ':'Остановить все автоматические сообщения? Ручные сообщения продолжат работать.',
@@ -56,8 +56,8 @@ ru:{ 'ba.k.star':'🏆 Звезда недели', 'ba.d.star':'В суббот�
   'ba.how':'1) Откройте группу учеников в Telegram → название → «Добавить участников» → найдите <b>@{bot}</b>.\n2) Напишите в группе команду (действует 24 часа):',
   'ba.how2':'Бот ответит «✅ Этот чат подключён…». После этого итоги уроков придут и в чат. Отключить: /uzish в группе или кнопка здесь.',
   'ba.copy':'📋 Копировать', 'ba.copied':'Скопировано', 'ba.saved':'Сохранено', 'ba.teachersNo':'Лаоши без бота (им не придут напоминания и запрос итогов): {list}',
-  'ba.tHow':'Лаоши подключается: HSK Xotira → 👩‍🏫 Панель учителя → «Подключить Telegram».', 'ba.only':'также отдельно для каждой группы — в таблице ниже', 'ba.getCode':'Код: кнопка «🔗 Подключить» в строке группы в таблице ниже' },
-en:{ 'ba.k.star':'🏆 Star of the week', 'ba.d.star':'Saturday 18:00 — top 3 active students posted to the Telegram group, with certificates', 'ba.k.parents':'👨‍👩‍👧 Parents', 'ba.d.parents':'Monthly parent report (on the 1st) and a same-day alert after 2 missed lessons in a row', 'ba.k.journal':'📜 Daily journal', 'ba.d.journal':'Every day at 20:15 — admins get a list of sensitive actions (deletes, freezes, code resets)', 'ba.k.welcome':'👋 Welcome new members', 'ba.d.welcome':'Greeting and «link the bot» button for new group members', 'ba.k.pay':'💳 Payment reminder', 'ba.d.pay':'On the 6th: polite reminder to unpaid students, list to admin (off by default)', 'hb.tab.bot':'🤖 Bot & automation',
+  'ba.tHow':'Лаоши подключается сам: Laoshi Zhuli → меню ⋯ вверху → «📲 Telegram-бот» (или Отчёты → 📲 Telegram).', 'ba.only':'также отдельно для каждой группы — в таблице ниже', 'ba.getCode':'Код: кнопка «🔗 Подключить» в строке группы в таблице ниже' },
+en:{ 'ba.k.star':'🏆 Star of the week', 'ba.d.star':'Saturday 18:00 — top 3 active students posted to the Telegram group, with certificates', 'ba.k.parents':'👨‍👩‍👧 Parents', 'ba.d.parents':'Monthly parent report (on the 1st) and a same-day alert after 2 missed lessons in a row', 'ba.k.journal':'📜 Daily journal', 'ba.d.journal':'Every day at 20:15 — admins get a list of sensitive actions (deletes, freezes, code resets)', 'ba.k.welcome':'👋 Welcome new members', 'ba.d.welcome':'Greeting and «link the bot» button for new group members', 'ba.k.pay':'💳 Payment reminder', 'ba.d.pay':'On the 6th: polite reminder to unpaid students, list to admin (off by default)', 'hb.tab.bot':'🤖 Bot & automation', 'hb.tab.tg':'📲 Telegram', 'ba.meOn':'✅ Your Telegram is linked to the bot', 'ba.meOff':'❌ Your Telegram is not linked to the bot', 'ba.meLink':'📨 Link Telegram', 'ba.meSet':'⚙️ Settings', 'ba.meWhy':'The bot sends you a reminder before class, a summary request after class and attendance reminders. The dictionary, /davomat, /reja and /hisobot also work in the bot.', 'ba.mine':'My groups', 'ba.noMine':'No groups are assigned to you.', 'ba.allOff':'The administrator has paused all automatic messages.',
   'ba.hint':'Turn every automatic bot message on or off here. Messages a teacher sends by hand (lesson summary, gifts, homework) are not affected.',
   'ba.all':'All automatic messages', 'ba.on':'▶ Running', 'ba.off':'⏸ Stopped', 'ba.stopAll':'⏸ Stop all', 'ba.startAll':'▶ Start',
   'ba.stopQ':'Stop all automatic messages? Manual messages keep working.',
@@ -72,8 +72,8 @@ en:{ 'ba.k.star':'🏆 Star of the week', 'ba.d.star':'Saturday 18:00 — top 3 
   'ba.howT':'📲 Add the bot to a Telegram group', 'ba.how':'1) Open the students\' Telegram group → its name → «Add members» → find <b>@{bot}</b>.\n2) Send this command in the group (valid 24 h):',
   'ba.how2':'The bot replies «✅ This chat is linked…». Lesson summaries will then go to the chat too. Unlink: /uzish in the group or the button here.',
   'ba.copy':'📋 Copy', 'ba.copied':'Copied', 'ba.saved':'Saved', 'ba.teachersNo':'Teachers not linked to the bot (no reminders or summary prompts): {list}',
-  'ba.tHow':'Teachers link via HSK Xotira → 👩‍🏫 Teacher panel → «Link Telegram».', 'ba.only':'also per group — table below', 'ba.getCode':'Code: «🔗 Link» button in the group row below' },
-zh:{ 'ba.k.star':'🏆 本周之星', 'ba.d.star':'周六18:00在Telegram群公布最活跃的3名学生并发证书', 'ba.k.parents':'👨‍👩‍👧 家长', 'ba.d.parents':'每月1日给家长发月报；连续缺课2次当天通知家长', 'ba.k.journal':'📜 每日日志', 'ba.d.journal':'每天20:15把删除、冻结、重置代码等重要操作清单发给管理员', 'ba.k.welcome':'👋 欢迎新成员', 'ba.d.welcome':'新成员入群时发送欢迎和“绑定机器人”按钮', 'ba.k.pay':'💳 缴费提醒', 'ba.d.pay':'每月6日提醒未缴费学生，并把名单发给管理员（默认关闭）', 'hb.tab.bot':'🤖 机器人与自动化',
+  'ba.tHow':'Teachers link themselves: Laoshi Zhuli → ⋯ menu at the top → «📲 Telegram bot» (or Reports → 📲 Telegram).', 'ba.only':'also per group — table below', 'ba.getCode':'Code: «🔗 Link» button in the group row below' },
+zh:{ 'ba.k.star':'🏆 本周之星', 'ba.d.star':'周六18:00在Telegram群公布最活跃的3名学生并发证书', 'ba.k.parents':'👨‍👩‍👧 家长', 'ba.d.parents':'每月1日给家长发月报；连续缺课2次当天通知家长', 'ba.k.journal':'📜 每日日志', 'ba.d.journal':'每天20:15把删除、冻结、重置代码等重要操作清单发给管理员', 'ba.k.welcome':'👋 欢迎新成员', 'ba.d.welcome':'新成员入群时发送欢迎和“绑定机器人”按钮', 'ba.k.pay':'💳 缴费提醒', 'ba.d.pay':'每月6日提醒未缴费学生，并把名单发给管理员（默认关闭）', 'hb.tab.bot':'🤖 机器人与自动化', 'hb.tab.tg':'📲 Telegram', 'ba.meOn':'✅ 您的 Telegram 已绑定机器人', 'ba.meOff':'❌ 您的 Telegram 未绑定机器人', 'ba.meLink':'📨 绑定 Telegram', 'ba.meSet':'⚙️ 设置', 'ba.meWhy':'机器人会发送课前提醒、课后总结确认和考勤提醒。机器人里还可以查词典、使用 /davomat、/reja 和 /hisobot。', 'ba.mine':'我的班级', 'ba.noMine':'您没有负责的班级。', 'ba.allOff':'管理员已暂停所有自动消息。',
   'ba.hint':'在这里开启或停止机器人的所有自动消息。老师手动发送的消息（课堂总结、礼物、作业）不受影响。',
   'ba.all':'所有自动消息', 'ba.on':'▶ 运行中', 'ba.off':'⏸ 已停止', 'ba.stopAll':'⏸ 全部停止', 'ba.startAll':'▶ 启动', 'ba.stopQ':'停止所有自动消息？手动消息照常。',
   'ba.k.warm':'⏰ 课前热身', 'ba.d.warm':'课前2小时提醒学生复习', 'ba.k.prep':'🔔 课前5分钟提醒老师', 'ba.d.prep':'班级、时间、教室、二维码',
@@ -86,15 +86,16 @@ zh:{ 'ba.k.star':'🏆 本周之星', 'ba.d.star':'周六18:00在Telegram群公�
   'ba.howT':'📲 把机器人加入 Telegram 群', 'ba.how':'1) 打开学生的 Telegram 群 → 群名称 → “添加成员” → 搜索 <b>@{bot}</b>。\n2) 在群里发送以下命令（24小时有效）：',
   'ba.how2':'机器人回复“✅ 本群已绑定……”后，课堂总结也会发到群里。解绑：群里发 /uzish 或点这里的按钮。',
   'ba.copy':'📋 复制', 'ba.copied':'已复制', 'ba.saved':'已保存', 'ba.teachersNo':'未绑定机器人的老师（收不到提醒和总结确认）：{list}',
-  'ba.tHow':'老师绑定：HSK Xotira → 👩‍🏫 教师面板 → “绑定 Telegram”。', 'ba.only':'也可按班级单独设置——见下表', 'ba.getCode':'代码：在下表对应班级行点“🔗 绑定”' }
+  'ba.tHow':'老师自行绑定：Laoshi Zhuli → 顶部 ⋯ 菜单 → “📲 Telegram 机器人”（或 报告 → 📲 Telegram）。', 'ba.only':'也可按班级单独设置——见下表', 'ba.getCode':'代码：在下表对应班级行点“🔗 绑定”' }
 });
 
 const DAYS = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
-let D = null, BODY = null;
+let D = null, BODY = null, MODE = 'bot';
+const redraw = () => MODE === 'tg' ? H.drawTg(BODY) : H.drawBot(BODY);
 const sw = (on, attr, dis) => `<label class="ba-sw" style="display:inline-flex;align-items:center;gap:6px;cursor:${dis ? 'default' : 'pointer'};opacity:${dis ? .45 : 1}"><input type="checkbox" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''} ${attr} style="width:18px;height:18px"></label>`;
 
 H.drawBot = async body => {
-  BODY = body;
+  BODY = body; MODE = 'bot';
   body.innerHTML = `<div class="card muted">${CI.t('c.loading')}</div>`;
   try{ D = await H.rpc('t_bot_auto', {}); }catch(e){ body.innerHTML = `<div class="card err">${esc(CI.errMsg(e))}</div>`; return; }
   draw();
@@ -142,12 +143,51 @@ function draw(){
     </tbody></table></div>
   </div>`;
 }
+/* 📲 Telegram — har bir laoshi uchun: o'z Telegrami (CI.tgModal) va o'z guruhlari (server: t_bot_mine) */
+H.drawTg = async body => {
+  BODY = body; MODE = 'tg';
+  body.innerHTML = `<div class="card muted">${CI.t('c.loading')}</div>`;
+  let st;
+  try{ [D, st] = await Promise.all([H.rpc('t_bot_mine', {}), H.rpc('t_tg_status', {})]); }catch(e){ body.innerHTML = `<div class="card err">${esc(CI.errMsg(e))}</div>`; return; }
+  const c = D.cfg || {}, on = k => OFF_DEF.includes(k) ? c[k] === true : c[k] !== false, all = on('all');
+  const gs = D.groups || [];
+  body.innerHTML = `
+  <div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:${st.linked ? '#ECFDF5' : '#FEF2F2'}">
+    <b style="font-size:17px">${st.linked ? T('meOn') : T('meOff')}</b>
+    <button class="${st.linked ? 'btn-ghost' : 'btn-p'}" onclick="CI.tgModal(() => HB.drawTg(document.getElementById('hb-body')))">${st.linked ? T('meSet') : T('meLink')}</button>
+    <span class="muted" style="font-size:13px;flex-basis:100%">${T('meWhy')}</span>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">${T('howT')}</h3>
+    <p style="white-space:pre-line;margin:0">${T('how', { bot: esc(D.bot || 'rest_osbot') })}</p>
+    <p class="muted" style="margin:6px 0">↓ ${T('getCode')}</p>
+    <p class="muted" style="font-size:13px;margin:0">${T('how2')}</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">${T('mine')}</h3>
+    <p class="muted" style="font-size:13px">${T('schedHint')}</p>
+    ${all ? '' : `<p style="font-size:13px;color:var(--red)">⏸ ${T('allOff')}</p>`}
+    ${gs.length ? `<div class="tbl"><table><thead><tr><th>${T('group')}</th><th>${T('chat')}</th><th>${T('students')}</th>
+      ${GKINDS.map(k => `<th style="font-size:12px;text-align:center" title="${esc(T('d.' + k))}">${T('k.' + k).split(' ')[0]}</th>`).join('')}</tr></thead><tbody>
+    ${gs.map(g => {
+      const s = g.sched || {}, ok = !!(s.time && !s.auto && (s.days || []).length);
+      const sc = s.time ? `${(s.days || []).map(d => DAYS[d - 1]).join(',')} ${esc(s.time)}${s.room ? ' · 🚪' + esc(s.room) : ''}${s.auto ? ` <span class="muted">(${T('auto')})</span>` : ''}` : '';
+      return `<tr><td><b>${esc(g.name)}</b><br><span style="font-size:12px" class="muted">🗓 </span><span style="font-size:12px">${sc || `<span class="muted">${T('noSched')}</span>`}</span></td>
+        <td style="font-size:13px">${g.chat && g.chat.on ? `${T('chatOn')}${g.chat.title ? '<br><span class="muted">' + esc(g.chat.title) + '</span>' : ''}<br><button class="btn-ghost btn-xs" onclick="HB.botUnlink('${g.zhuli_gid}','${esc(g.name).replace(/'/g, '')}')">${T('unlink')}</button>`
+          : g.zhuli_gid ? `<span class="muted">${T('chatNo')}</span><br><button class="btn-p btn-sm" style="margin-top:4px" onclick="HB.botLink('${g.zhuli_gid}','${esc(g.name).replace(/'/g, '')}')">${T('link')}</button>` : '—'}</td>
+        <td class="nowrap">${g.n_tg}/${g.n}</td>
+        ${GKINDS.map(k => { const need = (k === 'prep' || k === 'prompt') ? ok : !!s.time;
+          return `<td style="text-align:center">${sw(need && s[k] !== false, `onchange="HB.botG('${g.code}','${k}',this.checked)"`, !need || !all || !on(k))}</td>`; }).join('')}
+      </tr>`; }).join('')}
+    </tbody></table></div>` : `<p class="muted">${T('noMine')}</p>`}
+  </div>`;
+};
 const save = async cfg => { try{ D.cfg = await H.rpc('t_bot_auto_set', { p_cfg: cfg }); CI.toast(T('saved'), 'ok'); draw(); }catch(e){ CI.toast(CI.errMsg(e), 'err'); } };
 H.botAll = async on => { if(!on && !await CI.confirm(T('stopQ'), { danger: true })) return; save({ all: on }); };
 H.botKind = (k, on) => save({ [k]: on });
 H.botG = async (code, k, on) => {
   try{ const s = await H.rpc('t_group_auto', { p_code: code, p_key: k, p_on: on }); const g = D.groups.find(x => x.code === code); if(g) g.sched = s; CI.toast(T('saved'), 'ok'); }
-  catch(e){ CI.toast(CI.errMsg(e), 'err'); draw(); }
+  catch(e){ CI.toast(CI.errMsg(e), 'err'); redraw(); }
 };
 H.botLink = async (gid, name) => {
   let r; try{ r = await H.rpc('t_group_chat_code', { p_gid: gid }); }catch(e){ return CI.toast(CI.errMsg(e), 'err'); }
@@ -155,11 +195,11 @@ H.botLink = async (gid, name) => {
   CI.modal({ title: '📲 ' + esc(name), html: `<p style="white-space:pre-line">${T('how', { bot: esc(r.bot || D.bot || 'rest_osbot') })}</p>
     <div style="display:flex;gap:8px;align-items:center;margin:10px 0"><code style="font-size:22px;padding:8px 14px;background:#F3F4F6;border-radius:10px;user-select:all">${esc(cmd)}</code>
     <button class="btn-ghost btn-sm" id="ba-cp">${T('copy')}</button></div><p class="muted" style="font-size:13px">${T('how2')}</p>`,
-    actions: [{ label: 'OK', cls: 'btn-p', fn: () => H.drawBot(BODY) }] });
+    actions: [{ label: 'OK', cls: 'btn-p', fn: () => redraw() }] });
   setTimeout(() => { const b = $('#ba-cp'); if(b) b.onclick = () => navigator.clipboard.writeText(cmd).then(() => CI.toast(T('copied'), 'ok')); }, 30);
 };
 H.botUnlink = async (gid, name) => {
   if(!await CI.confirm(T('unlinkQ', { g: esc(name) }), { danger: true })) return;
-  try{ await H.rpc('t_group_chat_code', { p_gid: gid, p_unlink: true }); H.drawBot(BODY); }catch(e){ CI.toast(CI.errMsg(e), 'err'); }
+  try{ await H.rpc('t_group_chat_code', { p_gid: gid, p_unlink: true }); redraw(); }catch(e){ CI.toast(CI.errMsg(e), 'err'); }
 };
 })();
