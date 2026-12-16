@@ -64,8 +64,8 @@ const uaShort = ua => {
 const fmt = ts => ts ? CI.fmtDT(ts) : '—';
 
 async function collect(){
-  // 1) barcha guruh o'quvchilari (arxiv guruhlar ham)
-  const gids = Object.keys(G.groups);
+  // 1) barcha guruh o'quvchilari (arxivdagi guruhlar ko'rsatilmaydi — arxivdan chiqarilsa, yana ko'rinadi)
+  const gids = Object.keys(G.groups).filter(g => !G.groups[g].archived);
   await Promise.all(gids.map(g => G.loadStudents(g).catch(() => {})));
   const byName = {};
   gids.forEach(gid => Object.entries(G.students[gid] || {}).forEach(([sid, s]) => {
