@@ -57,6 +57,7 @@ H.drawPause = async body => {
   paint(body);
 };
 function paint(body){
+  D.paused = (D.paused || []).filter(p => !(G.groups[p.gid] || {}).archived);   // arxivdagi guruhlar ko'rsatilmaydi
   const act = D.paused.filter(p => p.status === 'paused'), done = D.paused.filter(p => p.status !== 'paused');
   const isStop = p => !!((STOP[p.gid] || {})[p.zsid]);
   body.innerHTML = `<div class="card"><p class="muted" style="margin-top:0">${esc(T('hint', { n: D.n }))}</p>
