@@ -91,6 +91,8 @@ zh:{ 'ba.k.star':'🏆 本周之星', 'ba.d.star':'周六18:00在Telegram群公�
 
 const DAYS = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
 let D = null, BODY = null, MODE = 'bot';
+// Laoshi Zhuli'da arxivlangan guruhlar ko'rsatilmaydi (arxivdan chiqarilsa — yana ko'rinadi)
+const noArch = gs => (gs || []).filter(g => !(g.zhuli_gid && (G.groups[g.zhuli_gid] || {}).archived));
 const redraw = () => MODE === 'tg' ? H.drawTg(BODY) : H.drawBot(BODY);
 const sw = (on, attr, dis) => `<label class="ba-sw" style="display:inline-flex;align-items:center;gap:6px;cursor:${dis ? 'default' : 'pointer'};opacity:${dis ? .45 : 1}"><input type="checkbox" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''} ${attr} style="width:18px;height:18px"></label>`;
 
@@ -98,6 +100,7 @@ H.drawBot = async body => {
   BODY = body; MODE = 'bot';
   body.innerHTML = `<div class="card muted">${CI.t('c.loading')}</div>`;
   try{ D = await H.rpc('t_bot_auto', {}); }catch(e){ body.innerHTML = `<div class="card err">${esc(CI.errMsg(e))}</div>`; return; }
+  D.groups = noArch(D.groups);
   draw();
 };
 function draw(){
@@ -149,6 +152,7 @@ H.drawTg = async body => {
   body.innerHTML = `<div class="card muted">${CI.t('c.loading')}</div>`;
   let st;
   try{ [D, st] = await Promise.all([H.rpc('t_bot_mine', {}), H.rpc('t_tg_status', {})]); }catch(e){ body.innerHTML = `<div class="card err">${esc(CI.errMsg(e))}</div>`; return; }
+  D.groups = noArch(D.groups);
   const c = D.cfg || {}, on = k => OFF_DEF.includes(k) ? c[k] === true : c[k] !== false, all = on('all');
   const gs = D.groups || [];
   body.innerHTML = `
