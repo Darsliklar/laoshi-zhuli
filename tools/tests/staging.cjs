@@ -40,7 +40,17 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
  await page.click('[data-view=board]');await page.fill('[name=text]','Test notice');await page.fill('[name=due]','2030-01-01');
  await page.click('#notice button');await page.click('[data-action=ack]');await page.waitForSelector('[data-action=ack]:disabled');
  await page.click('[data-action=done]');await page.waitForSelector('[data-action=done]',{state:'detached'});
- console.log('PASS submit notice + ack + done');
+ await page.click('[data-action=filterNotice][data-id=completed]');
+ await page.waitForSelector('#inbox article:has-text("Test notice")');
+ await page.fill('#noticeFind','no such entry');assert.equal(await page.locator('#inbox article').count(),0);
+ await page.click('[data-action=filterNotice][data-id=sent]');await page.click('#inbox summary');
+ await page.waitForSelector('#inbox [data-action=approve]');
+ const file=page.waitForEvent('download');await page.click('[data-action=csv]');assert.ok((await file).suggestedFilename().endsWith('.csv'));
+ await page.setViewportSize({width:390,height:844});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'notice overflow');
+ await page.setViewportSize({width:1366,height:850});
+ await page.click('[data-action=filterNotice][data-id=mine]');
+ console.log('PASS notice, ack, done, search, archive, sender report, mobile view and CSV');
  await page.selectOption('[name=target]','*');await page.fill('[name=text]','Cancel all');await page.fill('[name=due]','2030-01-02');
  page.once('dialog',d=>d.dismiss());await page.click('#notice button');
  assert.equal(await page.inputValue('[name=text]'),'Cancel all');assert.ok(!await page.locator('#inbox').innerText().then(x=>x.includes('Cancel all')));

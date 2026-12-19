@@ -787,12 +787,248 @@ async function rename(e: Ed, code: string, sid: string, name: string) {
   await studentView(e, code, sid, `✅ Ism o'zgartirildi: ${h(s.name)} → <b>${h(name)}</b>`);
 }
 
+const validKey=(v:unknown)=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(v);
+const stampDate=(at:number)=>new Date(at).toLocaleString('en-GB',{timeZone:'Asia/Tashkent',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const linkBoard='https://darsliklar.github.io/laoshi-zhuli/panel/#board';
+const nk=(text:string,d:string)=>({text,callback_data:'lj:z:'+d});
+const ackLabel=(x:any)=>x.approved?'🏅 Tasdiqlangan':x.state==='done'?'✅ Bajarildi':x.state==='ack'?'👁 Tanishildi':'🔴 Yangi';
+async function staffOf(chat:number){
+ if(!(chat>0))return;
+ const {data:t}=await sb.rpc('_tg_teacher',{p_chat:chat});
+ if(!t?.id)return;
+ const {data:p}=await sb.from('teachers').select('fb_uid').eq('id',t.id).maybeSingle();
+ if(!validKey(p?.fb_uid))return;
+ const profile=await fbGet('teachers/'+p.fb_uid);
+ if(profile?.role&&profile.active!==false)return {uid:p.fb_uid,admin:profile.role==='admin',name:profile.name};
+}
+async function destOf(uid:string){
+ const {data:a}=await sb.from('teachers').select('id').eq('fb_uid',uid).maybeSingle();
+ if(!a)return 0;
+ const {data:l}=await sb.from('tg_links').select('chat_id').eq('teacher_id',a.id).maybeSingle();
+ return Number(l?.chat_id)||0;
+}
+async function renderNotice(id:string,x:any){
+ const author=await fbGet('teachers/'+x.by);
+ const lines=['📢 '+(x.important?'🔴 Muhim · ':'')+'Ichki e’lon', '👤 '+(author?.name||'Rahbariyat')+' · '+stampDate(x.at||Date.now()),'⏳ Muddat · '+String(x.due||'—').split('-').reverse().join('.'),'',x.text,'',ackLabel(x)+(x.stateAt?' · '+stampDate(x.stateAt):'')];
+ if(x.reply)lines.push('💬 Sizning javobingiz · '+x.reply);
+ const btn:any[][]=[];
+ if(x.state!=='done')btn.push([...(x.state?[]:[nk('👁 Tanishdim','ack:'+id)]),nk('✅ Bajardim','done:'+id)]);
+ btn.push([nk('💬 Javob yozish','reply:'+id),{text:'📎 Batafsil',url:linkBoard}]);
+ if(x.url&&/^https:\/\//i.test(x.url))btn.push([{text:'📄 Biriktirma',url:x.url}]);
+ btn.push([nk('📢 E’lonlar markazi','menu')]);
+ return {text:lines.join('\n'),disable_web_page_preview:true,reply_markup:{inline_keyboard:btn}};
+}
+async function rememberCard(uid:string,id:string,chat:number,mid:number,delivery=false){
+ if(!mid)return;
+ const patch:any={['noticeCards/'+uid+'/'+id+'/'+mid]:chat};
+ if(delivery){
+  const x=await fbGet('inbox/'+uid+'/'+id);
+  if(x?.by&&await fbGet('outbox/'+x.by+'/'+id+'/to/'+uid)!=null)patch['outbox/'+x.by+'/'+id+'/progress/'+uid+'/delivered']=Date.now();
+ }
+ await fbPatch(patch);
+}
+async function refreshCards(uid:string,id:string,x:any,except=0){
+ const cards=await fbGet('noticeCards/'+uid+'/'+id);
+ if(!cards||cards.error)return;
+ const dest=await destOf(uid);
+ const payload=x&&!x.removed?await renderNotice(id,x):null;
+ await Promise.all(Object.entries(cards).filter(([mid,c])=>Number(mid)!==except&&Number(c)===dest&&dest>0).map(async([mid])=>{
+  const params={chat_id:dest,message_id:Number(mid)};
+  if(payload)return tg('editMessageText',{...params,...payload});
+  const r=await tg('deleteMessage',params);
+  if(!r.ok)await tg('editMessageText',{...params,text:'🗑 E’lon qaytarib olindi.',reply_markup:{inline_keyboard:[]}});
+  await fbPatch({['noticeCards/'+uid+'/'+id+'/'+mid]:null});
+ }));
+}
+async function noticeReceipt(uid:string,id:string,op:string,value='',except=0){
+ const path='inbox/'+uid+'/'+id,x=await fbGet(path);
+ if(!validKey(x?.by)||x.removed)return null;
+ const base='outbox/'+x.by+'/'+id,now=Date.now(),patch:any={};
+ const hasSender=await fbGet(base+'/to/'+uid)!=null;
+ if(op==='reply'){
+  const reply=value.trim().slice(0,900);if(!reply||!hasSender)return null;
+  patch[path+'/reply']=x.reply=reply;
+  patch[base+'/progress/'+uid+'/reply']=reply;
+  patch[base+'/progress/'+uid+'/replyAt']=now;
+ }else if(['ack','done'].includes(op)&&x.state!=='done'&&x.state!==op){
+  patch[path+'/state']=x.state=op;patch[path+'/stateAt']=x.stateAt=now;
+  patch['receipts/'+x.by+'/'+id+'/'+uid]=op;
+  if(hasSender)patch[base+'/progress/'+uid+'/'+op]=now;
+ }
+ if(Object.keys(patch).length){await fbPatch(patch);await refreshCards(uid,id,x,except).catch(()=>{});}
+ return x;
+}
+async function noticePage(chat:number,d='menu',mid=0){
+ const who=await staffOf(chat);
+ const send=(text:string,buttons:any[][]=[])=>tg(mid?'editMessageText':'sendMessage',{chat_id:chat,...(mid?{message_id:mid}:{}),text,disable_web_page_preview:true,reply_markup:{inline_keyboard:buttons}});
+ if(!who)return send('Laoshi hisobini ulang.');
+ const uid=who.uid,[op,k,z]=d.split(':'),back=[[nk('← Markaz','menu')]];
+ if(['ack','done','open','reply'].includes(op)&&validKey(k)){
+  const x=op==='ack'||op==='done'?await noticeReceipt(uid,k,op,'',mid):await fbGet('inbox/'+uid+'/'+k);
+  if(!x?.by||x.removed)return send('E’lon mavjud emas.',back);
+  if(op==='reply'){
+   await state('st:'+chat,'noticeReply',{id:k,uid},15);
+   return tg('sendMessage',{chat_id:chat,text:'💬 Javobingizni yozing (900 belgigacha). Xitoycha matn uchun /matn dan keyin yozing. Bekor qilish uchun /bekor_elon'});
+  }
+  const payload=await renderNotice(k,x);
+  const r=await tg(mid?'editMessageText':'sendMessage',{chat_id:chat,...(mid?{message_id:mid}:{}),...payload});
+  if(r.ok)await rememberCard(uid,k,chat,mid||r.result?.message_id,op==='open');
+  return r;
+ }
+ if(op==='find'){await state('st:'+chat,'noticeSearch',{uid},10);return tg('sendMessage',{chat_id:chat,text:'🔍 Qidiruv so‘zini yuboring. Xitoycha matn uchun /matn dan keyin yozing. Bekor qilish uchun /bekor_elon'});}
+ const recent=async(p:string)=>{
+  const r=await fetch(FB+'/'+p+'.json?orderBy=%22%24key%22&limitToLast=100&access_token='+await fbToken());
+  if(!r.ok)throw Error('notice list');
+  return Object.entries<any>(await r.json()||{}).map(([id,v])=>({...v,id})).filter(x=>!x.removed).sort((a,b)=>b.at-a.at);
+ };
+ const personal=await recent('inbox/'+uid);
+ const active=personal.filter(x=>x.state!=='done'),done=personal.filter(x=>x.state==='done');
+ if(op==='menu'){
+  const rows:any[][]=[[nk('📥 Shaxsiy · '+active.length,'mine:0'),nk('🏫 Institut','general:0')]];
+  if(who.admin)rows.push([nk('👥 Guruhlar','groups:0'),nk('📚 Dars xulosalari','lessons:0')]);
+  rows.push([nk('📦 Bajarilgan · '+done.length,'archive:0'),nk('🔍 Qidirish','find')]);
+  for(const x of active.slice(0,3))rows.push([nk((x.state?'👁 ':'🔴 ')+String(x.text).slice(0,38),'open:'+x.id)]);
+  return send('📢 E’lonlar markazi\n\n🔴 Tanishilmagan · '+active.filter(x=>!x.state).length+'\n👁 Tanishilgan · '+active.filter(x=>x.state==='ack').length+'\n✅ Bajarilgan · '+done.length,rows);
+ }
+ let list:any[]=[],title='';
+ if(op==='mine'||op==='archive'||op==='search'){
+  list=op==='archive'?done:op==='mine'?active:personal.filter(x=>String(x.text).toLowerCase().includes(d.slice(7).toLowerCase()));
+  title=op==='archive'?'📦 Bajarilgan':op==='mine'?'📥 Shaxsiy':'🔍 Shaxsiy e’lonlar';
+ }else if(op==='general'){list=await recent('announcements');title='🏫 Institut';}
+ else if(who.admin&&(op==='groups'||op==='lessons')){
+  list=(await noticeHistory()).filter(x=>isLesson(x.text)===(op==='lessons'));title=op==='groups'?'👥 Guruhlar':'📚 Dars xulosalari';
+ }else return send('Bo‘lim mavjud emas.',back);
+ const i=op==='search'?0:Math.max(0,Number(k)||0),x=list[i];
+ if(!x)return send(title+' · Ma’lumot yo‘q.',back);
+ if(op==='search')return send(title+' · '+list.length,list.slice(0,12).map(v=>[nk(String(v.text).slice(0,45),'open:'+v.id)]).concat(back));
+ const body=[x.title,x.text].filter(Boolean).join('\n'),pages=body.match(/[\s\S]{1,1700}/gu)||[''];
+ const page=Math.min(pages.length-1,Math.max(0,Number(z)||0));
+ const rows:any[][]=[];
+ if(op==='mine'||op==='archive')rows.push([nk('📎 Ochish','open:'+x.id)]);
+ if(pages.length>1)rows.push([...(page?[nk('← Matn',op+':'+i+':'+(page-1))]:[]),...(page+1<pages.length?[nk('Davomi →',op+':'+i+':'+(page+1))]:[])]);
+ if(op==='lessons')rows.push([{text:'🎮 HSK Xotira',url:'https://darsliklar.github.io/laoshi-zhuli/hsk-xotira/'}]);
+ rows.push([...(i?[nk('‹ Oldingi',op+':'+(i-1))]:[]),...(i+1<list.length?[nk('Keyingi ›',op+':'+(i+1))]:[]),...back[0]]);
+ return send(title+' · '+(i+1)+'/'+list.length+'\n'+(x.group||x.byName||'')+' · '+stampDate(x.at||Date.now())+'\n\n'+pages[page],rows);
+}
+function isLesson(text:string){return /bugungi dars|dars xulosasi|yangi so.zlar|今日课程|今日课堂|сегодняшний урок/i.test(text)}
+// Only explicitly enabled notices get one reminder. The hourly job runs in Tashkent daytime.
+async function noticeReminders(){
+ const local=new Date(Date.now()+5*3600000),hour=local.getUTCHours();
+ if(hour<9||hour>=18)return 0;
+ const today=local.toISOString().slice(0,10),jobs=await fbGet('noticeJobs');
+ if(!jobs||jobs.error)return 0;
+ let sent=0;
+ for(const [key,job] of Object.entries<any>(jobs)){
+  if(sent>=30)break;
+  const {uid,id,at}=job;
+  if(!validKey(uid)||!validKey(id)||Date.now()-at<86400000)continue;
+  const path='inbox/'+uid+'/'+id,x=await fbGet(path);
+  if(x?.error)continue;
+  const eligible=x?.autoReminder===true&&!x.state&&!x.removed&&x.due>=today&&x.at===at;
+  if(eligible){
+   const last=await fbGet('outbox/'+x.by+'/'+id+'/lastReminder');
+   if(last&&Date.now()-last<86400000)continue;
+  }
+  const ref=FB+'/noticeJobs/'+key+'.json?access_token='+await fbToken();
+  const prev=await fetch(ref,{headers:{'X-Firebase-ETag':'true'}});
+  if(!prev.ok||!prev.headers.get('etag')||!(await prev.json()))continue;
+  const claim=await fetch(ref,{method:'DELETE',headers:{'if-match':prev.headers.get('etag')!}});
+  if(!claim.ok||!eligible)continue;
+  const dest=await destOf(uid);
+  if(dest>0){await queueNotice(uid,id,dest,true);sent++}
+ }
+ if(sent)await sb.rpc('_kick_notify');
+ return sent;
+}
+async function queueNotice(uid:string,id:string,chat:number,remind=false){
+ const {error}=await sb.from('notify_queue').insert({chat_id:chat,text:'📢 Ichki e’lon',kb:{zlNotice:{uid,id,remind}}});
+ if(error)throw Error('queue');
+}
+async function deliverNotice(body:any){
+ const {uid,id,remind}=body.card||{},chat=Number(body.chat);
+ if(!validKey(uid)||!validKey(id)||!(chat>0))return json({ok:false},400);
+ const x=await fbGet('inbox/'+uid+'/'+id);
+ if(x?.error)throw Error('inbox');
+ if(!x?.by||x.removed||(remind&&(x.state||x.due<new Date(Date.now()+18000000).toISOString().slice(0,10))))return json({ok:true,skipped:true});
+ if((await staffOf(chat))?.uid!==uid)return json({ok:true,skipped:true});
+ const card=await renderNotice(id,x);
+ const r=await tg('sendMessage',{chat_id:chat,...card,text:(remind?'🔔 Eslatma\n':'')+card.text});
+ if(r.ok)await rememberCard(uid,id,chat,r.result.message_id,true).catch(()=>{});
+ return json({ok:!!r.ok,error_code:r.error_code});
+}
+async function noticeAction(author:string,body:any){
+ const {id,op}=body;
+ if(!author||!validKey(id))return json({ok:false},403);
+ const staff=await fbGet('teachers/'+author);
+ if(!staff?.role||staff.active===false)return json({ok:false},403);
+ if(['ack','done','reply'].includes(op)){
+  if(op==='reply'&&!String(body.text||'').trim())return json({ok:false},400);
+  const result=await noticeReceipt(author,id,op,String(body.text||''));
+  return json({ok:!!result},result?200:404);
+ }
+ if(staff.role!=='admin'){
+  const [role,rule]=await Promise.all([fbGet('panelRoles/'+author),fbGet('panelAccess/'+author+'/postNotice')]);
+  if(rule==='deny'||(rule!=='allow'&&!['moderator','director'].includes(role)))return json({ok:false},403);
+ }
+ const path='outbox/'+author+'/'+id,row=await fbGet(path);
+ if(row?.by!==author||!row.to||!['edit','remove','restore','approve','remind'].includes(op))return json({ok:false},403);
+ if(!!row.removed!==(op==='restore'))return json({ok:false},409);
+ const ids=Object.keys(row.to).filter(validKey);
+ const inbox=await Promise.all(ids.map(async u=>({u,x:await fbGet('inbox/'+u+'/'+id)})));
+ const targets=inbox.filter(({x})=>x?.by===author);
+ if(targets.length!==ids.length||!targets.length)return json({ok:false},409);
+ const patch:any={},now=Date.now();
+ if(op==='remind'){
+  const unread=targets.filter(({x})=>!x.state);
+  if(body.count!==unread.length||now-(row.lastReminder||0)<3600000)return json({ok:false},409);
+  const guard=FB+'/'+path+'/lastReminder.json?access_token='+await fbToken();
+  const prev=await fetch(guard,{headers:{'X-Firebase-ETag':'true'}});
+  if(!prev.ok||!prev.headers.get('etag')||now-(await prev.json()||0)<3600000)return json({ok:false},409);
+  const put=await fetch(guard,{method:'PUT',headers:{'if-match':prev.headers.get('etag')!},body:JSON.stringify(now)});
+  if(!put.ok)return json({ok:false},409);
+  let count=0;
+  for(const {u} of unread){const chat=await destOf(u);if(chat>0){await queueNotice(u,id,chat,true);count++}}
+  if(count)await sb.rpc('_kick_notify');
+  return json({ok:true,count});
+ }
+ if(op==='approve'){
+  const target=targets.find(t=>t.u===body.target&&t.x.state==='done');
+  if(!target)return json({ok:false},409);
+  patch[path+'/progress/'+target.u+'/approved']=now;
+  patch['inbox/'+target.u+'/'+id+'/approved']=now;
+  await fbPatch(patch);await refreshCards(target.u,id,{...target.x,approved:now});
+  return json({ok:true});
+ }
+ const fields:any={};
+ if(op==='edit'){
+  const text=String(body.text||'').trim(),due=String(body.due||'');
+  if(!text||text.length>900||!/^\d{4}-\d\d-\d\d$/.test(due)||isNaN(Date.parse(due)))return json({ok:false},400);
+  Object.assign(fields,{text,due,editedAt:now});
+ }else fields.removed=op==='remove'?now:null;
+ for(const key of Object.keys(fields)){
+  patch[path+'/'+key]=fields[key];
+  for(const {u} of targets)patch['inbox/'+u+'/'+id+'/'+key]=fields[key];
+ }
+ patch[path+'/history/'+now]={op,at:now,text:row.text,due:row.due};
+ await fbPatch(patch);
+ await Promise.allSettled(targets.map(({u,x})=>refreshCards(u,id,{...x,...fields})));
+ return json({ok:true});
+}
 async function handle(u: any) {
   const cq = u.callback_query;
   if (cq) {
     const chat = cq.message?.chat?.id, mid = cq.message?.message_id, d = String(cq.data || '');
     if (!/^lj:pr:/.test(d)) await tg('answerCallbackQuery', { callback_query_id: cq.id });
     if (!chat || cq.message.chat.type !== 'private') return;
+    if(d.startsWith('lj:z:')&&cq.from?.id===chat){
+      const oldButton=cq.message?.reply_markup?.inline_keyboard?.flat()?.find((b:any)=>/^lj:z:(reply|ack|done):/.test(b.callback_data||''));
+      const old=oldButton?.callback_data?.split(':')[3];
+      if(validKey(old)&&d==='lj:z:menu'){
+        const me=await staffOf(chat);
+        if(me)await fbPatch({['noticeCards/'+me.uid+'/'+old+'/'+mid]:null});
+      }
+      return noticePage(chat,d.slice(5),mid);
+    }
     const e: Ed = { chat, mid };
     let m: RegExpMatchArray | null;
     if (d === 'lj:m') return groupsMenu(e);
@@ -863,34 +1099,12 @@ async function handle(u: any) {
     return tg('sendMessage',{chat_id:chat,text:parts.join('\n\n').slice(0,4000)||'Kundalik bo‘sh.'});
   }
   if (/^\/(elonlar|tanishdim|bajardim)(?:@\w+)?(?: [\w-]+)?$/.test(txt)) {
-    const {data:t}=await sb.rpc('_tg_teacher',{p_chat:chat});
-    if(!t?.id)return tg('sendMessage',{chat_id:chat,text:'Laoshi hisobini ulang.'});
-    const {data:p}=await sb.from('teachers').select('fb_uid').eq('id',t.id).maybeSingle();
-    const u=p?.fb_uid;
-    if(!u)return;
-    const profile=await fbGet('teachers/'+u);
-    if(!profile?.role||profile.active===false)return;
     const [cmd,id]=txt.split(' ');
-    if(!cmd.startsWith('/elonlar') && id){
-      const row=await fbGet('inbox/'+u+'/'+id);
-      if(!row?.by||row.state==='done')return;
-      const state=cmd.startsWith('/tanishdim')?'ack':'done';
-      await fbPatch({['inbox/'+u+'/'+id+'/state']:state,['receipts/'+row.by+'/'+id+'/'+u]:state});
-      return tg('sendMessage',{chat_id:chat,text:'✅ Saqlandi'});
+    if(cmd.startsWith('/elonlar')){
+      const current=await state('st:'+chat);
+      if(['noticeReply','noticeSearch'].includes(current?.kind))await state('st:'+chat,null);
     }
-    const resp=await fetch(FB+'/inbox/'+u+'.json?orderBy=%22%24key%22&limitToLast=5&access_token='+await fbToken());
-    if(!resp.ok)throw Error('inbox read');
-    const common=await fetch(FB+'/announcements.json?orderBy=%22%24key%22&limitToLast=5&access_token='+await fbToken());
-    const rows=Object.entries<any>(await resp.json()||{}).map(([k,x])=>({at:x.at,text:'📢 '+x.due+' · '+x.text.slice(0,550)+'\n'+(x.state==='done'?'✅':(x.state?'✓':'/tanishdim '+k)+'\n/bajardim '+k)}));
-    if(common.ok)for(const x of Object.values<any>(await common.json()||{}))
-      rows.push({at:x.at,text:'📢 '+[x.title,x.text].filter(Boolean).join(' · ').slice(0,600)});
-    if(profile.role==='admin'){
-      const groups=await noticeHistory().catch(()=>null);
-      if(groups)for(const x of groups)rows.push({at:x.at,text:'📣 Guruh · '+x.text.slice(0,600)});
-      else rows.push({at:Date.now(),text:'Guruh tarixi yuklanmadi.'});
-    }
-    const text=rows.sort((a,b)=>b.at-a.at).slice(0,5).map(x=>x.text).join('\n\n');
-    return tg('sendMessage',{chat_id:chat,text:text||'E’lon yo‘q.'});
+    return noticePage(chat,!id||cmd.startsWith('/elonlar')?'menu':(cmd.startsWith('/tanishdim')?'ack:':'done:')+id);
   }
   if (/^\/natija(?:@\w+)?$/.test(txt)) return natija(chat);
   if (/^\/eslatma(?:@\w+)?$/.test(txt)) return remindMenu({ chat });
@@ -903,6 +1117,17 @@ async function handle(u: any) {
   if (/^\/laoshi(?:@\w+)?$/.test(txt)) { await state('st:' + chat, null); return groupsMenu({ chat }); }
   if (/^\/lianjie(?:@\w+)?$/.test(txt)) return tg('sendMessage', { chat_id: chat, text: "Bu buyruq o'quvchilar Telegram guruhida ishlaydi." });
   const st = await state('st:' + chat);
+  if(st&&['noticeReply','noticeSearch'].includes(st.kind)){
+    await state('st:'+chat,null);
+    const input=txt.replace(/^\/matn\s+/i,'').trim();
+    if(!input||input.startsWith('/'))return tg('sendMessage',{chat_id:chat,text:'Bekor qilindi.'});
+    const who=await staffOf(chat);
+    if(who?.uid!==st.data.uid)return;
+    if(st.kind==='noticeSearch')return noticePage(chat,'search:'+input);
+    if(input.length>900)return tg('sendMessage',{chat_id:chat,text:'Javob 900 belgidan oshdi. Javob tugmasini qayta bosing.'});
+    const result=await noticeReceipt(who.uid,st.data.id,'reply',input);
+    return tg('sendMessage',{chat_id:chat,text:result?'✅ Javob saqlandi.':'E’lon mavjud emas.'});
+  }
   if (st && st.kind === 'ask') {
     await state('st:' + chat, null);
     if (/^\/bekor/.test(txt)) return tg('sendMessage', { chat_id: chat, text: 'Bekor qilindi.' });
@@ -931,11 +1156,13 @@ async function handle(u: any) {
 async function noticeHistory(){
   const prefix="📣 <b>E'lon</b>";
   const [posts,queue]=await Promise.all([
-    sb.from('announcements').select('text,created_at').order('created_at',{ascending:false}).limit(100),
+    sb.from('announcements').select('text,created_at,group_code').order('created_at',{ascending:false}).limit(100),
     sb.from('notify_queue').select('text,created_at').like('text',prefix+'%').order('created_at',{ascending:false}).limit(500)
   ]);
   if(posts.error||queue.error)throw Error('history');
-  const rows=(posts.data||[]).map(x=>({at:Date.parse(x.created_at),text:String(x.text||'')}));
+  const codes=[...new Set((posts.data||[]).map(x=>x.group_code).filter(Boolean))];
+  const names=codes.length?(await sb.from('groups').select('code,name').in('code',codes)).data:[];
+  const rows:{at:number,text:string,group?:string}[]=(posts.data||[]).map(x=>({at:Date.parse(x.created_at),text:String(x.text||''),group:names?.find(g=>g.code===x.group_code)?.name||''}));
   const seen=new Map<string,number>();
   for(const x of queue.data||[]){
     const at=Date.parse(x.created_at);
@@ -966,7 +1193,7 @@ export default async function handler(req: Request): Promise<Response> {
       return json({token});
     }
     let author='';
-    if(['panelAlert','noticeHistory','staffKey','botStatus','selfTest'].includes(body.action) && typeof body.idToken==='string'){
+    if(['panelAlert','noticeHistory','staffKey','botStatus','selfTest','noticeAction'].includes(body.action) && typeof body.idToken==='string'){
       try{
         const {payload}=await jwtVerify(body.idToken,keys,{issuer:'https://securetoken.google.com/laoshi-zhuli',audience:'laoshi-zhuli',algorithms:['RS256']});
         if(!payload.sub||!payload.exp||!/^[A-Za-z0-9_-]+$/.test(payload.sub))return json({ok:false},401);
@@ -976,6 +1203,8 @@ export default async function handler(req: Request): Promise<Response> {
       const { data: ck } = await sb.from('app_secrets').select('v').eq('k', 'cron_key').maybeSingle();
       if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
     }
+    if(body.action==='deliverNotice'&&!author)return await deliverNotice(body);
+    if(body.action==='noticeAction')return await noticeAction(author,body);
     if(body.action==='botStatus'||body.action==='selfTest'){
       const user=author && await fbGet('teachers/'+author);
       if(!user||user.role!=='admin'||user.active===false)return json({ok:false},403);
@@ -1075,7 +1304,13 @@ export default async function handler(req: Request): Promise<Response> {
       const put=await fetch(claim,{method:'PUT',headers:{'if-match':prev.headers.get('etag')!},body:JSON.stringify(row.at)});
       if(put.status===412)return json({ok:true,duplicate:true});
       if(!put.ok)return json({ok:false},503);
-      const queued=await sb.from('notify_queue').insert({chat_id:dest,text:kind==='inbox'?'📢 Yangi e’lon · /elonlar':'📖 Kundalik yangilandi · /kundalik'});
+      if(kind==='inbox'){
+        await queueNotice(id,path.split('/')[2],dest);
+        if(row.autoReminder===true)await fbPatch({['noticeJobs/'+await sha(path)]:{uid:id,id:path.split('/')[2],at:row.at}});
+        await sb.rpc('_kick_notify');
+        return json({ok:true,queued:true});
+      }
+      const queued=await sb.from('notify_queue').insert({chat_id:dest,text:'📖 Kundalik yangilandi · /kundalik'});
       if(queued.error)return json({ok:false},503);
       await sb.rpc('_kick_notify');
       return json({ok:true,queued:true});
@@ -1108,7 +1343,7 @@ export default async function handler(req: Request): Promise<Response> {
       if(gate.error||gate.data!==true)return json({ok:!gate.error,paused:true});
     }
     if (body.action === 'excuse') return json({ ok: true, ...(await excuseTick()) });
-    if (body.action === 'qremind') return json({ ok: true, ...(await qRemind()) });
+    if (body.action === 'qremind') return json({ ok: true, ...(await qRemind()), notices:await noticeReminders() });
     if (body.action === 'stars') { const r = await weekStars(!!body.dry); if (body.dry) return json({ ok: true, ...r }); await sb.from('app_secrets').upsert({ k: 'stars_last', v: JSON.stringify({ at: new Date().toISOString(), ...r }) }); return json({ ok: true, ...r }); }
     if (body.action === 'polls') return json({ ok: true, ...(await closePolls()) });
     if (body.action === 'parents') return json({ ok: true, ...(await parentsMonth()) });

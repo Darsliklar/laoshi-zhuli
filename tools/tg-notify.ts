@@ -329,9 +329,11 @@ async function run() {
     if (it.to_channel) chat = (await getSecret('channel_id')) || '@xiaogou_hsk';
     if (!chat && it.teacher_id) { const { data: l } = await sb.from('tg_links').select('chat_id').eq('teacher_id', it.teacher_id).maybeSingle(); chat = l?.chat_id ?? null; }
     if (!chat) { await sb.from('notify_queue').update({ sent_at: new Date().toISOString(), tries: 99 }).eq('id', it.id); continue; }
-    const r = it.voice_id ? await sendVoice(chat as number, it.voice_id, it.text)
+    const r = it.kb?.zlNotice ? await fetch(SB_URL+'/functions/v1/tg-laoshi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:await getSecret('cron_key'),action:'deliverNotice',card:it.kb.zlNotice,chat})}).then(r=>r.json()).catch(()=>({ok:false}))
+      : it.voice_id ? await sendVoice(chat as number, it.voice_id, it.text)
       : it.photo_id ? await sendPhoto(chat, it.photo_id, it.text)
       : await tg('sendMessage', { chat_id: chat, text: it.text, parse_mode: 'HTML', disable_web_page_preview: true, ...(it.kb ? { reply_markup: it.kb } : it.btn_url ? { reply_markup: { inline_keyboard: [[{ text: it.btn_text || 'Ochish', url: it.btn_url }]] } } : {}) });
+    if(r.skipped){await sb.from('notify_queue').update({sent_at:new Date().toISOString(),tries:99}).eq('id',it.id);continue}
     if (r.ok) { sent++; if (it.chat_id) okChats.add(it.chat_id); await sb.from('notify_queue').update({ sent_at: new Date().toISOString(), tries:it.tries }).eq('id', it.id); }
     else {
       await sb.from('notify_queue').update({ tries: (it.tries ?? 0) + 1 }).eq('id', it.id);

@@ -59,9 +59,10 @@ function home(q=''){
  if(q)return tiles(list.filter(a=>a[1].toLowerCase().includes(q.toLowerCase()))) ;
  return (['fav','recent'].map(k=>chosen(k).length?`<h2>${t(k)}</h2>${tiles(chosen(k))}`:'').join(''))+'<h2>'+t('modules')+'</h2>'+tiles(list);
 }
-function count(){return entries(notices).filter(([,x])=>!x.state).length}
+function count(){return entries(notices).filter(([,x])=>!x.state&&!x.removed).length}
 function error(){record('operation');if($('#status'))$('#status').textContent=t('error')}
 function render(){
+ unwatch();unwatch=()=>{};
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
  const tick=++epoch,nav=['home',...(can('diary',true)?['diary']:[]),'board',...(role==='teacher'?[]:['stats']),...(role==='admin'?['roles','routes']:[])];
  if(!nav.includes(view))view='home';
@@ -162,29 +163,29 @@ async function load(box,tick){
  });
 }
 async function board(box,tick){
- let html='',out='';
+ let html='';
+ const center=`<div id="noticeTabs" class="noticeActions"></div><input type="search" id="noticeFind" placeholder="${t('search')}" value="${e(noticeQuery)}"><div id="inbox" class="stack"></div>`;
+ sentRows={};checks={};
  if(can('postNotice',role!=='teacher')){
   const staff=entries(await read('teachers')).filter(([,s])=>s.active!==false);
   if(tick!==epoch)return;
-  html=`<article><b>${t('staffMsg')}</b> ${role==='admin'?` · <a href="https://t.me/rest_osbot?text=%2Felon" target="_blank" rel="noopener">${t('groupMsg')} ↗ /elon</a>`:''}<form id="notice"><select name="target">${options([['*',t('all')],...staff.map(([id,s])=>[id,s.name])],uid)}</select><label>${t('msg')}<textarea name="text" maxlength="900" required></textarea></label><label>${t('due')}<input type="date" name="due" required></label><button class="btn-brand">${t('save')}</button></form></article>`;
-  const sent=entries((await CI.db.ref('outbox/'+uid).limitToLast(15).once('value')).val()).reverse().slice(0,15);
-  out='<h2>'+t('sent')+'</h2>'+(await Promise.all(sent.map(async ([id,x])=>{
-    const status=await read('receipts/'+uid+'/'+id)||{};
-    return `<article>${e(x.text)} · ${e(x.due)}<details><summary>${t('status')} · ${entries(status).length}/${entries(x.to).length}</summary>${entries(x.to).map(([u,n])=>`<div>${e(n)} · ${t(['ack','done'].includes(status[u])?status[u]:'pending')}</div>`).join('')}</details></article>`;
-  }))).join('');
-  if(tick!==epoch)return;
-  box.innerHTML=html+'<div id="inbox" class="stack"></div>'+out;
-
+  html=`<article><b>${t('staffMsg')}</b> ${role==='admin'?` · <a href="https://t.me/rest_osbot?text=%2Felon" target="_blank" rel="noopener">${t('groupMsg')} ↗ /elon</a>`:''}<form id="notice"><select name="target">${options([['*',t('all')],...staff.map(([id,s])=>[id,s.name])],uid)}</select><label>${t('msg')}<textarea name="text" maxlength="900" required></textarea></label><label>${t('due')}<input type="date" name="due" required></label><label><input type="checkbox" name="important"> ${t('important')}</label><label><input type="checkbox" name="autoReminder"> ${t('autoReminder')}</label><label>${t('attach')}<input type="url" name="url" maxlength="480" pattern="https://.+" placeholder="https://"></label><button class="btn-brand">${t('save')}</button></form></article>`;
+  box.innerHTML=html+center;
+  const outRef=CI.db.ref('outbox/'+uid).limitToLast(100),receiptRef=CI.db.ref('receipts/'+uid);
+  outRef.on('value',snap=>{if(tick===epoch){sentRows=snap.val()||{};inbox()}},error);
+  receiptRef.on('value',snap=>{if(tick===epoch){checks=snap.val()||{};inbox()}},error);
+  unwatch=()=>{outRef.off();receiptRef.off()};
   box.querySelector('#notice').onsubmit=submit(async f=>{
    const id=CI.db.ref('outbox/'+uid).push().key,targets=staff.filter(([u])=>f.get('target')==='*'||u===f.get('target'));
    if(!targets.length||!f.get('text').trim())throw Error();
    if(f.get('target')==='*'&&!confirm(t('confirmAll')+' · '+targets.length+'\n'+f.get('text').trim()+'\n'+f.get('due')))return null;
-   const row={text:f.get('text').trim(),due:f.get('due'),by:uid,at:stamp()},patch={};
+   const row={text:f.get('text').trim(),due:f.get('due'),important:f.has('important'),autoReminder:f.has('autoReminder'),url:safeFile(f.get('url')),byName:CI.myName(),by:uid,at:stamp()},patch={};
    patch['outbox/'+uid+'/'+id]={...row,to:Object.fromEntries(targets.map(([u,s])=>[u,s.name||u]))};
    for(const [u] of targets)patch['inbox/'+u+'/'+id]=row;
    await CI.db.ref().update(patch);CI.log('notice.post',{note:id});return notify(Object.keys(patch).filter(p=>p.startsWith('inbox/')));
   });
- }else box.innerHTML='<div id="inbox" class="stack"></div>';
+ }else box.innerHTML=center;
+ $('#noticeFind').oninput=ev=>{noticeQuery=ev.target.value.trim();inbox()};
  inbox();
  const ticket=epoch;
  if(role==='admin'&&!CI.cfg?.emulator&&CI.user?.getIdToken){
@@ -197,11 +198,88 @@ async function board(box,tick){
   }catch{if(ticket===epoch)error()}
  }
 }
+let noticeTab='mine',noticeQuery='',sentRows={},checks={},unwatch=()=>{};
+const labels={
+ autoReminder:'24 soatdan keyin tanishmaganlarga bir marta eslatish (09:00–18:00)|Одно напоминание через сутки (09:00–18:00)|Remind unread recipients once after 24 hours (09:00–18:00)|24小时后提醒未读者一次（09:00–18:00）',
+ mine:'Shaxsiy|Личные|Personal|个人',lessons:'Dars xulosalari|Итоги уроков|Class summaries|课程总结',bin:'Korzinka|Корзина|Trash|回收站',
+ completed:'Bajarilgan|Выполнены|Completed|已完成',reply:'Javob yozish|Ответить|Reply|回复',approve:'Tasdiqlash|Подтвердить|Approve|确认',
+ approved:'Tasdiqlangan|Подтверждено|Approved|已确认',important:'Muhim|Важно|Important|重要',attach:'Biriktirma havolasi|Ссылка на файл|Attachment link|附件链接',
+ change:'Tahrirlash|Изменить|Edit|编辑',undo:'Tiklash|Вернуть|Restore|恢复',recall:'Qaytarib olish|Отозвать|Recall|撤回',
+ remind:'Tanishmaganlarga eslatish|Напомнить непрочитавшим|Remind unread|提醒未读',
+ waitingAck:'Tanishilmagan|Не прочитано|Unread|未读',accepted:'Tanishilgan|Прочитано|Acknowledged|已读',
+ delivered:'Telegramga yetkazildi|Доставлено в Telegram|Delivered to Telegram|已送达',
+ changelog:'O‘zgarishlar|Изменения|Changes|修改记录',limit:'Eslatma soatiga bir marta. Ro‘yxatni yangilang.|Раз в час. Обновите список.|Once per hour. Refresh the list.|每小时一次，请刷新。',
+ exportRows:'Excel uchun CSV|CSV для Excel|Excel CSV|导出 CSV'
+};
+Object.assign(D,labels);
+const when=v=>v?new Date(v).toLocaleString(CI.lang,{timeZone:'Asia/Tashkent'}):'';
+const safeFile=u=>{try{const link=new URL(u);return link.protocol==='https:'?link.href:''}catch{return ''}};
+const fileLink=x=>safeFile(x.url)?`<a href="${e(safeFile(x.url))}" target="_blank" rel="noopener noreferrer">📎 ${t('attach')}</a>`:'';
+const receiptRows=(id,x)=>entries(x.to).map(([u,name])=>{
+ const p=x.progress?.[u]||{},status=checks[id]?.[u]||'pending';
+ return {u,name,p,status,label:p.approved?t('approved'):t(status==='done'?'completed':status==='ack'?'accepted':'waitingAck')};
+});
+function sentCard(id,x){
+ const rows=receiptRows(id,x),n=rows.length,unread=rows.filter(r=>r.status==='pending').length,done=rows.filter(r=>r.status==='done').length;
+ const action=(op,k,extra='')=>button(op,t(k),`data-id="${e(id)}" ${extra}`);
+ return `<article class="noticeCard"><small>${when(x.at)} · ${t('due')} ${e(x.due)}</small>
+ <p>${x.important?'🔴 ':''}${e(x.text)}</p>${fileLink(x)}
+ ${x.removed?action('restore','undo'):`<div class="noticeActions">${action('edit','change')}${action('remove','recall')}${unread?action('remind','remind'):''}${action('csv','exportRows')}</div>`}
+ <details data-watch="${e(id)}"><summary>${t('status')} · 👁 ${n-unread}/${n} · ✅ ${done}/${n}</summary>
+ ${rows.map(({u,name,p,status,label})=>`<section><b>${e(name)}</b> · ${label} ${e(when(p.done||p.ack))}<br><small>${t('delivered')} · ${e(when(p.delivered)||'—')}</small>${p.reply?`<p>💬 ${e(p.reply)} · ${when(p.replyAt)}</p>`:''}${status==='done'&&!p.approved&&!x.removed?action('approve','approve',`data-target="${e(u)}"`):''}</section>`).join('')}
+ ${entries(x.history).length?`<b>${t('changelog')}</b>`+entries(x.history).reverse().map(([,h])=>`<p>${when(h.at)} · ${e(h.due)} · ${e(h.text)}</p>`).join(''):''}</details></article>`;
+}
+function reportCsv(id){
+ const x=sentRows[id],lines=[['Name','Status','Telegram','Acknowledged','Done','Approved','Reply','Due','Notice'],...receiptRows(id,x).map(({name,p,label})=>[name,label,when(p.delivered),when(p.ack),when(p.done),when(p.approved),p.reply,x.due,x.text])];
+ const cell=v=>{let s=String(v??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='Zhuli-'+x.due+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+async function manageNotice(op,id,el){
+ if(op==='csv')return reportCsv(id);
+ const data={action:'noticeAction',op,id},x=sentRows[id];
+ if(op==='reply'){data.text=prompt(t('reply'),notices[id]?.reply||'')?.trim();if(!data.text||data.text.length>900)return}
+ if(op==='edit'){
+  data.text=prompt(t('msg'),x.text)?.trim();if(!data.text)return;
+  data.due=prompt(t('due')+' · YYYY-MM-DD',x.due);if(!data.due||!confirm(t('change')+' · '+entries(x.to).length+'?\n'+data.text+'\n'+data.due))return;
+ }
+ if(op==='remind'){data.count=receiptRows(id,x).filter(r=>r.status==='pending').length;if(!data.count||!confirm(t('remind')+' · '+data.count+'?\n'+x.text))return}
+ if(op==='approve')data.target=el.dataset.target;
+ if(['remove','restore','approve'].includes(op)&&!confirm(t(op==='remove'?'recall':op==='restore'?'undo':'approve')+'?\n'+x.text))return;
+ el.disabled=true;
+ try{
+  if(CI.cfg?.emulator||!CI.user?.getIdToken){
+   if(!['ack','done'].includes(op))throw Error();
+   await CI.db.ref().update({['inbox/'+uid+'/'+id+'/state']:op,['receipts/'+notices[id].by+'/'+id+'/'+uid]:op});return
+  }
+  const resp=await fetch('https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/tg-laoshi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,idToken:await CI.user.getIdToken()}),signal:AbortSignal.timeout(25000)});
+  if(resp.status===409&&op==='remind'){$('#status').textContent=t('limit');return}
+  const result=await resp.json();if(!result.ok)throw Error();
+  if(!['ack','done','reply'].includes(op))CI.log('notice.'+op,{note:id});
+  if($('#status'))$('#status').textContent=t('saved')+(op==='remind'?' · '+result.count:'');
+ }catch{error()}finally{if(el.isConnected)el.disabled=false}
+}
 function inbox(){
- if(!$('#inbox'))return;
- $('#inbox').innerHTML=[...entries(notices),...entries(legacy).map(([id,x])=>[id,{...x,source:'general'}]),...(role==='admin'?historyRows.map(x=>['',{...x,source:'groupMsg'}]):[])]
- .sort((a,b)=>b[1].at-a[1].at).map(([id,x])=>x.source?
- `<article><small>${t(x.source)} · ${e(new Date(x.at).toLocaleString())}</small><b> ${e(x.title||'')}</b><p>${e(x.text||'')}</p>${role==='admin'&&x.source==='general'?button('removeLegacy','🗑',`data-id="${e(id)}"`):''}</article>`:`<article><small>${e(x.due)}</small><p>${e(x.text)}</p>${x.state==='done'?t('done'):['ack','done'].map(k=>button(k,t(k),`data-id="${e(id)}" ${x.state===k?'disabled':''}`)).join(' ')}</article>`).join('')||t('empty');
+ if(!$('#inbox')||!$('#noticeTabs'))return;
+ const open=new Set(Array.from(app.querySelectorAll('details[open][data-watch]'),el=>el.dataset.watch));
+ const mine=entries(notices).filter(([,x])=>!x.removed),sent=entries(sentRows);
+ const tabs={mine:mine.filter(([,x])=>x.state!=='done'),general:entries(legacy),completed:mine.filter(([,x])=>x.state==='done')};
+ if(role==='admin'){
+  const lessons=x=>/bugungi dars|dars xulosasi|yangi so.zlar|今日课程|今日课堂|сегодняшний урок/i.test(x.text);
+  tabs.groups=historyRows.filter(x=>!lessons(x)).map(x=>['',x]);tabs.lessons=historyRows.filter(lessons).map(x=>['',x]);
+ }
+ if(can('postNotice',role!=='teacher')){tabs.sent=sent.filter(([,x])=>!x.removed);tabs.bin=sent.filter(([,x])=>x.removed)}
+ if(!Object.hasOwn(tabs,noticeTab))noticeTab='mine';
+ $('#noticeTabs').innerHTML=entries(tabs).map(([k,rows])=>button('filterNotice',t(k)+' · '+rows.length,`data-id="${k}" aria-pressed="${k===noticeTab}"`)).join('');
+ const list=tabs[noticeTab].filter(([,x])=>[x.title,x.text,x.group,x.byName,x.due,...Object.values(x.to||{})].join(' ').toLowerCase().includes(noticeQuery.toLowerCase())).sort((a,b)=>b[1].at-a[1].at);
+ $('#inbox').innerHTML=list.map(([id,x])=>{
+  if(['sent','bin'].includes(noticeTab))return sentCard(id,x);
+  const own=['mine','completed'].includes(noticeTab);
+  return `<article class="noticeCard"><small>${e(x.byName||x.group||t(noticeTab))} · ${e(when(x.at))} ${x.due?' · '+t('due')+' '+e(x.due):''}</small>
+  ${x.title?`<h3>${e(x.title)}</h3>`:''}<p>${x.important?'🔴 ':''}${e(x.text||'')}</p>${fileLink(x)}
+  ${noticeTab==='lessons'?'<a href="../hsk-xotira/">🎮 HSK Xotira</a>':''}
+  ${own?`<div class="noticeActions">${x.state==='done'?'✅ '+t(x.approved?'approved':'completed'):['ack','done'].map(k=>button(k,t(k),`data-id="${e(id)}" ${x.state===k?'disabled':''}`)).join(' ')}${button('reply',t('reply'),`data-id="${e(id)}"`)}</div>${x.reply?`<p>💬 ${e(x.reply)}</p>`:''}`:role==='admin'&&noticeTab==='general'?button('removeLegacy','🗑',`data-id="${e(id)}"`):''}</article>`;
+ }).join('')||t('empty');
+ for(const el of app.querySelectorAll('details[data-watch]'))el.open=open.has(el.dataset.watch);
 }
 async function notify(paths){
  if(CI.cfg?.emulator || !CI.user?.getIdToken)return true;
@@ -260,9 +338,8 @@ app.addEventListener('click',async ev=>{
  if(action==='theme'){CI.ls.set('darkPanel',document.body.classList.toggle('dark'));return}
  if(action==='retry')render();
  if(action==='fav'){const ids=get('fav');set('fav',ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]);render()}
- if(action==='ack'||action==='done'){
-  try{await CI.db.ref().update({['inbox/'+uid+'/'+id+'/state']:action,['receipts/'+notices[id].by+'/'+id+'/'+uid]:action})}catch{error()}
- }
+ if(action==='filterNotice'){noticeTab=id;noticeQuery='';$('#noticeFind').value='';inbox();return}
+ if(['ack','done','edit','reply','approve','csv','remind','remove','restore'].includes(action))return manageNotice(action,id,el);
 });
 app.addEventListener('change',ev=>{
  const {id,value}=ev.target;
@@ -278,7 +355,7 @@ document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toL
 window.addEventListener('hashchange',()=>{if(role){view=location.hash.slice(1)||'home';render()}});
 document.addEventListener('ci:lang',render);
 document.body.classList.toggle('dark',CI.ls.get('darkPanel')==='true');
-function reset(){epoch++;off?.();role=null;notices={};legacy={};historyRows=[];gid=student='';view='home';}
+function reset(){unwatch();unwatch=()=>{};noticeTab='mine';noticeQuery='';sentRows={};checks={};epoch++;off?.();role=null;notices={};legacy={};historyRows=[];gid=student='';view='home';}
 function start(){
  reset();uid=CI.me();view=location.hash.slice(1)||'home';
  const perms=CI.db.ref('panelAccess/'+uid);access={};perms.on('value',s=>{access=s.val()||{};if(role)render()},error);

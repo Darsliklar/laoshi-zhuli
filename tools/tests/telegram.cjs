@@ -14,13 +14,15 @@ const sb={rpc:async name=>({data:({_tg_me:{gid:'g',zsid:'s'},_tg_teacher:{id:1},
  from(name){return {insert:async row=>{assert.equal(name,'notify_queue');messages.push(row);return {error:null}},select(){return this},eq(){return this},maybeSingle:async()=>({data:({app_secrets:{v:'local'},teachers:{fb_uid:'t',id:1},tg_links:{chat_id:42},groups:{code:'G'}})[name]})}}};
 async function fake(url,opts={}){
  const u=new URL(url);
- if(u.hostname==='api.telegram.org'){if(u.pathname.endsWith('/getChat'))return Response.json({ok:true,result:{type:'private',id:42}});messages.push(JSON.parse(opts.body));return Response.json({ok:true})}
+ if(u.hostname==='api.telegram.org'){if(u.pathname.endsWith('/getChat'))return Response.json({ok:true,result:{type:'private',id:42}});messages.push(JSON.parse(opts.body));return Response.json({ok:true,result:{message_id:100}})}
  assert.equal(u.hostname,'laoshi-zhuli-default-rtdb.firebaseio.com');
  if(u.pathname.startsWith('/panelDelivery/')){
   if(opts.method==='PUT')db[u.pathname]=JSON.parse(opts.body);
   return Response.json(db[u.pathname]||null,{headers:{etag:'local'}});
  }
- if(opts.method==='PATCH'){Object.assign(db,JSON.parse(opts.body));return Response.json({})}
+ if(opts.method==='PATCH'){const patch=JSON.parse(opts.body);Object.assign(db,patch);
+  for(const [p,v] of Object.entries(patch)){const parts=p.split('/'),key=parts.pop();const obj=db[parts.join('/')];if(obj&&typeof obj==='object')obj[key]=v}
+  return Response.json({})}
  return Response.json(db[u.pathname.slice(1,-5)]||null);
 }
 const handler=vm.runInNewContext(stripTypeScriptTypes(source.replace('let refreshAt=0','let refreshAt=Infinity'))+';handler',{Deno:{env:{get:k=>k==='ZHULI_PANEL_ALERTS'?'enabled':'local'}},fetch:fake,createClient:()=>sb,createRemoteJWKSet:()=>null,jwtVerify:async tok=>({payload:{sub:tok,exp:1}}),crypto,Response,TextEncoder,URL,console});
@@ -40,12 +42,42 @@ const msg=(text,type='private')=>call({update:{message:{chat:{id:42,type},text}}
  await request({action:'selfTest',idToken:'admin',chat_id:-999});assert.equal(messages.pop().chat_id,42);
  await msg('/kundalik','group');assert.equal(messages.length,0);
  await msg('/kundalik');assert.match(messages.pop().text,/HSK/);
- await msg('/elonlar');assert.match(messages.pop().text,/Sinov[\s\S]*Old · Common/);
+ await msg('/elonlar');
+ const menu=messages.pop();
+ assert.match(menu.text,/E’lonlar markazi/);
+ assert.ok(!menu.text.includes('/tanishdim'));
+ const press=data=>call({update:{callback_query:{from:{id:42},id:'cb',data:'lj:z:'+data,message:{chat:{type:'private',id:42},message_id:17}}}});
+ await press('general:0');assert.match(messages.pop().text,/Old\s+Common/);
+ await press('open:a');const card=messages.pop();
+ assert.match(card.text,/Sinov/);assert.ok(!card.text.includes('/bajardim'));
+ assert.equal(card.reply_markup.inline_keyboard[0][0].callback_data,'lj:z:ack:a');
+ db['outbox/admin/a/to/t']='Teacher';
+ db['outbox/admin/a']={by:'admin',to:{t:'Teacher'},text:'Sinov'};
+ await press('ack:a');assert.equal(db['receipts/admin/a/t'],'ack');
+ assert.equal(messages.pop().message_id,17);
+ await call({action:'noticeAction',idToken:'t',op:'reply',id:'a',text:'Salom'});
+ assert.equal(db['outbox/admin/a/progress/t/reply'],'Salom');
+ await call({action:'noticeAction',idToken:'admin',op:'edit',id:'a',text:'Changed',due:'2030-01-01'});
+ assert.equal(db['inbox/t/a/text'],'Changed');
+ assert.equal((await request({action:'noticeAction',idToken:'t',op:'remove',id:'a'})).status,403);
+ await call({action:'noticeAction',idToken:'admin',op:'remove',id:'a'});
+ assert.ok(db['inbox/t/a/removed']);
+ await call({action:'noticeAction',idToken:'admin',op:'restore',id:'a'});
+ assert.equal(db['inbox/t/a/removed'],null);
+ await call({action:'deliverNotice',card:{uid:'t',id:'a'},chat:42});
+ assert.match(messages.pop().text,/Changed/);
  assert.equal((await handler({json:async()=>({action:'noticeHistory',idToken:'t'})})).status,403);
  for(const [cmd,v] of [['tanishdim','ack'],['bajardim','done']]){
  await msg('/'+cmd+' a');assert.equal(db['receipts/admin/a/t'],v)}
  for(const path of ['inbox/t/a','diary/g/s/2026-12-19']){
  await call({action:'panelAlert',path});assert.equal(messages.pop().chat_id,42)}
+ await call({action:'noticeAction',idToken:'admin',op:'approve',id:'a',target:'t'});
+ assert.ok(db['inbox/t/a/approved']);
+ await press('ack:a');assert.equal(db['inbox/t/a'].state,'done');
+ assert.equal((await request({action:'noticeAction',idToken:'admin',op:'remind',id:'a',count:1})).status,409);
+ db['announcements'].old.text='A'.repeat(1699)+'故'.repeat(200)+'THE END';
+ await press('general:0');const part=messages.pop();assert.ok(part.reply_markup.inline_keyboard.flat().some(x=>x.text.includes('Davomi')));
+ await press('general:0:1');assert.match(messages.pop().text,/THE END/);
  const denied=await handler({json:async()=>({idToken:'wrong',action:'panelAlert',path:'inbox/t/a'})});
  assert.equal(denied.status,403);
  const n=messages.length;
