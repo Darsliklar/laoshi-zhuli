@@ -1,0 +1,25 @@
+body{--paper:white;--ink:#242528;--line:#e5dfd6;background:#f6f4ef;color:var(--ink);font:15px/1.55 system-ui;margin:0}
+body.dark{--paper:#242731;--ink:#f6f3eb;--line:#484855;background:#171921;color:var(--ink);color-scheme:dark}
+#app :is(input,select,textarea,button,.card){background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;max-width:100%}
+#app button{cursor:pointer;width:auto}#app :is(button:hover,.selected,.btn-brand){background:#922c32;color:white}
+#app a{color:inherit;text-decoration:none}
+#app aside{background:#481921;color:#fff5e3;padding:26px 16px;position:fixed;inset:0 auto 0 0;width:226px;overflow:auto;box-sizing:border-box}
+#app aside a{display:block;padding:11px;border-radius:9px}
+#app aside a:hover,#app aside .on{background:#ffffff20}
+#app aside b{display:block;font:23px Georgia;color:#ffda9f;margin:0 10px 24px}
+main{margin-left:226px;padding:24px clamp(16px,4vw,65px);max-width:1500px}
+header,.line{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+header>*{flex:0 1 auto;width:auto}#app header input{flex:1;min-width:140px;width:160px}
+#app .hero2{background:radial-gradient(circle at 95% 120%,transparent 94px,#e2bc7755 95px,transparent 97px,transparent 117px,#e2bc7755 118px,transparent 120px),linear-gradient(112deg,#67232a,#a83531);color:#fff4dc;padding:26px;border-radius:18px;margin:22px 0}
+#app h1{color:inherit;margin:6px 0;font:30px Georgia,serif}
+#app h2{color:inherit;font-size:19px;margin:22px 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+#app article{background:var(--paper);padding:18px;border-radius:15px;border:1px solid var(--line);overflow-wrap:anywhere}
+#app article a{display:block;font-weight:600;flex:1;padding:6px}
+#app article:hover{border-color:#b78958}
+#app article em{font:24px Georgia;color:#ba8146}
+#app form{display:grid;gap:12px}#app label{display:grid;gap:4px}
+#app small{opacity:.8}#app .stack{display:grid;gap:12px}
+#app .line>*{width:auto}#app .line select{flex:1;min-width:125px}
+#app [hidden]{display:none!important}
+@media(max-width:760px){#app aside{inset:auto 0 0;width:auto;display:flex;white-space:nowrap;padding:6px;z-index:5}#app aside b{display:none}main{margin:0;padding:14px 14px 90px}#app .hero2{padding:16px}#app h1{font-size:24px}}

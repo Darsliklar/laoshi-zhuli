@@ -845,6 +845,43 @@ async function handle(u: any) {
     return;
   }
   if (m.chat.type !== 'private') return;
+  // V2: only resolve identities from existing private Telegram bindings.
+  if (/^\/kundalik(?:@\w+)?$/.test(txt)) {
+    const {data:s}=await sb.rpc('_tg_me',{p_chat:chat});
+    if(!s?.gid || !s.zsid) return tg('sendMessage',{chat_id:chat,text:"Avval o‘quvchi hisobini ulang."});
+    const path='diary/'+s.gid+'/'+s.zsid;
+    const response=await fetch(FB+'/'+path+'.json?orderBy=%22%24key%22&limitToLast=3&access_token='+await fbToken());
+    if(!response.ok) throw Error('diary read');
+    const rows=Object.entries(await response.json()||{}).sort().reverse();
+    const parts=await Promise.all(rows.map(async ([date,v]:[string,any])=>{
+      const a=await fbGet('attendance/'+s.gid+'/'+date+'/rec/'+s.zsid);
+      const status:Record<string,string>={p:'Keldi',l:'Kechikdi',a:'Kelmadi',e:'Sababli'};
+      return '📖 '+date+' · '+(status[a?.st]||'—')+' · '+(v.grade||'—')+'\nVazifa: '+v.work+'\nIzoh: '+v.note;
+    }));
+    return tg('sendMessage',{chat_id:chat,text:parts.join('\n\n').slice(0,4000)||'Kundalik bo‘sh.'});
+  }
+  if (/^\/(elonlar|tanishdim|bajardim)(?:@\w+)?(?: [\w-]+)?$/.test(txt)) {
+    const {data:t}=await sb.rpc('_tg_teacher',{p_chat:chat});
+    if(!t?.id)return tg('sendMessage',{chat_id:chat,text:'Laoshi hisobini ulang.'});
+    const {data:p}=await sb.from('teachers').select('fb_uid').eq('id',t.id).maybeSingle();
+    const u=p?.fb_uid;
+    if(!u)return;
+    const profile=await fbGet('teachers/'+u);
+    if(!profile?.role||profile.active===false)return;
+    const [cmd,id]=txt.split(' ');
+    if(!cmd.startsWith('/elonlar') && id){
+      const row=await fbGet('inbox/'+u+'/'+id);
+      if(!row?.by||row.state==='done')return;
+      const state=cmd.startsWith('/tanishdim')?'ack':'done';
+      await fbPatch({['inbox/'+u+'/'+id+'/state']:state,['receipts/'+row.by+'/'+id+'/'+u]:state});
+      return tg('sendMessage',{chat_id:chat,text:'✅ Saqlandi'});
+    }
+    const resp=await fetch(FB+'/inbox/'+u+'.json?orderBy=%22%24key%22&limitToLast=5&access_token='+await fbToken());
+    if(!resp.ok)throw Error('inbox read');
+    const items=Object.entries(await resp.json()||{}).sort().reverse();
+    const text=items.map(([k,x]:[string,any])=>'📢 '+x.due+' · '+x.text.slice(0,600)+'\n'+(x.state==='done'?'✅':(x.state?'✓':'/tanishdim '+k)+'\n/bajardim '+k)).join('\n\n');
+    return tg('sendMessage',{chat_id:chat,text:text||'E’lon yo‘q.'});
+  }
   if (/^\/natija(?:@\w+)?$/.test(txt)) return natija(chat);
   if (/^\/eslatma(?:@\w+)?$/.test(txt)) return remindMenu({ chat });
   if (/^\/ota(?:@\w+)?$/.test(txt)) return ota(chat);
@@ -886,6 +923,34 @@ export default async function handler(req: Request): Promise<Response> {
     const body = await req.json().catch(() => ({}));
     const { data: ck } = await sb.from('app_secrets').select('v').eq('k', 'cron_key').maybeSingle();
     if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
+    // Invoked by a trusted database trigger after a new inbox or diary record.
+    // Never accept a chat id or notification text from the caller.
+    if(body.action === 'panelAlert'){
+      const path=String(body.path||'');
+      if(!/^(inbox\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+|diary\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\/[0-9_-]+)$/.test(path))return json({ok:false},400);
+      const [kind,id,sid]=path.split('/');
+      const row=await fbGet(path);
+      if(!row?.by || !row.at) return json({ok:false},404);
+      let dest=0;
+      if(kind==='inbox'){
+        const profile=await fbGet('teachers/'+id);
+        if(!profile?.role||profile.active===false)return json({ok:false},403);
+        const {data:a}=await sb.from('teachers').select('id').eq('fb_uid',id).maybeSingle();
+        if(a){
+          const {data:l}=await sb.from('tg_links').select('chat_id').eq('teacher_id',a.id).maybeSingle();
+          dest=Number(l?.chat_id);
+        }
+      }else{
+        const {data:g}=await sb.from('groups').select('code').eq('zhuli_gid',id).maybeSingle();
+        if(g){
+          const {data:m}=await sb.rpc('_tg_chat_map',{p_code:g.code});
+          dest=Number(m?.[sid]);
+        }
+      }
+      if(!(dest>0)||Deno.env.get('ZHULI_PANEL_ALERTS')!=='enabled')return json({ok:true,skipped:true});
+      const sent=await tg('sendMessage',{chat_id:dest,text:kind==='inbox'?'📢 Yangi e’lon · /elonlar':'📖 Kundalik yangilandi · /kundalik'});
+      return json({ok:!!sent.ok});
+    }
     if (body.action === 'cmds') {
       await tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
         { command: 'zuoye', description: '📝 Uyga vazifa yuborish (adminlar)' },
@@ -896,6 +961,8 @@ export default async function handler(req: Request): Promise<Response> {
         { command: 'uzish', description: '🔕 Chatni uzish' }] });
       const r = await tg('setMyCommands', { scope: { type: 'all_private_chats' }, commands: [
         { command: 'start', description: '🐶 Boshlash / kod bilan ulanish' },
+        { command: 'kundalik', description: '📖 Elektron kundalik' },
+        { command: 'elonlar', description: '📢 Ichki e’lonlar' },
         { command: 'join', description: "👥 Guruh chatiga qo'shilish: /join KOD" },
         { command: 'natija', description: '📊 Mening natijalarim' },
         { command: 'savol', description: '❓ Ustozga savol' },

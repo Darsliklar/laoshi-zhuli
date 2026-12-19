@@ -70,7 +70,7 @@ L.testById = id => L.tests[id] || L.shared[id];
 const TABS = [
   ['tests','📚'], ['editor','➕'], ['live','📊'], ['groups','👥'], ['words','📖'], ['library','🌐'],
   null,
-  ['teachers','👩‍🏫', 'admin'], ['alltests','📋', 'admin'], ['announce','📢', 'admin'], ['logs','🧾', 'admin'], ['trash','🗑'], ['backup','💾', 'admin']
+  ['teachers','👩‍🏫', 'admin'], ['alltests','📋', 'admin'], ['announce','📢', 'admin'], ['trash','↺'], ['backup','💾', 'admin']
 ];
 L.go = (v, arg) => {
   if(v === 'editor' && arg === undefined){ L.editId = null; L.editSrc = null; }
@@ -82,7 +82,7 @@ L.shell = inner => CI.topbar({ title: t('l.title'), right: CI.userMenu([{label: 
   ${annBanner()}
   <div class="tabs no-print">${TABS.map(x => !x ? (CI.isAdmin() ? '<span class="tab-sep"></span>' : '') :
     (x[2] === 'admin' && !CI.isAdmin()) ? '' :
-    `<button class="tab ${L.view===x[0]?'on':''}" onclick="L.go('${x[0]}')">${x[1]} ${t('l.tab.'+x[0])}</button>`).join('')}</div>
+    `<button class="tab ${(L.view===x[0] || (x[0]==='trash' && L.view==='logs'))?'on':''}" onclick="L.go('${x[0]}')">${x[1]} ${x[0]==='trash' && CI.isAdmin() ? t('l.tab.logs')+' / '+t('l.tab.trash') : t('l.tab.'+x[0])}</button>`).join('')}</div>
   <div id="l-body">${inner || ''}</div>`;
 function annBanner(){
   const items = Object.entries(L.ann || {}).sort((a,b) => (b[1].at||0) - (a[1].at||0)).filter(([id,a]) => !CI.ls.get('ann.hide.' + id)).slice(0, 2);

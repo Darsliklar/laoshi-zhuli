@@ -147,7 +147,7 @@ CI.topbar = o => {
     <a class="tb-home" href="${CI.root || '../'}index.html" title="${CI.t('c.home')}">
       <img class="tb-logo" src="${CI.root}shared/logo.svg" alt="">
       <div class="tb-title"><b>${o.title || CI.t('app.name')}</b><small>${o.sub || CI.t('inst.name')}</small></div></a>
-    <div class="tb-act">${o.right || ''}${CI.langSwitcher()}</div></header>`;
+    <div class="tb-act">${CI.profile ? `<a class="btn btn-ghost" href="${CI.root}panel/">⌂ ${({uz:"Kabinet",ru:"Кабинет",en:"Workspace",zh:"工作台"})[CI.lang]}</a>` : ""}${o.right || ''}${CI.langSwitcher()}</div></header>`;
 };
 CI.bg = () => { if(!CI.$('.ci-bg')){ const d = document.createElement('div'); d.className = 'ci-bg'; document.body.prepend(d); } };
 

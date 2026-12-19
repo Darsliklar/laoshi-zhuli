@@ -1,0 +1,173 @@
+'use strict';
+(()=>{
+const D={
+home:'Bosh sahifa|Главная|Home|首页',teacher:'Laoshi|Учитель|Teacher|教师',moderator:'Moderator|Модератор|Moderator|协调员',director:'Direktor|Директор|Director|校长',admin:'Admin|Администратор|Admin|管理员',
+roles:'Rollar|Роли|Roles|角色',preview:'Faqat ko‘rish|Просмотр|Preview only|仅预览',exit:'Chiqish|Выход|Sign out|退出',search:'Qidirish|Поиск|Search|搜索',
+diary:'Kundalik|Дневник|Diary|学习日志',board:'Ichki e’lonlar|Объявления|Notices|内部通知',archive:'Tarix va korzinka|История и корзина|History & trash|历史和回收站',groups:'Guruhlar|Группы|Groups|班级',fav:'Sevimlilar|Избранное|Favorites|收藏',recent:'Oxirgi|Недавние|Recent|最近',modules:'Bo‘limlar|Разделы|Modules|模块',
+empty:'Ma’lumot yo‘q|Нет данных|No entries|暂无数据',error:'Yuklash yoki saqlash imkonsiz. Ulanish va ruxsatlarni tekshiring.|Ошибка доступа или сети|Check connection and permissions|检查网络或权限',
+save:'Saqlash|Сохранить|Save|保存',saved:'Saqlandi|Сохранено|Saved|已保存',grade:'Baho (1–5)|Оценка (1–5)|Grade (1–5)|评分 (1–5)',work:'Uy vazifasi|Домашнее задание|Homework|作业',note:'Izoh|Комментарий|Comment|评语',duration:'Daqiqa|Минуты|Minutes|分钟',att:'Davomat|Посещение|Attendance|出勤',
+msg:'Topshiriq|Задание|Task|任务',due:'Muddat|Срок|Deadline|截止日期',all:'Barcha xodimlar|Всем|All staff|全体员工',ack:'Tanishdim|Прочитано|Acknowledged|已读',done:'Bajardim|Выполнено|Completed|已完成',pending:'Kutilmoqda|Ожидание|Pending|待办',sent:'Yuborilgan|Отправлено|Sent|已发送',status:'Holat|Статус|Status|状态',
+stats:'Nazorat|Обзор|Overview|概览',staff:'Xodimlar|Сотрудники|Staff|员工',today:'Bugun|Сегодня|Today|今天',active:'Faol guruhlar|Активные группы|Active groups|活跃班级',tools:'Dars asboblari|Инструменты|Class tools|课堂工具',cards:'Kartochkalar|Карточки|Flashcards|卡片',cert:'Sertifikat|Сертификат|Certificates|证书',offline:'Oflayn|Нет сети|Offline|离线',retry:'Yangilash|Обновить|Refresh|刷新',conflict:'Yozuv o‘zgargan. Qayta yuklang.|Запись изменилась|Record changed. Reload.|记录已更改，请刷新'};
+const t=k=>D[k].split('|')[['uz','ru','en','zh'].indexOf(CI.lang)]||D[k].split('|')[0];
+const app=document.querySelector('#app'), $=s=>app.querySelector(s),e=v=>CI.esc(String(v??'')),roles=['teacher','moderator','director','admin'];
+const diagnostics=[];
+function record(type){
+ diagnostics.push({type,at:Date.now(),view});
+ try{sessionStorage.setItem('zhuli.diagnostics',JSON.stringify(diagnostics.slice(-30)))}catch{}
+}
+window.addEventListener('error',()=>record('error'));
+window.addEventListener('unhandledrejection',()=>record('promise'));
+window.addEventListener('offline',()=>{if($('#status'))$('#status').textContent=t('offline')});
+window.addEventListener('online',()=>{if($('#status'))$('#status').textContent=''});
+const read=async p=>(await CI.db.ref(p).once('value')).val(),stamp=()=>firebase.database.ServerValue.TIMESTAMP;
+function sample(){
+ const items={stats:['active','staff'],diary:['att','grade','work','note'],board:role==='teacher'?['msg','ack','done']:['msg','due','sent','status']}[view]||[];
+ return '<article><b>'+t('preview')+'</b><fieldset disabled>'+items.map(k=>'<label>'+t(k)+'<input placeholder="—"></label>').join('')+'</fieldset></article>';
+}
+let view='home',role,actual,uid,epoch=0,off,notices={},groups={},student='',gid='',day=CI.dayKey(),lesson='1',preview=false;
+const key=k=>'panel.'+uid+'.'+k, get=k=>CI.ls.json(key(k),[]),set=(k,v)=>CI.ls.set(key(k),JSON.stringify(v));
+const options=(rows,v)=>rows.map(([k,n])=>`<option value="${e(k)}" ${k===v?'selected':''}>${e(n)}</option>`).join('');
+const button=(k,title,attr='')=>`<button type="button" data-action="${k}" ${attr}>${e(title)}</button>`;
+const entries=x=>Object.entries(x||{}), active=()=>entries(groups).filter(([,g])=>!g.archived);
+function links(){
+ const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.path,m.icon]);
+ return [...all,['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archive'),'laoshi/#'+(role==='admin'?'logs':'trash'),'↺'],...(role==='admin'?[['staff',t('staff'),'laoshi/#teachers','师'],['cert',t('cert'),'sertifikat/','证']]:[])];
+}
+function tiles(items){
+ return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em>${icon}</em><a ${preview?'aria-disabled="true"':`href="../${path}" data-link="${id}"`}>${e(name)}</a>${preview?'':button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
+}
+function home(q=''){
+ const list=links(),chosen=k=>get(k).map(id=>list.find(a=>a[0]===id)).filter(Boolean);
+ if(q)return tiles(list.filter(a=>a[1].toLowerCase().includes(q.toLowerCase()))) ;
+ return (preview?'':['fav','recent'].map(k=>chosen(k).length?`<h2>${t(k)}</h2>${tiles(chosen(k))}`:'').join(''))+'<h2>'+t('modules')+'</h2>'+tiles(list);
+}
+function count(){return entries(notices).filter(([,x])=>!x.state).length}
+function error(){record('operation');if($('#status'))$('#status').textContent=t('error')}
+function render(){
+ if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
+ const tick=++epoch,nav=['home','diary','board',...(role==='teacher'?[]:['stats']),...(role==='admin'?['roles']:[])];
+ if(!nav.includes(view))view='home';
+ app.innerHTML=`<aside><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${t(k)}</a>`).join('')}<a href="../">↗ ${t('modules')}</a></aside>
+ <main><header><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}">${button('board','♢ '+(preview?'':count()),'id="bell"')}${button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
+ <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${t(view)}</h1>
+ ${actual==='admin'?`<label class="line">${t('preview')} <select id="role">${options(roles.map(k=>[k,t(k)]),role)}</select></label>`:''}</section>
+ <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
+ const box=$('#content');
+ if(view==='home'){box.innerHTML=home();return}
+ if(preview){box.innerHTML=sample();return}
+ box.textContent='…';
+ load(box,tick).catch(()=>{if(tick===epoch){box.innerHTML=button('retry',t('retry'));error()}});
+}
+async function load(box,tick){
+ if(view==='board')return board(box);
+ if(view==='roles'){
+  const [staff,rights]=await Promise.all([read('teachers'),read('panelRoles')]);
+  box.innerHTML=entries(staff).filter(([,s])=>s.role!=='admin'&&s.active!==false).map(([id,s])=>`<article><form class="line" data-role="${e(id)}"><b>${e(s.name)}</b><select name="role">${options(roles.slice(0,3).map(k=>[k,t(k)]),rights?.[id]||'teacher')}</select><button>${t('save')}</button></form></article>`).join('')||t('empty');return;
+ }
+ groups=await read('groups')||{};
+ if(tick!==epoch)return;
+ if(view==='stats'){
+  const teachers=await read('teachers');
+  box.innerHTML=(role==='director'?'<h2>'+t('director')+' · '+t('stats')+'</h2>'+tiles([['month',t('stats'),'hisobot/?tab=month','月']]):'')+`<div class="tiles"><article>${t('active')}<h1>${active().length}</h1></article><article>${t('staff')}<h1>${entries(teachers).filter(([,s])=>s.active!==false).length}</h1></article></div>`+active().map(([,g])=>`<article>${e(g.name)} · ${e(g.ownerName)}</article>`).join('');return;
+ }
+ const mine=active().filter(([,g])=>CI.isAdmin()||g.ownerUid===uid||g.members?.[uid]===true);
+ if(!mine.length){box.textContent=t('empty');return}
+ if(!mine.some(([id])=>id===gid))gid=mine[0][0];
+ const kids=entries(await read('groupStudents/'+gid)).filter(([,s])=>!s.frozen);
+ if(tick!==epoch)return;
+ if(!kids.some(([id])=>id===student))student=kids[0]?.[0];
+ box.innerHTML=`<article class="line"><select id="group">${options(mine.map(([id,s])=>[id,s.name]),gid)}</select><select id="student">${options(kids.map(([id,s])=>[id,s.name]),student)}</select><select id="lesson">${options(['1','2','3','4'].map(n=>[n,'№ '+n]),lesson)}</select><input type="date" id="day" value="${day}"></article>`;
+ if(!student){box.insertAdjacentText('beforeend',t('empty'));return}
+ const date=day+(lesson==='1'?'':'_'+lesson);const path='diary/'+gid+'/'+student+'/'+date,att='attendance/'+gid+'/'+date;
+ const [old,a]=await Promise.all([read(path),read(att)]);
+ if(tick!==epoch)return;
+ const st=a?.rec?.[student]?.st;
+ const label={p:['Keldi','Был','Present','出席'],a:['Kelmadi','Отсутствовал','Absent','缺席'],l:['Kechikdi','Опоздал','Late','迟到'],e:['Sababli','Уважительная','Excused','请假']}[st]?.[['uz','ru','en','zh'].indexOf(CI.lang)]||'—';
+ box.insertAdjacentHTML('beforeend',`<article><form id="entry"><b>${t('att')} · ${label}</b>
+ ${a?.meta?`<label>${t('duration')}<input name="mins" type="number" min="1" max="720" value="${Number(a.meta.durationMin)||90}"></label>`:''}
+ <label>${t('grade')}<input name="grade" type="number" min="1" max="5" value="${e(old?.grade)}"></label>
+ ${['work','note'].map(k=>`<label>${t(k)}<textarea rows="3" maxlength="800" name="${k}">${e(old?.[k])}</textarea></label>`).join('')}
+ <button class="btn-brand">${t('save')}</button></form></article>`);
+ $('#entry').onsubmit=submit(async f=>{
+  const row={grade:f.get('grade'),work:f.get('work'),note:f.get('note'),by:uid,at:stamp()};
+  const res=await CI.db.ref(path).transaction(x=>(x?.at??null)===(old?.at??null)?row:undefined);
+  if(!res.committed)throw Error('conflict');
+  if(f.has('mins')&&Number(f.get('mins'))!==(Number(a.meta.durationMin)||90))await CI.db.ref(att+'/meta/durationMin').set(Number(f.get('mins')));
+  CI.log('diary.save',{groupId:gid,note:day});
+ });
+}
+async function board(box){
+ let html='',out='';
+ if(role!=='teacher'){
+  const staff=entries(await read('teachers')).filter(([,s])=>s.active!==false);
+  html=`<article><form id="notice"><select name="target">${options([['*',t('all')],...staff.map(([id,s])=>[id,s.name])])}</select><label>${t('msg')}<textarea name="text" maxlength="900" required></textarea></label><label>${t('due')}<input type="date" name="due" required></label><button class="btn-brand">${t('save')}</button></form></article>`;
+  const sent=entries((await CI.db.ref('outbox/'+uid).limitToLast(15).once('value')).val()).reverse().slice(0,15);
+  out='<h2>'+t('sent')+'</h2>'+(await Promise.all(sent.map(async ([id,x])=>{
+    const status=await read('receipts/'+uid+'/'+id)||{};
+    return `<article>${e(x.text)} · ${e(x.due)}<details><summary>${t('status')} · ${entries(status).length}/${entries(x.to).length}</summary>${entries(x.to).map(([u,n])=>`<div>${e(n)} · ${t(['ack','done'].includes(status[u])?status[u]:'pending')}</div>`).join('')}</details></article>`;
+  }))).join('');
+  box.innerHTML=html+'<div id="inbox" class="stack"></div>'+out;
+
+  box.querySelector('#notice').onsubmit=submit(async f=>{
+   const id=CI.db.ref('outbox/'+uid).push().key,targets=staff.filter(([u])=>f.get('target')==='*'||u===f.get('target'));
+   if(!targets.length||!f.get('text').trim())throw Error();
+   const row={text:f.get('text').trim(),due:f.get('due'),by:uid,at:stamp()},patch={};
+   patch['outbox/'+uid+'/'+id]={...row,to:Object.fromEntries(targets.map(([u,s])=>[u,s.name||u]))};
+   for(const [u] of targets)patch['inbox/'+u+'/'+id]=row;
+   await CI.db.ref().update(patch);CI.log('notice.post',{note:id});
+  });
+ }else box.innerHTML='<div id="inbox" class="stack"></div>';
+ inbox();
+}
+function inbox(){
+ if(preview||!$('#inbox'))return;
+ $('#inbox').innerHTML=entries(notices).reverse().map(([id,x])=>`<article><small>${e(x.due)}</small><p>${e(x.text)}</p>${x.state==='done'?t('done'):['ack','done'].map(k=>button(k,t(k),`data-id="${e(id)}" ${x.state===k?'disabled':''}`)).join(' ')}</article>`).join('')||t('empty');
+}
+function submit(fn){return async ev=>{
+ ev.preventDefault();if(preview||!navigator.onLine){error();return}
+ const form=ev.currentTarget,b=form.querySelector('button');b.disabled=true;
+ try{await fn(new FormData(form));render();$('#status').textContent=t('saved')}
+ catch(err){b.disabled=false;if(err.message==='conflict')$('#status').textContent=t('conflict');else error()}
+}}
+app.addEventListener('submit',ev=>{
+ const id=ev.target.dataset.role;
+ if(id&&CI.isAdmin()&&!preview)submit(async f=>{await CI.db.ref('panelRoles/'+id).set(f.get('role'));CI.log('panel.role',{note:id})})(ev);
+});
+app.addEventListener('click',async ev=>{
+ const el=ev.target.closest('[data-view],[data-link],[data-action]');if(!el)return;
+ const {action,id,link}=el.dataset;
+ if(link&&!preview)set('recent',[link,...get('recent').filter(x=>x!==link)].slice(0,4));
+ if(el.dataset.view||action==='board'){ev.preventDefault();view=el.dataset.view||'board';render();return}
+ if(action==='exit')return CI.logout();
+ if(action==='theme'){CI.ls.set('darkPanel',document.body.classList.toggle('dark'));return}
+ if(preview)return;
+ if(action==='retry')render();
+ if(action==='fav'){const ids=get('fav');set('fav',ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]);render()}
+ if(action==='ack'||action==='done'){
+  try{await CI.db.ref().update({['inbox/'+uid+'/'+id+'/state']:action,['receipts/'+notices[id].by+'/'+id+'/'+uid]:action})}catch{error()}
+ }
+});
+app.addEventListener('change',ev=>{
+ const {id,value}=ev.target;
+ if(id==='role'&&actual==='admin'){role=value;preview=value!==actual;view='home'}
+ else if(id==='group')gid=value;
+ else if(id==='lesson')lesson=value;else if(id==='student')student=value;
+ else if(id==='day'&&value)day=value;
+ else return;
+ render();
+});
+app.addEventListener('input',ev=>{if(ev.target.id==='find'){epoch++;view='home';$('#content').innerHTML=home(ev.target.value.trim())}});
+document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'&&$('#find')){ev.preventDefault();$('#find').focus()}});
+document.addEventListener('ci:lang',render);
+document.body.classList.toggle('dark',CI.ls.get('darkPanel')==='true');
+function reset(){epoch++;off?.();role=null;notices={};gid=student='';view='home';preview=false}
+function start(){
+ reset();uid=CI.me();
+ const r=CI.db.ref('panelRoles/'+uid),n=CI.db.ref('inbox/'+uid).limitToLast(100);
+ function apply(v){actual=role=CI.isAdmin()?'admin':(['director','moderator'].includes(v)?v:'teacher');preview=false;render()}
+ r.on('value',s=>apply(s.val()),()=>apply('teacher'));
+ n.on('value',s=>{notices=s.val()||{};if($('#bell')&&!preview)$('#bell').textContent='♢ '+count();inbox()},error);
+ off=()=>{r.off();n.off()};
+}
+CI.requireTeacher(app,start,{onProfile:start,onLogout:reset});
+})();

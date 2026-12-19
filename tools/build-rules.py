@@ -200,6 +200,27 @@ if os.path.exists(extra):
     exec(open(extra, encoding='utf-8').read(), ns)
     rules['rules'].update(ns['LAOSHI_RULES'])
 
+# Panel rights are independent of Firebase admin and group membership.
+manager = f"({ADM} || ({T} && (root.child('panelRoles').child(auth.uid).val() === 'director' || root.child('panelRoles').child(auth.uid).val() === 'moderator')))"
+state = "(newData.val() === 'ack' || newData.val() === 'done') && (!data.exists() || data.val() !== 'done')"
+rules['rules'].update({
+ "panelRoles":{".read":ADM,"$uid":{".read":f"{T} && auth.uid === $uid",".write":ADM,".validate":"newData.val() === 'director' || newData.val() === 'moderator' || newData.val() === 'teacher'"}},
+ "diary":{"$gid":{".read":MG("$gid"),"$sid":{"$day":{
+  ".write":MG("$gid")+" && root.child('groupStudents').child($gid).child($sid).exists() && newData.exists()",
+  ".validate":"$day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}(_[234])?$/) && newData.hasChildren(['by','grade','note','work','at']) && newData.child('by').val() === auth.uid && newData.child('at').val() === now",
+  "grade":{".validate":"newData.isString() && newData.val().matches(/^[1-5]?$/)"},
+  "work":{".validate":"newData.isString() && newData.val().length <= 800"},
+  "note":{".validate":"newData.isString() && newData.val().length <= 800"}
+ }}}},
+ "outbox":{"$sender":{".read":f"{manager} && auth.uid === $sender","$id":{".write":f"{manager} && auth.uid === $sender && !data.exists() && newData.child('by').val() === auth.uid"}}},
+ "inbox":{"$uid":{".read":f"{T} && $uid === auth.uid","$id":{
+  ".write":f"{manager} && !data.exists() && newData.child('by').val() === auth.uid && !newData.child('state').exists()",
+  ".validate":"newData.hasChildren(['by','text','due','at']) && newData.child('text').isString() && newData.child('text').val().length <= 900 && newData.child('due').isString()",
+  "state":{".write":f"{T} && auth.uid === $uid && data.parent().exists() && {state}"}
+ }}},
+ "receipts":{"$sender":{".read":f"{manager} && auth.uid === $sender","$id":{"$uid":{".write":f"{T} && auth.uid === $uid && root.child('inbox').child($uid).child($id).child('by').val() === $sender && {state}"}}}}
+})
+
 out = os.path.join(os.path.dirname(__file__), '..', 'database.rules.json')
 with open(out, 'w', encoding='utf-8') as f:
     json.dump(rules, f, ensure_ascii=False, indent=2)

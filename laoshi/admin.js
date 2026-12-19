@@ -10,7 +10,9 @@ const body = () => $('#l-body');
 
 A.render = view => {
   if(view !== 'trash' && view !== 'logins' && !CI.isAdmin()){ L.go('tests'); return; }
+  const archive = view==='logs' || view==='trash';
   L.app.innerHTML = L.shell(`<p class="muted">${t('c.loading')}</p>`);
+  if(archive && CI.isAdmin()) body().insertAdjacentHTML('beforebegin',`<nav class="tabs">${['logs','trash'].map(v=>`<button class="tab ${view===v?'on':''}" onclick="L.go('${v}')">${t('l.tab.'+v)}</button>`).join('')}<a class="tab" href="../hisobot/?tab=audit">Audit ↗</a></nav>`);
   ({ teachers, alltests, announce, logs: logs_, trash, backup, logins })[view]();
 };
 
@@ -114,7 +116,7 @@ async function logs_(){
   const acts = [...new Set(logRows.map(r => r.action))].sort();
   body().innerHTML = `<div class="card"><h2>🧾 ${t('l.tab.logs')}</h2><div class="flex">
     <input id="lg-q" placeholder="${esc(t('c.search'))}" style="max-width:240px" oninput="L.admin.lgDraw()">
-    <select id="lg-a" style="max-width:220px" onchange="L.admin.lgDraw()"><option value="">${t('c.all')}</option>${acts.map(a => `<option value="${a}">${esc(t('log.' + a))}</option>`).join('')}</select>
+    <select id="lg-a" style="max-width:220px" onchange="L.admin.lgDraw()"><option value="">${t('c.all')}</option>${acts.map(a => `<option value="${esc(a)}">${esc(t('log.' + a))}</option>`).join('')}</select>
     <select id="lg-d" style="max-width:160px" onchange="L.admin.lgDraw()"><option value="0">${t('c.all')}</option><option value="1">24h</option><option value="7">7d</option><option value="30">30d</option></select>
     <button class="btn-ghost btn-sm" onclick="L.admin.lgDl('csv')">⬇ CSV</button><button class="btn-ghost btn-sm" onclick="L.admin.lgDl('json')">⬇ JSON</button></div></div><div id="lg-list"></div>`;
   A.lgDraw();

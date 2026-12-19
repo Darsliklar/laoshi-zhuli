@@ -42,7 +42,7 @@ document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); }
 /* Botdagi «🗑 O'chirish joyi» havolasi: ?g=<guruh>&tm=<test> — shu guruh natijalari va test oynasi ochiladi */
 (() => { const q = new URLSearchParams(location.search), g = q.get('g'), tm = q.get('tm');
   if(g && tm){ H.tab = 'res'; H.gid = g; H.sec = 'ALL'; H.openTm = tm; history.replaceState(null, '', location.pathname); }
-  else if(q.get('tab') === 'tg'){ H.tab = 'tg'; history.replaceState(null, '', location.pathname); } })();
+  else if(['tg','audit','month'].includes(q.get('tab'))){ H.tab = q.get('tab'); history.replaceState(null, '', location.pathname); } })();
 H.go = tab => { H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
 /* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
 const SECTIONS = [
@@ -79,8 +79,15 @@ async function loadTests(force){
   H.tests.sort((a, b) => SECS.indexOf(a.sec) - SECS.indexOf(b.sec) || (a.les == null ? 999 : a.les) - (b.les == null ? 999 : b.les) || String(a.x.title).localeCompare(String(b.x.title), undefined, { numeric: true }) || (a.x.createdAt || 0) - (b.x.createdAt || 0));
   return H.tests;
 }
-async function loadRes(tid, force){
-  if(H.res[tid] && !force) return H.res[tid];
+const pendingRes = new Map();
+function loadRes(tid, force){
+  if(pendingRes.has(tid)) return pendingRes.get(tid);
+  const result=readResult(tid,force).finally(()=>pendingRes.delete(tid));
+  pendingRes.set(tid,result);
+  return result;
+}
+async function readResult(tid, force){
+  if(H.res[tid] && !H.resErr[tid] && !force) return H.res[tid];
   try{ H.res[tid] = (await CI.db.ref('results/' + tid).once('value')).val() || {}; delete H.resErr[tid]; }
   catch(e){ H.res[tid] = {}; H.resErr[tid] = true; }
   return H.res[tid];
@@ -143,12 +150,12 @@ async function drawRes(body){
     const allAvg = allV.length ? Math.round(allV.reduce((a, b) => a + b, 0) / allV.length) : null;
     box.innerHTML = `<div class="hb-kpis"><div class="hb-kpi"><b>${studs.length}</b><small>${t('hb.students')}</small></div>
         <div class="hb-kpi"><b>${cols.length}</b><small>${t('hb.tests')} · ${esc(secName(H.sec))}</small></div>
-        <div class="hb-kpi"><b>${allAvg == null ? '—' : allAvg + '%'}</b><small>${t('hb.avg')}</small></div>
+        <div class="hb-kpi"><b>${allAvg == null ? '—' : allAvg + '%'}</b><small>${(t('hb.avg')+' · '+({uz:'Eng yaxshi',ru:'Лучшие',en:'Best',zh:'最高分'})[CI.lang])}</small></div>
         <div class="hb-kpi"><b>${Math.round(totDone / Math.max(1, studs.length * cols.length) * 100)}%</b><small>${t('hb.done')}</small></div></div>
       <div class="mx"><table><thead><tr><th class="nm">${t('hb.student')}</th>${cols.map((o, j) => `<th><div class="th-t" onclick="HB.testMenu('${o.tid}')" title="${esc(o.x.title)}">
           <span class="st-dot ${o.x.status === 'open' && o.x.groupId === gid ? 'open' : o.x.status === 'closed' || o.x.status === 'open' ? 'closed' : 'draft'}"></span><b>${o.les != null ? o.les : j + 1}</b><small>${esc(o.les != null ? o.sec.replace('UZ', t('hb.uzShort')) : o.x.title)}</small></div></th>`).join('')}
-        <th>${t('hb.avg')}</th><th>${t('hb.done')}</th></tr></thead><tbody>${rows}</tbody>
-        <tfoot><tr><td class="nm">${t('hb.avg')}</td>${colAvg.map(p => `<td><span class="sc ${H.cls(p)}">${p == null ? '—' : p + '%'}</span></td>`).join('')}<td><span class="sc ${H.cls(allAvg)}">${allAvg == null ? '—' : allAvg + '%'}</span></td><td></td></tr></tfoot></table></div>
+        <th>${(t('hb.avg')+' · '+({uz:'Eng yaxshi',ru:'Лучшие',en:'Best',zh:'最高分'})[CI.lang])}</th><th>${t('hb.done')}</th></tr></thead><tbody>${rows}</tbody>
+        <tfoot><tr><td class="nm">${(t('hb.avg')+' · '+({uz:'Eng yaxshi',ru:'Лучшие',en:'Best',zh:'最高分'})[CI.lang])}</td>${colAvg.map(p => `<td><span class="sc ${H.cls(p)}">${p == null ? '—' : p + '%'}</span></td>`).join('')}<td><span class="sc ${H.cls(allAvg)}">${allAvg == null ? '—' : allAvg + '%'}</span></td><td></td></tr></tfoot></table></div>
       <div class="hb-legend"><span><span class="sc g5">86+</span></span><span><span class="sc g4">71–85</span></span><span><span class="sc g3">56–70</span></span><span><span class="sc g2">0–55</span></span>
         <span>${t('hb.legend.na')}</span>${Object.keys(H.resErr).length ? `<span>${t('hb.legend.lk')}</span>` : ''}
         <span><span class="st-dot open"></span> ${t('hb.open')}</span><span><span class="st-dot closed"></span> ${t('hb.closed')}</span><span>👆 ${t('hb.legendClick')}</span></div>`;
@@ -159,13 +166,13 @@ async function drawRes(body){
 
 function resExcel(){
   const c = H._cur; if(!c) return;
-  const head = ['#', t('hb.student')].concat(c.cols.map(o => o.x.title), [t('hb.avg') + ' %', t('hb.done')]);
+  const head = ['#', t('hb.student')].concat(c.cols.map(o => o.x.title), [(t('hb.avg')+' · '+({uz:'Eng yaxshi',ru:'Лучшие',en:'Best',zh:'最高分'})[CI.lang]) + ' %', t('hb.done')]);
   const rows = [head];
   c.studs.forEach(([sid, s], i) => {
     const ps = c.cols.map(o => (c.best[o.tid][sid] || {}).p); const done = ps.filter(p => p != null);
     rows.push([i + 1, s.name].concat(ps.map(p => p == null ? '' : p), [done.length ? Math.round(done.reduce((a, b) => a + b, 0) / done.length) : '', done.length + '/' + c.cols.length]));
   });
-  rows.push(['', t('hb.avg')].concat(c.cols.map(o => { const v = c.studs.map(([sid]) => (c.best[o.tid][sid] || {}).p).filter(p => p != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : ''; }), ['', '']));
+  rows.push(['', (t('hb.avg')+' · '+({uz:'Eng yaxshi',ru:'Лучшие',en:'Best',zh:'最高分'})[CI.lang])].concat(c.cols.map(o => { const v = c.studs.map(([sid]) => (c.best[o.tid][sid] || {}).p).filter(p => p != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : ''; }), ['', '']));
   const links = [['#', t('hb.xTest'), t('hb.xStatus'), t('hb.xLink')]].concat(c.cols.map((o, i) => [i + 1, o.x.title, o.x.status, CI.siteRoot() + 'laoshi/?t=' + o.rep.tid]));
   CI.downloadXlsx(CI.safeName(gName(c.gid) + '_' + secName(H.sec) + '_' + t('hb.xRes')) + '.xlsx', [
     { name: t('hb.xRes'), rows, cols: [4, 28].concat(c.cols.map(() => 14), [12, 10]) },
@@ -252,7 +259,7 @@ H.setMGid = v => { H.mGid = v; CI.ls.set('hb.mgid', v); draw(); };
 async function monthData(gid, month, tests){
   const [att, pay] = await Promise.all([
     CI.db.ref('attendance/' + gid).once('value').then(s => s.val() || {}).catch(() => ({})),
-    CI.isAdmin() ? CI.db.ref('payments/' + month + '/' + gid).once('value').then(s => s.val() || {}).catch(() => ({})) : Promise.resolve(null),
+    CI.isAdmin() ? CI.db.ref('payments/' + month + '/' + gid).once('value').then(s => s.val() || {}).catch(() => null) : Promise.resolve(null),
     G.loadStudents(gid)
   ]);
   const keys = Object.keys(att).filter(k => k.startsWith(month) && (att[k].rec || (att[k].meta && (att[k].meta.closedAt || att[k].meta.open)))).sort();
@@ -270,7 +277,7 @@ async function monthData(gid, month, tests){
     return { sid, name: s.name, c, attPct, testN: tv.length, testAvg, pay: py };
   });
   const attV = per.map(r => r.attPct).filter(v => v != null), tV = per.map(r => r.testAvg).filter(v => v != null);
-  return { gid, name: gName(gid), owner: (G.groups[gid] || {}).ownerName || '', lessons: keys.length, hours: keys.length * 1.5, per,
+  return { gid, name: gName(gid), owner: (G.groups[gid] || {}).ownerName || '', lessons: keys.length, hours: +(keys.reduce((n,k) => n + (Number(att[k].meta?.durationMin) > 0 ? Number(att[k].meta.durationMin) : 90),0)/60).toFixed(2), per,
     attAvg: attV.length ? Math.round(attV.reduce((a, b) => a + b, 0) / attV.length) : null,
     testAvg: tV.length ? Math.round(tV.reduce((a, b) => a + b, 0) / tV.length) : null,
     paid: pay ? per.filter(r => r.pay && (r.pay.st === 'paid' || r.pay.st === 'free')).length : null,
@@ -295,13 +302,13 @@ async function drawMonth(body){
     const admin = CI.isAdmin();
     const tl = data.reduce((a, d) => a + d.lessons, 0);
     const box = $('#hb-m');
-    box.innerHTML = `<div class="hb-kpis"><div class="hb-kpi"><b>${data.length}</b><small>${t('hb.mGroups')}</small></div>
-        <div class="hb-kpi"><b>${tl}</b><small>${t('hb.lessons')}</small></div><div class="hb-kpi"><b>${(tl * 1.5).toLocaleString()}</b><small>${t('hb.hours')}</small></div>
+    box.innerHTML = `<p class="muted">${({uz:'Barcha baholangan urinishlar · Davomiylik kiritilmasa 90 daqiqa',ru:'Все оценённые попытки · По умолчанию 90 мин',en:'All graded attempts · Default duration 90 min',zh:'所有已评分的尝试 · 默认90分钟'})[CI.lang]}</p><div class="hb-kpis"><div class="hb-kpi"><b>${data.length}</b><small>${t('hb.mGroups')}</small></div>
+        <div class="hb-kpi"><b>${tl}</b><small>${t('hb.lessons')}</small></div><div class="hb-kpi"><b>${(+data.reduce((n,d)=>n+d.hours,0).toFixed(2)).toLocaleString()}</b><small>${t('hb.hours')}</small></div>
         <div class="hb-kpi"><b>${data.reduce((a, d) => a + d.per.length, 0)}</b><small>${t('hb.students')}</small></div></div>
       <div class="tbl mb"><table><thead><tr><th>${t('hb.group')}</th><th>${t('hb.teacher')}</th><th>${t('hb.lessons')}</th><th>${t('hb.hours')}</th><th>${t('hb.students')}</th><th>${t('hb.att')}</th><th>${t('hb.tests')}</th>${admin ? `<th>${t('hb.pay')}</th>` : ''}</tr></thead>
         <tbody>${data.map(d => `<tr><td><b>${esc(d.name)}</b></td><td>${esc(d.owner)}</td><td>${d.lessons}</td><td>${d.hours}</td><td>${d.per.length}</td>
           <td><span class="sc ${H.cls(d.attAvg)}">${d.attAvg == null ? '—' : d.attAvg + '%'}</span></td><td><span class="sc ${H.cls(d.testAvg)}">${d.testAvg == null ? '—' : d.testAvg + '%'}</span></td>
-          ${admin ? `<td>${d.paid}/${d.per.length}${d.sum ? ' · ' + d.sum.toLocaleString() : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="8" class="muted center">${t('hb.none')}</td></tr>`}</tbody></table></div>
+          ${admin ? `<td>${d.paid == null ? '—' : d.paid+'/'+d.per.length}${d.sum ? ' · ' + d.sum.toLocaleString() : ''}</td>` : ''}</tr>`).join('') || `<tr><td colspan="8" class="muted center">${t('hb.none')}</td></tr>`}</tbody></table></div>
       ${data.map(d => `<div class="card"><h2 style="font-size:18px">${esc(d.name)} <span class="muted" style="font-size:13px;font-weight:500">· ${d.lessons} ${t('hb.lessons').toLowerCase()} · ${d.hours} ${t('hb.hours').toLowerCase()}</span></h2>
         ${d.per.length ? `<div class="tbl"><table><thead><tr><th>${t('hb.student')}</th><th>✓ ${t('hb.present')}</th><th>⏰ ${t('hb.late')}</th><th>✗ ${t('hb.absent')}</th><th>${t('hb.excused')}</th><th>${t('hb.att')}</th><th>${t('hb.tests')}</th>${admin ? `<th>${t('hb.pay')}</th>` : ''}</tr></thead><tbody>
         ${d.per.map(r => `<tr><td>${esc(r.name)}</td><td>${r.c.p}</td><td>${r.c.l}</td><td>${r.c.a}</td><td>${r.c.e}</td><td><span class="sc ${H.cls(r.attPct)}">${r.attPct == null ? '—' : r.attPct + '%'}</span></td>
@@ -314,8 +321,8 @@ async function drawMonth(body){
 function monthExcel(){
   const data = H._month || []; const admin = CI.isAdmin();
   const sum = [[t('hb.group'), t('hb.teacher'), t('hb.lessons'), t('hb.hours'), t('hb.students'), t('hb.att') + ' %', t('hb.tests') + ' %'].concat(admin ? [t('hb.xPaid'), t('hb.xIncome')] : [])];
-  data.forEach(d => sum.push([d.name, d.owner, d.lessons, d.hours, d.per.length, d.attAvg == null ? '' : d.attAvg, d.testAvg == null ? '' : d.testAvg].concat(admin ? [d.paid + '/' + d.per.length, d.sum || 0] : [])));
-  sum.push([t('hb.sum'), '', data.reduce((a, d) => a + d.lessons, 0), data.reduce((a, d) => a + d.hours, 0), data.reduce((a, d) => a + d.per.length, 0), '', ''].concat(admin ? ['', data.reduce((a, d) => a + (d.sum || 0), 0)] : []));
+  data.forEach(d => sum.push([d.name, d.owner, d.lessons, d.hours, d.per.length, d.attAvg == null ? '' : d.attAvg, d.testAvg == null ? '' : d.testAvg].concat(admin ? [d.paid == null ? '—' : d.paid + '/' + d.per.length, d.sum ?? '—'] : [])));
+  sum.push([t('hb.sum'), '', data.reduce((a, d) => a + d.lessons, 0), data.reduce((a, d) => a + d.hours, 0), data.reduce((a, d) => a + d.per.length, 0), '', ''].concat(admin ? ['', data.some(d=>d.sum==null) ? '—' : data.reduce((a,d)=>a+d.sum,0)] : []));
   const sheets = [{ name: H.month + ' ' + t('hb.xSummary'), rows: sum, cols: [30, 20, 10, 8, 12, 14, 12, 12, 16] }];
   data.forEach(d => {
     const rows = [[t('hb.student'), t('hb.present'), t('hb.late'), t('hb.absent'), t('hb.excused'), t('hb.att') + ' %', t('hb.tests') + ' (' + t('hb.xCount') + ')', t('hb.tests') + ' %'].concat(admin ? [t('hb.pay'), t('hb.xAmount')] : [])];

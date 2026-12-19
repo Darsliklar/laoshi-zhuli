@@ -4,7 +4,7 @@ const root = path.join(__dirname, '..');
 const ctx = { window: {}, document: { readyState: 'complete', addEventListener(){}, documentElement: { dataset: {} }, querySelectorAll: () => [], dispatchEvent(){} },
   localStorage: { getItem(){ return null; }, setItem(){} }, location: { search: '' }, navigator: { language: 'uz' }, URLSearchParams, CustomEvent: function(){} , console };
 ctx.window = ctx; ctx.addEventListener = () => {}; vm.createContext(ctx);
-const files = ['shared/i18n.js','shared/modules.js','shared/groups.js','davomat/i18n.js','davomat/pay.js','laoshi/i18n-uz-ru.js','laoshi/i18n-en-zh.js'];
+const files = ['shared/i18n.js','shared/modules.js','shared/groups.js','davomat/i18n.js','davomat/pay.js','davomat/summary.js','laoshi/i18n-uz-ru.js','laoshi/i18n-en-zh.js'];
 vm.runInContext(fs.readFileSync(path.join(root,'shared/i18n.js'),'utf8'), ctx);
 ctx.CI = ctx.window.CI;
 // app.js lug'ati
