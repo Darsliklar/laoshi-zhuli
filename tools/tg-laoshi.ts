@@ -950,8 +950,23 @@ export default async function handler(req: Request): Promise<Response> {
   try {
     if(req.method==='OPTIONS')return new Response(null,{headers:cors});
     const body = await req.json().catch(() => ({}));
+    if(body.action==='staffLogin'){
+      const code=String(body.code||'').trim().toUpperCase(),pin=String(body.pin||'');
+      if(!/^L-[0-9A-F]{16}$/.test(code)||!/^\d{16}$/.test(pin))return json({ok:false},401);
+      const ref=await sha('staff-login:'+code+':'+pin);
+      const uid=await fbGet('staffKeys/'+ref);
+      if(typeof uid!=='string'||!/^[\w-]+$/.test(uid))return json({ok:false},401);
+      const [active,profile]=await Promise.all([fbGet('staffKeyCurrent/'+uid),fbGet('teachers/'+uid)]);
+      if(active!==ref||profile?.role!=='teacher'||profile.active===false)return json({ok:false},401);
+      const sa=JSON.parse(Deno.env.get('FIREBASE_SA_JSON')||'{}');
+      const token=await new SignJWT({uid}).setProtectedHeader({alg:'RS256',typ:'JWT'})
+        .setIssuer(sa.client_email).setSubject(sa.client_email)
+        .setAudience('https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit')
+        .setIssuedAt().setExpirationTime('2m').sign(await importPKCS8(sa.private_key,'RS256'));
+      return json({token});
+    }
     let author='';
-    if(['panelAlert','noticeHistory'].includes(body.action) && typeof body.idToken==='string'){
+    if(['panelAlert','noticeHistory','staffKey'].includes(body.action) && typeof body.idToken==='string'){
       try{
         const {payload}=await jwtVerify(body.idToken,keys,{issuer:'https://securetoken.google.com/laoshi-zhuli',audience:'laoshi-zhuli',algorithms:['RS256']});
         if(!payload.sub||!payload.exp||!/^[A-Za-z0-9_-]+$/.test(payload.sub))return json({ok:false},401);
@@ -960,6 +975,23 @@ export default async function handler(req: Request): Promise<Response> {
     }else{
       const { data: ck } = await sb.from('app_secrets').select('v').eq('k', 'cron_key').maybeSingle();
       if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
+    }
+    if(body.action==='staffKey'){
+      const admin=author && await fbGet('teachers/'+author);
+      const uid=String(body.uid||'');
+      if(!admin||admin.role!=='admin'||admin.active===false||!/^[\w-]+$/.test(uid))return json({ok:false},403);
+      const profile=await fbGet('teachers/'+uid);
+      if(profile?.role!=='teacher'||(profile.active===false&&!body.revoke))return json({ok:false},403);
+      const current='staffKeyCurrent/'+uid;
+      const old=await fbGet(current);
+      const patch:Record<string,unknown>={[current]:null};
+      if(typeof old==='string'&&/^[a-f0-9]{64}$/.test(old))patch['staffKeys/'+old]=null;
+      if(body.revoke){await fbPatch(patch);return json({ok:true})}
+      const code='L-'+crypto.randomUUID().replaceAll('-','').slice(-16).toUpperCase();
+      const pin=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>String(n%10000).padStart(4,'0')).join('');
+      const ref=await sha('staff-login:'+code+':'+pin);
+      patch[current]=ref;patch['staffKeys/'+ref]=uid;
+      await fbPatch(patch);return json({ok:true,code,pin});
     }
     if(body.action==='noticeHistory'){
       const staff=author && await fbGet('teachers/'+author);
@@ -989,7 +1021,8 @@ export default async function handler(req: Request): Promise<Response> {
         if(staff.role!=='admin'){
           if(kind==='inbox'){
             const role=await fbGet('panelRoles/'+author);
-            if(!['moderator','director'].includes(role))return json({ok:false},403);
+            const rule=await fbGet('panelAccess/'+author+'/postNotice');
+            if(rule==='deny'||(rule!=='allow'&&!['moderator','director'].includes(role)))return json({ok:false},403);
           }else{
             const g=await fbGet('groups/'+id);
             if(g?.ownerUid!==author&&g?.members?.[author]!==true)return json({ok:false},403);

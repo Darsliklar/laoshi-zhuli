@@ -5,9 +5,9 @@ for(const f of ['shared/i18n.js','shared/app.js','shared/modules.js','tools/test
 (async()=>{
 for(const lang of ['uz','ru','en','zh']){
  w.CI.lang=lang;w.document.dispatchEvent(new w.Event('ci:lang'));
- assert.ok($('#role'));assert.ok(!$('main').textContent.includes('undefined'));
+ assert.equal($('#role'),null);assert.ok(!$('main').textContent.includes('undefined'));
 }
-const role=r=>{$('#role').value=r;$('#role').dispatchEvent(new w.Event('change',{bubbles:true}))};
+const role=r=>{if(!$('#role'))$('[data-view=roles]').click();$('#role').value=r;$('#role').dispatchEvent(new w.Event('change',{bubbles:true}))};
 for(const r of ['teacher','moderator','director']){
  role(r);assert.equal($('[data-view=roles]'),null);assert.ok($('[data-link]'));
  $('[data-view=diary]').click();await wait();assert.ok($('#entry'));assert.ok(!$('#entry button').disabled);

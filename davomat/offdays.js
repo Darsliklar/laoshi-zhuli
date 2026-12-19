@@ -61,6 +61,7 @@ zh:{ 'od.k.memory':'记忆卡', 'od.k.tone':'声调', 'od.k.write':'书写', 'od
   'od.e.reason':'请填写原因', 'od.e.groups':'请至少选择一个班', 'od.e.date':'请选择日期', 'od.e.range':'最多 31 天', 'od.today':'今天', 'od.tomorrow':'明天' }
 });
 
+const tr=(uz,ru,en,zh)=>({uz,ru,en,zh}[CI.lang]||uz);
 const KINDS = [['memory', '🃏'], ['tone', '🎵'], ['write', '✍️'], ['speed', '⚡'], ['build', '🧩'], ['dict', '🎧']];
 const REASONS = ['holiday', 'vacation', 'sick', 'event', 'other'];
 let D = null, F = null;
@@ -88,7 +89,7 @@ A.drawOff = async () => {
   try{ [D] = await Promise.all([CI.sbRpc('t_offdays', {}), loadBase().catch(() => null)]); }
   catch(e){ $('#att-body').innerHTML = `<div class="card err">${esc(CI.errMsg(e))}</div>`; return; }
   const tomorrow = addDays(D.today, 1);
-  if(!F) F = { from: tomorrow, to: '', reason: 'holiday', text: '', codes: new Set(D.groups.length === 1 ? [D.groups[0].code] : []), all: false, note: '', task: 'review', kinds: new Set(['memory', 'tone', 'write']), notify: true, time: '09:00', lv: null, ls: new Set() };
+  if(!F) F = { from: tomorrow, to: '', reason: 'holiday', text: '', codes: new Set(D.groups.length === 1 ? [D.groups[0].code] : []), all: false, note: '', task: 'review', kinds: new Set(['memory', 'tone', 'write']), notify: true, rate:'weekly', time: '09:00', lv: null, ls: new Set() };
   draw();
 };
 
@@ -121,7 +122,7 @@ function draw(){
       <div><label>${T('from')}</label><input type="date" id="od-from" min="${D.today}" value="${esc(F.from)}"></div>
       <div><label>${T('to')}</label><input type="date" id="od-to" min="${D.today}" value="${esc(F.to)}"></div>
     </div>
-    <p class="muted" style="font-size:12.5px;margin:4px 0 0">${T('rangeHint')}</p>
+    <p class="muted" style="font-size:12.5px;margin:4px 0 0">${tr('Oraliqda faqat jadvaldagi darslar olinadi. Jadvalsiz guruhlar o‘tkazib yuboriladi.','Только занятия по расписанию. Группы без расписания пропускаются.','Only scheduled classes. Groups without a schedule are skipped.','仅选有课日期，跳过无课表班级。')}</p>
     <label class="mt">${T('reason')}</label>
     <div class="flex" style="gap:6px;flex-wrap:wrap">${REASONS.map(r => `<button class="${F.reason === r ? 'btn-p' : 'btn-ghost'} btn-sm" data-r="${r}">${T('r.' + r)}</button>`).join('')}</div>
     <input id="od-text" class="mt" maxlength="80" placeholder="${esc(T('reasonPh'))}" value="${esc(F.text)}">
@@ -142,14 +143,16 @@ function draw(){
         ${g1 ? `<div class="row mt"><div style="flex:0 0 110px"><label>${T('lv')}</label><select id="od-lv">${[1, 2, 3, 4, 5, 6].filter(l => lessonsOf(l).length).map(l => `<option ${l === F.lv ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
           <div><label>${T('ls')}</label><div class="flex" style="gap:4px;flex-wrap:wrap">${lessonsOf(F.lv).map(n => `<button class="${F.ls.has(n) ? 'btn-p' : 'btn-ghost'} btn-xs" data-ls="${n}" style="min-width:34px">${n}</button>`).join('')}</div></div></div>`
           : `<p class="muted" style="font-size:12.5px">${T('lsAuto')}</p>`}` : ''}
+      <label class="mt">${tr('Vazifa takrorlanishi','Периодичность','Frequency','作业频率')}
+      <select id="od-rate" ${F.task==='none'?'disabled':''}>${[['daily',tr('Har dars kuni','В каждый учебный день','Each class day','每个上课日')],['weekly',tr('Har 7 kunda birinchi dars','Первое занятие каждые 7 дней','First class each 7 days','每七天第一节课')],['once',tr('Bir marta','Один раз','Once','一次')]].map(([k,v])=>`<option value="${k}" ${F.rate===k?'selected':''}>${v}</option>`).join('')}</select></label>
       <div class="row mt"><div style="flex:0 0 150px"><label>${T('time')}</label><input type="time" id="od-time" value="${esc(F.time)}"></div></div>
-      <p class="muted" style="font-size:12.5px;margin:4px 0 0">${T('timeHint')}</p>
+      <p class="muted" style="font-size:12.5px;margin:4px 0 0">${tr('Bir chatga bitta umumiy xabar. Vazifalar tanlangan vaqtdan boshlab 10 daqiqa ichida navbatga qo‘shiladi.','Одно объявление на чат. Проверка каждые 10 минут.','One notice per chat. Tasks are checked every 10 minutes.','每个聊天一条通知，每十分钟检查作业。')}</p>
     </div>
     <div class="mt"><button class="btn-p" id="od-save">${T('save')}</button></div>
   </div>
   <div class="card"><h3 style="margin-top:0">${T('list')}</h3>${listHTML()}</div>`;
 
-  const keep = () => { F.from = $('#od-from').value; F.to = $('#od-to').value; F.text = $('#od-text').value; F.note = $('#od-note').value; const tm = $('#od-time'); if(tm) F.time = tm.value || F.time; };
+  const keep = () => { F.rate=$('#od-rate')?.value||F.rate; F.from = $('#od-from').value; F.to = $('#od-to').value; F.text = $('#od-text').value; F.note = $('#od-note').value; const tm = $('#od-time'); if(tm) F.time = tm.value || F.time; };
   body.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { keep(); F.reason = b.dataset.r; draw(); });
   body.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { keep(); F.task = b.dataset.t; F.lvFor = null; draw(); });
   body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { keep(); const k = b.dataset.k; F.kinds.has(k) ? (F.kinds.size > 1 && F.kinds.delete(k)) : F.kinds.add(k); draw(); });
@@ -193,10 +196,22 @@ async function save(){
   const g1 = oneGroup();
   const btn = $('#od-save'); btn.disabled = true;
   try{
-    const r = await CI.sbRpc('t_offday_add', {
+    const args = {p_rate:F.rate||'weekly',p_confirm:null,
       p_days: days, p_codes: F.all ? null : [...F.codes], p_reason: reason, p_note: F.note.trim(),
       p_task: F.notify ? F.task : 'none', p_kinds: [...F.kinds].map(k => ({ k })), p_notify: F.notify, p_time: F.time || '09:00',
-      p_level: g1 && F.task !== 'none' ? F.lv : null, p_lessons: g1 && F.task !== 'none' ? [...F.ls] : null });
+      p_level: g1 && F.task !== 'none' ? F.lv : null, p_lessons: g1 && F.task !== 'none' ? [...F.ls] : null };
+    const plan=await CI.sbRpc('t_break_plan',args);
+    const prompt=[
+      tr('Guruhlar','Группы','Groups','班级')+' · '+plan.groups+'  /  '+tr('Jadvalsiz','Без расписания','Unscheduled','无课表')+' · '+plan.skipped,
+      tr('Umumiy xabarlar','Объявления','Notices','通知')+' · '+plan.summary,
+      tr('Vazifa xabarlari','Уведомления о заданиях','Task messages','作业消息')+' · '+plan.tasks,
+      tr('Jami Telegram xabarlari','Всего сообщений','Total messages','消息总数')+' · '+(plan.summary+plan.tasks),
+      plan.paused?'⏸ Telegram':'',
+      plan.blocked.length?tr('Xabar bormaydi','Нет доставки','No delivery','不发送')+' · '+plan.blocked.join(', '):''
+    ].filter(Boolean).join('\n');
+    if(!plan.n){btn.disabled=false;return CI.toast(T('saved0')+' · '+prompt,'err')}
+    if(!await CI.confirm(esc(prompt),{ok:T('save')})){btn.disabled=false;return}
+    const r=await CI.sbRpc('t_break_plan',{...args,p_confirm:plan});
     CI.toast(r.n ? T('saved', { n: r.n, h: r.hw || 0 }) : T('saved0'), r.n ? 'ok' : 'err');
     if(r.n){ F.text = ''; F.note = ''; F.to = ''; }
     A.drawOff();

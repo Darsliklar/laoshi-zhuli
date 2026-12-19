@@ -27,6 +27,15 @@ const handler=vm.runInNewContext(stripTypeScriptTypes(source.replace('let refres
 async function call(body){const r=await handler({json:async()=>({key:'local',...body})});assert.equal(r.status,200,await r.text())}
 const msg=(text,type='private')=>call({update:{message:{chat:{id:42,type},text}}});
 (async()=>{
+ const request=body=>handler({json:async()=>body});
+ db['teachers/admin']={role:'admin'};
+ const issue={action:'staffKey',idToken:'admin',uid:'t'};
+ assert.equal((await request({...issue,idToken:'t'})).status,403);
+ const {code,pin}=await (await request(issue)).json();
+ assert.ok(code&&pin&&db['staffKeyCurrent/t']);
+ assert.equal((await request({action:'staffLogin',code,pin:'wrong'})).status,401);
+ assert.equal((await request({...issue,revoke:true})).status,200);
+ assert.equal((await request({action:'staffLogin',code,pin})).status,401);
  await msg('/kundalik','group');assert.equal(messages.length,0);
  await msg('/kundalik');assert.match(messages.pop().text,/HSK/);
  await msg('/elonlar');assert.match(messages.pop().text,/Sinov[\s\S]*Old · Common/);

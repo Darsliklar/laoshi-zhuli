@@ -343,8 +343,8 @@ CI.requireTeacher = (el, ok, opts) => {
       el.innerHTML = `<div class="card narrow mt2 center"><p>${CI.t('auth.noProfile')}</p><button class="btn-ghost mt" onclick="CI.logout()">${CI.t('auth.logout')}</button></div>`;
     } else {
       el.innerHTML = `<div class="card narrow mt2" style="max-width:420px"><h2>🔐 ${opts.title || CI.t('auth.title')}</h2>
-        <label>${CI.t('auth.email')}</label><input id="a-email" type="email" autocomplete="username">
-        <label>${CI.t('auth.pass')}</label><input id="a-pass" type="password" autocomplete="current-password">
+        <label>${CI.t('auth.email')} / Laoshi ID</label><input id="a-email" type="text" autocomplete="username">
+        <label>${CI.t('auth.pass')} / PIN</label><input id="a-pass" type="password" autocomplete="current-password">
         <div id="a-msg"></div><button class="btn-p btn-block mt2" id="a-go">${CI.t('auth.login')}</button>
         <div class="flex mt" style="justify-content:space-between"><a href="#" id="a-forgot" class="muted">${CI.t('auth.forgot')}</a></div>
         <p class="muted mt">${CI.t('auth.noAccount')}</p></div>`;
@@ -360,7 +360,14 @@ CI.requireTeacher = (el, ok, opts) => {
     const e = val('#a-email'), p = CI.$('#a-pass').value;
     if(!e || !p) return setMsg(CI.t('auth.e.fields'));
     CI.$('#a-go').disabled = true;
-    CI.auth.signInWithEmailAndPassword(e, p).catch(err => { setMsg(CI.authErr(err)); const b = CI.$('#a-go'); if(b) b.disabled = false; });
+    const signIn=async()=>{
+      if(!/^L-[a-f0-9]{16}$/i.test(e))return CI.auth.signInWithEmailAndPassword(e,p);
+      if(CFG.emulator)throw Error('offline');
+      const res=await fetch('https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/tg-laoshi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'staffLogin',code:e,pin:p}),signal:AbortSignal.timeout(12000)});
+      const data=await res.json();if(!res.ok||!data.token)throw {code:'auth/wrong-password'};
+      return CI.auth.signInWithCustomToken(data.token);
+    };
+    signIn().catch(err => { setMsg(CI.authErr(err)); const b = CI.$('#a-go'); if(b) b.disabled = false; });
   }
   function forgot(){
     const e = val('#a-email'); if(!e) return setMsg(CI.t('auth.e.email'));

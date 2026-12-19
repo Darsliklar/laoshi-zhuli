@@ -24,7 +24,7 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
  await page.locator('a[href="panel/"]').click();
  await page.locator('#a-name').fill('Demo');
  await page.fill('#a-email','test@example.invalid');await page.fill('#a-pass','Demo123456!');
- await page.click('#a-go');await page.waitForSelector('#role');
+ await page.click('#a-go');await page.waitForSelector('[data-view=roles]');
  console.log('PASS classic homepage + admin login');
  await page.click('[data-link=groups]');await page.waitForSelector('#g-name');
  await page.fill('#g-name','HSK 1');
@@ -41,6 +41,13 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
  await page.click('#notice button');await page.click('[data-action=ack]');await page.waitForSelector('[data-action=ack]:disabled');
  await page.click('[data-action=done]');await page.waitForSelector('[data-action=done]',{state:'detached'});
  console.log('PASS submit notice + ack + done');
+ await page.evaluate(()=>{CI.sbRpc=async (name,args)=>{if(name!=='t_zl_control')throw Error(name);return {held:args.p_pause?7:0,paused:!!args.p_pause,groups:[{name:'HSK',code:'g',linked:true,mode:args.p_mode||'group'}]}}});
+ await page.click('[data-view=routes]');await page.click('#pauseQueue');
+ await page.waitForSelector('#content article b:has-text("7")');
+ assert.equal(await page.inputValue('[name=mode]'),'group');
+ await page.once('dialog',d=>d.accept());await page.click('#pauseQueue');
+ await page.waitForSelector('#content article b:has-text("0")');
+ console.log('PASS emergency pause and resume');
  await page.click('[data-view=home]');
  for(const width of [390,1366]){
   await page.setViewportSize({width,height:840});
@@ -51,6 +58,21 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
  console.log('PASS mobile/desktop, history & trash');
  await page.goto(base+'davomat/?gid=');
  await page.waitForSelector('.tabs');console.log('PASS attendance screen');
+ await page.evaluate(async()=>{
+  CI.sbRpc=async (name,args)=>{
+   if(name==='t_offdays')return {admin:true,today:'2026-12-19',groups:[{name:'HSK',code:'a'},{name:'HSK2',code:'b'}],list:[]};
+   if(name!=='t_break_plan'||args.p_rate!=='weekly'||args.p_days.length!==29)throw Error('invalid plan');
+   if(args.p_confirm)window.savedPlan=args.p_confirm;
+   return {n:24,hw:4,groups:2,skipped:0,summary:2,tasks:4,blocked:[]};
+  };
+  ATT.view='off';await ATT.drawOff();
+ });
+ await page.fill('#od-to','2027-01-17');await page.check('#od-all');await page.click('#od-save');
+ await page.waitForSelector('.modal:has-text("· 6")');
+ assert.ok(!await page.evaluate(()=>window.savedPlan));
+ await page.locator('.modal button.btn-p').last().click();
+ await page.waitForFunction(()=>window.savedPlan?.tasks===4);
+ console.log('PASS 29-day break message preview and confirmation');
  await page.goto(base+'hisobot/?tab=month');
  await page.waitForSelector('#hb-m table');console.log('PASS monthly report');
  assert.deepEqual(errors,[]);

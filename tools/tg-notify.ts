@@ -320,6 +320,9 @@ async function run() {
   const { data: q } = await sb.from('notify_queue').select('id, teacher_id, chat_id, voice_id, photo_id, text, tries, to_channel, btn_text, btn_url, kb').is('sent_at', null).lt('tries', 5).order('id').limit(80);
   let sent = 0; const okChats = new Set<number>();
   for (const it of q ?? []) {
+    // Claim each item immediately before delivery. Paused or already claimed rows cannot be sent twice.
+    const {data:claimed}=await sb.from('notify_queue').update({tries:96}).eq('id',it.id).is('sent_at',null).eq('tries',it.tries).select('id').maybeSingle();
+    if(!claimed)continue;
     let chat = it.chat_id as number | string | null;
     if (it.to_channel) chat = (await getSecret('channel_id')) || '@xiaogou_hsk';
     if (!chat && it.teacher_id) { const { data: l } = await sb.from('tg_links').select('chat_id').eq('teacher_id', it.teacher_id).maybeSingle(); chat = l?.chat_id ?? null; }
@@ -327,7 +330,7 @@ async function run() {
     const r = it.voice_id ? await sendVoice(chat as number, it.voice_id, it.text)
       : it.photo_id ? await sendPhoto(chat, it.photo_id, it.text)
       : await tg('sendMessage', { chat_id: chat, text: it.text, parse_mode: 'HTML', disable_web_page_preview: true, ...(it.kb ? { reply_markup: it.kb } : it.btn_url ? { reply_markup: { inline_keyboard: [[{ text: it.btn_text || 'Ochish', url: it.btn_url }]] } } : {}) });
-    if (r.ok) { sent++; if (it.chat_id) okChats.add(it.chat_id); await sb.from('notify_queue').update({ sent_at: new Date().toISOString() }).eq('id', it.id); }
+    if (r.ok) { sent++; if (it.chat_id) okChats.add(it.chat_id); await sb.from('notify_queue').update({ sent_at: new Date().toISOString(), tries:it.tries }).eq('id', it.id); }
     else {
       await sb.from('notify_queue').update({ tries: (it.tries ?? 0) + 1 }).eq('id', it.id);
       if ((r.error_code === 403 || (r.error_code === 400 && /chat not found/i.test(r.description || ''))) && !it.to_channel) {

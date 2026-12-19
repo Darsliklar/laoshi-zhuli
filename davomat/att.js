@@ -29,6 +29,7 @@ if(params.get('g') && params.get('k')){ studentPage(); return; }
 if(params.get('embed')){ window.LZ_NO_HOME = true; document.documentElement.classList.add('lz-embed'); }
 const wantQr = !!params.get('qr');
 // Telegram «Darsga tayyorlaning» tugmasi: ?gid=GURUH&qr=1 — o'sha guruhning bugungi darsi va QR
+if(params.get('tab')==='off') A.view='off';
 if(params.get('gid')){ A.gid = params.get('gid'); CI.ls.set('att.gid', A.gid); A.view = 'lesson'; A.date = CI.dayKey(); A.lesson = 1; }
 CI.requireTeacher(app, () => { G.listen(() => { if(A.view !== 'groups') draw(); autoQr(); }); if(wantQr) A.view = 'lesson'; draw(); }, { onProfile: () => draw() });
 function autoQr(){

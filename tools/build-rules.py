@@ -221,6 +221,18 @@ rules['rules'].update({
  "receipts":{"$sender":{".read":f"{manager} && auth.uid === $sender","$id":{"$uid":{".write":f"{T} && auth.uid === $uid && root.child('inbox').child($uid).child($id).child('by').val() === $sender && {state}"}}}}
 })
 
+# Per-user choices can restrict existing group rights, never grant group membership.
+R = rules['rules']
+R['panelAccess']={'.read':ADM,'$uid':{'.read':f'{T} && auth.uid === $uid','.write':ADM,'$key':{'.validate':"($key === 'diary' || $key === 'editDiary' || $key === 'postNotice') && (newData.val() === 'allow' || newData.val() === 'deny' || newData.val() === 'defaults')"}}}
+def perm(k): return f"root.child('panelAccess').child(auth.uid).child('{k}').val()"
+for name in ['diary','editDiary']:
+    path=R['diary']['$gid'] if name=='diary' else R['diary']['$gid']['$sid']['$day']
+    field='.read' if name=='diary' else '.write'
+    path[field]=f"({path[field]}) && ({ADM} || ({perm('diary')} !== 'deny' && {perm(name)} !== 'deny'))"
+post=f"({ADM} || ({T} && ({perm('postNotice')} === 'allow' || ({perm('postNotice')} !== 'deny' && {manager}))))"
+for node in [R['outbox']['$sender'],R['outbox']['$sender']['$id'],R['inbox']['$uid']['$id'],R['receipts']['$sender']]:
+    for field in ['.read','.write']:
+        if field in node: node[field]=node[field].replace(manager,post)
 out = os.path.join(os.path.dirname(__file__), '..', 'database.rules.json')
 with open(out, 'w', encoding='utf-8') as f:
     json.dump(rules, f, ensure_ascii=False, indent=2)

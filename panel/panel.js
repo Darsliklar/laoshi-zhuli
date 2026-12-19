@@ -1,9 +1,19 @@
 'use strict';
 (()=>{
 const D={
+makeKey:'Yangi kod va PIN|Новый код и PIN|New code and PIN|生成代码和密码',dropKey:'Kodni bekor qilish|Отозвать код|Revoke code|撤销代码',
+routes:'Telegram|Telegram|Telegram|Telegram',leave:'Dars yo‘q kunlar|Выходные|Days off|停课',
+stop:'Xabarlar navbatini to‘xtatish|Остановить очередь|Pause queue|暂停队列',resume:'Navbatni davom ettirish|Возобновить очередь|Resume queue|继续发送',held:'To‘xtatilgan|Приостановлено|Held|已暂停',
+group:'Faqat guruh|Только группа|Group only|仅群聊',private:'Faqat shaxsiy|Только лично|Private only|仅私聊',both:'Ikkalasiga|Оба|Both|两者',none:'Yuborilmasin|Не отправлять|Off|不发送',
+missing:'Guruh ulanmagan|Группа не подключена|No linked group|未绑定群聊',
+routeInfo:'Oddiy uy vazifalari va ta’til xabarlari|Задания и каникулы|Homework and breaks|作业和假期',
+editDiary:'Kundalikni tahrirlash|Редактировать дневник|Edit diary|编辑日志',
+postNotice:'Xodimlarga e’lon yuborish|Рассылка сотрудникам|Post staff notices|发布内部通知',
+defaults:'Rol bo‘yicha|По роли|Role default|按角色',allow:'Ruxsat|Разрешить|Allow|允许',deny:'Taqiqlash|Запретить|Deny|禁止',
+
 partial:'Saqlandi. Telegram yetkazilishi tasdiqlanmadi.|Сохранено. Доставка не подтверждена.|Saved. Telegram delivery unconfirmed.|已保存，未确认送达。',
 home:'Bosh sahifa|Главная|Home|首页',teacher:'Laoshi|Учитель|Teacher|教师',moderator:'Moderator|Модератор|Moderator|协调员',director:'Direktor|Директор|Director|校长',admin:'Admin|Администратор|Admin|管理员',
-roles:'Rollar|Роли|Roles|角色',workspace:'Ishchi panel|Рабочая панель|Workspace|工作台',exit:'Chiqish|Выход|Sign out|退出',search:'Qidirish|Поиск|Search|搜索',
+roles:'Xodimlar va ruxsatlar|Сотрудники и права|Staff access|员工权限',workspace:'Ishchi panel|Рабочая панель|Workspace|工作台',exit:'Chiqish|Выход|Sign out|退出',search:'Qidirish|Поиск|Search|搜索',
 diary:'Kundalik|Дневник|Diary|学习日志',staffMsg:'Xodimlarga|Сотрудникам|Staff|教职工',groupMsg:'Guruhlarga|Группам|Groups|班级通知',general:'Umumiy|Общее|General|全体',board:'Ichki e’lonlar|Объявления|Notices|内部通知',archive:'Tarix va korzinka|История и корзина|History & trash|历史和回收站',groups:'Guruhlar|Группы|Groups|班级',fav:'Sevimlilar|Избранное|Favorites|收藏',recent:'Oxirgi|Недавние|Recent|最近',modules:'Bo‘limlar|Разделы|Modules|模块',
 empty:'Ma’lumot yo‘q|Нет данных|No entries|暂无数据',error:'Yuklash yoki saqlash imkonsiz. Ulanish va ruxsatlarni tekshiring.|Ошибка доступа или сети|Check connection and permissions|检查网络或权限',
 save:'Saqlash|Сохранить|Save|保存',saved:'Saqlandi|Сохранено|Saved|已保存',grade:'Baho (1–5)|Оценка (1–5)|Grade (1–5)|评分 (1–5)',work:'Uy vazifasi|Домашнее задание|Homework|作业',note:'Izoh|Комментарий|Comment|评语',duration:'Daqiqa|Минуты|Minutes|分钟',att:'Davomat|Посещение|Attendance|出勤',
@@ -21,6 +31,8 @@ window.addEventListener('unhandledrejection',()=>record('promise'));
 window.addEventListener('offline',()=>{if($('#status'))$('#status').textContent=t('offline')});
 window.addEventListener('online',()=>{if($('#status'))$('#status').textContent=''});
 const read=async p=>(await CI.db.ref(p).once('value')).val(),stamp=()=>firebase.database.ServerValue.TIMESTAMP;
+let access={};
+const can=(k,fallback)=>actual==='admin'?fallback:access[k]==='allow'||(access[k]!=='deny'&&fallback);
 let view='home',role,actual,uid,epoch=0,off,legacy={},historyRows=[],notices={},groups={},student='',gid='',day=CI.dayKey(),lesson='1';
 const key=k=>'panel.'+uid+'.'+k, get=k=>CI.ls.json(key(k),[]),set=(k,v)=>CI.ls.set(key(k),JSON.stringify(v));
 const options=(rows,v)=>rows.map(([k,n])=>`<option value="${e(k)}" ${k===v?'selected':''}>${e(n)}</option>`).join('');
@@ -28,7 +40,7 @@ const button=(k,title,attr='')=>`<button type="button" data-action="${k}" ${attr
 const entries=x=>Object.entries(x||{}), active=()=>entries(groups).filter(([,g])=>!g.archived);
 function links(){
  const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.path,m.icon]);
- return [...all,['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archive'),'laoshi/#'+(role==='admin'?'logs':'trash'),'↺'],...(role==='admin'?[['staff',t('staff'),'laoshi/#teachers','师'],['cert',t('cert'),'sertifikat/','证']]:[])];
+ return [...all,['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archive'),'laoshi/#'+(role==='admin'?'logs':'trash'),'↺'],...(role==='admin'?[['staff',t('staff'),'laoshi/#teachers','师'],['cert',t('cert'),'sertifikat/','证']]:[])];
 }
 function tiles(items){
  return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${`href="../${path}" data-link="${id}"`}>${e(name)}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
@@ -42,13 +54,13 @@ function count(){return entries(notices).filter(([,x])=>!x.state).length}
 function error(){record('operation');if($('#status'))$('#status').textContent=t('error')}
 function render(){
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
- const tick=++epoch,nav=['home','diary','board',...(role==='teacher'?[]:['stats']),...(role==='admin'?['roles']:[])];
+ const tick=++epoch,nav=['home',...(can('diary',true)?['diary']:[]),'board',...(role==='teacher'?[]:['stats']),...(role==='admin'?['roles','routes']:[])];
  if(!nav.includes(view))view='home';
  if(location.hash!=='#'+view)history.replaceState(null,'','#'+view);
  app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${t(k)}</a>`).join('')}<a href="../">↗ ${t('modules')}</a></aside>
  <main><header><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}">${button('board','♢ '+(count()),'id="bell"')}${button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
  <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${t(view)}</h1>
- ${actual==='admin'?`<label class="line">${t('workspace')} <select id="role">${options(roles.map(k=>[k,t(k)]),role)}</select></label>`:''}</section>
+ ${actual==='admin'&&(view==='roles'||role!==actual)?`<label class="line">${t('workspace')} <select id="role">${options(roles.map(k=>[k,t(k)]),role)}</select></label>`:''}</section>
  <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
  const box=$('#content');
  if(view==='home'){box.innerHTML=home();return}
@@ -57,9 +69,20 @@ function render(){
 }
 async function load(box,tick){
  if(view==='board')return board(box,tick);
+ if(view==='routes'){
+  const show=data=>{
+   if(tick!==epoch||role!=='admin')return;
+   box.innerHTML=`<article><b>${t('held')} · ${data.held}</b> <button id="pauseQueue" class="btn-brand">${t(data.paused?'resume':'stop')}</button></article><h2>${t('routeInfo')}</h2>`+(data.groups||[]).map(g=>`<article><form class="line" data-route="${e(g.code)}"><b>${e(g.name)}</b> ${g.linked?'':'⚠ '+t('missing')}<select name="mode">${options(['group','private','both','none'].map(k=>[k,t(k)]),g.mode)}</select><button>${t('save')}</button></form></article>`).join('');
+   const change=async (el,args)=>{el.disabled=true;try{show(await CI.sbRpc('t_zl_control',args))}catch{el.disabled=false;error()}};
+   $('#pauseQueue').onclick=ev=>{if(!data.paused||confirm(t('resume')+' · '+data.held+'?'))change(ev.currentTarget,{p_pause:!data.paused})};
+   for(const f of box.querySelectorAll('[data-route]'))f.onsubmit=ev=>{ev.preventDefault();const mode=f.elements.mode.value;if(['private','both'].includes(mode)&&!confirm(f.querySelector('b').textContent+' · '+t(mode)+'?'))return;change(f.querySelector('button'),{p_group:f.dataset.route,p_mode:mode})};
+  };
+  show(await CI.sbRpc('t_zl_control',{}));return;
+ }
  if(view==='roles'){
-  const [staff,rights]=await Promise.all([read('teachers'),read('panelRoles')]);
-  box.innerHTML=entries(staff).filter(([,s])=>s.role!=='admin'&&s.active!==false).map(([id,s])=>`<article><form class="line" data-role="${e(id)}"><b>${e(s.name)}</b><select name="role">${options(roles.slice(0,3).map(k=>[k,t(k)]),rights?.[id]||'teacher')}</select><button>${t('save')}</button></form></article>`).join('')||t('empty');return;
+  const [staff,rights,access]=await Promise.all([read('teachers'),read('panelRoles'),read('panelAccess')]);
+  if(tick!==epoch)return;
+  box.innerHTML=entries(staff).filter(([,s])=>s.role!=='admin'&&s.active!==false).map(([id,s])=>`<article><form class="line" data-role="${e(id)}"><b>${e(s.name)}</b><select name="role">${options(roles.slice(0,3).map(k=>[k,t(k)]),rights?.[id]||'teacher')}</select>${['diary','editDiary','postNotice'].map(k=>`<label>${t(k)}<select name="${k}">${options(['defaults','allow','deny'].map(v=>[v,t(v)]),access?.[id]?.[k]||'defaults')}</select></label>`).join('')}<button>${t('save')}</button></form>${['makeKey','dropKey'].map(k=>button(k,t(k),`data-id="${e(id)}"`)).join(' ')}</article>`).join('')||t('empty');return;
  }
  groups=await read('groups')||{};
  if(tick!==epoch)return;
@@ -85,6 +108,7 @@ async function load(box,tick){
  <label>${t('grade')}<input name="grade" type="number" min="1" max="5" value="${e(old?.grade)}"></label>
  ${['work','note'].map(k=>`<label>${t(k)}<textarea rows="3" maxlength="800" name="${k}">${e(old?.[k])}</textarea></label>`).join('')}
  <button class="btn-brand">${t('save')}</button></form></article>`);
+ if(!can('editDiary',true)){for(const el of $('#entry').elements)el.disabled=true;return}
  $('#entry').onsubmit=submit(async f=>{
   const row={grade:f.get('grade'),work:f.get('work'),note:f.get('note'),by:uid,at:stamp()};
   const res=await CI.db.ref(path).transaction(x=>(x?.at??null)===(old?.at??null)?row:undefined);
@@ -95,7 +119,7 @@ async function load(box,tick){
 }
 async function board(box,tick){
  let html='',out='';
- if(role!=='teacher'){
+ if(can('postNotice',role!=='teacher')){
   const staff=entries(await read('teachers')).filter(([,s])=>s.active!==false);
   if(tick!==epoch)return;
   html=`<article><b>${t('staffMsg')}</b> ${role==='admin'?` · <a href="https://t.me/rest_osbot?text=%2Felon" target="_blank" rel="noopener">${t('groupMsg')} ↗ /elon</a>`:''}<form id="notice"><select name="target">${options([['*',t('all')],...staff.map(([id,s])=>[id,s.name])],uid)}</select><label>${t('msg')}<textarea name="text" maxlength="900" required></textarea></label><label>${t('due')}<input type="date" name="due" required></label><button class="btn-brand">${t('save')}</button></form></article>`;
@@ -162,12 +186,23 @@ function submit(fn){return async ev=>{
 }}
 app.addEventListener('submit',ev=>{
  const id=ev.target.dataset.role;
- if(id&&role==='admin'&&CI.isAdmin())submit(async f=>{await CI.db.ref('panelRoles/'+id).set(f.get('role'));CI.log('panel.role',{note:id})})(ev);
+ if(id&&role==='admin'&&CI.isAdmin())submit(async f=>{const patch={['panelRoles/'+id]:f.get('role')};for(const k of ['diary','editDiary','postNotice'])patch['panelAccess/'+id+'/'+k]=f.get(k);await CI.db.ref().update(patch);CI.log('panel.role',{note:id})})(ev);
 });
 app.addEventListener('click',async ev=>{
  const el=ev.target.closest('[data-view],[data-link],[data-action]');if(!el)return;
  const {action,id,link}=el.dataset;
  if(link)set('recent',[link,...get('recent').filter(x=>x!==link)].slice(0,4));
+ if(['makeKey','dropKey'].includes(action)&&role==='admin'&&CI.isAdmin()){
+  if(!confirm(el.closest('article').querySelector('b').textContent+' · '+t(action)+'?'))return;
+  el.disabled=true;
+  try{
+   if(CI.cfg?.emulator)throw Error();
+   const res=await fetch('https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/tg-laoshi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'staffKey',idToken:await CI.user.getIdToken(),uid:id,revoke:action==='dropKey'})});
+   const data=await res.json();if(!data.ok)throw Error();
+   alert(data.code?'Laoshi ID · '+data.code+'\nPIN · '+data.pin:t('saved'));
+  }catch{error()}finally{el.disabled=false}
+  return;
+ }
  if(action==='removeLegacy'&&role==='admin'){
   const id=el.dataset.id,a=legacy[id];
   if(a&&confirm(a.title||a.text)){
@@ -201,13 +236,14 @@ document.body.classList.toggle('dark',CI.ls.get('darkPanel')==='true');
 function reset(){epoch++;off?.();role=null;notices={};legacy={};historyRows=[];gid=student='';view='home';}
 function start(){
  reset();uid=CI.me();view=location.hash.slice(1)||'home';
+ const perms=CI.db.ref('panelAccess/'+uid);access={};perms.on('value',s=>{access=s.val()||{};if(role)render()},error);
  const r=CI.db.ref('panelRoles/'+uid),n=CI.db.ref('inbox/'+uid).limitToLast(100);
  function apply(v){actual=role=CI.isAdmin()?'admin':(['director','moderator'].includes(v)?v:'teacher');render()}
  r.on('value',s=>apply(s.val()),()=>apply('teacher'));
  n.on('value',s=>{notices=s.val()||{};if($('#bell'))$('#bell').textContent='♢ '+count();inbox()},error);
  const a=CI.db.ref('announcements').limitToLast(100);
  a.on('value',s=>{legacy=s.val()||{};inbox()},error);
- off=()=>{r.off();n.off();a.off()};
+ off=()=>{perms.off();r.off();n.off();a.off()};
 }
 CI.requireTeacher(app,start,{onProfile:start,onLogout:reset});
 })();

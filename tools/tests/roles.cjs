@@ -2,7 +2,7 @@
 const fs=require('node:fs'),{initializeTestEnvironment,assertFails,assertSucceeds}=require('@firebase/rules-unit-testing');
 const {ref,set,update,get,serverTimestamp}=require('firebase/database');
 (async()=>{
- const env=await initializeTestEnvironment({projectId:'demo-zhuli',database:{host:'127.0.0.1',port:9901,rules:fs.readFileSync('database.rules.json','utf8')}});
+ const env=await initializeTestEnvironment({projectId:'demo-zhuli',database:{host:'127.0.0.1',port:Number(process.env.FIREBASE_DATABASE_EMULATOR_HOST?.split(':').pop()||9901),rules:fs.readFileSync('database.rules.json','utf8')}});
  try{
  await env.withSecurityRulesDisabled(async ctx=>set(ref(ctx.database()),{
  teachers:{admin:{role:'admin'},t:{role:'teacher'},m:{role:'teacher'},d:{role:'teacher'},b:{role:'teacher',active:false}},
@@ -25,6 +25,17 @@ const {ref,set,update,get,serverTimestamp}=require('firebase/database');
  await assertSucceeds(update(ref(t),{'inbox/t/test/state':'ack','receipts/m/test/t':'ack'}));
  await assertSucceeds(update(ref(t),{'inbox/t/test/state':'done','receipts/m/test/t':'done'}));
  await assertFails(set(ref(t,'inbox/t/test/state'),'ack'));
+ await assertFails(set(ref(t,'panelAccess/t/postNotice'),'allow'));
+ await assertSucceeds(set(ref(a,'panelAccess/t'),{diary:'deny',postNotice:'allow'}));
+ await assertFails(get(ref(t,path)));
+ await assertFails(set(ref(t,path),row));
+ await assertSucceeds(set(ref(t,'inbox/m/extra'),{...x,by:'t'}));
+ await assertSucceeds(set(ref(a,'panelAccess/t'),{editDiary:'deny'}));
+ await assertSucceeds(get(ref(t,path)));
+ await assertFails(set(ref(t,path),row));
+ await assertSucceeds(set(ref(a,'panelAccess/m/postNotice'),'deny'));
+ await assertFails(set(ref(m,'inbox/t/extra'),x));
+ await assertFails(get(ref(t,'staffKeys')));
  await assertFails(get(ref(m,'payments')));
  await assertFails(get(ref(d,'logs')));
  console.log('PASS Firebase emulator: roles, diary, notices, receipts, payments, logs');
