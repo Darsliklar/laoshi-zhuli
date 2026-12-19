@@ -34,7 +34,7 @@ function links(){
  return [...all,['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archive'),'laoshi/#'+(role==='admin'?'logs':'trash'),'↺'],...(role==='admin'?[['staff',t('staff'),'laoshi/#teachers','师'],['cert',t('cert'),'sertifikat/','证']]:[])];
 }
 function tiles(items){
- return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em>${icon}</em><a ${preview?'aria-disabled="true"':`href="../${path}" data-link="${id}"`}>${e(name)}</a>${preview?'':button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
+ return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${preview?'aria-disabled="true"':`href="../${path}" data-link="${id}"`}>${e(name)}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${preview?'':button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
 }
 function home(q=''){
  const list=links(),chosen=k=>get(k).map(id=>list.find(a=>a[0]===id)).filter(Boolean);
@@ -47,7 +47,7 @@ function render(){
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
  const tick=++epoch,nav=['home','diary','board',...(role==='teacher'?[]:['stats']),...(role==='admin'?['roles']:[])];
  if(!nav.includes(view))view='home';
- app.innerHTML=`<aside><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${t(k)}</a>`).join('')}<a href="../">↗ ${t('modules')}</a></aside>
+ app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${t(k)}</a>`).join('')}<a href="../">↗ ${t('modules')}</a></aside>
  <main><header><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}">${button('board','♢ '+(preview?'':count()),'id="bell"')}${button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
  <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${t(view)}</h1>
  ${actual==='admin'?`<label class="line">${t('preview')} <select id="role">${options(roles.map(k=>[k,t(k)]),role)}</select></label>`:''}</section>

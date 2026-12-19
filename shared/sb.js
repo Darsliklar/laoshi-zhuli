@@ -10,6 +10,7 @@ const SB = 'https://tpxxsijbrgmtjjynzkqs.supabase.co', SBK = 'sb_publishable_9Eh
 const HDR = { 'Content-Type': 'application/json', apikey: SBK, Authorization: 'Bearer ' + SBK };
 let pin = null;
 CI.sbSession = async force => {
+  if(CI.cfg?.emulator) throw new Error('Supabase disabled in local Firebase emulator');
   if(pin && !force) return pin;
   if(!force){ try{ const c = JSON.parse(sessionStorage.getItem('hb.pin') || 'null'); if(c && c.u === CI.me() && Date.now() - c.at < 20 * 3600e3){ pin = c.p; return pin; } }catch(e){} }
   if(!CI.user) throw new Error('no_user');

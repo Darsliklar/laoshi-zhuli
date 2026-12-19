@@ -266,7 +266,7 @@ function recordLogin(){
   const br = /Edg\/(\d+)/.test(ua) ? 'Edge ' + RegExp.$1 : /OPR\/(\d+)/.test(ua) ? 'Opera ' + RegExp.$1 : /Chrome\/(\d+)/.test(ua) ? 'Chrome ' + RegExp.$1 :
     /Firefox\/(\d+)/.test(ua) ? 'Firefox ' + RegExp.$1 : /Safari/.test(ua) ? 'Safari' : '?';
   const rec = { at: CI.serverNow(), os, browser: br, mobile: /Mobi|Android/.test(ua) };
-  fetch('https://api.ipify.org?format=json', {cache:'no-store'}).then(r => r.json()).then(j => j.ip).catch(() => '')
+  (CI.cfg?.emulator ? Promise.resolve('') : fetch('https://api.ipify.org?format=json', {cache:'no-store'}).then(r => r.json()).then(j => j.ip).catch(() => ''))
     .then(ip => { rec.ip = ip || null; return CI.db.ref('logins/' + CI.me()).push(rec); })
     .then(() => CI.log('auth.login', { note: os + ' · ' + br + (rec.ip ? ' · IP ' + rec.ip : '') }))
     .then(() => CI.db.ref('logins/' + CI.me()).once('value')).then(s => {      // eng oxirgi 50 tasi qoladi

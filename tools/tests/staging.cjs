@@ -1,0 +1,59 @@
+// Run inside Firebase emulators:exec --project demo-zhuli. No external requests.
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',apiKey:'demo-only',authDomain:'demo-zhuli.firebaseapp.com',databaseURL:'https://demo-zhuli-default-rtdb.firebaseio.com'},emulator:{host:'127.0.0.1',authPort:9912,dbPort:9911}};
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--disable-background-networking']});
+ const page=await browser.newPage({permissions:['local-network-access'],viewport:{width:1366,height:850},serviceWorkers:'block',locale:'uz-UZ'});
+ page.setDefaultTimeout(8000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url());
+  if(['http://127.0.0.1:9911','http://127.0.0.1:9912'].includes(u.origin))return route.fulfill({response:await route.fetch()});
+  if(u.origin!==new URL(base).origin){
+   if(u.hostname.endsWith('supabase.co')||u.hostname==='api.telegram.org')errors.push('unexpected backend '+u.hostname);
+   return route.fulfill({status:204,body:''});
+  }
+  if(u.pathname==='/config.js')return route.fulfill({body:'window.CI_CONFIG='+JSON.stringify(config),contentType:'application/javascript'});
+  const file=path.resolve('.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+  if(!file.startsWith(process.cwd()+'/')||!fs.existsSync(file))return route.abort();
+  return route.fulfill({path:file,headers:{'Content-Security-Policy':"connect-src 'self' http://127.0.0.1:9911 http://127.0.0.1:9912 ws://127.0.0.1:9911"}});
+ });
+ page.on('console',m=>{if(m.type()==='error'){if(m.text().includes('Content Security Policy'))errors.push('Unexpected network attempt');console.log(m.text().slice(0,140))}});
+ try{
+ await page.goto(base);
+ await page.locator('a[href="panel/"]').click();
+ await page.locator('#a-name').fill('Demo');
+ await page.fill('#a-email','test@example.invalid');await page.fill('#a-pass','Demo123456!');
+ await page.click('#a-go');await page.waitForSelector('#role');
+ console.log('PASS classic homepage + admin login');
+ await page.click('[data-link=groups]');await page.waitForSelector('#g-name');
+ await page.fill('#g-name','HSK 1');
+ await page.locator('button').filter({hasText:'Guruh yaratish'}).first().click();
+ await page.waitForSelector('textarea[id^="gs-"]');await page.fill('textarea[id^="gs-"]','Demo Student');
+ await page.locator('button').filter({hasText:/Qo.shish va kod berish/i}).first().click();
+ await page.waitForSelector('b.code');
+ await page.goto(base+'panel/');
+ await page.click('[data-view=diary]');await page.fill('[name=grade]','4');await page.fill('[name=work]','HSK');
+ await page.click('#entry button');await page.waitForSelector('#status:not(:empty)');
+ await page.reload();await page.click('[data-view=diary]');assert.equal(await page.inputValue('[name=grade]'),'4');
+ console.log('PASS group, student, persistent grade');
+ await page.click('[data-view=board]');await page.fill('[name=text]','Test notice');await page.fill('[name=due]','2030-01-01');
+ await page.click('#notice button');await page.click('[data-action=ack]');await page.waitForSelector('[data-action=ack]:disabled');
+ await page.click('[data-action=done]');await page.waitForSelector('[data-action=done]',{state:'detached'});
+ console.log('PASS submit notice + ack + done');
+ await page.click('[data-view=home]');
+ for(const width of [390,1366]){
+  await page.setViewportSize({width,height:840});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width)
+ }
+ await page.click('[data-link=archive]');await page.waitForSelector('#lg-q');
+ await page.click('button[onclick*="trash"]');await page.waitForSelector('#l-body h2');
+ console.log('PASS mobile/desktop, history & trash');
+ await page.goto(base+'davomat/?gid=');
+ await page.waitForSelector('.tabs');console.log('PASS attendance screen');
+ await page.goto(base+'hisobot/?tab=month');
+ await page.waitForSelector('#hb-m table');console.log('PASS monthly report');
+ assert.deepEqual(errors,[]);
+ }catch(err){console.error((await page.locator('body').innerText()).slice(-400),errors);throw err}
+ finally{await browser.close()}
+})().catch(err=>{console.error(err.message.slice(0,350));process.exitCode=1})

@@ -23,3 +23,24 @@ header>*{flex:0 1 auto;width:auto}#app header input{flex:1;min-width:140px;width
 #app .line>*{width:auto}#app .line select{flex:1;min-width:125px}
 #app [hidden]{display:none!important}
 @media(max-width:760px){#app aside{inset:auto 0 0;width:auto;display:flex;white-space:nowrap;padding:6px;z-index:5}#app aside b{display:none}main{margin:0;padding:14px 14px 90px}#app .hero2{padding:16px}#app h1{font-size:24px}}
+body{background:#f6f5f1;color:#212a33;font-family:var(--sans,system-ui);--line:#e3e1da}
+#app aside{background:var(--paper);color:var(--ink);border-right:1px solid var(--line)}
+#app aside b{color:#009758;text-align:center;font-weight:bold}
+#app aside img{display:block;width:98px;margin:0 auto 14px}
+#app aside a:hover,#app aside .on{background:#e3f3eb;color:#00744a}
+#app .hero2{background:transparent;color:var(--ink);text-align:center;padding:14px 0}
+#app .hero2 .line{justify-content:center;margin:12px auto;max-width:330px}
+#app .hero2 h1{font:700 32px var(--serif,Georgia);color:#009758}
+#app :is(button:hover,.selected,.btn-brand){background:#00744a;color:white}
+#app article{box-shadow:0 1px 2px #212a330a,0 4px 14px #212a330f;border-radius:18px;transition:transform .15s,box-shadow .15s}
+#app article:hover{border-color:#cfccc3;box-shadow:0 12px 30px #212a331f}
+#app .tiles article{position:relative;align-items:flex-start;padding:20px}
+#app .tiles article:hover{transform:translateY(-3px)}
+#app .tiles article em{width:54px;height:54px;display:grid;place-items:center;background:#00865a;color:white;border-radius:14px;font:900 28px var(--serif,serif)}
+#app .tiles article button{position:absolute;top:16px;right:16px;border:0;font-size:19px}
+#app .tiles article a{flex:1 0 100%;padding:4px 0;font-size:18px}
+#app .tiles article small{display:block;font-size:14px;font-weight:400;margin-top:7px;line-height:1.5}
+#app .tiles article a:after{content:"";position:absolute;inset:0}
+#app .tiles article button{z-index:1}
+#app .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:17px}
+@media(max-width:760px){#app aside img{display:none}#app aside{border-top:1px solid var(--line)}#app .hero2 h1{font-size:25px}}

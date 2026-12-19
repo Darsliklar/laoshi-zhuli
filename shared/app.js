@@ -207,6 +207,7 @@ CI.log = (action, info) => {
 /* 📜 Har bir amal o'chirib bo'lmaydigan jurnalga ham yoziladi (Supabase audit_log, hash-zanjir).
    Laoshi kimligi serverda sessiyadan aniqlanadi. Internet bo'lmasa navbatda turadi va keyingi safar yuboriladi. */
 CI.auditMirror = (action, info) => {
+  if(CFG.emulator) return;
   const i = Object.assign({}, info || {});
   const g = i.groupId && CI.G && CI.G.groups && CI.G.groups[i.groupId];
   const now = Date.now(); const item = { u: CI.me(), clientAt: now, a: action, t: i.targetName || i.title || null, g: g ? g.name : (i.groupName || null), d: Object.assign(i, { clientAt: Date.now(), page: location.pathname.split('/').slice(-2, -1)[0] || '' }) };
@@ -217,6 +218,7 @@ CI.auditMirror = (action, info) => {
   CI.auditFlush();
 };
 CI.auditFlush = async () => {
+  if(CFG.emulator) return;
   if(CI._auditBusy || !CI.user) return; CI._auditBusy = true;
   try{
     if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js');

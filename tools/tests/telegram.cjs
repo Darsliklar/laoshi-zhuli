@@ -1,0 +1,33 @@
+// No external network. Run from repository root with Node 22.13+.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {stripTypeScriptTypes}=require('node:module');
+const source=fs.readFileSync('tools/tg-laoshi.ts','utf8').replace(/^import .*$/gm,'').replace('export default async function handler','async function handler').replace("let fbTok = '';","let fbTok = 'local';");
+const messages=[],db={
+ 'teachers/t':{role:'teacher'},'inbox/t':{a:{text:'Sinov',by:'admin',due:'2026-12-19',at:123}},
+ 'diary/g/s':{'2026-12-19':{grade:5,note:'OK',work:'HSK',at:1,by:'t'}},
+ 'attendance/g/2026-12-19/rec/s':{st:'p'}
+};
+db['inbox/t/a']=db['inbox/t'].a;
+db['diary/g/s/2026-12-19']=db['diary/g/s']['2026-12-19'];
+const sb={rpc:async name=>({data:({_tg_me:{gid:'g',zsid:'s'},_tg_teacher:{id:1},_tg_chat_map:{s:42}})[name]}),
+ from(name){return {select(){return this},eq(){return this},maybeSingle:async()=>({data:({app_secrets:{v:'local'},teachers:{fb_uid:'t',id:1},tg_links:{chat_id:42},groups:{code:'G'}})[name]})}}};
+async function fake(url,opts={}){
+ const u=new URL(url);
+ if(u.hostname==='api.telegram.org'){messages.push(JSON.parse(opts.body));return Response.json({ok:true})}
+ assert.equal(u.hostname,'laoshi-zhuli-default-rtdb.firebaseio.com');
+ if(opts.method==='PATCH'){Object.assign(db,JSON.parse(opts.body));return Response.json({})}
+ return Response.json(db[u.pathname.slice(1,-5)]||null);
+}
+const handler=vm.runInNewContext(stripTypeScriptTypes(source)+';handler',{Deno:{env:{get:k=>k==='ZHULI_PANEL_ALERTS'?'enabled':'local'}},fetch:fake,createClient:()=>sb,Response,TextEncoder,URL,console});
+async function call(body){const r=await handler({json:async()=>({key:'local',...body})});assert.equal(r.status,200,await r.text())}
+const msg=(text,type='private')=>call({update:{message:{chat:{id:42,type},text}}});
+(async()=>{
+ await msg('/kundalik','group');assert.equal(messages.length,0);
+ await msg('/kundalik');assert.match(messages.pop().text,/HSK/);
+ await msg('/elonlar');assert.match(messages.pop().text,/Sinov/);
+ for(const [cmd,v] of [['tanishdim','ack'],['bajardim','done']]){
+ await msg('/'+cmd+' a');assert.equal(db['receipts/admin/a/t'],v)}
+ for(const path of ['inbox/t/a','diary/g/s/2026-12-19']){
+ await call({action:'panelAlert',path});assert.equal(messages.pop().chat_id,42)}
+ console.log('PASS Telegram simulator: diary, private access, announcements, receipts, alerts');
+})().catch(e=>{console.error(e);process.exitCode=1})
