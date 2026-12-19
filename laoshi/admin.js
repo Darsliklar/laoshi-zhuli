@@ -96,18 +96,8 @@ A.atDraw = () => {
 A.atCount = async () => { A._cnt = {}; await Promise.all(Object.keys(L.tests).map(id => CI.db.ref('sessions/' + id).once('value').then(s => A._cnt[id] = s.numChildren()).catch(() => {}))); A.atDraw(); };
 
 /* ---------------------------------------------------------------- 📢 e'lonlar */
-async function announce(){
-  const items = Object.entries((await CI.db.ref('announcements').once('value')).val() || {}).sort((a,b) => (b[1].at||0) - (a[1].at||0));
-  body().innerHTML = `<div class="card"><h2>📢 ${t('l.tab.announce')}</h2><p class="muted">${t('ad.annHint')}</p>
-    <label>${t('ad.annTitle')}</label><input id="an-t"><label>${t('ad.annText')}</label><textarea id="an-x" rows="3"></textarea>
-    <button class="btn-brand mt" onclick="L.admin.post()">📢 ${t('ad.post')}</button></div>
-    ${items.map(([id,a]) => `<div class="lrow"><div class="lrow-main"><div class="lrow-title">${esc(a.title)}</div><div class="lrow-sub">${esc(a.text||'')}<br>${CI.fmtDT(a.at)} · ${esc(a.byName||'')}</div></div>
-      <div class="lrow-act"><button class="btn-ghost btn-sm" onclick="L.admin.delAnn('${id}')">🗑</button></div></div>`).join('')}`;
-}
-A.post = () => { const ti = $('#an-t').value.trim(), x = $('#an-x').value.trim(); if(!ti) return;
-  CI.db.ref('announcements').push({ title: ti, text: x, at: Date.now(), byName: CI.myName() }).then(() => { CI.log('announce.post', { targetName: ti }); announce(); }); };
-A.delAnn = async id => { const s = (await CI.db.ref('announcements/' + id).once('value')).val(); await CI.trashPut('announce', CI.me(), s.title, { id, a: s });
-  await CI.db.ref('announcements/' + id).remove(); announce(); };
+function announce(){ location.assign(CI.root+'panel/#board'); }
+
 
 /* ---------------------------------------------------------------- 🧾 qaydlar */
 let logRows = [];

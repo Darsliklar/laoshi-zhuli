@@ -880,8 +880,16 @@ async function handle(u: any) {
     }
     const resp=await fetch(FB+'/inbox/'+u+'.json?orderBy=%22%24key%22&limitToLast=5&access_token='+await fbToken());
     if(!resp.ok)throw Error('inbox read');
-    const items=Object.entries(await resp.json()||{}).sort().reverse();
-    const text=items.map(([k,x]:[string,any])=>'📢 '+x.due+' · '+x.text.slice(0,600)+'\n'+(x.state==='done'?'✅':(x.state?'✓':'/tanishdim '+k)+'\n/bajardim '+k)).join('\n\n');
+    const common=await fetch(FB+'/announcements.json?orderBy=%22%24key%22&limitToLast=5&access_token='+await fbToken());
+    const rows=Object.entries<any>(await resp.json()||{}).map(([k,x])=>({at:x.at,text:'📢 '+x.due+' · '+x.text.slice(0,550)+'\n'+(x.state==='done'?'✅':(x.state?'✓':'/tanishdim '+k)+'\n/bajardim '+k)}));
+    if(common.ok)for(const x of Object.values<any>(await common.json()||{}))
+      rows.push({at:x.at,text:'📢 '+[x.title,x.text].filter(Boolean).join(' · ').slice(0,600)});
+    if(profile.role==='admin'){
+      const groups=await noticeHistory().catch(()=>null);
+      if(groups)for(const x of groups)rows.push({at:x.at,text:'📣 Guruh · '+x.text.slice(0,600)});
+      else rows.push({at:Date.now(),text:'Guruh tarixi yuklanmadi.'});
+    }
+    const text=rows.sort((a,b)=>b.at-a.at).slice(0,5).map(x=>x.text).join('\n\n');
     return tg('sendMessage',{chat_id:chat,text:text||'E’lon yo‘q.'});
   }
   if (/^\/natija(?:@\w+)?$/.test(txt)) return natija(chat);
@@ -920,12 +928,30 @@ async function handle(u: any) {
 }
 
 // Deploy: Supabase'dagi index.ts faqat shu faylni (commit SHA bilan) import qiladi va Deno.serve(handler) chaqiradi.
+async function noticeHistory(){
+  const prefix="📣 <b>E'lon</b>";
+  const [posts,queue]=await Promise.all([
+    sb.from('announcements').select('text,created_at').order('created_at',{ascending:false}).limit(100),
+    sb.from('notify_queue').select('text,created_at').like('text',prefix+'%').order('created_at',{ascending:false}).limit(500)
+  ]);
+  if(posts.error||queue.error)throw Error('history');
+  const rows=(posts.data||[]).map(x=>({at:Date.parse(x.created_at),text:String(x.text||'')}));
+  const seen=new Map<string,number>();
+  for(const x of queue.data||[]){
+    const at=Date.parse(x.created_at);
+    const text=x.text.slice(prefix.length).trim().replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&');
+    if(Math.abs((seen.get(text)??Infinity)-at)<60000)continue;
+    seen.set(text,at);
+    rows.push({at,text});
+  }
+  return rows.sort((a,b)=>b.at-a.at).slice(0,100);
+}
 export default async function handler(req: Request): Promise<Response> {
   try {
     if(req.method==='OPTIONS')return new Response(null,{headers:cors});
     const body = await req.json().catch(() => ({}));
     let author='';
-    if(body.action==='panelAlert' && typeof body.idToken==='string'){
+    if(['panelAlert','noticeHistory'].includes(body.action) && typeof body.idToken==='string'){
       try{
         const {payload}=await jwtVerify(body.idToken,keys,{issuer:'https://securetoken.google.com/laoshi-zhuli',audience:'laoshi-zhuli',algorithms:['RS256']});
         if(!payload.sub||!payload.exp||!/^[A-Za-z0-9_-]+$/.test(payload.sub))return json({ok:false},401);
@@ -934,6 +960,11 @@ export default async function handler(req: Request): Promise<Response> {
     }else{
       const { data: ck } = await sb.from('app_secrets').select('v').eq('k', 'cron_key').maybeSingle();
       if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
+    }
+    if(body.action==='noticeHistory'){
+      const staff=author && await fbGet('teachers/'+author);
+      if(staff?.role!=='admin'||staff.active===false)return json({ok:false},403);
+      return json({ok:true,rows:await noticeHistory()});
     }
     if(body.action==='panelCheck'){
       const [bot,hook,menu,fb,rel]=await Promise.all([tg('getMe',{}),tg('getWebhookInfo',{}),tg('getMyCommands',{scope:{type:'all_private_chats'}}),fbGet('system/bootstrapped'),sb.from('teachers').select('id',{head:true,count:'exact'})]);

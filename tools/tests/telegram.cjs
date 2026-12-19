@@ -4,7 +4,7 @@ const {webcrypto:crypto}=require('node:crypto');
 const {stripTypeScriptTypes}=require('node:module');
 const source=fs.readFileSync('tools/tg-laoshi.ts','utf8').replace(/^import .*$/gm,'').replace('export default async function handler','async function handler').replace("let fbTok = '';","let fbTok = 'local';");
 const messages=[],db={
- 'teachers/t':{role:'teacher'},'inbox/t':{a:{text:'Sinov',by:'admin',due:'2026-12-19',at:123}},
+ 'teachers/t':{role:'teacher'},announcements:{old:{title:'Old',at:1,text:'Common'}},'inbox/t':{a:{text:'Sinov',by:'admin',due:'2026-12-19',at:123}},
  'diary/g/s':{'2026-12-19':{grade:5,note:'OK',work:'HSK',at:1,by:'t'}},
  'attendance/g/2026-12-19/rec/s':{st:'p'}
 };
@@ -29,7 +29,8 @@ const msg=(text,type='private')=>call({update:{message:{chat:{id:42,type},text}}
 (async()=>{
  await msg('/kundalik','group');assert.equal(messages.length,0);
  await msg('/kundalik');assert.match(messages.pop().text,/HSK/);
- await msg('/elonlar');assert.match(messages.pop().text,/Sinov/);
+ await msg('/elonlar');assert.match(messages.pop().text,/Sinov[\s\S]*Old · Common/);
+ assert.equal((await handler({json:async()=>({action:'noticeHistory',idToken:'t'})})).status,403);
  for(const [cmd,v] of [['tanishdim','ack'],['bajardim','done']]){
  await msg('/'+cmd+' a');assert.equal(db['receipts/admin/a/t'],v)}
  for(const path of ['inbox/t/a','diary/g/s/2026-12-19']){

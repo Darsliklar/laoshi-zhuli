@@ -59,7 +59,10 @@ function attach(){
   sh.on('value', s => { L.shared = s.val() || {}; if(L.view === 'library') draw(); });
   const an = CI.db.ref('announcements').limitToLast(5);
   an.on('value', s => { L.ann = s.val() || {}; if(L.view === 'tests') draw(); }, () => {});
-  L.refs.push(ref, sh, an);
+  L.personal = {}; L.ann = {};
+  const personal = CI.db.ref('inbox/'+CI.me()).limitToLast(5);
+  personal.on('value', s => { L.personal = s.val() || {}; if(L.view === 'tests') draw(); }, () => {});
+  L.refs.push(ref, sh, an, personal);
 }
 /* Mening (yoki admin uchun barcha) topshiriqlarim */
 L.myTests = () => Object.entries(L.tests).filter(([id,x]) => CI.isAdmin() ? (L.showAll || x.ownerUid === CI.me()) : x.ownerUid === CI.me())
@@ -85,8 +88,8 @@ L.shell = inner => CI.topbar({ title: t('l.title'), right: CI.userMenu([{label: 
     `<button class="tab ${(L.view===x[0] || (x[0]==='trash' && L.view==='logs'))?'on':''}" onclick="L.go('${x[0]}')">${x[1]} ${x[0]==='trash' && CI.isAdmin() ? t('l.tab.logs')+' / '+t('l.tab.trash') : t('l.tab.'+x[0])}</button>`).join('')}</div>
   <div id="l-body">${inner || ''}</div>`;
 function annBanner(){
-  const items = Object.entries(L.ann || {}).sort((a,b) => (b[1].at||0) - (a[1].at||0)).filter(([id,a]) => !CI.ls.get('ann.hide.' + id)).slice(0, 2);
-  return items.map(([id,a]) => `<div class="note blue flex" style="justify-content:space-between"><div>📢 <b>${esc(a.title||'')}</b> ${esc(a.text||'')}
+  const items = Object.entries({...L.ann,...L.personal}).filter(([,a])=>a.state!=='done').sort((a,b) => (b[1].at||0) - (a[1].at||0)).filter(([id,a]) => !CI.ls.get('ann.hide.' + id)).slice(0, 2);
+  return items.map(([id,a]) => `<div class="note blue flex" style="justify-content:space-between"><div>📢 <a href="${CI.root}panel/#board">${esc(a.title||t('l.tab.announce'))}</a> ${esc(a.text||'')}
     <span class="muted"> · ${CI.fmtD(a.at)}</span></div><button class="btn-ghost btn-xs" onclick="CI.ls.set('ann.hide.${id}','1');L.redraw()">✕</button></div>`).join('');
 }
 L.redraw = () => draw();
