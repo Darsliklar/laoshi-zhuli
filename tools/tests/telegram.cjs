@@ -1,5 +1,6 @@
 // No external network. Run from repository root with Node 22.13+.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {webcrypto:crypto}=require('node:crypto');
 const {stripTypeScriptTypes}=require('node:module');
 const source=fs.readFileSync('tools/tg-laoshi.ts','utf8').replace(/^import .*$/gm,'').replace('export default async function handler','async function handler').replace("let fbTok = '';","let fbTok = 'local';");
 const messages=[],db={
@@ -15,10 +16,14 @@ async function fake(url,opts={}){
  const u=new URL(url);
  if(u.hostname==='api.telegram.org'){messages.push(JSON.parse(opts.body));return Response.json({ok:true})}
  assert.equal(u.hostname,'laoshi-zhuli-default-rtdb.firebaseio.com');
+ if(u.pathname.startsWith('/panelDelivery/')){
+  if(opts.method==='PUT')db[u.pathname]=JSON.parse(opts.body);
+  return Response.json(db[u.pathname]||null,{headers:{etag:'local'}});
+ }
  if(opts.method==='PATCH'){Object.assign(db,JSON.parse(opts.body));return Response.json({})}
  return Response.json(db[u.pathname.slice(1,-5)]||null);
 }
-const handler=vm.runInNewContext(stripTypeScriptTypes(source)+';handler',{Deno:{env:{get:k=>k==='ZHULI_PANEL_ALERTS'?'enabled':'local'}},fetch:fake,createClient:()=>sb,Response,TextEncoder,URL,console});
+const handler=vm.runInNewContext(stripTypeScriptTypes(source.replace('let refreshAt=0','let refreshAt=Infinity'))+';handler',{Deno:{env:{get:k=>k==='ZHULI_PANEL_ALERTS'?'enabled':'local'}},fetch:fake,createClient:()=>sb,createRemoteJWKSet:()=>null,jwtVerify:async tok=>({payload:{sub:tok,exp:1}}),crypto,Response,TextEncoder,URL,console});
 async function call(body){const r=await handler({json:async()=>({key:'local',...body})});assert.equal(r.status,200,await r.text())}
 const msg=(text,type='private')=>call({update:{message:{chat:{id:42,type},text}}});
 (async()=>{
@@ -29,5 +34,11 @@ const msg=(text,type='private')=>call({update:{message:{chat:{id:42,type},text}}
  await msg('/'+cmd+' a');assert.equal(db['receipts/admin/a/t'],v)}
  for(const path of ['inbox/t/a','diary/g/s/2026-12-19']){
  await call({action:'panelAlert',path});assert.equal(messages.pop().chat_id,42)}
+ const denied=await handler({json:async()=>({idToken:'wrong',action:'panelAlert',path:'inbox/t/a'})});
+ assert.equal(denied.status,403);
+ const n=messages.length;
+ await call({action:'panelAlert',path:'inbox/t/a'});assert.equal(messages.length,n);
+ db['diary/g/s/2026-12-19'].at=Date.now();db['groups/g']={ownerUid:'t'};
+ await call({idToken:'t',key:null,action:'panelAlert',path:'diary/g/s/2026-12-19'});assert.equal(messages.length,n+1);
  console.log('PASS Telegram simulator: diary, private access, announcements, receipts, alerts');
 })().catch(e=>{console.error(e);process.exitCode=1})

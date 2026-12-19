@@ -13,13 +13,15 @@
 //  • {action:'pay'} (cron, oyning 6-sanasi, admin yoqqan bo'lsa) — to'lamaganlarga eslatma, adminga ro'yxat.
 //  • Firebase'ga yozish: FIREBASE_SA_JSON (service account), Laoshi Zhuli bilan bir xil yo'llar (groupStudents, roster, codes, logs).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { importPKCS8, SignJWT } from 'npm:jose@5';
+import { createRemoteJWKSet, jwtVerify, importPKCS8, SignJWT } from 'npm:jose@5';
 
+const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'));
+const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'POST,OPTIONS'};
 const TOKEN = (Deno.env.get('TG_BOT_TOKEN') ?? '').trim();
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const FB = 'https://laoshi-zhuli-default-rtdb.firebaseio.com';
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
+const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
 const h = (x: unknown) => String(x ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c] as string));
 const sha = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -27,9 +29,9 @@ async function tg(method: string, body: Record<string, unknown>) {
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return await r.json();
 }
-let fbTok = '';
+let fbTok = ''; let refreshAt=0;
 async function fbToken() {
-  if (fbTok) return fbTok;
+  if (fbTok && Date.now()<refreshAt) return fbTok;
   const sa = JSON.parse((Deno.env.get('FIREBASE_SA_JSON') ?? '').trim());
   const key = await importPKCS8(sa.private_key, 'RS256');
   const jwt = await new SignJWT({ scope: 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email' })
@@ -38,7 +40,7 @@ async function fbToken() {
   const tj = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }) })).json();
   if (!tj.access_token) throw new Error('oauth');
-  return (fbTok = encodeURIComponent(tj.access_token));
+  refreshAt=Date.now()+3000000; return (fbTok = encodeURIComponent(tj.access_token));
 }
 const fbGet = async (p: string) => (await fetch(`${FB}/${p}.json?access_token=${await fbToken()}`)).json();
 const fbPatch = async (up: Record<string, unknown>) => {
@@ -920,9 +922,27 @@ async function handle(u: any) {
 // Deploy: Supabase'dagi index.ts faqat shu faylni (commit SHA bilan) import qiladi va Deno.serve(handler) chaqiradi.
 export default async function handler(req: Request): Promise<Response> {
   try {
+    if(req.method==='OPTIONS')return new Response(null,{headers:cors});
     const body = await req.json().catch(() => ({}));
-    const { data: ck } = await sb.from('app_secrets').select('v').eq('k', 'cron_key').maybeSingle();
-    if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
+    let author='';
+    if(body.action==='panelAlert' && typeof body.idToken==='string'){
+      try{
+        const {payload}=await jwtVerify(body.idToken,keys,{issuer:'https://securetoken.google.com/laoshi-zhuli',audience:'laoshi-zhuli',algorithms:['RS256']});
+        if(!payload.sub||!payload.exp||!/^[A-Za-z0-9_-]+$/.test(payload.sub))return json({ok:false},401);
+        author=payload.sub;
+      }catch{return json({ok:false},401)}
+    }else{
+      const { data: ck } = await sb.from('app_secrets').select('v').eq('k', 'cron_key').maybeSingle();
+      if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
+    }
+    if(body.action==='panelCheck'){
+      const [bot,hook,menu,fb,rel]=await Promise.all([tg('getMe',{}),tg('getWebhookInfo',{}),tg('getMyCommands',{scope:{type:'all_private_chats'}}),fbGet('system/bootstrapped'),sb.from('teachers').select('id',{head:true,count:'exact'})]);
+      const target=new URL('/functions/v1/tg-notify',Deno.env.get('SUPABASE_URL')!);
+      const route=hook.result?.url ? new URL(hook.result.url) : null;
+      const webhook=!!(hook.ok && route && route.origin===target.origin && route.pathname.replace(/\/+/g,'/').replace(/\/$/,'')===target.pathname);
+      const live=!!(bot.ok && hook.ok && webhook && menu.ok && fb && !fb.error && !rel.error);
+      return json({ok:live,bot:bot.result?.username,webhook,host:route?.hostname,handler:route?.pathname?.endsWith('/tg-notify'),hookOk:hook.ok,firebase:!!fb&&!fb.error,supabase:!rel.error,menu:menu.result?.map((x:any)=>x.command),pending:hook.result?.pending_update_count});
+    }
     // Invoked by a trusted database trigger after a new inbox or diary record.
     // Never accept a chat id or notification text from the caller.
     if(body.action === 'panelAlert'){
@@ -931,6 +951,20 @@ export default async function handler(req: Request): Promise<Response> {
       const [kind,id,sid]=path.split('/');
       const row=await fbGet(path);
       if(!row?.by || !row.at) return json({ok:false},404);
+      if(author){
+        if(row.by!==author||!Number.isSafeInteger(row.at)||Math.abs(Date.now()-row.at)>300000)return json({ok:false},403);
+        const staff=await fbGet('teachers/'+author);
+        if(!staff?.role||staff.active===false)return json({ok:false},403);
+        if(staff.role!=='admin'){
+          if(kind==='inbox'){
+            const role=await fbGet('panelRoles/'+author);
+            if(!['moderator','director'].includes(role))return json({ok:false},403);
+          }else{
+            const g=await fbGet('groups/'+id);
+            if(g?.ownerUid!==author&&g?.members?.[author]!==true)return json({ok:false},403);
+          }
+        }
+      }
       let dest=0;
       if(kind==='inbox'){
         const profile=await fbGet('teachers/'+id);
@@ -947,12 +981,21 @@ export default async function handler(req: Request): Promise<Response> {
           dest=Number(m?.[sid]);
         }
       }
-      if(!(dest>0)||Deno.env.get('ZHULI_PANEL_ALERTS')!=='enabled')return json({ok:true,skipped:true});
+      if(!(dest>0))return json({ok:true,skipped:true});
+      // An atomic claim covers retries and simultaneous requests for the same revision.
+      const claim=FB+'/panelDelivery/'+await sha(path)+'.json?access_token='+await fbToken();
+      const prev=await fetch(claim,{headers:{'X-Firebase-ETag':'true'}});
+      if(!prev.ok||!prev.headers.get('etag'))return json({ok:false},503);
+      const at=await prev.json();
+      if(at && at>=row.at)return json({ok:true,duplicate:true});
+      const put=await fetch(claim,{method:'PUT',headers:{'if-match':prev.headers.get('etag')!},body:JSON.stringify(row.at)});
+      if(put.status===412)return json({ok:true,duplicate:true});
+      if(!put.ok)return json({ok:false},503);
       const sent=await tg('sendMessage',{chat_id:dest,text:kind==='inbox'?'📢 Yangi e’lon · /elonlar':'📖 Kundalik yangilandi · /kundalik'});
       return json({ok:!!sent.ok});
     }
     if (body.action === 'cmds') {
-      await tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
+      const groupCommands=await tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
         { command: 'zuoye', description: '📝 Uyga vazifa yuborish (adminlar)' },
         { command: 'sorov', description: "🗳 So'rovnoma: /sorov Savol | A | B (adminlar)" },
         { command: 'ulanish', description: '🤖 Kim botga ulangan (adminlar)' },
@@ -972,7 +1015,7 @@ export default async function handler(req: Request): Promise<Response> {
         { command: 'ota', description: '👨‍👩‍👧 Ota-onani ulash' },
         { command: 'laoshi', description: '👩‍🏫 Laoshi paneli' },
         { command: 'stop', description: "🔕 Xabarlarni o'chirish" }] });
-      return json({ ok: !!r.ok });
+      return json({ ok: !!r.ok && !!groupCommands.ok });
     }
     if (body.action === 'excuse') return json({ ok: true, ...(await excuseTick()) });
     if (body.action === 'qremind') return json({ ok: true, ...(await qRemind()) });

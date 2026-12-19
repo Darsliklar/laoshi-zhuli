@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
 const D={
+partial:'Saqlandi. Telegram yetkazilishi tasdiqlanmadi.|Сохранено. Доставка не подтверждена.|Saved. Telegram delivery unconfirmed.|已保存，未确认送达。',
 home:'Bosh sahifa|Главная|Home|首页',teacher:'Laoshi|Учитель|Teacher|教师',moderator:'Moderator|Модератор|Moderator|协调员',director:'Direktor|Директор|Director|校长',admin:'Admin|Администратор|Admin|管理员',
 roles:'Rollar|Роли|Roles|角色',preview:'Faqat ko‘rish|Просмотр|Preview only|仅预览',exit:'Chiqish|Выход|Sign out|退出',search:'Qidirish|Поиск|Search|搜索',
 diary:'Kundalik|Дневник|Diary|学习日志',board:'Ichki e’lonlar|Объявления|Notices|内部通知',archive:'Tarix va korzinka|История и корзина|History & trash|历史和回收站',groups:'Guruhlar|Группы|Groups|班级',fav:'Sevimlilar|Избранное|Favorites|收藏',recent:'Oxirgi|Недавние|Recent|最近',modules:'Bo‘limlar|Разделы|Modules|模块',
@@ -93,7 +94,7 @@ async function load(box,tick){
   const res=await CI.db.ref(path).transaction(x=>(x?.at??null)===(old?.at??null)?row:undefined);
   if(!res.committed)throw Error('conflict');
   if(f.has('mins')&&Number(f.get('mins'))!==(Number(a.meta.durationMin)||90))await CI.db.ref(att+'/meta/durationMin').set(Number(f.get('mins')));
-  CI.log('diary.save',{groupId:gid,note:day});
+  CI.log('diary.save',{groupId:gid,note:day});return notify([path]);
  });
 }
 async function board(box){
@@ -114,7 +115,7 @@ async function board(box){
    const row={text:f.get('text').trim(),due:f.get('due'),by:uid,at:stamp()},patch={};
    patch['outbox/'+uid+'/'+id]={...row,to:Object.fromEntries(targets.map(([u,s])=>[u,s.name||u]))};
    for(const [u] of targets)patch['inbox/'+u+'/'+id]=row;
-   await CI.db.ref().update(patch);CI.log('notice.post',{note:id});
+   await CI.db.ref().update(patch);CI.log('notice.post',{note:id});return notify(Object.keys(patch).filter(p=>p.startsWith('inbox/')));
   });
  }else box.innerHTML='<div id="inbox" class="stack"></div>';
  inbox();
@@ -123,10 +124,30 @@ function inbox(){
  if(preview||!$('#inbox'))return;
  $('#inbox').innerHTML=entries(notices).reverse().map(([id,x])=>`<article><small>${e(x.due)}</small><p>${e(x.text)}</p>${x.state==='done'?t('done'):['ack','done'].map(k=>button(k,t(k),`data-id="${e(id)}" ${x.state===k?'disabled':''}`)).join(' ')}</article>`).join('')||t('empty');
 }
+async function notify(paths){
+ if(CI.cfg?.emulator || !CI.user?.getIdToken)return true;
+ try{
+  const idToken=await CI.user.getIdToken();
+  const queue=[...paths];
+  let success=true;
+  async function worker(){
+   while(queue.length){
+    const path=queue.shift();
+    const r=await fetch('https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/tg-laoshi',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'panelAlert',path,idToken}),
+      signal:AbortSignal.timeout(12000)
+    });
+    if(!r.ok||!(await r.json()).ok)success=false;
+   }
+  }
+  await Promise.all(Array.from({length:Math.min(paths.length,4)},worker));
+  return success;
+ }catch{record('telegram');return false}
+}
 function submit(fn){return async ev=>{
  ev.preventDefault();if(preview||!navigator.onLine){error();return}
  const form=ev.currentTarget,b=form.querySelector('button');b.disabled=true;
- try{await fn(new FormData(form));render();$('#status').textContent=t('saved')}
+ try{const sent=await fn(new FormData(form));render();if($('#status'))$('#status').textContent=t(sent===false?'partial':'saved')}
  catch(err){b.disabled=false;if(err.message==='conflict')$('#status').textContent=t('conflict');else error()}
 }}
 app.addEventListener('submit',ev=>{
