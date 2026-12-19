@@ -204,6 +204,8 @@ A.summary = async () => {
   $('#ls-send', act).onclick = async e => {
     const btn = e.currentTarget, txt = $('#ls-msg', body).value.trim(), ab = $('#ls-abs', body);
     if(txt.length < 5) return ($('#ls-err', body).innerHTML = `<div class="note red mt">${T('e.empty')}</div>`);
+    const audience=[S.toSt&&'👥',S.toPar&&'👪',S.toChat&&info.chat?.on&&'💬',S.toAbs&&absent.length&&'📩'].filter(Boolean);
+    if(audience.length&&!confirm(T('send')+'? '+audience.join(' ')+'\n'+txt))return;
     btn.disabled = true; btn.textContent = '⏳';
     try{
       const r = await CI.sbRpc('t_lesson_summary', { p_gid: gid, p_text: txt, p_absent_text: S.toAbs && ab ? ab.value.trim() : '', p_absent: S.toAbs ? absent.map(([sid]) => sid) : [],

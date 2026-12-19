@@ -11,10 +11,10 @@ const messages=[],db={
 db['inbox/t/a']=db['inbox/t'].a;
 db['diary/g/s/2026-12-19']=db['diary/g/s']['2026-12-19'];
 const sb={rpc:async name=>({data:({_tg_me:{gid:'g',zsid:'s'},_tg_teacher:{id:1},_tg_chat_map:{s:42}})[name]}),
- from(name){return {select(){return this},eq(){return this},maybeSingle:async()=>({data:({app_secrets:{v:'local'},teachers:{fb_uid:'t',id:1},tg_links:{chat_id:42},groups:{code:'G'}})[name]})}}};
+ from(name){return {insert:async row=>{assert.equal(name,'notify_queue');messages.push(row);return {error:null}},select(){return this},eq(){return this},maybeSingle:async()=>({data:({app_secrets:{v:'local'},teachers:{fb_uid:'t',id:1},tg_links:{chat_id:42},groups:{code:'G'}})[name]})}}};
 async function fake(url,opts={}){
  const u=new URL(url);
- if(u.hostname==='api.telegram.org'){messages.push(JSON.parse(opts.body));return Response.json({ok:true})}
+ if(u.hostname==='api.telegram.org'){if(u.pathname.endsWith('/getChat'))return Response.json({ok:true,result:{type:'private',id:42}});messages.push(JSON.parse(opts.body));return Response.json({ok:true})}
  assert.equal(u.hostname,'laoshi-zhuli-default-rtdb.firebaseio.com');
  if(u.pathname.startsWith('/panelDelivery/')){
   if(opts.method==='PUT')db[u.pathname]=JSON.parse(opts.body);
@@ -36,6 +36,8 @@ const msg=(text,type='private')=>call({update:{message:{chat:{id:42,type},text}}
  assert.equal((await request({action:'staffLogin',code,pin:'wrong'})).status,401);
  assert.equal((await request({...issue,revoke:true})).status,200);
  assert.equal((await request({action:'staffLogin',code,pin})).status,401);
+ assert.equal((await request({action:'selfTest',idToken:'t',chat_id:-999})).status,403);
+ await request({action:'selfTest',idToken:'admin',chat_id:-999});assert.equal(messages.pop().chat_id,42);
  await msg('/kundalik','group');assert.equal(messages.length,0);
  await msg('/kundalik');assert.match(messages.pop().text,/HSK/);
  await msg('/elonlar');assert.match(messages.pop().text,/Sinov[\s\S]*Old · Common/);

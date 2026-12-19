@@ -966,7 +966,7 @@ export default async function handler(req: Request): Promise<Response> {
       return json({token});
     }
     let author='';
-    if(['panelAlert','noticeHistory','staffKey'].includes(body.action) && typeof body.idToken==='string'){
+    if(['panelAlert','noticeHistory','staffKey','botStatus','selfTest'].includes(body.action) && typeof body.idToken==='string'){
       try{
         const {payload}=await jwtVerify(body.idToken,keys,{issuer:'https://securetoken.google.com/laoshi-zhuli',audience:'laoshi-zhuli',algorithms:['RS256']});
         if(!payload.sub||!payload.exp||!/^[A-Za-z0-9_-]+$/.test(payload.sub))return json({ok:false},401);
@@ -975,6 +975,26 @@ export default async function handler(req: Request): Promise<Response> {
     }else{
       const { data: ck } = await sb.from('app_secrets').select('v').eq('k', 'cron_key').maybeSingle();
       if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
+    }
+    if(body.action==='botStatus'||body.action==='selfTest'){
+      const user=author && await fbGet('teachers/'+author);
+      if(!user||user.role!=='admin'||user.active===false)return json({ok:false},403);
+      if(body.action==='botStatus'){
+        const [me,h]=await Promise.all([tg('getMe',{}),tg('getWebhookInfo',{})]);
+        const route=h.result?.url?new URL(h.result.url):null;
+        const expected=new URL('/functions/v1/tg-notify',Deno.env.get('SUPABASE_URL')!);
+        const online=!!(me.ok&&h.ok&&route&&(route.href===expected.href||(route.hostname==='rest-osbot.narzullayevumidjon976.workers.dev'&&route.pathname==='/tg')));
+        return json({ok:true,online,bot:me.result?.username,pending:h.result?.pending_update_count});
+      }
+      const {data:teacher}=await sb.from('teachers').select('id').eq('fb_uid',author).maybeSingle();
+      if(!teacher)return json({ok:false,unlinked:true});
+      const {data:link}=await sb.from('tg_links').select('chat_id').eq('teacher_id',teacher.id).maybeSingle();
+      const dest=Number(link?.chat_id);
+      if(!Number.isSafeInteger(dest)||dest<=0)return json({ok:false,unlinked:true});
+      const chat=await tg('getChat',{chat_id:dest});
+      if(chat.result?.type!=='private'||chat.result.id!==dest)return json({ok:false,unlinked:true});
+      const sent=await tg('sendMessage',{chat_id:dest,text:'✅ Laoshi Zhuli · Telegram sinov xabari. Faqat sizga yuborildi.'});
+      return json({ok:!!sent.ok});
     }
     if(body.action==='staffKey'){
       const admin=author && await fbGet('teachers/'+author);
@@ -1055,8 +1075,10 @@ export default async function handler(req: Request): Promise<Response> {
       const put=await fetch(claim,{method:'PUT',headers:{'if-match':prev.headers.get('etag')!},body:JSON.stringify(row.at)});
       if(put.status===412)return json({ok:true,duplicate:true});
       if(!put.ok)return json({ok:false},503);
-      const sent=await tg('sendMessage',{chat_id:dest,text:kind==='inbox'?'📢 Yangi e’lon · /elonlar':'📖 Kundalik yangilandi · /kundalik'});
-      return json({ok:!!sent.ok});
+      const queued=await sb.from('notify_queue').insert({chat_id:dest,text:kind==='inbox'?'📢 Yangi e’lon · /elonlar':'📖 Kundalik yangilandi · /kundalik'});
+      if(queued.error)return json({ok:false},503);
+      await sb.rpc('_kick_notify');
+      return json({ok:true,queued:true});
     }
     if (body.action === 'cmds') {
       const groupCommands=await tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
@@ -1080,6 +1102,10 @@ export default async function handler(req: Request): Promise<Response> {
         { command: 'laoshi', description: '👩‍🏫 Laoshi paneli' },
         { command: 'stop', description: "🔕 Xabarlarni o'chirish" }] });
       return json({ ok: !!r.ok && !!groupCommands.ok });
+    }
+    if(['excuse','qremind','stars','polls','parents','journal','pay'].includes(body.action)){
+      const gate=await sb.rpc('zl_auto_open');
+      if(gate.error||gate.data!==true)return json({ok:!gate.error,paused:true});
     }
     if (body.action === 'excuse') return json({ ok: true, ...(await excuseTick()) });
     if (body.action === 'qremind') return json({ ok: true, ...(await qRemind()) });

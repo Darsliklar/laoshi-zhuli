@@ -317,6 +317,8 @@ async function run() {
   if (!(await getSecret('bot_username')) || (await getSecret('webhook_ok')) !== '1') await setup();
   if ((await getSecret('cmds_v')) !== CMDS_V) await setCommands();
   await sb.rpc('_notify_collect');
+  const gate=await sb.rpc('zl_auto_open');
+  if(gate.error||gate.data!==true)return {ok:!gate.error,paused:true};
   const { data: q } = await sb.from('notify_queue').select('id, teacher_id, chat_id, voice_id, photo_id, text, tries, to_channel, btn_text, btn_url, kb').is('sent_at', null).lt('tries', 5).order('id').limit(80);
   let sent = 0; const okChats = new Set<number>();
   for (const it of q ?? []) {
@@ -340,7 +342,7 @@ async function run() {
     }
   }
   if (okChats.size) await sb.from('student_tg').update({ last_ok: new Date().toISOString() }).in('chat_id', [...okChats]);
-  await sb.from('notify_queue').delete().lt('created_at', new Date(Date.now() - 30 * 864e5).toISOString());
+  await sb.from('notify_queue').delete().not('sent_at','is',null).lt('created_at', new Date(Date.now() - 30 * 864e5).toISOString());
   return { ok: true, sent, pending: (q ?? []).length - sent };
 }
 // O'quvchi botni bloklagan (403): chat_id saqlab qo'yiladi — blokdan chiqarsa, kunlik tekshiruv o'zi qayta ulaydi
@@ -431,6 +433,10 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     if (!body.key || body.key !== (await getSecret('cron_key'))) return json({ ok: false }, 401);
     if (body.action === 'setup') return json(await setup());
+    if(['dc_morning','dc_evening','listen'].includes(body.action)){
+      const gate=await sb.rpc('zl_auto_open');
+      if(gate.error||gate.data!==true)return json({ok:!gate.error,paused:true});
+    }
     if (body.action === 'dc_morning') return json(await dc('morning'));
     if (body.action === 'dc_evening') return json(await dc('evening'));
     if (body.action === 'listen') return json(await listen());

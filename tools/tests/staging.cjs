@@ -41,13 +41,36 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
  await page.click('#notice button');await page.click('[data-action=ack]');await page.waitForSelector('[data-action=ack]:disabled');
  await page.click('[data-action=done]');await page.waitForSelector('[data-action=done]',{state:'detached'});
  console.log('PASS submit notice + ack + done');
- await page.evaluate(()=>{CI.sbRpc=async (name,args)=>{if(name!=='t_zl_control')throw Error(name);return {held:args.p_pause?7:0,paused:!!args.p_pause,groups:[{name:'HSK',code:'g',linked:true,mode:args.p_mode||'group'}]}}});
- await page.click('[data-view=routes]');await page.click('#pauseQueue');
- await page.waitForSelector('#content article b:has-text("7")');
+ await page.selectOption('[name=target]','*');await page.fill('[name=text]','Cancel all');await page.fill('[name=due]','2030-01-02');
+ page.once('dialog',d=>d.dismiss());await page.click('#notice button');
+ assert.equal(await page.inputValue('[name=text]'),'Cancel all');assert.ok(!await page.locator('#inbox').innerText().then(x=>x.includes('Cancel all')));
+ await page.evaluate(()=>{
+  const data={enabled:false,open:true,start:'22:00',end:'08:00',held:0,waiting:3,sent:25,failed:1,sending:0,paused:false,schedule:[{name:'HSK',day:'2030-01-02',time:'09:00',count:2}],groups:[{name:'HSK',code:'g',linked:true,mode:'group'}]};
+  CI.sbRpc=async(name,args)=>{
+   if(name==='t_zl_control'){data.held=args.p_pause?7:0;data.paused=args.p_pause}
+   else if(name!=='t_zl_panel')throw Error(name);
+   if(args.p_enabled!=null)Object.assign(data,{enabled:args.p_enabled,start:args.p_from,end:args.p_to});
+   return data
+  };
+  const local=window.fetch;window.fetch=async(url,init)=>{
+   if(!String(url).endsWith('/tg-laoshi'))return local(url,init);
+   const b=JSON.parse(init.body);if(!['selfTest','botStatus'].includes(b.action)||b.chat_id)throw Error('role');
+   return Response.json({ok:true,bot:'local',online:true});
+  };
+ });
+ await page.click('[data-view=routes]');await page.waitForSelector('#botHealth:has-text("local")');
+ await page.click('#selfTest');await page.waitForSelector('#status:not(:empty)');
+ await page.check('#night [name=enabled]');await page.fill('#night [name=start]','23:15');await page.click('#night button');
+ assert.equal(await page.inputValue('#night [name=start]'),'23:15');
+ for(const width of [390,1366]){
+  await page.setViewportSize({width,height:840});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'bot overflow '+width)
+ }
+ await page.click('#pauseQueue');await page.waitForSelector('#deliveryMode:has-text("7")');
  assert.equal(await page.inputValue('[name=mode]'),'group');
- await page.once('dialog',d=>d.accept());await page.click('#pauseQueue');
- await page.waitForSelector('#content article b:has-text("0")');
- console.log('PASS emergency pause and resume');
+ page.once('dialog',d=>d.accept());await page.click('#pauseQueue');
+ await page.waitForSelector('#deliveryMode:has-text("0")');
+ console.log('PASS bulk cancel, self test, quiet hours, responsive dashboard, emergency pause and resume');
  await page.click('[data-view=home]');
  for(const width of [390,1366]){
   await page.setViewportSize({width,height:840});

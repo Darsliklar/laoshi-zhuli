@@ -2186,6 +2186,7 @@
     el.querySelector('[data-a="ok"]').onclick = async () => {
       const title = $('#hfT', el).value.trim() || ('HSK ' + f.level + (f.lessons.length ? ' · ' + compactLessons(f.lessons.sort((a, b) => a - b)) + '-' + lessonWord(f.level) : '') + ' vazifasi');
       if (!f.tasks.length) return toast('Kamida bitta topshiriq tanlang', 'warn');
+      if(!await confirmBox('Vazifa yaratib, Telegram orqali yuborasizmi?',esc(title)+'<br>'+esc(code),'Tasdiqlash'))return;
       try {
         const r = await sbRpc('t_create_homework', { p_pin: TP.pin, p_code: code, p_title: title, p_level: f.level, p_lessons: f.lessons.sort((a, b) => a - b), p_tasks: f.tasks.map((k) => ({ k })), p_due: $('#hfD', el).value || null });
         m.close();
@@ -5903,6 +5904,7 @@
       if (ws.length < 2) return toast('Kamida 2 ta so\'z kerak', 'warn');
       if (!f.tasks.length) return toast('Kamida bitta topshiriq tanlang', 'warn');
       const title = $('#whT', el).value.trim() || 'Zaif so\'zlar';
+      if(!await confirmBox('Vazifa yaratib, Telegram orqali yuborasizmi?',esc(title)+'<br>'+esc(code),'Tasdiqlash'))return;
       try {
         const r = await sbRpc('t_hw_words', { p_pin: TP.pin, p_code: code, p_title: title, p_level: g.level, p_words: ws, p_tasks: f.tasks.map((k) => ({ k })), p_due: $('#whD', el).value || null });
         m.close();
@@ -5983,6 +5985,7 @@
       const tx = ta.value.trim();
       if (tx.length < 2) return toast('E\'lon matnini yozing', 'warn');
       if (tx.indexOf('___') >= 0) return toast('«___» o\'rniga aniq ma\'lumot yozing', 'warn');
+      if(!await confirmBox('E’lonni yuborasizmi?',esc(tx)+($('#anP',el).checked?'<br>O‘quvchilar va ota-onalar':'<br>O‘quvchilar'),'Tasdiqlash'))return;
       e.target.disabled = true;
       try {
         const r = await sbRpc('t_announce', { p_pin: TP.pin, p_code: code, p_text: tx, p_parents: $('#anP', el).checked });
