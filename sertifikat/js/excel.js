@@ -212,18 +212,6 @@
     return vars;
   }
 
-  /** Demo values shown in the editor when no data is loaded */
-  function sampleVars() {
-    const settings = CG.app ? CG.app.settings : {};
-    return {
-      name: 'Aliyev Ali', full_name: 'Aliyev Ali', certificate_id: 'CERT-' + new Date().getFullYear() + '-0001',
-      course: 'Chinese Language', level: 'HSK 3', date: U.formatDate(new Date(), settings.dateFormat, settings.lang),
-      organization: 'Language Center', teacher: 'Wang Li', score: '95', duration: '72',
-      today: U.formatDate(new Date(), settings.dateFormat, settings.lang), year: String(new Date().getFullYear()),
-      index: '1', total: '1',
-    };
-  }
-
   const VAR_RE = /\{\{\s*([^{}]+?)\s*\}\}/g;
   function replaceVars(text, vars) {
     return String(text || '').replace(VAR_RE, (m, k) => {
@@ -268,6 +256,6 @@
 
   CG.data = {
     FIELDS, detectMapping, readWorkbook, sheetToTable, computeIds, formatId,
-    variableList, buildVars, sampleVars, replaceVars, usedVars, validate,
+    variableList, buildVars, replaceVars, usedVars, validate,
   };
 })();

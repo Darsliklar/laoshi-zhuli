@@ -3,7 +3,7 @@
 const D={
 partial:'Saqlandi. Telegram yetkazilishi tasdiqlanmadi.|Сохранено. Доставка не подтверждена.|Saved. Telegram delivery unconfirmed.|已保存，未确认送达。',
 home:'Bosh sahifa|Главная|Home|首页',teacher:'Laoshi|Учитель|Teacher|教师',moderator:'Moderator|Модератор|Moderator|协调员',director:'Direktor|Директор|Director|校长',admin:'Admin|Администратор|Admin|管理员',
-roles:'Rollar|Роли|Roles|角色',preview:'Faqat ko‘rish|Просмотр|Preview only|仅预览',exit:'Chiqish|Выход|Sign out|退出',search:'Qidirish|Поиск|Search|搜索',
+roles:'Rollar|Роли|Roles|角色',workspace:'Ishchi panel|Рабочая панель|Workspace|工作台',exit:'Chiqish|Выход|Sign out|退出',search:'Qidirish|Поиск|Search|搜索',
 diary:'Kundalik|Дневник|Diary|学习日志',staffMsg:'Xodimlarga|Сотрудникам|Staff|教职工',groupMsg:'Guruhlarga|Группам|Groups|班级通知',general:'Umumiy|Общее|General|全体',board:'Ichki e’lonlar|Объявления|Notices|内部通知',archive:'Tarix va korzinka|История и корзина|History & trash|历史和回收站',groups:'Guruhlar|Группы|Groups|班级',fav:'Sevimlilar|Избранное|Favorites|收藏',recent:'Oxirgi|Недавние|Recent|最近',modules:'Bo‘limlar|Разделы|Modules|模块',
 empty:'Ma’lumot yo‘q|Нет данных|No entries|暂无数据',error:'Yuklash yoki saqlash imkonsiz. Ulanish va ruxsatlarni tekshiring.|Ошибка доступа или сети|Check connection and permissions|检查网络或权限',
 save:'Saqlash|Сохранить|Save|保存',saved:'Saqlandi|Сохранено|Saved|已保存',grade:'Baho (1–5)|Оценка (1–5)|Grade (1–5)|评分 (1–5)',work:'Uy vazifasi|Домашнее задание|Homework|作业',note:'Izoh|Комментарий|Comment|评语',duration:'Daqiqa|Минуты|Minutes|分钟',att:'Davomat|Посещение|Attendance|出勤',
@@ -21,11 +21,7 @@ window.addEventListener('unhandledrejection',()=>record('promise'));
 window.addEventListener('offline',()=>{if($('#status'))$('#status').textContent=t('offline')});
 window.addEventListener('online',()=>{if($('#status'))$('#status').textContent=''});
 const read=async p=>(await CI.db.ref(p).once('value')).val(),stamp=()=>firebase.database.ServerValue.TIMESTAMP;
-function sample(){
- const items={stats:['active','staff'],diary:['att','grade','work','note'],board:role==='teacher'?['msg','ack','done']:['msg','due','sent','status']}[view]||[];
- return '<article><b>'+t('preview')+'</b><fieldset disabled>'+items.map(k=>'<label>'+t(k)+'<input placeholder="—"></label>').join('')+'</fieldset></article>';
-}
-let view='home',role,actual,uid,epoch=0,off,legacy={},historyRows=[],notices={},groups={},student='',gid='',day=CI.dayKey(),lesson='1',preview=false;
+let view='home',role,actual,uid,epoch=0,off,legacy={},historyRows=[],notices={},groups={},student='',gid='',day=CI.dayKey(),lesson='1';
 const key=k=>'panel.'+uid+'.'+k, get=k=>CI.ls.json(key(k),[]),set=(k,v)=>CI.ls.set(key(k),JSON.stringify(v));
 const options=(rows,v)=>rows.map(([k,n])=>`<option value="${e(k)}" ${k===v?'selected':''}>${e(n)}</option>`).join('');
 const button=(k,title,attr='')=>`<button type="button" data-action="${k}" ${attr}>${e(title)}</button>`;
@@ -35,12 +31,12 @@ function links(){
  return [...all,['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archive'),'laoshi/#'+(role==='admin'?'logs':'trash'),'↺'],...(role==='admin'?[['staff',t('staff'),'laoshi/#teachers','师'],['cert',t('cert'),'sertifikat/','证']]:[])];
 }
 function tiles(items){
- return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${preview?'aria-disabled="true"':`href="../${path}" data-link="${id}"`}>${e(name)}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${preview?'':button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
+ return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${`href="../${path}" data-link="${id}"`}>${e(name)}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
 }
 function home(q=''){
  const list=links(),chosen=k=>get(k).map(id=>list.find(a=>a[0]===id)).filter(Boolean);
  if(q)return tiles(list.filter(a=>a[1].toLowerCase().includes(q.toLowerCase()))) ;
- return (preview?'':['fav','recent'].map(k=>chosen(k).length?`<h2>${t(k)}</h2>${tiles(chosen(k))}`:'').join(''))+'<h2>'+t('modules')+'</h2>'+tiles(list);
+ return (['fav','recent'].map(k=>chosen(k).length?`<h2>${t(k)}</h2>${tiles(chosen(k))}`:'').join(''))+'<h2>'+t('modules')+'</h2>'+tiles(list);
 }
 function count(){return entries(notices).filter(([,x])=>!x.state).length}
 function error(){record('operation');if($('#status'))$('#status').textContent=t('error')}
@@ -48,19 +44,19 @@ function render(){
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
  const tick=++epoch,nav=['home','diary','board',...(role==='teacher'?[]:['stats']),...(role==='admin'?['roles']:[])];
  if(!nav.includes(view))view='home';
+ if(location.hash!=='#'+view)history.replaceState(null,'','#'+view);
  app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${t(k)}</a>`).join('')}<a href="../">↗ ${t('modules')}</a></aside>
- <main><header><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}">${button('board','♢ '+(preview?'':count()),'id="bell"')}${button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
+ <main><header><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}">${button('board','♢ '+(count()),'id="bell"')}${button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
  <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${t(view)}</h1>
- ${actual==='admin'?`<label class="line">${t('preview')} <select id="role">${options(roles.map(k=>[k,t(k)]),role)}</select></label>`:''}</section>
+ ${actual==='admin'?`<label class="line">${t('workspace')} <select id="role">${options(roles.map(k=>[k,t(k)]),role)}</select></label>`:''}</section>
  <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
  const box=$('#content');
  if(view==='home'){box.innerHTML=home();return}
- if(preview){box.innerHTML=sample();return}
  box.textContent='…';
  load(box,tick).catch(()=>{if(tick===epoch){box.innerHTML=button('retry',t('retry'));error()}});
 }
 async function load(box,tick){
- if(view==='board')return board(box);
+ if(view==='board')return board(box,tick);
  if(view==='roles'){
   const [staff,rights]=await Promise.all([read('teachers'),read('panelRoles')]);
   box.innerHTML=entries(staff).filter(([,s])=>s.role!=='admin'&&s.active!==false).map(([id,s])=>`<article><form class="line" data-role="${e(id)}"><b>${e(s.name)}</b><select name="role">${options(roles.slice(0,3).map(k=>[k,t(k)]),rights?.[id]||'teacher')}</select><button>${t('save')}</button></form></article>`).join('')||t('empty');return;
@@ -97,16 +93,18 @@ async function load(box,tick){
   CI.log('diary.save',{groupId:gid,note:day});return notify([path]);
  });
 }
-async function board(box){
+async function board(box,tick){
  let html='',out='';
  if(role!=='teacher'){
   const staff=entries(await read('teachers')).filter(([,s])=>s.active!==false);
-  html=`<article><b>${t('staffMsg')}</b> ${role==='admin'?` · <a href="https://t.me/rest_osbot?text=%2Felon" target="_blank" rel="noopener">${t('groupMsg')} ↗ /elon</a>`:''}<form id="notice"><select name="target">${options([['*',t('all')],...staff.map(([id,s])=>[id,s.name])])}</select><label>${t('msg')}<textarea name="text" maxlength="900" required></textarea></label><label>${t('due')}<input type="date" name="due" required></label><button class="btn-brand">${t('save')}</button></form></article>`;
+  if(tick!==epoch)return;
+  html=`<article><b>${t('staffMsg')}</b> ${role==='admin'?` · <a href="https://t.me/rest_osbot?text=%2Felon" target="_blank" rel="noopener">${t('groupMsg')} ↗ /elon</a>`:''}<form id="notice"><select name="target">${options([['*',t('all')],...staff.map(([id,s])=>[id,s.name])],uid)}</select><label>${t('msg')}<textarea name="text" maxlength="900" required></textarea></label><label>${t('due')}<input type="date" name="due" required></label><button class="btn-brand">${t('save')}</button></form></article>`;
   const sent=entries((await CI.db.ref('outbox/'+uid).limitToLast(15).once('value')).val()).reverse().slice(0,15);
   out='<h2>'+t('sent')+'</h2>'+(await Promise.all(sent.map(async ([id,x])=>{
     const status=await read('receipts/'+uid+'/'+id)||{};
     return `<article>${e(x.text)} · ${e(x.due)}<details><summary>${t('status')} · ${entries(status).length}/${entries(x.to).length}</summary>${entries(x.to).map(([u,n])=>`<div>${e(n)} · ${t(['ack','done'].includes(status[u])?status[u]:'pending')}</div>`).join('')}</details></article>`;
   }))).join('');
+  if(tick!==epoch)return;
   box.innerHTML=html+'<div id="inbox" class="stack"></div>'+out;
 
   box.querySelector('#notice').onsubmit=submit(async f=>{
@@ -120,7 +118,7 @@ async function board(box){
  }else box.innerHTML='<div id="inbox" class="stack"></div>';
  inbox();
  const ticket=epoch;
- if(role==='admin'&&!preview&&!CI.cfg?.emulator&&CI.user?.getIdToken){
+ if(role==='admin'&&!CI.cfg?.emulator&&CI.user?.getIdToken){
   try{
    const res=await fetch('https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/tg-laoshi',{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'noticeHistory',idToken:await CI.user.getIdToken()}),signal:AbortSignal.timeout(12000)});
@@ -131,7 +129,7 @@ async function board(box){
  }
 }
 function inbox(){
- if(preview||!$('#inbox'))return;
+ if(!$('#inbox'))return;
  $('#inbox').innerHTML=[...entries(notices),...entries(legacy).map(([id,x])=>[id,{...x,source:'general'}]),...(role==='admin'?historyRows.map(x=>['',{...x,source:'groupMsg'}]):[])]
  .sort((a,b)=>b[1].at-a[1].at).map(([id,x])=>x.source?
  `<article><small>${t(x.source)} · ${e(new Date(x.at).toLocaleString())}</small><b> ${e(x.title||'')}</b><p>${e(x.text||'')}</p>${role==='admin'&&x.source==='general'?button('removeLegacy','🗑',`data-id="${e(id)}"`):''}</article>`:`<article><small>${e(x.due)}</small><p>${e(x.text)}</p>${x.state==='done'?t('done'):['ack','done'].map(k=>button(k,t(k),`data-id="${e(id)}" ${x.state===k?'disabled':''}`)).join(' ')}</article>`).join('')||t('empty');
@@ -157,20 +155,20 @@ async function notify(paths){
  }catch{record('telegram');return false}
 }
 function submit(fn){return async ev=>{
- ev.preventDefault();if(preview||!navigator.onLine){error();return}
+ ev.preventDefault();if(!navigator.onLine){error();return}
  const form=ev.currentTarget,b=form.querySelector('button');b.disabled=true;
  try{const sent=await fn(new FormData(form));render();if($('#status'))$('#status').textContent=t(sent===false?'partial':'saved')}
  catch(err){b.disabled=false;if(err.message==='conflict')$('#status').textContent=t('conflict');else error()}
 }}
 app.addEventListener('submit',ev=>{
  const id=ev.target.dataset.role;
- if(id&&CI.isAdmin()&&!preview)submit(async f=>{await CI.db.ref('panelRoles/'+id).set(f.get('role'));CI.log('panel.role',{note:id})})(ev);
+ if(id&&role==='admin'&&CI.isAdmin())submit(async f=>{await CI.db.ref('panelRoles/'+id).set(f.get('role'));CI.log('panel.role',{note:id})})(ev);
 });
 app.addEventListener('click',async ev=>{
  const el=ev.target.closest('[data-view],[data-link],[data-action]');if(!el)return;
  const {action,id,link}=el.dataset;
- if(link&&!preview)set('recent',[link,...get('recent').filter(x=>x!==link)].slice(0,4));
- if(action==='removeLegacy'&&role==='admin'&&!preview){
+ if(link)set('recent',[link,...get('recent').filter(x=>x!==link)].slice(0,4));
+ if(action==='removeLegacy'&&role==='admin'){
   const id=el.dataset.id,a=legacy[id];
   if(a&&confirm(a.title||a.text)){
    try{await CI.trashPut('announce',uid,a.title||'',{id,a});await CI.db.ref('announcements/'+id).remove()}catch{error()}
@@ -180,7 +178,6 @@ app.addEventListener('click',async ev=>{
  if(el.dataset.view||action==='board'){ev.preventDefault();view=el.dataset.view||'board';render();return}
  if(action==='exit')return CI.logout();
  if(action==='theme'){CI.ls.set('darkPanel',document.body.classList.toggle('dark'));return}
- if(preview)return;
  if(action==='retry')render();
  if(action==='fav'){const ids=get('fav');set('fav',ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]);render()}
  if(action==='ack'||action==='done'){
@@ -189,7 +186,7 @@ app.addEventListener('click',async ev=>{
 });
 app.addEventListener('change',ev=>{
  const {id,value}=ev.target;
- if(id==='role'&&actual==='admin'){role=value;preview=value!==actual;view='home'}
+ if(id==='role'&&actual==='admin'&&roles.includes(value)){role=value;gid=student='';historyRows=[]}
  else if(id==='group')gid=value;
  else if(id==='lesson')lesson=value;else if(id==='student')student=value;
  else if(id==='day'&&value)day=value;
@@ -198,15 +195,16 @@ app.addEventListener('change',ev=>{
 });
 app.addEventListener('input',ev=>{if(ev.target.id==='find'){epoch++;view='home';$('#content').innerHTML=home(ev.target.value.trim())}});
 document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'&&$('#find')){ev.preventDefault();$('#find').focus()}});
+window.addEventListener('hashchange',()=>{if(role){view=location.hash.slice(1)||'home';render()}});
 document.addEventListener('ci:lang',render);
 document.body.classList.toggle('dark',CI.ls.get('darkPanel')==='true');
-function reset(){epoch++;off?.();role=null;notices={};legacy={};historyRows=[];gid=student='';view='home';preview=false}
+function reset(){epoch++;off?.();role=null;notices={};legacy={};historyRows=[];gid=student='';view='home';}
 function start(){
- reset();uid=CI.me();if(location.hash==='#board')view='board';
+ reset();uid=CI.me();view=location.hash.slice(1)||'home';
  const r=CI.db.ref('panelRoles/'+uid),n=CI.db.ref('inbox/'+uid).limitToLast(100);
- function apply(v){actual=role=CI.isAdmin()?'admin':(['director','moderator'].includes(v)?v:'teacher');preview=false;render()}
+ function apply(v){actual=role=CI.isAdmin()?'admin':(['director','moderator'].includes(v)?v:'teacher');render()}
  r.on('value',s=>apply(s.val()),()=>apply('teacher'));
- n.on('value',s=>{notices=s.val()||{};if($('#bell')&&!preview)$('#bell').textContent='♢ '+count();inbox()},error);
+ n.on('value',s=>{notices=s.val()||{};if($('#bell'))$('#bell').textContent='♢ '+count();inbox()},error);
  const a=CI.db.ref('announcements').limitToLast(100);
  a.on('value',s=>{legacy=s.val()||{};inbox()},error);
  off=()=>{r.off();n.off();a.off()};

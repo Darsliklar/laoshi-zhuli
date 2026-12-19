@@ -98,7 +98,7 @@
   app.ids = () => app.validation().ids;
   app.varsFor = (i) => CG.data.buildVars(app.project, i, app.ids());
   app.previewVars = function () {
-    if (!app.project.data.rows.length) return CG.data.sampleVars();
+    if (!app.project.data.rows.length) return {};
     return app.varsFor(U.clamp(app.state.previewIndex, 0, app.project.data.rows.length - 1));
   };
   app.setPreviewIndex = function (i) {
@@ -252,8 +252,7 @@
           el('h2', { class: 'hero-title', text: t('hero_title') }),
           p('hero_sub', 'hero-sub'),
           el('div', { class: 'row gap-s wrap' }, [
-            U.btn({ icon: 'play', label: 'try_demo', cls: 'primary lg', onClick: tryDemo }),
-            U.btn({ icon: 'upload', label: 'import_excel', cls: 'lg', onClick: () => app.go('data') }),
+            U.btn({ icon: 'upload', label: 'import_excel', cls: 'primary lg', onClick: () => app.go('data') }),
           ]),
         ]),
         el('div', { class: 'hero-art', 'aria-hidden': 'true' }, [U.icon('award', 72)]),
@@ -292,36 +291,6 @@
     });
     host.append(hero, stats, card([h2('how_it_works'), list]));
     if (v && v.blocking) host.appendChild(card([el('div', { class: 'alert warn' }, [U.icon('alert'), el('span', { text: t('dash_has_issues') })]), U.btn({ label: 'nav_data', onClick: () => app.go('data') })]));
-  }
-
-  /* ================= Demo ================= */
-  const DEMO = {
-    columns: ['№', 'Full Name', 'Course', 'Level', 'Date', 'Teacher', 'Score', 'Hours', 'City', 'Organization'],
-    rows: [
-      ['001', 'Aliyev Ali', 'Chinese Language', 'HSK 3', '20.09.2026', 'Wang Li', '92', '72', 'Samarqand', 'Samarqand Til Markazi'],
-      ['002', 'Karimov Vali', 'Chinese Language', 'HSK 3', '20.09.2026', 'Wang Li', '88', '72', 'Toshkent', 'Samarqand Til Markazi'],
-      ['003', 'Rahimova Dilnoza', 'Chinese Language', 'HSK 4', '20.09.2026', 'Wang Li', '95', '96', 'Buxoro', 'Samarqand Til Markazi'],
-      ['004', 'Иванова Анна', 'Chinese Language', 'HSK 2', '20.09.2026', 'Zhang Wei', '84', '48', 'Toshkent', 'Samarqand Til Markazi'],
-      ['005', 'Tursunov Jasur', 'Chinese Language', 'HSK 3', '20.09.2026', 'Zhang Wei', '90', '72', 'Navoiy', 'Samarqand Til Markazi'],
-      ['006', '李明 (Li Ming)', 'Chinese Language', 'HSK 5', '20.09.2026', 'Wang Li', '97', '120', 'Samarqand', 'Samarqand Til Markazi'],
-      ['007', 'Abdurahmonov Abdulazizxon Abdulloh o‘g‘li', 'Chinese Language', 'HSK 1', '20.09.2026', 'Zhang Wei', '81', '36', 'Jizzax', 'Samarqand Til Markazi'],
-      ['008', 'Yusupova Madina', 'Chinese Language', 'HSK 3', '20.09.2026', 'Wang Li', '89', '72', 'Qarshi', 'Samarqand Til Markazi'],
-      ['009', 'Петров Сергей', 'Chinese Language', 'HSK 2', '20.09.2026', 'Zhang Wei', '86', '48', 'Toshkent', 'Samarqand Til Markazi'],
-      ['010', 'Xolmatova Gulnora', 'Chinese Language', 'HSK 4', '20.09.2026', 'Wang Li', '93', '96', 'Urganch', 'Samarqand Til Markazi'],
-    ],
-  };
-  function demoData() {
-    return { columns: DEMO.columns.slice(), rows: DEMO.rows.map((r) => { const values = {}; DEMO.columns.forEach((c, i) => { values[c] = r[i]; }); return { _id: U.uid(), values }; }) };
-  }
-  function tryDemo() {
-    const pr = newProject();
-    pr.name = t('demo_project');
-    pr.data = demoData();
-    pr.mapping = CG.data.detectMapping(pr.data.columns);
-    pr.template = CG.tpl.buildTemplate('chinese');
-    setProject(pr);
-    U.toast(t('demo_loaded'), 'success');
-    app.go('preview');
   }
 
   /* ================= Data page ================= */
@@ -363,8 +332,6 @@
       h2('import_title'),
       dropzone('.xlsx,.xls,.csv,.xlsm,.ods', 'drop_excel', importFile, 'drop_excel_sub'),
       el('div', { class: 'row gap-s wrap mt' }, [
-        el('a', { class: 'btn', href: 'sample/sample.xlsx', download: 'sample.xlsx' }, [U.icon('download'), el('span', { text: t('download_sample') })]),
-        U.btn({ icon: 'play', label: 'load_demo_data', onClick: () => { pr.data = demoData(); pr.mapping = CG.data.detectMapping(pr.data.columns); pr.idSettings.source = 'auto'; app.changed('data'); renderPage(); } }),
         hasData ? U.btn({ icon: 'trash', label: 'clear_data', cls: 'danger-ghost', onClick: () => { if (confirm(t('confirm_clear_data'))) { pr.data = { columns: [], rows: [] }; pr.mapping = {}; app.changed('data'); renderPage(); } } }) : null,
       ]),
       privacyNote(),
@@ -534,17 +501,6 @@
         if (ok) { U.toast(t('bg_uploaded'), 'success'); app.go('design'); }
       }, 'drop_image_sub'),
       el('div', { class: 'row gap-s wrap mt' }, [
-        U.btn({ icon: 'image', label: 'use_sample_image', onClick: async () => {
-          try {
-            const r = await fetch('sample/sample-template.png');
-            if (!r.ok) throw new Error();
-            const b = await r.blob();
-            if (pr.template.elements.length && !confirm(t('confirm_replace_design'))) return;
-            const ok = await CG.designer.setBackgroundFile(new File([b], 'sample-template.png', { type: 'image/png' }), { replaceElements: true });
-            if (ok) app.go('design');
-          } catch (e) { U.toast(t('err_sample_fetch'), 'error'); }
-        } }),
-        el('a', { class: 'btn', href: 'sample/sample-template.png', download: 'sample-template.png' }, [U.icon('download'), el('span', { text: t('download_sample_image') })]),
       ]),
       el('p', { class: 'hint', text: t('mode_a_hint') }),
     ]);
@@ -1217,7 +1173,6 @@
 
   app.sanitizeProject = sanitizeProject;
   app.newProject = newProject;
-  app.tryDemo = tryDemo;
   app.importFile = importFile;
   app.setProject = setProject;
 

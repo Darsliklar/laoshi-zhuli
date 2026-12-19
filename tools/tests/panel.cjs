@@ -9,14 +9,17 @@ for(const lang of ['uz','ru','en','zh']){
 }
 const role=r=>{$('#role').value=r;$('#role').dispatchEvent(new w.Event('change',{bubbles:true}))};
 for(const r of ['teacher','moderator','director']){
- role(r);assert.equal($('[data-view=roles]'),null);assert.equal($('[data-link]'),null);
- $('[data-view=diary]').click();assert.equal($('#entry'),null);role('admin')
+ role(r);assert.equal($('[data-view=roles]'),null);assert.ok($('[data-link]'));
+ $('[data-view=diary]').click();await wait();assert.ok($('#entry'));assert.ok(!$('#entry button').disabled);
+ $('[data-view=board]').click();await wait();assert.ok($('#inbox').textContent.includes('HSK 3'));
+ assert.equal(!!$('#notice'),r!=='teacher');assert.equal(w.location.hash,'#board');
+ role('admin');$('[data-view=home]').click();
 }
 $('[data-action=fav]').click();assert.ok($('article button').textContent==='★');
 $('[data-view=diary]').click();await wait();assert.ok($('#entry'));
 $('[name=grade]').value='5';$('#entry button').click();await wait();assert.equal($('[name=grade]').value,'5');
 $('[data-view=board]').click();await wait();$('[data-action=ack]').click();await wait();assert.ok($('[data-action=ack]').disabled);
-$('[name=text]').value='<img src=x>'; $('[name=due]').value='2030-01-01';$('#notice button').click();await wait();assert.ok(!$('#inbox img'));assert.ok($('#inbox').textContent.includes('<img'));
+assert.equal($('[name=target]').value,'demo');$('[name=text]').value='<img src=x>'; $('[name=due]').value='2030-01-01';$('#notice button').click();await wait();assert.ok(!$('#inbox img'));assert.ok($('#inbox').textContent.includes('<img'));
 $('[data-view=roles]').click();await wait();assert.ok($('[data-role=teacher]'));
-console.log('PASS: languages, preview, favorites, diary roundtrip, receipts, notice escaping, roles');w.close()
+console.log('PASS: languages, live workspaces, favorites, diary roundtrip, receipts, notice escaping, roles');w.close()
 })().catch(err=>{console.error(err);process.exitCode=1})
