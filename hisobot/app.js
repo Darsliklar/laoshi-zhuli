@@ -44,12 +44,13 @@ document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); }
   if(g && tm){ H.tab = 'res'; H.gid = g; H.sec = 'ALL'; H.openTm = tm; history.replaceState(null, '', location.pathname); }
   else if(q.get('tab') === 'apps'){ H.tab = 'apps'; if(['all','new'].includes(q.get('filter')))H.appF=q.get('filter'); if(/^\d+$/.test(q.get('app') || '')){ H.appFocus = +q.get('app'); H.appF = 'all'; } history.replaceState(null, '', location.pathname); }
   else if(['tg','bot','audit','month','risk','health','backup','limits','res','promo','pause','dups','lead'].includes(q.get('tab'))){ H.tab = q.get('tab'); history.replaceState(null, '', location.pathname); } })();
-H.go = tab => { if(tab === 'tg' || tab === 'bot'){ location.assign(CI.root + 'kabinet/#routes'+(tab==='bot'?'/auto':'')); return; } H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
+const SYS_MOVED = { pause: 'pause', health: 'sys/health', limits: 'sys/limits', backup: 'sys/backup', audit: 'sys/audit' };
+H.go = tab => { if(SYS_MOVED[tab]){ location.assign(CI.root + 'kabinet/#settings/' + SYS_MOVED[tab]); return; } if(tab === 'tg' || tab === 'bot'){ location.assign(CI.root + 'kabinet/#routes'+(tab==='bot'?'/auto':'')); return; } H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
 /* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
 const SECTIONS = [
   { id: 'rep', tabs: ['res', 'month', 'lead', 'risk'] },
-  { id: 'adm', tabs: ['apps', 'pause', 'dups', 'promo'], admin: true },
-  { id: 'sys', tabs: ['health', 'limits', 'backup', 'audit'], admin: true }
+  { id: 'adm', tabs: ['apps', 'dups', 'promo'], admin: true }
+
 ];
 const counter=k=>['sys','adm','apps','health'].includes(k)?'<span hidden data-report-count="'+k+'"></span>':'';
 let checked=0,counts={},owner,request=0;
@@ -76,6 +77,7 @@ H.counts=async(force=false)=>{
 setInterval(()=>H.counts(),60000);
 document.addEventListener('visibilitychange',()=>H.counts());
 function draw(){
+  if(SYS_MOVED[H.tab]){ const k = H.tab; CI.ls.set('hb.tab', 'res'); H.tab = 'res'; location.replace(CI.root + 'kabinet/#settings/' + SYS_MOVED[k]); return; }
   if(H.tab === 'tg' || H.tab === 'bot'){ CI.ls.set('hb.tab','res'); location.replace(CI.root + 'kabinet/#routes'+(H.tab==='bot'?'/auto':'')); return; }
   const admin = CI.isAdmin();
   const secs = SECTIONS.filter(x => admin || !x.admin);

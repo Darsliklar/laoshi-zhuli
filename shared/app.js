@@ -435,11 +435,27 @@ CI.requireTeacher = (el, ok, opts) => {
 CI.logout = () => { CI.log('auth.logout'); return CI.auth.signOut(); };
 CI.userMenu = extra => CI.user ? CI.connBadge() + CI.menuHtml('ci-um', [
   {label: '👤 ' + CI.esc(CI.myName()), fn: ''},
-  {label: '🔑 ' + CI.t('auth.changePass'), fn: 'CI.changePassword()'},
-  {label:'▦ '+({uz:'Bo‘limlar',ru:'Разделы',en:'Sections',zh:'模块'})[CI.lang],fn:"location.assign(CI.root+'kabinet/#home')"},
-  {label:'🔔 '+({uz:'Bildirishnomalar',ru:'Уведомления',en:'Notifications',zh:'通知'})[CI.lang],fn:"location.assign(CI.root+'kabinet/#alerts')"},
-  {label:'📲 '+CI.t('tg.menu'),fn:"location.assign(CI.root+'kabinet/#routes')" }].concat(extra || [], [
+  {label: '⚙ ' + ({uz:'Mening sozlamalarim',ru:'Мои настройки',en:'My settings',zh:'我的设置'})[CI.lang], fn: 'CI.mySettings()'},
+  {label:'▦ '+({uz:'Kabinet',ru:'Кабинет',en:'Workspace',zh:'工作台'})[CI.lang],fn:"location.assign(CI.root+'kabinet/#home')"},
+  {label:'🔔 '+({uz:'Bildirishnomalar',ru:'Уведомления',en:'Notifications',zh:'通知'})[CI.lang],fn:"location.assign(CI.root+'kabinet/#alerts')"}].concat(extra || [], [
   {label: '🚪 ' + CI.t('auth.logout'), fn: 'CI.logout()', danger: true}])) : '';
+/* ⚙ MENING SOZLAMALARIM — laoshining shaxsiy sozlamalari bitta oynada: parol, Telegram bot, til, tungi rejim (Kabinet). */
+CI.mySettings = () => {
+  const L = (uz, ru, en, zh) => ({ uz, ru, en, zh })[CI.lang] || uz;
+  const dark = /\/kabinet\//.test(location.pathname);
+  const m = CI.modal({ title: '⚙ ' + L('Mening sozlamalarim', 'Мои настройки', 'My settings', '我的设置'), html: `
+    <div class="lrow"><div class="lrow-main"><div class="lrow-title">👤 ${CI.esc(CI.myName())}</div><div class="lrow-sub">${CI.esc((CI.profile && CI.profile.email) || (CI.user && CI.user.email) || '')}</div></div></div>
+    <div class="lrow"><div class="lrow-main"><div class="lrow-title">🔑 ${CI.t('auth.changePass')}</div></div><div class="lrow-act"><button class="btn-ghost btn-sm" data-ms="pass">${L('O‘zgartirish', 'Изменить', 'Change', '修改')}</button></div></div>
+    <div class="lrow"><div class="lrow-main"><div class="lrow-title">📲 ${CI.t('tg.menu')}</div><div class="lrow-sub">${L('Ulash, qaysi xabarlar kelishi, uzish', 'Подключение и уведомления', 'Link and notifications', '绑定与通知')}</div></div><div class="lrow-act"><button class="btn-ghost btn-sm" data-ms="tg">${L('Sozlash', 'Настроить', 'Set up', '设置')}</button></div></div>
+    <div class="lrow"><div class="lrow-main"><div class="lrow-title">🌐 ${L('Til', 'Язык', 'Language', '语言')}</div></div><div class="lrow-act">${CI.langSwitcher()}</div></div>
+    ${dark ? `<div class="lrow"><div class="lrow-main"><div class="lrow-title">🌙 ${L('Tungi rejim', 'Тёмная тема', 'Dark mode', '深色模式')}</div></div><div class="lrow-act"><input type="checkbox" data-ms="dark" style="width:20px;height:20px" ${document.body.classList.contains('dark') ? 'checked' : ''}></div></div>` : ''}
+    <p class="muted" style="font-size:12.5px;margin-top:10px">${L('Guruh sozlamalari (jadval, guruh chati, eslatmalar) — har bir guruh yonidagi ⚙ tugmasida.', 'Настройки групп — кнопка ⚙ у каждой группы.', 'Group settings — the ⚙ button next to each group.', '班级设置——每个班级旁的⚙按钮。')}</p>` });
+  m.el.querySelectorAll('[data-ms]').forEach(b => {
+    if(b.dataset.ms === 'pass') b.onclick = () => { m.close(); CI.changePassword(); };
+    if(b.dataset.ms === 'tg') b.onclick = () => { m.close(); CI.tgModal(); };
+    if(b.dataset.ms === 'dark') b.onchange = () => { document.body.classList.toggle('dark', b.checked); CI.ls.set('darkPanel', b.checked); };
+  });
+};
 /* 📲 Laoshining Telegram boti: ulash, xabarnomalar, uzish (server: t_tg_status, t_tg_link, t_tg_set).
    Guruh chatlari va guruh avtomatikasi — Hisobotlar → «📲 Telegram». */
 CI.add({
@@ -453,7 +469,7 @@ CI.tgModal = async done => {
   try{ if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js'); }catch(e){ return CI.toast(CI.errMsg(e), 'err'); }
   const m = CI.modal({ title: T('title'), html: '<div id="tg-b" class="muted">' + CI.t('c.loading') + '</div>', onClose: done, actions: [{ label: CI.t('c.close'), cls: 'btn-ghost' }] });
   const box = m.el.querySelector('#tg-b'), q = s => box.querySelector(s);
-  const grp = /\/kabinet\//.test(location.pathname) ? '' : '<p class="mt"><a href="' + CI.root + 'kabinet/#routes">' + T('groups') + '</a></p>';
+  const grp = /\/laoshi\//.test(location.pathname) && location.hash === '#groups' ? '' : '<p class="mt"><a href="' + CI.root + 'laoshi/#groups">⚙ ' + T('groups') + '</a></p>';
   const draw = async again => {
     let s; try{ s = await CI.sbRpc('t_tg_status', {}); }catch(e){ box.innerHTML = '<div class="note red">' + E(CI.errMsg(e)) + '</div>'; return; }
     box.className = '';

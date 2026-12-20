@@ -1,6 +1,10 @@
 'use strict';
 (()=>{
 const D={
+sysSettings:'Sozlamalar|Настройки|Settings|设置',sStaff:'👥 Xodimlar|👥 Сотрудники|👥 Staff|👥 员工',sBot:'🤖 Bot va avtomatika|🤖 Бот и автоматизация|🤖 Bot & automation|🤖 机器人与自动化',sApply:'📝 Qabul|📝 Приём|📝 Admissions|📝 招生',sPause:'⏸ Davomat qoidalari|⏸ Правила посещаемости|⏸ Attendance rules|⏸ 考勤规则',sSys:'🖥 Tizim|🖥 Система|🖥 System|🖥 系统',
+sHealth:'🩺 Holati|🩺 Состояние|🩺 Health|🩺 状态',sLimits:'📈 Limitlar|📈 Лимиты|📈 Limits|📈 限额',sBackup:'🗄 Zaxira|🗄 Резервные копии|🗄 Backup|🗄 备份',sAudit:'📜 Amallar tarixi|📜 Журнал|📜 Audit log|📜 操作记录',
+applyTest:'Ariza formasida tezkor daraja testi|Тест уровня в форме заявки|Level test in the application form|报名表中的水平测试',applyHint:'Testli va testsiz QR kodlar, arizalar ro‘yxati — Hisobotlar → Arizalar.|QR-коды и список заявок — Отчёты → Заявки.|QR codes and the list — Reports → Applications.|二维码与报名列表——报表 → 报名。',
+openApps:'📝 Arizalarni ochish ↗|📝 Открыть заявки ↗|📝 Open applications ↗|📝 打开报名 ↗',mySettings:'Mening sozlamalarim|Мои настройки|My settings|我的设置',
 qManage:'Xabarlar navbati|Очередь сообщений|Message queue|消息队列',qAll:'Barchasi|Все|All|全部',duplicate:'Takroriy|Повторные|Duplicates|重复',history:'Bekor qilinganlar|Отменённые|Cancelled|已取消',
 qArchive:'Bekor qilgan admin va vaqt|Кто и когда отменил|Cancelled by and time|取消人和时间',qHint:'Takroriy belgi bir kun ichida bir manzilga bir xil xabarni bildiradi. Asl nusxa alohida qoladi.|Повторы определяются по совпадению получателя и содержимого за день.|Duplicates match the same recipient and content on the same day. The first copy stays separate.|同一天内收件人和内容相同的消息标记为重复。',
 qCancel:'Tanlanganlarni bekor qilish|Отменить выбранные|Cancel selected|取消所选',qConfirm:'Tanlangan xabarlar navbatdan olinib, tarixda saqlansinmi?|Убрать выбранные из очереди и сохранить в истории?|Remove selected messages from the queue and keep them in history?|从队列移除所选消息并保留历史记录？',qChanged:'Navbat o‘zgardi. Tanlovni tekshiring.|Очередь изменилась. Проверьте выбор.|Queue changed. Check your selection.|队列已更新，请重新选择。',
@@ -138,12 +142,13 @@ window.addEventListener('pageshow',ev=>{if(ev.persisted)refreshCounters(true)});
 function parseView(){
  const [name,tab]=location.hash.slice(1).split('/');
  if(name==='routes')tgTab=['mine','auto','queue'].includes(tab)?tab:'mine';
+ if(name==='settings'){const p=location.hash.slice(1).split('/');sTab=['staff','bot','apply','pause','sys'].includes(p[1])?p[1]:'staff';if(sTab==='bot')tgTab=p[2]==='queue'?'queue':'auto';if(sTab==='sys')sysTab=['health','limits','backup','audit'].includes(p[2])?p[2]:'health'}
  return name||'home';
 }
 function links(){
  const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.path,m.icon]);
  return [...all,['library',t('libraryHub'),'laoshi/#library','典'],['month',t('monthHub'),'hisobot/?tab=month','月'],['risk',t('riskHub'),'hisobot/?tab=risk','!'],
- ...(role==='admin'?[['limits',t('limitsHub'),'hisobot/?tab=limits','%'],['audit',t('auditHub'),'hisobot/?tab=audit','查'],['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['pause',t('pausedStudents'),'hisobot/?tab=pause','Ⅱ'],['copy',t('localCopy'),'laoshi/#backup','↓'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['health',t('health'),'hisobot/?tab=health','✚'],['backup',t('backupHub'),'hisobot/?tab=backup','↺'],['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
+ ...(role==='admin'?[['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
 }
 function tiles(items){
  return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${`href="../${path}" data-link="${id}"`}>${e(name)}${['apps','health'].includes(id)?badge(id):''}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
@@ -151,10 +156,10 @@ function tiles(items){
 function home(q=''){
  const list=links(),find=id=>list.find(a=>a[0]===id),fav=get('fav').map(find).filter(Boolean);
  const rec=get('recent').filter(id=>!fav.some(p=>p[0]===id)).map(find).filter(Boolean);
- const quick=['board',...(can('diary',true)?['diary']:[]),'routes',...(role==='admin'?['roles']:[]),...(role!=='teacher'?['stats']:[]),'alerts'];
+ const quick=['board',...(can('diary',true)?['diary']:[]),...(role==='admin'?['settings']:[]),...(role!=='teacher'?['stats']:[]),'alerts'];
  const matches=s=>s.toLowerCase().includes(q.toLowerCase());
- const shortcuts=quick.filter(k=>matches(t(k)+(k==='routes'?t('botHub')+t('tgAuto')+t('tgMine')+t('tgQueue'):'')));
- const top=shortcuts.map(k=>`<a href="#${k}">${e(k==='routes'?t('botHub'):t(k))}${badge(k)}</a>`).join('');
+ const shortcuts=quick.filter(k=>matches(t(k)+(k==='settings'?t('sysSettings')+t('botHub')+t('tgAuto')+t('tgQueue')+t('roles')+t('health'):'')));
+ const top=shortcuts.map(k=>`<a href="#${k}">${e(k==='settings'?'⚙ '+t('sysSettings'):t(k))}${badge(k==='settings'?'routes':k)}</a>`).join('');
  const sections=list.filter(([id,name])=>matches(name+' '+id));
  if(q&&!top&&!sections.length)return '<p>'+e(t('empty'))+'</p>';
  const strip=(rows,heading)=>rows.length?`<section class="strip"><b>${heading}</b>${rows.map(([id,name,path])=>`<a data-link="${id}" href="../${path}">${e(name)}${badge(id)}</a>`).join('')}</section>`:'';
@@ -167,14 +172,15 @@ function error(){record('operation');if($('#status'))$('#status').textContent=t(
 function render(){
  unwatch();unwatch=()=>{};
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
- const tick=++epoch,nav=['home','alerts',...(can('diary',true)?['diary']:[]),'board',...(role==='teacher'?[]:['stats']),'routes',...(role==='admin'?['roles']:[])];
+ const tick=++epoch,nav=['home','alerts',...(can('diary',true)?['diary']:[]),'board',...(role==='teacher'?[]:['stats']),...(role==='admin'?['settings']:[])];
+ if(view==='roles'){view='settings';sTab='staff'} if(view==='routes'){if(role==='admin'){view='settings';sTab='bot'}else{view='home';setTimeout(()=>CI.mySettings&&CI.mySettings(),50)}}
  if(view==='login'||view==='welcome'||view==='hub'||!nav.includes(view))view='home';
  if(role!=='admin')tgTab='mine';
- const hash='#'+view+(view==='routes'&&tgTab!=='mine'?'/'+tgTab:'');
+ const hash='#'+view+(view==='settings'?'/'+sTab+(sTab==='bot'&&tgTab==='queue'?'/queue':sTab==='sys'?'/'+sysTab:''):'');
  if(location.hash!==hash)history.replaceState(null,'',hash);
- app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='routes'?t('botHub'):t(k)}${badge(k)}</a>`).join('')}${role==='admin'?'<a href="../hisobot/?tab=apps&filter=all">'+t('apps')+badge('apps')+'</a><a href="../hisobot/?tab=health">'+t('health')+badge('health')+'</a>':''}</aside>
- <main><header><a class="brand-m" href="#home" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}"><button data-view="alerts" id="bell" aria-label="${t('alerts')}">🔔${badge('alerts')}</button>${button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
- <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${view==='routes'?t('botHub'):t(view)}</h1><small id="badgeError" hidden>${t('unavailable')}</small>
+ app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='settings'?'⚙ '+t('sysSettings'):t(k)}${badge(k==='settings'?'routes':k)}</a>`).join('')}${role==='admin'?'<a href="../hisobot/?tab=apps&filter=all">'+t('apps')+badge('apps')+'</a>':''}</aside>
+ <main><header><a class="brand-m" href="#home" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}"><button data-view="alerts" id="bell" aria-label="${t('alerts')}">🔔${badge('alerts')}</button>${CI.mySettings?`<button type="button" onclick="CI.mySettings()" title="${e(t('mySettings'))}" aria-label="${e(t('mySettings'))}">⚙</button>`:button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
+ <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${view==='settings'?'⚙ '+t('sysSettings'):t(view)}</h1><small id="badgeError" hidden>${t('unavailable')}</small>
 </section>
  ${actual==='admin'&&role!==actual?`<div class="preview-bar">👁 ${e(t('previewNow').replace('{r}',t(role)))} ${button('backAdmin','↩ '+t('backAdmin'))}</div>`:''}
  <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
@@ -274,7 +280,40 @@ async function botConsole(box,tick){
  }
  await refresh();
 }
-let tgTab='mine';
+let tgTab='mine',sTab='staff',sysTab='health';
+function loadOnce(src){return new Promise((ok,no)=>{if(document.querySelector('script[data-src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.dataset.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(Error('load'))};document.head.appendChild(s)})}
+async function hbReady(){
+ if(!window.HB)window.HB={rpc:(fn,a)=>CI.sbRpc(fn,a)};
+ window.HB.draw=window.HB.draw||(()=>render());window.HB.counts=window.HB.counts||(()=>refreshCounters&&refreshCounters(true));
+ if(!CI.G)CI.G={groups:{}};
+ if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=4';l.dataset.hb=1;document.head.appendChild(l)}
+ await loadOnce('../hisobot/i18n.js?v=gs1');
+}
+async function settingsView(box,tick){
+ const tabs=['staff','bot','apply','pause','sys'];
+ box.innerHTML=`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-st="${k}" class="${k===sTab?'selected':''}">${t({staff:'sStaff',bot:'sBot',apply:'sApply',pause:'sPause',sys:'sSys'}[k])}${k==='bot'?badge('routes'):''}</button>`).join('')}</div><div id="st-body"></div>`;
+ box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{sTab=b.dataset.st;location.hash='settings/'+sTab});
+ const body=$('#st-body');
+ if(sTab==='staff'){const v=view;view='roles';try{await load(body,tick)}finally{view=v}return}
+ if(sTab==='bot')return telegram(body,tick,true);
+ if(sTab==='apply'){
+  body.innerHTML=`<article><label class="line" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="st-apply" style="width:auto"> <b>${t('applyTest')}</b></label><p class="muted">${t('applyHint')}</p><a class="btn" href="../hisobot/?tab=apps&filter=all">${t('openApps')}</a></article>`;
+  const c=$('#st-apply');
+  try{const r=await CI.sbRpc('t_apply_cfg',{});c.checked=!!r.test}catch{error()}
+  c.onchange=async()=>{c.disabled=true;try{const r=await CI.sbRpc('t_apply_cfg',{p_test:c.checked});c.checked=!!r.test;$('#status').textContent=t('saved')}catch{c.checked=!c.checked;error()}c.disabled=false};
+  return;
+ }
+ await hbReady();
+ if(tick!==epoch)return;
+ if(sTab==='pause'){await loadOnce('../hisobot/pause.js?v=gs1');body.innerHTML='<div id="hb-body"></div>';return HB.drawPause($('#hb-body'))}
+ await loadOnce('../hisobot/admin.js?v=gs1');
+ if(tick!==epoch)return;
+ const sys=['health','limits','backup','audit'];
+ body.innerHTML=`<div class="line tg-tabs">${sys.map(k=>`<button type="button" data-sy="${k}" class="${k===sysTab?'selected':''}">${t({health:'sHealth',limits:'sLimits',backup:'sBackup',audit:'sAudit'}[k])}${k==='health'?badge('health'):''}</button>`).join('')}</div><div id="hb-body"></div>`;
+ body.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{sysTab=b.dataset.sy;location.hash='settings/sys/'+sysTab});
+ const fn={health:HB.drawHealth,limits:HB.drawLimits,backup:HB.drawBackup,audit:HB.drawAudit}[sysTab];
+ return fn&&fn($('#hb-body'));
+}
 let botScript;
 function loadJs(src){
  if(!botScript)botScript=new Promise((ok,no)=>{
@@ -284,16 +323,16 @@ function loadJs(src){
  });
  return botScript;
 }
-async function telegram(box,tick){
+async function telegram(box,tick,adminOnly){
  if(!window.HB)window.HB={rpc:(fn,a)=>CI.sbRpc(fn,a)};
  if(!CI.G)CI.G={groups:{}};
  CI.G.groups=groups&&Object.keys(groups).length?groups:(await read('groups')||{});
  if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=4';l.dataset.hb=1;document.head.appendChild(l)}
  await loadJs('../hisobot/bot.js?v=gs1');
  if(tick!==epoch)return;
- const tabs=role==='admin'?['mine','auto','queue']:['mine'];if(!tabs.includes(tgTab))tgTab='mine';
+ const tabs=adminOnly?['auto','queue']:role==='admin'?['mine','auto','queue']:['mine'];if(!tabs.includes(tgTab))tgTab=tabs[0];
  box.innerHTML='<div class="hub-links"><span id="hubPaused" hidden>⏸ '+t('pausedHub')+'</span><a href="#board">'+t('board')+badge('board')+'</a><a href="../laoshi/#groups">'+t('groups')+'</a>'+(role==='admin'?'<a href="../kanal/">'+CI.t('mod.kanal.t')+'</a>':'')+'</div>'+(tabs.length>1?`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-tg="${k}" class="${k===tgTab?'selected':''}">${t({mine:'tgMine',auto:'tgAuto',queue:'tgQueue'}[k])}${k==='queue'?badge('routes'):''}</button>`).join('')}</div>`:'')+'<div id="hb-body"></div>';
- box.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{location.hash='routes/'+b.dataset.tg});
+ box.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{if(adminOnly){tgTab=b.dataset.tg;location.hash='settings/bot'+(tgTab==='queue'?'/queue':'')}else location.hash='routes/'+b.dataset.tg});
  paintCounters();
  const body=$('#hb-body');
  if(tgTab==='queue')return botConsole(body,tick);
@@ -343,6 +382,7 @@ function staffTools(box,staff,tick){
 async function load(box,tick){
  if(view==='board')return board(box,tick);
  if(view==='routes')return telegram(box,tick);
+ if(view==='settings')return settingsView(box,tick);
  if(view==='roles'){
   const [staff,rights,access]=await Promise.all([read('teachers'),read('panelRoles'),read('panelAccess')]);
   if(tick!==epoch)return;
