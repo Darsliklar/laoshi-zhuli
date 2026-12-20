@@ -25,7 +25,17 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - HSK Xotira'da o'yin xatolari va takrorlash qutilari (`mistakes`, `box`, `due`) **allaqachon bor**.
 - Yangi qism: Laoshi Zhuli testlaridagi xato so'zlarni ham yig'ish va bot haftada 2 marta shu so'zlardan 5 savollik mashq yuborishi.
 
-### 5. Boshqa kutayotgan g'oyalar
+### 5. 🧩 Darajani aniqlash testi — 6 darajaga kengaytirish
+- Test **allaqachon bor**: `ariza/` (?test=1), savollar `ariza/test-bank.js` (`tools/gen-ariza-test.js` yaratadi). Hozir HSK 1–4 da 45/45/45/30, HSK 5 da 30 savol; **HSK 6 yo'q**.
+- Foydalanuvchi 6 daraja uchun savollar faylini yuboradi → shu fayldan bankni yangilash va HSK 6 ni qo'shish.
+- ⏳ Fayl kelishini kutyapmiz.
+
+### 6. 👁 Dars kuzatuvi (听课) — faqat admin ko'radi
+- Metodist / admin darsga kirib telefonda mezonlar bo'yicha baholaydi: tayyorgarlik, metodika, o'quvchilar faolligi, vaqtni boshqarish (+ izoh).
+- Laoshiga fikr boradi; yil oxirida attestatsiya uchun tarix.
+- **Natijalar va tarix faqat adminga ko'rinadi.**
+
+### 7. Boshqa kutayotgan g'oyalar
 - 🔁 Darsdagi so'zlarni 1-3-7 kun keyin botda qaytarish (interval takrorlash).
 - 🎯 HSK imtihoniga sanoq va kunlik reja.
 - 🤝 «Do'stingni olib kel» taklif havolasi.
