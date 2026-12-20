@@ -603,6 +603,14 @@
   }
   function vSetup(v, arg) {
     // #setup/2 yoki #setup/2.5,6 — daraja va darslar (dars xulosasidagi «So'zlarni mashq qilish» havolasi)
+    // #setup/2.5p2 — 5-darsning 2-qismi (darslik matnlari bo'yicha, js/parts.js) → to'g'ridan-to'g'ri o'yin
+    const pm = String(arg || '').match(/^([1-6])\.(\d+)p(\d)$/);
+    if (pm) {
+      const PL = +pm[1], hz = ((window.HSK_PARTS || {})[pm[1] + '.' + pm[2]] || [])[pm[3] - 1];
+      const ids = hz && lvAllowed(PL) ? (hwWordIds({ words: hz, level: PL }) || []) : [];
+      if (ids.length >= 4) { startGame({ ids, level: PL, lessons: [], types: { w: true, n: true, g: true }, mode: S.mode === 'listen' ? 'meaning' : S.mode, size: ids.length >= 12 ? 'hard' : ids.length >= 8 ? 'medium' : 'easy', teams: false, mistakesOnly: false, label: '📚 HSK ' + PL + ' · ' + pm[2] + '-dars, ' + pm[3] + '-qism' }); return; }
+      arg = pm[1] + '.' + pm[2];
+    }
     const sa = String(arg || '').split('.'), L = parseInt(sa[0], 10) || 1;
     const preLs = sa[1] ? sa[1].split(',').map(Number).filter((x) => x > 0) : null;
     if (!levelWords(L).length) { go('home'); return; }

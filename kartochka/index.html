@@ -101,6 +101,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background
 <div class="info" id="info"></div>
 <div id="pages"></div>
 <script src="../hsk-xotira/js/data.js"></script>
+<script src="../hsk-xotira/js/parts.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -115,6 +116,7 @@ const S = {
   sel: new Set(String(q.get('n') || '').split(',').map(Number).filter(Boolean)),
   kind: q.get('t') || LS('kind') || 'cards', csz: +(LS('csz') || 15), trc: +(LS('trc') ?? 3), grid: LS('grid') || 'tian', rows: +(LS('rows') || 1),
   dshow: LS('dshow') || 'py', dord: LS('dord') || 'mix', dans: q.get('ans') === '0' ? false : LS('dans') !== '0', noAns: q.get('ans') === '0',   // ans=0 — o'quvchi havolasi: javoblar yo'q
+  pt: +q.get('q') || 0,   // q=2 — darsning 2-qismi (darslik matnlari bo'yicha)
   per: +(q.get('p') || LS('per') || 12), mode: q.get('m') || LS('mode') || 'duplex', tr: LS('tr') || 'uz', pyF: LS('pyF') === '1', grp: q.get('g') || ''
 };
 const levels = [1, 2, 3, 4, 5, 6].filter(l => lessonsOf(l).length);
@@ -126,8 +128,11 @@ if(S.noAns){ const l = document.getElementById('dans').closest('label'); l.class
 $('#dshow').value = S.dshow; $('#dord').value = S.dord; $('#dans').checked = S.dans;
 $('#per').value = String(S.per); $('#mode').value = S.mode; $('#tr').value = S.tr; $('#pyF').checked = S.pyF; $('#grp').value = S.grp;
 
+const partHz = () => { if(!S.pt || S.sel.size !== 1) return null; const P = ((window.HSK_PARTS || {})[S.L + '.' + [...S.sel][0]] || [])[S.pt - 1]; return P && P.length ? P : null; };
 function words(){
-  const seen = new Set();
+  const seen = new Set(), P = partHz();
+  if(P){ const m = new Map(); B.rows.forEach(r => { if(r[ix('level')] === S.L && r[ix('type')] === 'w' && P.includes(r[ix('hanzi')]) && !m.has(r[ix('hanzi')])) m.set(r[ix('hanzi')], r); });
+    return P.filter(h => m.has(h)).map(h => m.get(h)).map(r => ({ hz: r[ix('hanzi')], py: r[ix('pinyin')], uz: r[ix('uz')], en: r[ix('en')], ls: [...S.sel][0] })); }
   return B.rows.filter(r => r[ix('level')] === S.L && r[ix('type')] === 'w' && (r[ix('lessons')] || []).some(n => S.sel.has(n)))
     .filter(r => { const k = r[ix('hanzi')]; if(seen.has(k)) return false; seen.add(k); return true; })
     .map(r => ({ hz: r[ix('hanzi')], py: r[ix('pinyin')], uz: r[ix('uz')], en: r[ix('en')], ls: (r[ix('lessons')] || []).find(n => S.sel.has(n)) }));
@@ -138,7 +143,7 @@ function hzSize(hz, cols){
   return Math.round(n <= 1 ? base * 1.25 : n === 2 ? base : n === 3 ? base * .74 : n === 4 ? base * .6 : base * Math.max(.34, 2.3 / n));
 }
 const trHTML = w => S.tr === 'en' ? `<div class="tr">${esc(w.en)}</div>` : `<div class="tr">${esc(w.uz)}</div>${S.tr === 'uzen' && w.en ? `<div class="en">${esc(w.en)}</div>` : ''}`;
-const lsLabel = () => 'HSK ' + S.L + ' · ' + [...S.sel].sort((a, b) => a - b).map(n => n + '-dars').join(', ');
+const lsLabel = () => 'HSK ' + S.L + ' · ' + [...S.sel].sort((a, b) => a - b).map(n => n + '-dars').join(', ') + (partHz() ? ' (' + S.pt + '/' + ((window.HSK_PARTS || {})[S.L + '.' + [...S.sel][0]] || []).length + '-qism)' : '');
 
 function draw(){
   document.querySelectorAll('.k-cards').forEach(e => e.style.display = S.kind === 'cards' ? '' : 'none');
@@ -231,11 +236,11 @@ function drawLessons(){
 }
 $('#lss').addEventListener('click', e => {
   const n = +(e.target.dataset || {}).n; if(!n) return;
-  if(S.sel.has(n)){ if(S.sel.size > 1) S.sel.delete(n); } else S.sel.add(n);
+  S.pt = 0; if(S.sel.has(n)){ if(S.sel.size > 1) S.sel.delete(n); } else S.sel.add(n);
   drawLessons(); draw();
 });
 $('#lss').title = "Bosib qo'shing yoki olib tashlang — bir nechta darsni birga chop etish mumkin";
-$('#lv').onchange = e => { S.L = +e.target.value; LS('l', S.L); const ls = lessonsOf(S.L); S.sel = new Set(ls.length ? [ls[0]] : []); drawLessons(); draw(); };
+$('#lv').onchange = e => { S.pt = 0; S.L = +e.target.value; LS('l', S.L); const ls = lessonsOf(S.L); S.sel = new Set(ls.length ? [ls[0]] : []); drawLessons(); draw(); };
 $('#kind').onchange = e => { S.kind = e.target.value; LS('kind', S.kind); draw(); };
 $('#csz').onchange = e => { S.csz = +e.target.value; LS('csz', S.csz); draw(); };
 $('#trc').onchange = e => { S.trc = +e.target.value; LS('trc', S.trc); draw(); };
