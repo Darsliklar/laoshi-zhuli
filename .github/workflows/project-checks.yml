@@ -1,0 +1,39 @@
+name: Zhuli checks
+on:
+  push:
+    branches: [main, staging, 'codex/**', 'claude/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  previous-code:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+          persist-credentials: false
+      - run: git archive --format=tar.gz -o "$RUNNER_TEMP/previous.tar.gz" HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previous-${{ github.event.pull_request.base.sha || github.event.before }}
+          path: ${{ runner.temp }}/previous.tar.gz
+          retention-days: 14
+          if-no-files-found: error
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --prefix "$RUNNER_TEMP/zhuli" --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.6.3
+      - run: node tools/tests/project.cjs
+        env:
+          NODE_PATH: ${{ runner.temp }}/zhuli/node_modules

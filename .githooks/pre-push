@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/staging) ;;
+    *) continue ;;
+  esac
+  case "$remote_sha" in *[!0]*) ;; *) continue ;; esac
+  if ! git merge-base --is-ancestor "$remote_sha" "$local_sha"; then
+    echo "Yangilanish to‘xtadi. $remote_ref tarixini oling, o‘zgarishlarni birlashtirib qayta sinang." >&2
+    exit 1
+  fi
+  git update-ref "refs/backups/${remote_ref#refs/heads/}/$remote_sha" "$remote_sha"
+done

@@ -1,0 +1,11 @@
+# O‘zgarishlar tarixi
+
+Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar tarixida](https://github.com/darsliklar/laoshi-zhuli/commits/main/) saqlanadi.
+
+| Muallif | O‘zgarish | Tekshiruv |
+|---|---|---|
+| Codex | Umumiy TODO, qoida, arxitektura, xatolar, Git himoyasi va GitHub sinovlari | Mahalliy tekshiruvlar va GitHub Actions |
+| Codex · d73545d | Zaif so‘zlar, takroriy qarorni cheklash, Sozlamalar → Xodimlar sinovi | Telegram simulyatori, PGlite, Firebase emulyatori va Chrome |
+| Codex · ab842bf | Guruh ulanishi, huquqlar va Doggy rejalari | GOYALAR.md 11–13 |
+| Claude · b2291d7 | Kabinet va Content Manager integratsiyasi | Kod ko‘rigi. SEC-01 ochiq |
+| Claude · 98807e6 | Rasm ramkasi va kabinetdagi bot pauzasi | Git tarixi |
