@@ -1,0 +1,8058 @@
+{
+ "_izoh": "Darsni qismlarga bo'lish: har qism = darslikdagi bitta matn (HSK1: 3, HSK2-3: 4) va shu matnning yangi so'zlari. g=true — so'z matnda topilmadi, darslik tartibi bo'yicha qo'yildi.",
+ "levels": {
+  "1": {
+   "1": [
+    {
+     "scene": "开学第一天，在办公室里，王一飞和AI助教小语打招呼。",
+     "words": [
+      {
+       "h": "你",
+       "p": "nǐ",
+       "uz": "sen"
+      },
+      {
+       "h": "好",
+       "p": "hǎo",
+       "uz": "yaxshi"
+      },
+      {
+       "h": "你好",
+       "p": "nǐ hǎo",
+       "uz": "salom"
+      },
+      {
+       "h": "老师",
+       "p": "lǎoshī",
+       "uz": "o'qituvchi"
+      }
+     ]
+    },
+    {
+     "scene": "开学第一天，课堂上，学生们学习打招呼用语。",
+     "words": [
+      {
+       "h": "您",
+       "p": "nín",
+       "uz": "Siz (hurmat)"
+      },
+      {
+       "h": "们",
+       "p": "men",
+       "uz": "ko'plik qo'shimchasi (-lar)"
+      },
+      {
+       "h": "你们",
+       "p": "nǐmen",
+       "uz": "sizlar"
+      },
+      {
+       "h": "大家",
+       "p": "dàjiā",
+       "uz": "hamma"
+      },
+      {
+       "h": "学生",
+       "p": "xuésheng",
+       "uz": "o'quvchi"
+      },
+      {
+       "h": "学生们",
+       "p": "xuéshengmen",
+       "uz": "o'quvchilar"
+      }
+     ]
+    },
+    {
+     "scene": "开学第一天，课堂上，学生们学习致谢语、告别语。",
+     "words": [
+      {
+       "h": "同学",
+       "p": "tóngxué",
+       "uz": "sinfdosh"
+      },
+      {
+       "h": "同学们",
+       "p": "tóngxuémen",
+       "uz": "sinfdoshlar"
+      },
+      {
+       "h": "谢谢",
+       "p": "xièxie",
+       "uz": "rahmat"
+      },
+      {
+       "h": "不客气",
+       "p": "bú kèqi",
+       "uz": "arzimaydi"
+      },
+      {
+       "h": "再见",
+       "p": "zàijiàn",
+       "uz": "xayr"
+      },
+      {
+       "h": "不",
+       "p": "bù",
+       "uz": "emas"
+      },
+      {
+       "h": "客气",
+       "p": "kèqi",
+       "uz": "xushmuomala"
+      },
+      {
+       "h": "再",
+       "p": "zài",
+       "uz": "yana"
+      },
+      {
+       "h": "见",
+       "p": "jiàn",
+       "uz": "ko'rmoq"
+      }
+     ]
+    }
+   ],
+   "2": [
+    {
+     "scene": "在教室里，王一飞在认识学生。",
+     "words": [
+      {
+       "h": "你",
+       "p": "nǐ",
+       "uz": "sen"
+      },
+      {
+       "h": "老师",
+       "p": "lǎoshī",
+       "uz": "o'qituvchi",
+       "g": true
+      },
+      {
+       "h": "学生",
+       "p": "xuésheng",
+       "uz": "o'quvchi"
+      },
+      {
+       "h": "不",
+       "p": "bù",
+       "uz": "emas",
+       "g": true
+      },
+      {
+       "h": "请问",
+       "p": "qǐngwèn",
+       "uz": "kechirasiz"
+      },
+      {
+       "h": "叫",
+       "p": "jiào",
+       "uz": "atalmoq"
+      },
+      {
+       "h": "什么",
+       "p": "shénme",
+       "uz": "nima"
+      },
+      {
+       "h": "名字",
+       "p": "míngzi",
+       "uz": "ism"
+      },
+      {
+       "h": "我",
+       "p": "wǒ",
+       "uz": "men"
+      }
+     ]
+    },
+    {
+     "scene": "在校园里，陈天中和白家月打招呼时认错了人。",
+     "words": [
+      {
+       "h": "是",
+       "p": "shì",
+       "uz": "-dir"
+      },
+      {
+       "h": "对不起",
+       "p": "duìbuqǐ",
+       "uz": "kechirasiz"
+      },
+      {
+       "h": "没关系",
+       "p": "méi guānxi",
+       "uz": "hechqisi yo'q"
+      },
+      {
+       "h": "没事",
+       "p": "méi shì",
+       "uz": "hech gap emas",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在校园里，李文和白家月第一次相遇。",
+     "words": [
+      {
+       "h": "很",
+       "p": "hěn",
+       "uz": "juda"
+      },
+      {
+       "h": "高兴",
+       "p": "gāoxìng",
+       "uz": "xursand"
+      },
+      {
+       "h": "认识",
+       "p": "rènshi",
+       "uz": "tanimoq"
+      },
+      {
+       "h": "也",
+       "p": "yě",
+       "uz": "ham"
+      },
+      {
+       "h": "你呢",
+       "p": "nǐ ne",
+       "uz": "senchi?",
+       "g": true
+      }
+     ]
+    }
+   ],
+   "3": [
+    {
+     "scene": "在校园里，李文和白家月第一次相遇，两人继续聊天儿。",
+     "words": [
+      {
+       "h": "人",
+       "p": "rén",
+       "uz": "odam"
+      },
+      {
+       "h": "哪",
+       "p": "nǎ",
+       "uz": "qaysi",
+       "g": true
+      },
+      {
+       "h": "国",
+       "p": "guó",
+       "uz": "davlat"
+      },
+      {
+       "h": "呢",
+       "p": "ne",
+       "uz": "-chi? (so'roq yuklamasi)",
+       "g": true
+      },
+      {
+       "h": "的",
+       "p": "de",
+       "uz": "-ning (qaratqich yuklamasi)"
+      },
+      {
+       "h": "中文",
+       "p": "Zhōngwén",
+       "uz": "xitoy tili"
+      },
+      {
+       "h": "中国",
+       "p": "Zhōngguó",
+       "uz": "Xitoy"
+      },
+      {
+       "h": "法国",
+       "p": "Fǎguó",
+       "uz": "Fransiya"
+      }
+     ]
+    },
+    {
+     "scene": "在教室里，下课后，安妮在看陈天中手机里的照片。",
+     "words": [
+      {
+       "h": "这",
+       "p": "zhè",
+       "uz": "bu"
+      },
+      {
+       "h": "谁",
+       "p": "shéi",
+       "uz": "kim"
+      },
+      {
+       "h": "女朋友",
+       "p": "nǚ péngyou",
+       "uz": "qiz do'st"
+      },
+      {
+       "h": "她",
+       "p": "tā",
+       "uz": "u (ayol)"
+      },
+      {
+       "h": "他",
+       "p": "tā",
+       "uz": "u (erkak)",
+       "g": true
+      },
+      {
+       "h": "朋友",
+       "p": "péngyou",
+       "uz": "do'st"
+      },
+      {
+       "h": "泰国",
+       "p": "Tàiguó",
+       "uz": "Tailand"
+      },
+      {
+       "h": "那",
+       "p": "nà",
+       "uz": "u",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在家里，王一雪给王一飞打视频电话。",
+     "words": [
+      {
+       "h": "喂",
+       "p": "wéi",
+       "uz": "allo"
+      },
+      {
+       "h": "姐姐",
+       "p": "jiějie",
+       "uz": "opa"
+      },
+      {
+       "h": "工作",
+       "p": "gōngzuò",
+       "uz": "ish"
+      },
+      {
+       "h": "还",
+       "p": "hái",
+       "uz": "hali ham"
+      },
+      {
+       "h": "忙",
+       "p": "máng",
+       "uz": "band"
+      },
+      {
+       "h": "吗",
+       "p": "ma",
+       "uz": "-mi? (so'roq yuklamasi)"
+      },
+      {
+       "h": "对",
+       "p": "duì",
+       "uz": "to'g'ri"
+      },
+      {
+       "h": "太",
+       "p": "tài",
+       "uz": "juda"
+      },
+      {
+       "h": "我们",
+       "p": "wǒmen",
+       "uz": "biz"
+      },
+      {
+       "h": "想",
+       "p": "xiǎng",
+       "uz": "xohlamoq"
+      }
+     ]
+    }
+   ],
+   "4": [
+    {
+     "scene": "在家里，刘明和王一雪在聊天儿。",
+     "words": [
+      {
+       "h": "学生",
+       "p": "xuésheng",
+       "uz": "o'quvchi"
+      },
+      {
+       "h": "呢",
+       "p": "ne",
+       "uz": "-chi? (so'roq yuklamasi)",
+       "g": true
+      },
+      {
+       "h": "他",
+       "p": "tā",
+       "uz": "u (erkak)",
+       "g": true
+      },
+      {
+       "h": "有",
+       "p": "yǒu",
+       "uz": "bor"
+      },
+      {
+       "h": "多少",
+       "p": "duōshao",
+       "uz": "qancha"
+      },
+      {
+       "h": "个",
+       "p": "gè",
+       "uz": "ta (umumiy hisob so'zi)"
+      },
+      {
+       "h": "二十",
+       "p": "èrshí",
+       "uz": "yigirma"
+      }
+     ]
+    },
+    {
+     "scene": "在公司里，王一雪和杨同乐休息时聊天儿。",
+     "words": [
+      {
+       "h": "没有",
+       "p": "méiyǒu",
+       "uz": "yo'q"
+      },
+      {
+       "h": "两",
+       "p": "liǎng",
+       "uz": "ikki (ta)"
+      },
+      {
+       "h": "哥哥",
+       "p": "gēge",
+       "uz": "aka"
+      },
+      {
+       "h": "家",
+       "p": "jiā",
+       "uz": "uy"
+      },
+      {
+       "h": "几",
+       "p": "jǐ",
+       "uz": "nechta (10 gacha)"
+      },
+      {
+       "h": "口",
+       "p": "kǒu",
+       "uz": "og'iz"
+      },
+      {
+       "h": "爸爸",
+       "p": "bàba",
+       "uz": "dada"
+      },
+      {
+       "h": "妈妈",
+       "p": "māma",
+       "uz": "oyi"
+      },
+      {
+       "h": "妹妹",
+       "p": "mèimei",
+       "uz": "singil"
+      },
+      {
+       "h": "和",
+       "p": "hé",
+       "uz": "va"
+      },
+      {
+       "h": "弟弟",
+       "p": "dìdi",
+       "uz": "uka",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在街上，王一雪带着儿子偶遇杨同乐。",
+     "words": [
+      {
+       "h": "儿子",
+       "p": "érzi",
+       "uz": "o'g'il"
+      },
+      {
+       "h": "孩子",
+       "p": "háizi",
+       "uz": "bola"
+      },
+      {
+       "h": "女儿",
+       "p": "nǚ'ér",
+       "uz": "qiz (farzand)"
+      },
+      {
+       "h": "岁",
+       "p": "suì",
+       "uz": "yosh (yoshni sanash)"
+      },
+      {
+       "h": "今年",
+       "p": "jīnnián",
+       "uz": "bu yil"
+      },
+      {
+       "h": "多大",
+       "p": "duō dà",
+       "uz": "necha yosh"
+      },
+      {
+       "h": "是的",
+       "p": "shì de",
+       "uz": "ha"
+      }
+     ]
+    }
+   ],
+   "5": [
+    {
+     "scene": "在家里，刘明和王一雪在聊天儿。",
+     "words": [
+      {
+       "h": "几",
+       "p": "jǐ",
+       "uz": "nechta (10 gacha)"
+      },
+      {
+       "h": "今天",
+       "p": "jīntiān",
+       "uz": "bugun"
+      },
+      {
+       "h": "号",
+       "p": "hào",
+       "uz": "sana (kun)"
+      },
+      {
+       "h": "月",
+       "p": "yuè",
+       "uz": "oy"
+      },
+      {
+       "h": "星期",
+       "p": "xīngqī",
+       "uz": "hafta"
+      },
+      {
+       "h": "星期日",
+       "p": "xīngqīrì",
+       "uz": "yakshanba"
+      },
+      {
+       "h": "休息",
+       "p": "xiūxi",
+       "uz": "dam olmoq"
+      },
+      {
+       "h": "日",
+       "p": "rì",
+       "uz": "kun"
+      }
+     ]
+    },
+    {
+     "scene": "在公司里，王一雪和杨同乐休息时聊天儿。",
+     "words": [
+      {
+       "h": "会",
+       "p": "huì",
+       "uz": "qila olmoq (o'rganib)"
+      },
+      {
+       "h": "做",
+       "p": "zuò",
+       "uz": "qilmoq"
+      },
+      {
+       "h": "饭",
+       "p": "fàn",
+       "uz": "ovqat"
+      },
+      {
+       "h": "面条儿",
+       "p": "miàntiáor",
+       "uz": "lag'mon"
+      },
+      {
+       "h": "饺子",
+       "p": "jiǎozi",
+       "uz": "chuchvara (szyaoszi)"
+      },
+      {
+       "h": "一些",
+       "p": "yìxiē",
+       "uz": "bir qancha"
+      },
+      {
+       "h": "菜",
+       "p": "cài",
+       "uz": "taom"
+      },
+      {
+       "h": "做饭",
+       "p": "zuò fàn",
+       "uz": "ovqat pishirmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在公司里，王一雪和杨同乐下班时聊天儿。",
+     "words": [
+      {
+       "h": "下班",
+       "p": "xiàbān",
+       "uz": "ishdan chiqmoq"
+      },
+      {
+       "h": "上班",
+       "p": "shàngbān",
+       "uz": "ishga bormoq",
+       "g": true
+      },
+      {
+       "h": "新",
+       "p": "xīn",
+       "uz": "yangi"
+      },
+      {
+       "h": "电脑",
+       "p": "diànnǎo",
+       "uz": "kompyuter"
+      },
+      {
+       "h": "真",
+       "p": "zhēn",
+       "uz": "rostdan ham"
+      },
+      {
+       "h": "好看",
+       "p": "hǎokàn",
+       "uz": "chiroyli"
+      },
+      {
+       "h": "喜欢",
+       "p": "xǐhuan",
+       "uz": "yoqtirmoq"
+      },
+      {
+       "h": "它",
+       "p": "tā",
+       "uz": "u (narsa"
+      }
+     ]
+    }
+   ],
+   "6": [
+    {
+     "scene": "在校园里，李文向白家月要手机号。",
+     "words": [
+      {
+       "h": "想",
+       "p": "xiǎng",
+       "uz": "xohlamoq",
+       "g": true
+      },
+      {
+       "h": "多少",
+       "p": "duōshao",
+       "uz": "qancha"
+      },
+      {
+       "h": "号",
+       "p": "hào",
+       "uz": "sana (kun)"
+      },
+      {
+       "h": "手机",
+       "p": "shǒujī",
+       "uz": "mobil telefon"
+      },
+      {
+       "h": "手机号",
+       "p": "shǒujī hào",
+       "uz": "telefon raqami"
+      },
+      {
+       "h": "好的",
+       "p": "hǎo de",
+       "uz": "xo'p"
+      },
+      {
+       "h": "幺",
+       "p": "yāo",
+       "uz": "bir (telefon raqamida)",
+       "g": true
+      },
+      {
+       "h": "零",
+       "p": "líng",
+       "uz": "nol",
+       "g": true
+      },
+      {
+       "h": "电话",
+       "p": "diànhuà",
+       "uz": "telefon",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在教室里，下课后，白家月和陈天中在聊天儿。",
+     "words": [
+      {
+       "h": "明天",
+       "p": "míngtiān",
+       "uz": "ertaga"
+      },
+      {
+       "h": "去",
+       "p": "qù",
+       "uz": "bormoq"
+      },
+      {
+       "h": "哪儿",
+       "p": "nǎr",
+       "uz": "qayer"
+      },
+      {
+       "h": "超市",
+       "p": "chāoshì",
+       "uz": "supermarket"
+      },
+      {
+       "h": "买",
+       "p": "mǎi",
+       "uz": "sotib olmoq"
+      },
+      {
+       "h": "东西",
+       "p": "dōngxi",
+       "uz": "narsa"
+      },
+      {
+       "h": "牛奶",
+       "p": "niúnǎi",
+       "uz": "sut"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，王一雪全家在讨论周末晚餐安排。",
+     "words": [
+      {
+       "h": "吃",
+       "p": "chī",
+       "uz": "yemoq"
+      },
+      {
+       "h": "晚饭",
+       "p": "wǎnfàn",
+       "uz": "kechki ovqat"
+      },
+      {
+       "h": "那边",
+       "p": "nàbian",
+       "uz": "u tomon"
+      },
+      {
+       "h": "包子",
+       "p": "bāozi",
+       "uz": "manti (baoszi)"
+      },
+      {
+       "h": "非常",
+       "p": "fēicháng",
+       "uz": "juda"
+      },
+      {
+       "h": "好吃",
+       "p": "hǎochī",
+       "uz": "mazali"
+      },
+      {
+       "h": "米饭",
+       "p": "mǐfàn",
+       "uz": "pishirilgan guruch"
+      },
+      {
+       "h": "怎么",
+       "p": "zěnme",
+       "uz": "qanday qilib"
+      },
+      {
+       "h": "坐",
+       "p": "zuò",
+       "uz": "o'tirmoq"
+      },
+      {
+       "h": "出租车",
+       "p": "chūzūchē",
+       "uz": "taksi"
+      },
+      {
+       "h": "早饭",
+       "p": "zǎofàn",
+       "uz": "nonushta",
+       "g": true
+      },
+      {
+       "h": "午饭",
+       "p": "wǔfàn",
+       "uz": "tushlik",
+       "g": true
+      }
+     ]
+    }
+   ],
+   "7": [
+    {
+     "scene": "白家月和安妮在打电话。",
+     "words": [
+      {
+       "h": "见",
+       "p": "jiàn",
+       "uz": "ko'rmoq"
+      },
+      {
+       "h": "呢",
+       "p": "ne",
+       "uz": "-chi? (so'roq yuklamasi)",
+       "g": true
+      },
+      {
+       "h": "现在",
+       "p": "xiànzài",
+       "uz": "hozir"
+      },
+      {
+       "h": "点",
+       "p": "diǎn",
+       "uz": "soat (vaqt)"
+      },
+      {
+       "h": "上午",
+       "p": "shàngwǔ",
+       "uz": "tushgacha (ertalab)"
+      },
+      {
+       "h": "分",
+       "p": "fēn",
+       "uz": "daqiqa"
+      },
+      {
+       "h": "课",
+       "p": "kè",
+       "uz": "dars"
+      },
+      {
+       "h": "下午",
+       "p": "xiàwǔ",
+       "uz": "tushdan keyin"
+      },
+      {
+       "h": "吧",
+       "p": "ba",
+       "uz": "-chi"
+      }
+     ]
+    },
+    {
+     "scene": "在校园里，李文遇到白家月。",
+     "words": [
+      {
+       "h": "电影院",
+       "p": "diànyǐngyuàn",
+       "uz": "kinoteatr"
+      },
+      {
+       "h": "看",
+       "p": "kàn",
+       "uz": "ko'rmoq"
+      },
+      {
+       "h": "电影",
+       "p": "diànyǐng",
+       "uz": "kino"
+      },
+      {
+       "h": "事",
+       "p": "shì",
+       "uz": "ish"
+      },
+      {
+       "h": "上课",
+       "p": "shàngkè",
+       "uz": "darsga kirmoq"
+      },
+      {
+       "h": "下课",
+       "p": "xiàkè",
+       "uz": "dars tugamoq"
+      },
+      {
+       "h": "半",
+       "p": "bàn",
+       "uz": "yarim"
+      },
+      {
+       "h": "在",
+       "p": "zài",
+       "uz": "-da (joyda)"
+      },
+      {
+       "h": "里",
+       "p": "lǐ",
+       "uz": "ichida"
+      }
+     ]
+    },
+    {
+     "scene": "王一雪在办公室给刘明打电话。",
+     "words": [
+      {
+       "h": "晚上",
+       "p": "wǎnshang",
+       "uz": "kechqurun"
+      },
+      {
+       "h": "医院",
+       "p": "yīyuàn",
+       "uz": "kasalxona"
+      },
+      {
+       "h": "店",
+       "p": "diàn",
+       "uz": "do'kon"
+      },
+      {
+       "h": "分钟",
+       "p": "fēnzhōng",
+       "uz": "daqiqa (davomiylik)"
+      },
+      {
+       "h": "后",
+       "p": "hòu",
+       "uz": "keyin"
+      }
+     ]
+    }
+   ],
+   "8": [
+    {
+     "scene": "在王一飞家，白家月和陈天中来做客。",
+     "words": [
+      {
+       "h": "饭",
+       "p": "fàn",
+       "uz": "ovqat",
+       "g": true
+      },
+      {
+       "h": "午饭",
+       "p": "wǔfàn",
+       "uz": "tushlik",
+       "g": true
+      },
+      {
+       "h": "在",
+       "p": "zài",
+       "uz": "-da (joyda)"
+      },
+      {
+       "h": "房间",
+       "p": "fángjiān",
+       "uz": "xona"
+      },
+      {
+       "h": "外",
+       "p": "wài",
+       "uz": "tashqari"
+      },
+      {
+       "h": "只",
+       "p": "zhī",
+       "uz": "ta (hayvonlar uchun hisob so'zi)"
+      },
+      {
+       "h": "小",
+       "p": "xiǎo",
+       "uz": "kichik"
+      },
+      {
+       "h": "猫",
+       "p": "māo",
+       "uz": "mushuk"
+      },
+      {
+       "h": "没",
+       "p": "méi",
+       "uz": "yo'q"
+      },
+      {
+       "h": "看见",
+       "p": "kànjiàn",
+       "uz": "ko'rib qolmoq"
+      },
+      {
+       "h": "桌子",
+       "p": "zhuōzi",
+       "uz": "stol"
+      },
+      {
+       "h": "下",
+       "p": "xià",
+       "uz": "ostida"
+      },
+      {
+       "h": "漂亮",
+       "p": "piàoliang",
+       "uz": "chiroyli"
+      },
+      {
+       "h": "狗",
+       "p": "gǒu",
+       "uz": "it",
+       "g": true
+      },
+      {
+       "h": "椅子",
+       "p": "yǐzi",
+       "uz": "stul",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在教室里，下课后，白家月给李文打电话。",
+     "words": [
+      {
+       "h": "学校",
+       "p": "xuéxiào",
+       "uz": "maktab"
+      },
+      {
+       "h": "书店",
+       "p": "shūdiàn",
+       "uz": "kitob do'koni"
+      },
+      {
+       "h": "前",
+       "p": "qián",
+       "uz": "old"
+      },
+      {
+       "h": "能",
+       "p": "néng",
+       "uz": "qila olmoq (imkon)"
+      },
+      {
+       "h": "到",
+       "p": "dào",
+       "uz": "yetib kelmoq"
+      },
+      {
+       "h": "书",
+       "p": "shū",
+       "uz": "kitob"
+      }
+     ]
+    },
+    {
+     "scene": "在医院里，刘明和同事胡医生在聊天儿。",
+     "words": [
+      {
+       "h": "大",
+       "p": "dà",
+       "uz": "katta"
+      },
+      {
+       "h": "病人",
+       "p": "bìngrén",
+       "uz": "bemor"
+      },
+      {
+       "h": "多",
+       "p": "duō",
+       "uz": "ko'p"
+      },
+      {
+       "h": "医生",
+       "p": "yīshēng",
+       "uz": "shifokor"
+      },
+      {
+       "h": "同事",
+       "p": "tóngshì",
+       "uz": "hamkasb"
+      },
+      {
+       "h": "少",
+       "p": "shǎo",
+       "uz": "kam",
+       "g": true
+      }
+     ]
+    }
+   ],
+   "9": [
+    {
+     "scene": "在校园里，李文和白家月在聊天儿。",
+     "words": [
+      {
+       "h": "那",
+       "p": "nà",
+       "uz": "u"
+      },
+      {
+       "h": "家",
+       "p": "jiā",
+       "uz": "uy"
+      },
+      {
+       "h": "狗",
+       "p": "gǒu",
+       "uz": "it",
+       "g": true
+      },
+      {
+       "h": "椅子",
+       "p": "yǐzi",
+       "uz": "stul",
+       "g": true
+      },
+      {
+       "h": "书",
+       "p": "shū",
+       "uz": "kitob",
+       "g": true
+      },
+      {
+       "h": "前边",
+       "p": "qiánbian",
+       "uz": "old tomon"
+      },
+      {
+       "h": "边",
+       "p": "biān",
+       "uz": "tomon"
+      },
+      {
+       "h": "那个",
+       "p": "nàge",
+       "uz": "anavi"
+      },
+      {
+       "h": "外边",
+       "p": "wàibian",
+       "uz": "tashqarida"
+      },
+      {
+       "h": "后边",
+       "p": "hòubian",
+       "uz": "orqa tomon",
+       "g": true
+      },
+      {
+       "h": "里边",
+       "p": "lǐbian",
+       "uz": "ichkarida",
+       "g": true
+      },
+      {
+       "h": "上边",
+       "p": "shàngbian",
+       "uz": "ustida",
+       "g": true
+      },
+      {
+       "h": "上",
+       "p": "shàng",
+       "uz": "ustida"
+      }
+     ]
+    },
+    {
+     "scene": "在教室里，下课后，白家月和陈天中在对话。",
+     "words": [
+      {
+       "h": "本",
+       "p": "běn",
+       "uz": "ta (kitob uchun hisob so'zi)"
+      },
+      {
+       "h": "第",
+       "p": "dì",
+       "uz": "-inchi (tartib son)"
+      },
+      {
+       "h": "学习",
+       "p": "xuéxí",
+       "uz": "o'qimoq"
+      },
+      {
+       "h": "中文书",
+       "p": "Zhōngwén shū",
+       "uz": "xitoycha kitob"
+      }
+     ]
+    },
+    {
+     "scene": "在办公室里，休息时，王一雪和杨同乐谈论周末生活。",
+     "words": [
+      {
+       "h": "白天",
+       "p": "báitiān",
+       "uz": "kunduzi"
+      },
+      {
+       "h": "读书",
+       "p": "dúshū",
+       "uz": "kitob o'qimoq"
+      },
+      {
+       "h": "唱歌",
+       "p": "chàng gē",
+       "uz": "qo'shiq aytmoq"
+      },
+      {
+       "h": "好听",
+       "p": "hǎotīng",
+       "uz": "yoqimli (eshitishga)"
+      },
+      {
+       "h": "电视",
+       "p": "diànshì",
+       "uz": "televizor"
+      },
+      {
+       "h": "玩",
+       "p": "wán",
+       "uz": "o'ynamoq"
+      },
+      {
+       "h": "朋友们",
+       "p": "péngyoumen",
+       "uz": "do'stlar"
+      }
+     ]
+    }
+   ],
+   "10": [
+    {
+     "scene": "在一家小店，王一雪在买杯子。",
+     "words": [
+      {
+       "h": "孩子",
+       "p": "háizi",
+       "uz": "bola",
+       "g": true
+      },
+      {
+       "h": "好看",
+       "p": "hǎokàn",
+       "uz": "chiroyli",
+       "g": true
+      },
+      {
+       "h": "少",
+       "p": "shǎo",
+       "uz": "kam"
+      },
+      {
+       "h": "杯子",
+       "p": "bēizi",
+       "uz": "stakan"
+      },
+      {
+       "h": "售货员",
+       "p": "shòuhuòyuán",
+       "uz": "sotuvchi",
+       "g": true
+      },
+      {
+       "h": "这边",
+       "p": "zhèbian",
+       "uz": "bu tomon"
+      },
+      {
+       "h": "钱",
+       "p": "qián",
+       "uz": "pul"
+      },
+      {
+       "h": "这些",
+       "p": "zhèxiē",
+       "uz": "bular"
+      },
+      {
+       "h": "块",
+       "p": "kuài",
+       "uz": "yuan (og'zaki)"
+      },
+      {
+       "h": "那些",
+       "p": "nàxiē",
+       "uz": "o'shalar"
+      },
+      {
+       "h": "多少钱",
+       "p": "duōshao qián",
+       "uz": "necha pul?"
+      }
+     ]
+    },
+    {
+     "scene": "在菜市场，王一雪在买水果。",
+     "words": [
+      {
+       "h": "这儿",
+       "p": "zhèr",
+       "uz": "bu yer"
+      },
+      {
+       "h": "水果",
+       "p": "shuǐguǒ",
+       "uz": "meva"
+      },
+      {
+       "h": "斤",
+       "p": "jīn",
+       "uz": "jin (yarim kilogramm)"
+      },
+      {
+       "h": "苹果",
+       "p": "píngguǒ",
+       "uz": "olma"
+      },
+      {
+       "h": "便宜",
+       "p": "piányi",
+       "uz": "arzon"
+      },
+      {
+       "h": "一共",
+       "p": "yígòng",
+       "uz": "jami",
+       "g": true
+      },
+      {
+       "h": "给",
+       "p": "gěi",
+       "uz": "bermoq"
+      }
+     ]
+    },
+    {
+     "scene": "在商场里，刘明和王一雪在给孩子买衣服。",
+     "words": [
+      {
+       "h": "商店",
+       "p": "shāngdiàn",
+       "uz": "do'kon"
+      },
+      {
+       "h": "衣服",
+       "p": "yīfu",
+       "uz": "kiyim"
+      },
+      {
+       "h": "件",
+       "p": "jiàn",
+       "uz": "ta (kiyim"
+      },
+      {
+       "h": "元",
+       "p": "yuán",
+       "uz": "yuan"
+      },
+      {
+       "h": "怎么样",
+       "p": "zěnmeyàng",
+       "uz": "qalay"
+      },
+      {
+       "h": "贵",
+       "p": "guì",
+       "uz": "qimmat"
+      },
+      {
+       "h": "穿",
+       "p": "chuān",
+       "uz": "kiymoq"
+      },
+      {
+       "h": "女",
+       "p": "nǚ",
+       "uz": "ayol"
+      },
+      {
+       "h": "男",
+       "p": "nán",
+       "uz": "erkak"
+      },
+      {
+       "h": "那儿",
+       "p": "nàr",
+       "uz": "u yer"
+      }
+     ]
+    }
+   ],
+   "11": [
+    {
+     "scene": "在路上，李文在找饭店，王一飞给他打电话。",
+     "words": [
+      {
+       "h": "喂",
+       "p": "wéi",
+       "uz": "allo"
+      },
+      {
+       "h": "还",
+       "p": "hái",
+       "uz": "hali ham"
+      },
+      {
+       "h": "忙",
+       "p": "máng",
+       "uz": "band",
+       "g": true
+      },
+      {
+       "h": "对",
+       "p": "duì",
+       "uz": "to'g'ri",
+       "g": true
+      },
+      {
+       "h": "弟弟",
+       "p": "dìdi",
+       "uz": "uka",
+       "g": true
+      },
+      {
+       "h": "它",
+       "p": "tā",
+       "uz": "u (narsa"
+      },
+      {
+       "h": "非常",
+       "p": "fēicháng",
+       "uz": "juda",
+       "g": true
+      },
+      {
+       "h": "坐",
+       "p": "zuò",
+       "uz": "o'tirmoq"
+      },
+      {
+       "h": "课",
+       "p": "kè",
+       "uz": "dars",
+       "g": true
+      },
+      {
+       "h": "到",
+       "p": "dào",
+       "uz": "yetib kelmoq"
+      },
+      {
+       "h": "什么时候",
+       "p": "shénme shíhou",
+       "uz": "qachon"
+      },
+      {
+       "h": "饭店",
+       "p": "fàndiàn",
+       "uz": "restoran"
+      },
+      {
+       "h": "知道",
+       "p": "zhīdào",
+       "uz": "bilmoq"
+      },
+      {
+       "h": "正在",
+       "p": "zhèngzài",
+       "uz": "ayni paytda -yapti"
+      },
+      {
+       "h": "找",
+       "p": "zhǎo",
+       "uz": "qidirmoq"
+      },
+      {
+       "h": "开车",
+       "p": "kāi chē",
+       "uz": "mashina haydamoq"
+      },
+      {
+       "h": "车",
+       "p": "chē",
+       "uz": "mashina"
+      }
+     ]
+    },
+    {
+     "scene": "在饭店里，王一飞和李文见面后聊天儿。",
+     "words": [
+      {
+       "h": "读",
+       "p": "dú",
+       "uz": "o'qimoq"
+      },
+      {
+       "h": "大学",
+       "p": "dàxué",
+       "uz": "universitet"
+      },
+      {
+       "h": "大学生",
+       "p": "dàxuéshēng",
+       "uz": "talaba (universitet)"
+      },
+      {
+       "h": "学",
+       "p": "xué",
+       "uz": "o'rganmoq"
+      },
+      {
+       "h": "医",
+       "p": "yī",
+       "uz": "tibbiyot"
+      }
+     ]
+    },
+    {
+     "scene": "星期六早上，刘明要去医院加班，出门前和女儿对话。",
+     "words": [
+      {
+       "h": "起床",
+       "p": "qǐchuáng",
+       "uz": "o'rnidan turmoq"
+      },
+      {
+       "h": "睡觉",
+       "p": "shuìjiào",
+       "uz": "uxlamoq"
+      },
+      {
+       "h": "睡",
+       "p": "shuì",
+       "uz": "uxlamoq"
+      },
+      {
+       "h": "那里",
+       "p": "nàli",
+       "uz": "u yer"
+      },
+      {
+       "h": "哪里",
+       "p": "nǎli",
+       "uz": "qayer"
+      },
+      {
+       "h": "问",
+       "p": "wèn",
+       "uz": "so'ramoq"
+      },
+      {
+       "h": "说",
+       "p": "shuō",
+       "uz": "gapirmoq"
+      },
+      {
+       "h": "要",
+       "p": "yào",
+       "uz": "xohlamoq"
+      },
+      {
+       "h": "小朋友",
+       "p": "xiǎopéngyou",
+       "uz": "bolakay"
+      },
+      {
+       "h": "昨天",
+       "p": "zuótiān",
+       "uz": "kecha"
+      }
+     ]
+    }
+   ],
+   "12": [
+    {
+     "scene": "王一雪给王一飞打电话，询问王一飞那边的情况。",
+     "words": [
+      {
+       "h": "再",
+       "p": "zài",
+       "uz": "yana",
+       "g": true
+      },
+      {
+       "h": "太",
+       "p": "tài",
+       "uz": "juda"
+      },
+      {
+       "h": "医院",
+       "p": "yīyuàn",
+       "uz": "kasalxona",
+       "g": true
+      },
+      {
+       "h": "后",
+       "p": "hòu",
+       "uz": "keyin",
+       "g": true
+      },
+      {
+       "h": "下",
+       "p": "xià",
+       "uz": "ostida"
+      },
+      {
+       "h": "医生",
+       "p": "yīshēng",
+       "uz": "shifokor",
+       "g": true
+      },
+      {
+       "h": "天气",
+       "p": "tiānqì",
+       "uz": "ob-havo"
+      },
+      {
+       "h": "这里",
+       "p": "zhèli",
+       "uz": "bu yer"
+      },
+      {
+       "h": "天",
+       "p": "tiān",
+       "uz": "kun"
+      },
+      {
+       "h": "下雨",
+       "p": "xià yǔ",
+       "uz": "yomg'ir yog'moq"
+      },
+      {
+       "h": "了",
+       "p": "le",
+       "uz": "-di (tugallanganlik yuklamasi)"
+      },
+      {
+       "h": "雨",
+       "p": "yǔ",
+       "uz": "yomg'ir"
+      },
+      {
+       "h": "有点儿",
+       "p": "yǒudiǎnr",
+       "uz": "sal"
+      },
+      {
+       "h": "觉得",
+       "p": "juéde",
+       "uz": "deb o'ylamoq"
+      },
+      {
+       "h": "冷",
+       "p": "lěng",
+       "uz": "sovuq"
+      },
+      {
+       "h": "热",
+       "p": "rè",
+       "uz": "issiq",
+       "g": true
+      },
+      {
+       "h": "晴",
+       "p": "qíng",
+       "uz": "ochiq (havo)",
+       "g": true
+      },
+      {
+       "h": "风",
+       "p": "fēng",
+       "uz": "shamol",
+       "g": true
+      },
+      {
+       "h": "雪",
+       "p": "xuě",
+       "uz": "qor"
+      }
+     ]
+    },
+    {
+     "scene": "在公司电梯里，王一雪和杨同乐在聊天儿。",
+     "words": [
+      {
+       "h": "下雪",
+       "p": "xià xuě",
+       "uz": "qor yog'moq"
+      },
+      {
+       "h": "公司",
+       "p": "gōngsī",
+       "uz": "kompaniya"
+      },
+      {
+       "h": "生病",
+       "p": "shēng bìng",
+       "uz": "kasal bo'lmoq"
+      },
+      {
+       "h": "看病",
+       "p": "kàn bìng",
+       "uz": "shifokorga ko'rinmoq"
+      },
+      {
+       "h": "病",
+       "p": "bìng",
+       "uz": "kasallik"
+      }
+     ]
+    },
+    {
+     "scene": "昨天在医院，医生给杨同乐看病。",
+     "words": [
+      {
+       "h": "看看",
+       "p": "kànkan",
+       "uz": "ko'rib chiqmoq"
+      },
+      {
+       "h": "一点儿",
+       "p": "yìdiǎnr",
+       "uz": "ozgina"
+      },
+      {
+       "h": "药",
+       "p": "yào",
+       "uz": "dori"
+      },
+      {
+       "h": "半天",
+       "p": "bàntiān",
+       "uz": "yarim kun"
+      },
+      {
+       "h": "回",
+       "p": "huí",
+       "uz": "qaytmoq"
+      },
+      {
+       "h": "喝",
+       "p": "hē",
+       "uz": "ichmoq"
+      },
+      {
+       "h": "些",
+       "p": "xiē",
+       "uz": "bir oz"
+      },
+      {
+       "h": "热水",
+       "p": "rèshuǐ",
+       "uz": "issiq suv"
+      }
+     ]
+    }
+   ],
+   "13": [
+    {
+     "scene": "在教室里，下课后，白家月问王老师问题。",
+     "words": [
+      {
+       "h": "再",
+       "p": "zài",
+       "uz": "yana"
+      },
+      {
+       "h": "饺子",
+       "p": "jiǎozi",
+       "uz": "chuchvara (szyaoszi)",
+       "g": true
+      },
+      {
+       "h": "买",
+       "p": "mǎi",
+       "uz": "sotib olmoq",
+       "g": true
+      },
+      {
+       "h": "牛奶",
+       "p": "niúnǎi",
+       "uz": "sut",
+       "g": true
+      },
+      {
+       "h": "米饭",
+       "p": "mǐfàn",
+       "uz": "pishirilgan guruch",
+       "g": true
+      },
+      {
+       "h": "早饭",
+       "p": "zǎofàn",
+       "uz": "nonushta",
+       "g": true
+      },
+      {
+       "h": "半",
+       "p": "bàn",
+       "uz": "yarim",
+       "g": true
+      },
+      {
+       "h": "店",
+       "p": "diàn",
+       "uz": "do'kon"
+      },
+      {
+       "h": "给",
+       "p": "gěi",
+       "uz": "bermoq",
+       "g": true
+      },
+      {
+       "h": "可以",
+       "p": "kěyǐ",
+       "uz": "mumkin"
+      },
+      {
+       "h": "问题",
+       "p": "wèntí",
+       "uz": "savol"
+      },
+      {
+       "h": "卖",
+       "p": "mài",
+       "uz": "sotmoq"
+      },
+      {
+       "h": "打电话",
+       "p": "dǎ diànhuà",
+       "uz": "qo'ng'iroq qilmoq"
+      },
+      {
+       "h": "一下",
+       "p": "yíxià",
+       "uz": "bir (marta)"
+      },
+      {
+       "h": "服务员",
+       "p": "fúwùyuán",
+       "uz": "ofitsiant",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在咖啡馆里，王一雪想吃早饭。",
+     "words": [
+      {
+       "h": "女士",
+       "p": "nǚshì",
+       "uz": "xonim"
+      },
+      {
+       "h": "请",
+       "p": "qǐng",
+       "uz": "marhamat"
+      },
+      {
+       "h": "杯",
+       "p": "bēi",
+       "uz": "stakan (hisob so'zi)"
+      },
+      {
+       "h": "面包",
+       "p": "miànbāo",
+       "uz": "non"
+      },
+      {
+       "h": "鸡蛋",
+       "p": "jīdàn",
+       "uz": "tuxum"
+      }
+     ]
+    },
+    {
+     "scene": "在餐馆里，刘明在点餐。",
+     "words": [
+      {
+       "h": "先生",
+       "p": "xiānsheng",
+       "uz": "janob"
+      },
+      {
+       "h": "一半",
+       "p": "yíbàn",
+       "uz": "yarmi"
+      },
+      {
+       "h": "茶",
+       "p": "chá",
+       "uz": "choy"
+      },
+      {
+       "h": "咖啡",
+       "p": "kāfēi",
+       "uz": "qahva",
+       "g": true
+      },
+      {
+       "h": "碗",
+       "p": "wǎn",
+       "uz": "kosa",
+       "g": true
+      }
+     ]
+    }
+   ],
+   "14": [
+    {
+     "scene": "在教室里，下课后，白家月和陈天中在谈论上一次课外旅行。",
+     "words": [
+      {
+       "h": "大家",
+       "p": "dàjiā",
+       "uz": "hamma",
+       "g": true
+      },
+      {
+       "h": "人",
+       "p": "rén",
+       "uz": "odam"
+      },
+      {
+       "h": "儿子",
+       "p": "érzi",
+       "uz": "o'g'il",
+       "g": true
+      },
+      {
+       "h": "女儿",
+       "p": "nǚ'ér",
+       "uz": "qiz (farzand)",
+       "g": true
+      },
+      {
+       "h": "看见",
+       "p": "kànjiàn",
+       "uz": "ko'rib qolmoq"
+      },
+      {
+       "h": "下",
+       "p": "xià",
+       "uz": "ostida"
+      },
+      {
+       "h": "上",
+       "p": "shàng",
+       "uz": "ustida"
+      },
+      {
+       "h": "了",
+       "p": "le",
+       "uz": "-di (tugallanganlik yuklamasi)"
+      },
+      {
+       "h": "火车",
+       "p": "huǒchē",
+       "uz": "poyezd"
+      },
+      {
+       "h": "开",
+       "p": "kāi",
+       "uz": "ochmoq"
+      },
+      {
+       "h": "有些",
+       "p": "yǒuxiē",
+       "uz": "ba'zi"
+      }
+     ]
+    },
+    {
+     "scene": "在课堂上，王一飞询问学生们的学习情况。",
+     "words": [
+      {
+       "h": "写",
+       "p": "xiě",
+       "uz": "yozmoq"
+      },
+      {
+       "h": "都",
+       "p": "dōu",
+       "uz": "hammasi"
+      },
+      {
+       "h": "听见",
+       "p": "tīngjiàn",
+       "uz": "eshitib qolmoq",
+       "g": true
+      },
+      {
+       "h": "不要",
+       "p": "búyào",
+       "uz": "-ma (taqiq)"
+      },
+      {
+       "h": "说话",
+       "p": "shuō huà",
+       "uz": "gapirmoq"
+      },
+      {
+       "h": "听",
+       "p": "tīng",
+       "uz": "tinglamoq"
+      },
+      {
+       "h": "哪些",
+       "p": "nǎxiē",
+       "uz": "qaysilar"
+      },
+      {
+       "h": "字",
+       "p": "zì",
+       "uz": "iyeroglif"
+      },
+      {
+       "h": "汉语",
+       "p": "Hànyǔ",
+       "uz": "xitoy tili"
+      },
+      {
+       "h": "汉字",
+       "p": "Hànzì",
+       "uz": "xitoy iyeroglifi"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，刘明和王一雪在谈论孩子的升学情况。",
+     "words": [
+      {
+       "h": "明年",
+       "p": "míngnián",
+       "uz": "kelasi yil"
+      },
+      {
+       "h": "中学生",
+       "p": "zhōngxuéshēng",
+       "uz": "o'rta maktab o'quvchisi"
+      },
+      {
+       "h": "小学生",
+       "p": "xiǎoxuéshēng",
+       "uz": "boshlang'ich sinf o'quvchisi"
+      },
+      {
+       "h": "上学",
+       "p": "shàngxué",
+       "uz": "maktabga bormoq"
+      },
+      {
+       "h": "她们",
+       "p": "tāmen",
+       "uz": "ular (ayollar)",
+       "g": true
+      },
+      {
+       "h": "它们",
+       "p": "tāmen",
+       "uz": "ular (narsalar",
+       "g": true
+      },
+      {
+       "h": "晚",
+       "p": "wǎn",
+       "uz": "kech"
+      },
+      {
+       "h": "中学",
+       "p": "zhōngxué",
+       "uz": "o'rta maktab"
+      },
+      {
+       "h": "小学",
+       "p": "xiǎoxué",
+       "uz": "boshlang'ich maktab"
+      }
+     ]
+    }
+   ],
+   "15": [
+    {
+     "scene": "在李文家，李文邀请陈天中、白家月等朋友品尝中餐。",
+     "words": [
+      {
+       "h": "女朋友",
+       "p": "nǚ péngyou",
+       "uz": "qiz do'st",
+       "g": true
+      },
+      {
+       "h": "那",
+       "p": "nà",
+       "uz": "u"
+      },
+      {
+       "h": "姐姐",
+       "p": "jiějie",
+       "uz": "opa",
+       "g": true
+      },
+      {
+       "h": "几",
+       "p": "jǐ",
+       "uz": "nechta (10 gacha)",
+       "g": true
+      },
+      {
+       "h": "今年",
+       "p": "jīnnián",
+       "uz": "bu yil",
+       "g": true
+      },
+      {
+       "h": "做",
+       "p": "zuò",
+       "uz": "qilmoq"
+      },
+      {
+       "h": "菜",
+       "p": "cài",
+       "uz": "taom"
+      },
+      {
+       "h": "好吃",
+       "p": "hǎochī",
+       "uz": "mazali"
+      },
+      {
+       "h": "漂亮",
+       "p": "piàoliang",
+       "uz": "chiroyli",
+       "g": true
+      },
+      {
+       "h": "前",
+       "p": "qián",
+       "uz": "old",
+       "g": true
+      },
+      {
+       "h": "多",
+       "p": "duō",
+       "uz": "ko'p"
+      },
+      {
+       "h": "要",
+       "p": "yào",
+       "uz": "xohlamoq",
+       "g": true
+      },
+      {
+       "h": "爱",
+       "p": "ài",
+       "uz": "sevmoq"
+      },
+      {
+       "h": "哪个",
+       "p": "nǎge",
+       "uz": "qaysi biri"
+      },
+      {
+       "h": "点儿",
+       "p": "diǎnr",
+       "uz": "ozgina"
+      },
+      {
+       "h": "中国菜",
+       "p": "Zhōngguó cài",
+       "uz": "xitoy taomi"
+      }
+     ]
+    },
+    {
+     "scene": "在李文家，大家边吃饭边谈论假期计划。",
+     "words": [
+      {
+       "h": "去年",
+       "p": "qùnián",
+       "uz": "o'tgan yil"
+      },
+      {
+       "h": "男朋友",
+       "p": "nán péngyou",
+       "uz": "yigit do'st"
+      },
+      {
+       "h": "好玩儿",
+       "p": "hǎowánr",
+       "uz": "qiziqarli"
+      }
+     ]
+    },
+    {
+     "scene": "在教室外，白家月、安妮和王老师在谈论去北京旅游的事。",
+     "words": [
+      {
+       "h": "飞机",
+       "p": "fēijī",
+       "uz": "samolyot"
+      },
+      {
+       "h": "小时",
+       "p": "xiǎoshí",
+       "uz": "soat (davomiylik)"
+      },
+      {
+       "h": "家人",
+       "p": "jiārén",
+       "uz": "oila a'zolari"
+      },
+      {
+       "h": "时间",
+       "p": "shíjiān",
+       "uz": "vaqt"
+      },
+      {
+       "h": "机场",
+       "p": "jīchǎng",
+       "uz": "aeroport"
+      },
+      {
+       "h": "接",
+       "p": "jiē",
+       "uz": "kutib olmoq"
+      },
+      {
+       "h": "住",
+       "p": "zhù",
+       "uz": "yashamoq"
+      },
+      {
+       "h": "早",
+       "p": "zǎo",
+       "uz": "erta"
+      }
+     ]
+    }
+   ]
+  },
+  "2": {
+   "1": [
+    {
+     "scene": "在机场，王一雪接到了白家月和安妮。",
+     "words": [
+      {
+       "h": "就",
+       "p": "jiù",
+       "uz": "darhol",
+       "g": true
+      },
+      {
+       "h": "吧",
+       "p": "ba",
+       "uz": "-chi",
+       "g": true
+      },
+      {
+       "h": "让",
+       "p": "ràng",
+       "uz": "-dirmoq (majbur qilmoq)"
+      },
+      {
+       "h": "接",
+       "p": "jiē",
+       "uz": "kutib olmoq"
+      },
+      {
+       "h": "姐姐",
+       "p": "jiějie",
+       "uz": "opa"
+      },
+      {
+       "h": "打电话",
+       "p": "dǎ diànhuà",
+       "uz": "qo'ng'iroq qilmoq"
+      },
+      {
+       "h": "机场",
+       "p": "jīchǎng",
+       "uz": "aeroport"
+      },
+      {
+       "h": "学生",
+       "p": "xuésheng",
+       "uz": "o'quvchi",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在王一雪的车里，和白家月、安妮和王一雪在聊天儿。",
+     "words": [
+      {
+       "h": "次",
+       "p": "cì",
+       "uz": "marta"
+      },
+      {
+       "h": "第一次",
+       "p": "dì-yī cì",
+       "uz": "birinchi marta"
+      },
+      {
+       "h": "旅游",
+       "p": "lǚyóu",
+       "uz": "sayohat qilmoq"
+      },
+      {
+       "h": "这几天",
+       "p": "zhè jǐ tiān",
+       "uz": "shu kunlarda"
+      },
+      {
+       "h": "有事",
+       "p": "yǒu shì",
+       "uz": "ishi bor"
+      },
+      {
+       "h": "找",
+       "p": "zhǎo",
+       "uz": "qidirmoq"
+      },
+      {
+       "h": "都",
+       "p": "dōu",
+       "uz": "hammasi"
+      },
+      {
+       "h": "中文",
+       "p": "Zhōngwén",
+       "uz": "xitoy tili"
+      }
+     ]
+    },
+    {
+     "scene": "在王一雪的车上，白家月接了个电话。",
+     "words": [
+      {
+       "h": "帮忙",
+       "p": "bāng máng",
+       "uz": "yordam bermoq"
+      },
+      {
+       "h": "不好意思",
+       "p": "bù hǎoyìsi",
+       "uz": "kechirasiz"
+      },
+      {
+       "h": "已经",
+       "p": "yǐjīng",
+       "uz": "allaqachon"
+      },
+      {
+       "h": "那",
+       "p": "nà",
+       "uz": "u"
+      },
+      {
+       "h": "叫",
+       "p": "jiào",
+       "uz": "atalmoq"
+      },
+      {
+       "h": "时间",
+       "p": "shíjiān",
+       "uz": "vaqt"
+      },
+      {
+       "h": "早上",
+       "p": "zǎoshang",
+       "uz": "ertalab"
+      },
+      {
+       "h": "可以",
+       "p": "kěyǐ",
+       "uz": "mumkin"
+      },
+      {
+       "h": "介绍",
+       "p": "jièshào",
+       "uz": "tanishtirmoq",
+       "g": true
+      },
+      {
+       "h": "有时",
+       "p": "yǒushí",
+       "uz": "ba'zan"
+      }
+     ]
+    },
+    {
+     "scene": "在酒店，和白家月给王一飞发信息。",
+     "words": [
+      {
+       "h": "懂",
+       "p": "dǒng",
+       "uz": "tushunmoq"
+      },
+      {
+       "h": "意思",
+       "p": "yìsi",
+       "uz": "ma'no"
+      },
+      {
+       "h": "请",
+       "p": "qǐng",
+       "uz": "marhamat"
+      },
+      {
+       "h": "北京烤鸭",
+       "p": "Běijīng kǎoyā",
+       "uz": "Pekin o'rdagi (kaoya)"
+      },
+      {
+       "h": "东西",
+       "p": "dōngxi",
+       "uz": "narsa"
+      },
+      {
+       "h": "还",
+       "p": "hái",
+       "uz": "hali ham",
+       "g": true
+      }
+     ]
+    }
+   ],
+   "2": [
+    {
+     "scene": "在宾馆前台，白家月和安妮向服务员咨询。",
+     "words": [
+      {
+       "h": "公交车",
+       "p": "gōngjiāochē",
+       "uz": "avtobus"
+      },
+      {
+       "h": "但",
+       "p": "dàn",
+       "uz": "lekin"
+      },
+      {
+       "h": "车站",
+       "p": "chēzhàn",
+       "uz": "bekat"
+      },
+      {
+       "h": "远",
+       "p": "yuǎn",
+       "uz": "uzoq",
+       "g": true
+      },
+      {
+       "h": "打车",
+       "p": "dǎ chē",
+       "uz": "taksi chaqirmoq"
+      },
+      {
+       "h": "还是",
+       "p": "háishi",
+       "uz": "yoki (so'roqda)"
+      },
+      {
+       "h": "没问题",
+       "p": "méi wèntí",
+       "uz": "muammo yo'q"
+      }
+     ]
+    },
+    {
+     "scene": "在北京大学，白家月和安妮在参观校园。",
+     "words": [
+      {
+       "h": "啊",
+       "p": "a",
+       "uz": "-a (undov yuklamasi)"
+      },
+      {
+       "h": "万",
+       "p": "wàn",
+       "uz": "o'n ming"
+      },
+      {
+       "h": "名",
+       "p": "míng",
+       "uz": "nafar"
+      },
+      {
+       "h": "网上",
+       "p": "wǎngshang",
+       "uz": "internetda"
+      },
+      {
+       "h": "外国",
+       "p": "wàiguó",
+       "uz": "chet el"
+      },
+      {
+       "h": "间",
+       "p": "jiān",
+       "uz": "ta (xona uchun hisob so'zi)"
+      },
+      {
+       "h": "教室",
+       "p": "jiàoshì",
+       "uz": "sinf xonasi"
+      },
+      {
+       "h": "知道",
+       "p": "zhīdào",
+       "uz": "bilmoq"
+      },
+      {
+       "h": "家",
+       "p": "jiā",
+       "uz": "uy"
+      },
+      {
+       "h": "卖",
+       "p": "mài",
+       "uz": "sotmoq",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在北京大学，白家月和安妮在参观校园。",
+     "words": [
+      {
+       "h": "票",
+       "p": "piào",
+       "uz": "chipta"
+      },
+      {
+       "h": "有的",
+       "p": "yǒude",
+       "uz": "ba'zilari"
+      },
+      {
+       "h": "到",
+       "p": "dào",
+       "uz": "yetib kelmoq"
+      },
+      {
+       "h": "别",
+       "p": "bié",
+       "uz": "-ma (taqiq)"
+      },
+      {
+       "h": "天啊",
+       "p": "tiān a",
+       "uz": "voy Xudoyim!"
+      },
+      {
+       "h": "电影院",
+       "p": "diànyǐngyuàn",
+       "uz": "kinoteatr"
+      }
+     ]
+    },
+    {
+     "scene": "在北京大学门口，白家月给陈天中发信息。",
+     "words": [
+      {
+       "h": "漂亮",
+       "p": "piàoliang",
+       "uz": "chiroyli"
+      },
+      {
+       "h": "里边",
+       "p": "lǐbian",
+       "uz": "ichkarida"
+      },
+      {
+       "h": "过来",
+       "p": "guòlai",
+       "uz": "bu yoqqa kelmoq",
+       "g": true
+      },
+      {
+       "h": "再",
+       "p": "zài",
+       "uz": "yana",
+       "g": true
+      },
+      {
+       "h": "贵",
+       "p": "guì",
+       "uz": "qimmat",
+       "g": true
+      },
+      {
+       "h": "有时间",
+       "p": "yǒu shíjiān",
+       "uz": "vaqti bor",
+       "g": true
+      }
+     ]
+    }
+   ],
+   "3": [
+    {
+     "scene": "在家门口，刘明开门进到家里。",
+     "words": [
+      {
+       "h": "旅游",
+       "p": "lǚyóu",
+       "uz": "sayohat qilmoq",
+       "g": true
+      },
+      {
+       "h": "票",
+       "p": "piào",
+       "uz": "chipta",
+       "g": true
+      },
+      {
+       "h": "这么",
+       "p": "zhème",
+       "uz": "shunchalik"
+      },
+      {
+       "h": "晚",
+       "p": "wǎn",
+       "uz": "kech"
+      },
+      {
+       "h": "完",
+       "p": "wán",
+       "uz": "tugamoq"
+      },
+      {
+       "h": "做好",
+       "p": "zuò hǎo",
+       "uz": "tayyorlab qo'ymoq"
+      },
+      {
+       "h": "下班",
+       "p": "xiàbān",
+       "uz": "ishdan chiqmoq"
+      },
+      {
+       "h": "时候",
+       "p": "shíhou",
+       "uz": "payt"
+      },
+      {
+       "h": "菜",
+       "p": "cài",
+       "uz": "taom"
+      },
+      {
+       "h": "休息",
+       "p": "xiūxi",
+       "uz": "dam olmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在客厅，刘明和王一雪在聊天儿。",
+     "words": [
+      {
+       "h": "一起",
+       "p": "yìqǐ",
+       "uz": "birga"
+      },
+      {
+       "h": "出去",
+       "p": "chūqu",
+       "uz": "tashqariga chiqmoq"
+      },
+      {
+       "h": "玩",
+       "p": "wán",
+       "uz": "o'ynamoq"
+      },
+      {
+       "h": "想好",
+       "p": "xiǎng hǎo",
+       "uz": "o'ylab qo'ymoq"
+      },
+      {
+       "h": "怎么样",
+       "p": "zěnmeyàng",
+       "uz": "qalay"
+      }
+     ]
+    },
+    {
+     "scene": "在客厅，刘明和王一雪在聊天儿。",
+     "words": [
+      {
+       "h": "洗",
+       "p": "xǐ",
+       "uz": "yuvmoq"
+      },
+      {
+       "h": "桌子",
+       "p": "zhuōzi",
+       "uz": "stol",
+       "g": true
+      },
+      {
+       "h": "自己",
+       "p": "zìjǐ",
+       "uz": "o'zi"
+      },
+      {
+       "h": "拿",
+       "p": "ná",
+       "uz": "olmoq"
+      },
+      {
+       "h": "手",
+       "p": "shǒu",
+       "uz": "qo'l"
+      },
+      {
+       "h": "对了",
+       "p": "duì le",
+       "uz": "aytgancha"
+      },
+      {
+       "h": "不错",
+       "p": "búcuò",
+       "uz": "yomon emas"
+      }
+     ]
+    },
+    {
+     "scene": "在桌子上      ,但没有。",
+     "words": [
+      {
+       "h": "送",
+       "p": "sòng",
+       "uz": "sovg'a qilmoq"
+      },
+      {
+       "h": "回去",
+       "p": "huíqu",
+       "uz": "qaytib ketmoq"
+      },
+      {
+       "h": "每",
+       "p": "měi",
+       "uz": "har bir"
+      },
+      {
+       "h": "累",
+       "p": "lèi",
+       "uz": "charchagan"
+      },
+      {
+       "h": "后",
+       "p": "hòu",
+       "uz": "keyin"
+      },
+      {
+       "h": "开车",
+       "p": "kāi chē",
+       "uz": "mashina haydamoq"
+      },
+      {
+       "h": "医院",
+       "p": "yīyuàn",
+       "uz": "kasalxona"
+      },
+      {
+       "h": "觉得",
+       "p": "juéde",
+       "uz": "deb o'ylamoq"
+      }
+     ]
+    }
+   ],
+   "4": [
+    {
+     "scene": "在商场门口，王一雪和刘小雪在聊天儿。",
+     "words": [
+      {
+       "h": "这几天",
+       "p": "zhè jǐ tiān",
+       "uz": "shu kunlarda",
+       "g": true
+      },
+      {
+       "h": "东西",
+       "p": "dōngxi",
+       "uz": "narsa",
+       "g": true
+      },
+      {
+       "h": "漂亮",
+       "p": "piàoliang",
+       "uz": "chiroyli",
+       "g": true
+      },
+      {
+       "h": "过",
+       "p": "guò",
+       "uz": "o'tmoq"
+      },
+      {
+       "h": "商场",
+       "p": "shāngchǎng",
+       "uz": "savdo markazi"
+      },
+      {
+       "h": "新",
+       "p": "xīn",
+       "uz": "yangi"
+      },
+      {
+       "h": "开",
+       "p": "kāi",
+       "uz": "ochmoq"
+      },
+      {
+       "h": "进去",
+       "p": "jìnqu",
+       "uz": "kirib ketmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在商场，王一雪和刘小雪在看衣服。",
+     "words": [
+      {
+       "h": "条",
+       "p": "tiáo",
+       "uz": "ta (uzun narsalar uchun hisob so'zi)"
+      },
+      {
+       "h": "裤子",
+       "p": "kùzi",
+       "uz": "shim"
+      },
+      {
+       "h": "白色",
+       "p": "báisè",
+       "uz": "oq rang"
+      },
+      {
+       "h": "红色",
+       "p": "hóngsè",
+       "uz": "qizil rang"
+      },
+      {
+       "h": "因为",
+       "p": "yīnwèi",
+       "uz": "chunki"
+      },
+      {
+       "h": "所以",
+       "p": "suǒyǐ",
+       "uz": "shuning uchun"
+      },
+      {
+       "h": "试",
+       "p": "shì",
+       "uz": "sinab ko'rmoq"
+      },
+      {
+       "h": "就是",
+       "p": "jiù shì",
+       "uz": "aynan"
+      },
+      {
+       "h": "穿",
+       "p": "chuān",
+       "uz": "kiymoq"
+      },
+      {
+       "h": "衣服",
+       "p": "yīfu",
+       "uz": "kiyim"
+      }
+     ]
+    },
+    {
+     "scene": "在商场，王一雪和刘小雪在看书包。",
+     "words": [
+      {
+       "h": "书包",
+       "p": "shūbāo",
+       "uz": "maktab sumkasi"
+      },
+      {
+       "h": "过去",
+       "p": "guòqu",
+       "uz": "u yoqqa o'tmoq"
+      },
+      {
+       "h": "绿色",
+       "p": "lǜsè",
+       "uz": "yashil rang"
+      },
+      {
+       "h": "黑色",
+       "p": "hēisè",
+       "uz": "qora rang"
+      },
+      {
+       "h": "更",
+       "p": "gèng",
+       "uz": "yanada"
+      },
+      {
+       "h": "哪个",
+       "p": "nǎge",
+       "uz": "qaysi biri"
+      }
+     ]
+    },
+    {
+     "scene": "在房本，刘小雪在写日记。",
+     "words": [
+      {
+       "h": "颜色",
+       "p": "yánsè",
+       "uz": "rang"
+      },
+      {
+       "h": "便宜",
+       "p": "piányi",
+       "uz": "arzon"
+      }
+     ]
+    }
+   ],
+   "5": [
+    {
+     "scene": "在宾馆楼下，安妮给白家月打电话。",
+     "words": [
+      {
+       "h": "东西",
+       "p": "dōngxi",
+       "uz": "narsa",
+       "g": true
+      },
+      {
+       "h": "自己",
+       "p": "zìjǐ",
+       "uz": "o'zi",
+       "g": true
+      },
+      {
+       "h": "拿",
+       "p": "ná",
+       "uz": "olmoq",
+       "g": true
+      },
+      {
+       "h": "送",
+       "p": "sòng",
+       "uz": "sovg'a qilmoq",
+       "g": true
+      },
+      {
+       "h": "商场",
+       "p": "shāngchǎng",
+       "uz": "savdo markazi",
+       "g": true
+      },
+      {
+       "h": "快",
+       "p": "kuài",
+       "uz": "tez"
+      },
+      {
+       "h": "下来",
+       "p": "xiàlai",
+       "uz": "pastga tushmoq (bu yoqqa)"
+      },
+      {
+       "h": "上来",
+       "p": "shànglai",
+       "uz": "yuqoriga chiqmoq (bu yoqqa)"
+      },
+      {
+       "h": "上去",
+       "p": "shàngqu",
+       "uz": "yuqoriga chiqib ketmoq"
+      },
+      {
+       "h": "下去",
+       "p": "xiàqu",
+       "uz": "pastga tushib ketmoq"
+      },
+      {
+       "h": "下面",
+       "p": "xiàmian",
+       "uz": "pastda"
+      },
+      {
+       "h": "等",
+       "p": "děng",
+       "uz": "kutmoq"
+      },
+      {
+       "h": "一会儿",
+       "p": "yíhuìr",
+       "uz": "bir oz (vaqt)"
+      },
+      {
+       "h": "没事",
+       "p": "méi shì",
+       "uz": "hech gap emas"
+      }
+     ]
+    },
+    {
+     "scene": "在王一雪家，白家月和安妮来做客。",
+     "words": [
+      {
+       "h": "进来",
+       "p": "jìnlai",
+       "uz": "kirib kelmoq"
+      },
+      {
+       "h": "爷爷",
+       "p": "yéye",
+       "uz": "bobo (ota tomondan)"
+      },
+      {
+       "h": "奶奶",
+       "p": "nǎinai",
+       "uz": "buvi (ota tomondan)"
+      },
+      {
+       "h": "礼物",
+       "p": "lǐwù",
+       "uz": "sovg'a"
+      },
+      {
+       "h": "客气",
+       "p": "kèqi",
+       "uz": "xushmuomala"
+      },
+      {
+       "h": "准备",
+       "p": "zhǔnbèi",
+       "uz": "tayyorlanmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在王一雪家，白家月和安妮在吃饭。",
+     "words": [
+      {
+       "h": "好吃的",
+       "p": "hǎochī de",
+       "uz": "mazali narsalar"
+      },
+      {
+       "h": "奶茶",
+       "p": "nǎichá",
+       "uz": "sutli choy"
+      },
+      {
+       "h": "前边",
+       "p": "qiánbian",
+       "uz": "old tomon"
+      },
+      {
+       "h": "跟",
+       "p": "gēn",
+       "uz": "bilan"
+      },
+      {
+       "h": "好喝",
+       "p": "hǎohē",
+       "uz": "ichimli"
+      },
+      {
+       "h": "酒店",
+       "p": "jiǔdiàn",
+       "uz": "mehmonxona",
+       "g": true
+      },
+      {
+       "h": "走",
+       "p": "zǒu",
+       "uz": "yurmoq"
+      }
+     ]
+    },
+    {
+     "scene": "",
+     "words": [
+      {
+       "h": "回国",
+       "p": "huí guó",
+       "uz": "vataniga qaytmoq"
+      },
+      {
+       "h": "走回",
+       "p": "zǒuhuí",
+       "uz": "piyoda qaytmoq",
+       "g": true
+      }
+     ]
+    }
+   ],
+   "6": [
+    {
+     "scene": "在家里，刘明和王一雪在聊天儿。",
+     "words": [
+      {
+       "h": "叫",
+       "p": "jiào",
+       "uz": "atalmoq",
+       "g": true
+      },
+      {
+       "h": "过",
+       "p": "guò",
+       "uz": "o'tmoq"
+      },
+      {
+       "h": "礼物",
+       "p": "lǐwù",
+       "uz": "sovg'a"
+      },
+      {
+       "h": "女儿",
+       "p": "nǚ'ér",
+       "uz": "qiz (farzand)"
+      },
+      {
+       "h": "忘",
+       "p": "wàng",
+       "uz": "unutmoq"
+      },
+      {
+       "h": "画",
+       "p": "huà",
+       "uz": "rasm chizmoq"
+      },
+      {
+       "h": "画笔",
+       "p": "huàbǐ",
+       "uz": "mo'yqalam"
+      },
+      {
+       "h": "蛋糕",
+       "p": "dàngāo",
+       "uz": "tort",
+       "g": true
+      },
+      {
+       "h": "生日",
+       "p": "shēngrì",
+       "uz": "tug'ilgan kun"
+      }
+     ]
+    },
+    {
+     "scene": "在家休息，别出去了。",
+     "words": [
+      {
+       "h": "快乐",
+       "p": "kuàilè",
+       "uz": "baxtli"
+      },
+      {
+       "h": "打开",
+       "p": "dǎkāi",
+       "uz": "ochmoq"
+      },
+      {
+       "h": "什么的",
+       "p": "shénme de",
+       "uz": "va hokazo"
+      },
+      {
+       "h": "狗",
+       "p": "gǒu",
+       "uz": "it"
+      },
+      {
+       "h": "猫",
+       "p": "māo",
+       "uz": "mushuk"
+      }
+     ]
+    },
+    {
+     "scene": "在客厅，刘明一家人在给刘小雪过生日。",
+     "words": [
+      {
+       "h": "弟弟",
+       "p": "dìdi",
+       "uz": "uka"
+      },
+      {
+       "h": "长",
+       "p": "cháng",
+       "uz": "uzun"
+      },
+      {
+       "h": "面条儿",
+       "p": "miàntiáor",
+       "uz": "lag'mon"
+      }
+     ]
+    },
+    {
+     "scene": "在房间，王一雪在写日记。",
+     "words": [
+      {
+       "h": "鱼",
+       "p": "yú",
+       "uz": "baliq"
+      },
+      {
+       "h": "肉",
+       "p": "ròu",
+       "uz": "go'sht"
+      },
+      {
+       "h": "地",
+       "p": "de",
+       "uz": "-cha"
+      },
+      {
+       "h": "高兴",
+       "p": "gāoxìng",
+       "uz": "xursand"
+      },
+      {
+       "h": "床",
+       "p": "chuáng",
+       "uz": "karavot"
+      },
+      {
+       "h": "舒服",
+       "p": "shūfu",
+       "uz": "qulay"
+      },
+      {
+       "h": "上学",
+       "p": "shàngxué",
+       "uz": "maktabga bormoq"
+      },
+      {
+       "h": "睡觉",
+       "p": "shuìjiào",
+       "uz": "uxlamoq",
+       "g": true
+      },
+      {
+       "h": "起床",
+       "p": "qǐchuáng",
+       "uz": "o'rnidan turmoq"
+      },
+      {
+       "h": "一家人",
+       "p": "yì jiā rén",
+       "uz": "bir oila",
+       "g": true
+      },
+      {
+       "h": "晚饭",
+       "p": "wǎnfàn",
+       "uz": "kechki ovqat",
+       "g": true
+      }
+     ]
+    }
+   ],
+   "7": [
+    {
+     "scene": "在教室，安妮和陈天中在聊天儿。",
+     "words": [
+      {
+       "h": "但",
+       "p": "dàn",
+       "uz": "lekin",
+       "g": true
+      },
+      {
+       "h": "快",
+       "p": "kuài",
+       "uz": "tez",
+       "g": true
+      },
+      {
+       "h": "从",
+       "p": "cóng",
+       "uz": "-dan (boshlab)"
+      },
+      {
+       "h": "往",
+       "p": "wǎng",
+       "uz": "tomon"
+      },
+      {
+       "h": "跑",
+       "p": "pǎo",
+       "uz": "yugurmoq"
+      },
+      {
+       "h": "打",
+       "p": "dǎ",
+       "uz": "o'ynamoq (to'p)"
+      },
+      {
+       "h": "篮球",
+       "p": "lánqiú",
+       "uz": "basketbol"
+      },
+      {
+       "h": "说好",
+       "p": "shuō hǎo",
+       "uz": "kelishib olmoq"
+      },
+      {
+       "h": "同学",
+       "p": "tóngxué",
+       "uz": "sinfdosh"
+      },
+      {
+       "h": "下课",
+       "p": "xiàkè",
+       "uz": "dars tugamoq"
+      }
+     ]
+    },
+    {
+     "scene": "在校园，安妮和陈天中边走边聊。",
+     "words": [
+      {
+       "h": "运动",
+       "p": "yùndòng",
+       "uz": "sport"
+      },
+      {
+       "h": "踢",
+       "p": "tī",
+       "uz": "tepmoq"
+      },
+      {
+       "h": "足球",
+       "p": "zúqiú",
+       "uz": "futbol"
+      },
+      {
+       "h": "得",
+       "p": "de",
+       "uz": "-ib (natija/daraja yuklamasi)"
+      },
+      {
+       "h": "没错",
+       "p": "méi cuò",
+       "uz": "to'g'ri",
+       "g": true
+      },
+      {
+       "h": "还可以",
+       "p": "hái kěyǐ",
+       "uz": "yomon emas",
+       "g": true
+      },
+      {
+       "h": "星期天",
+       "p": "xīngqītiān",
+       "uz": "yakshanba"
+      }
+     ]
+    },
+    {
+     "scene": "在校园，安妮和陈天中边走边聊。",
+     "words": [
+      {
+       "h": "跑步",
+       "p": "pǎobù",
+       "uz": "yugurish (sport)"
+      },
+      {
+       "h": "游泳",
+       "p": "yóuyǒng",
+       "uz": "suzmoq"
+      },
+      {
+       "h": "游",
+       "p": "yóu",
+       "uz": "suzmoq"
+      },
+      {
+       "h": "呢",
+       "p": "ne",
+       "uz": "-chi? (so'roq yuklamasi)"
+      }
+     ]
+    },
+    {
+     "scene": "在房间，陈天中在写日记。",
+     "words": [
+      {
+       "h": "非常",
+       "p": "fēicháng",
+       "uz": "juda"
+      },
+      {
+       "h": "开始",
+       "p": "kāishǐ",
+       "uz": "boshlamoq",
+       "g": true
+      },
+      {
+       "h": "岁",
+       "p": "suì",
+       "uz": "yosh (yoshni sanash)",
+       "g": true
+      },
+      {
+       "h": "现在",
+       "p": "xiànzài",
+       "uz": "hozir",
+       "g": true
+      }
+     ]
+    }
+   ],
+   "8": [
+    {
+     "scene": "在商场，王一雪和刘明在购物。",
+     "words": [
+      {
+       "h": "请",
+       "p": "qǐng",
+       "uz": "marhamat",
+       "g": true
+      },
+      {
+       "h": "网上",
+       "p": "wǎngshang",
+       "uz": "internetda",
+       "g": true
+      },
+      {
+       "h": "到",
+       "p": "dào",
+       "uz": "yetib kelmoq",
+       "g": true
+      },
+      {
+       "h": "自己",
+       "p": "zìjǐ",
+       "uz": "o'zi",
+       "g": true
+      },
+      {
+       "h": "不错",
+       "p": "búcuò",
+       "uz": "yomon emas"
+      },
+      {
+       "h": "便宜",
+       "p": "piányi",
+       "uz": "arzon"
+      },
+      {
+       "h": "快乐",
+       "p": "kuàilè",
+       "uz": "baxtli",
+       "g": true
+      },
+      {
+       "h": "非常",
+       "p": "fēicháng",
+       "uz": "juda",
+       "g": true
+      },
+      {
+       "h": "块",
+       "p": "kuài",
+       "uz": "yuan (og'zaki)"
+      },
+      {
+       "h": "手表",
+       "p": "shǒubiǎo",
+       "uz": "qo'l soati"
+      },
+      {
+       "h": "左边",
+       "p": "zuǒbian",
+       "uz": "chap tomon"
+      },
+      {
+       "h": "右边",
+       "p": "yòubian",
+       "uz": "o'ng tomon"
+      },
+      {
+       "h": "比",
+       "p": "bǐ",
+       "uz": "-dan ko'ra (qiyoslash)"
+      },
+      {
+       "h": "不少",
+       "p": "bùshǎo",
+       "uz": "ancha ko'p",
+       "g": true
+      },
+      {
+       "h": "记得",
+       "p": "jìde",
+       "uz": "esida bo'lmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在电影院外面，王一雪和刘了明在聊天儿。",
+     "words": [
+      {
+       "h": "爱情片",
+       "p": "àiqíng piàn",
+       "uz": "romantik film"
+      },
+      {
+       "h": "有意思",
+       "p": "yǒu yìsi",
+       "uz": "qiziqarli"
+      },
+      {
+       "h": "点",
+       "p": "diǎn",
+       "uz": "buyurtma qilmoq (taom)"
+      },
+      {
+       "h": "虽然",
+       "p": "suīrán",
+       "uz": "garchi"
+      },
+      {
+       "h": "但是",
+       "p": "dànshì",
+       "uz": "lekin"
+      },
+      {
+       "h": "花",
+       "p": "huā",
+       "uz": "gul",
+       "g": true
+      },
+      {
+       "h": "一些",
+       "p": "yìxiē",
+       "uz": "bir qancha",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在饭馆，王一委和刘明在点菜。",
+     "words": [
+      {
+       "h": "号",
+       "p": "hào",
+       "uz": "sana (kun)"
+      }
+     ]
+    },
+    {
+     "scene": "",
+     "words": [
+      {
+       "h": "妻子",
+       "p": "qīzi",
+       "uz": "xotin"
+      },
+      {
+       "h": "丈夫",
+       "p": "zhàngfu",
+       "uz": "er"
+      },
+      {
+       "h": "饭馆",
+       "p": "fànguǎn",
+       "uz": "oshxona"
+      }
+     ]
+    }
+   ],
+   "9": [
+    {
+     "scene": "在商店，王一雪和刘明在看裤子。",
+     "words": [
+      {
+       "h": "奶茶",
+       "p": "nǎichá",
+       "uz": "sutli choy"
+      },
+      {
+       "h": "运动",
+       "p": "yùndòng",
+       "uz": "sport",
+       "g": true
+      },
+      {
+       "h": "儿子",
+       "p": "érzi",
+       "uz": "o'g'il"
+      },
+      {
+       "h": "坏",
+       "p": "huài",
+       "uz": "yomon"
+      },
+      {
+       "h": "上次",
+       "p": "shàng cì",
+       "uz": "o'tgan safar"
+      },
+      {
+       "h": "旁边",
+       "p": "pángbiān",
+       "uz": "yonida"
+      },
+      {
+       "h": "男孩儿",
+       "p": "nánháir",
+       "uz": "o'g'il bola"
+      },
+      {
+       "h": "这样",
+       "p": "zhèyàng",
+       "uz": "bunday"
+      },
+      {
+       "h": "个子",
+       "p": "gèzi",
+       "uz": "bo'y"
+      },
+      {
+       "h": "那么",
+       "p": "nàme",
+       "uz": "unchalik"
+      },
+      {
+       "h": "会",
+       "p": "huì",
+       "uz": "qila olmoq (o'rganib)"
+      }
+     ]
+    },
+    {
+     "scene": "在商店门口，王一雪和刘明往外走。",
+     "words": [
+      {
+       "h": "门口",
+       "p": "ménkǒu",
+       "uz": "eshik oldi"
+      },
+      {
+       "h": "店",
+       "p": "diàn",
+       "uz": "do'kon"
+      },
+      {
+       "h": "咖啡",
+       "p": "kāfēi",
+       "uz": "qahva"
+      },
+      {
+       "h": "离",
+       "p": "lí",
+       "uz": "-dan (masofa)"
+      },
+      {
+       "h": "没关系",
+       "p": "méi guānxi",
+       "uz": "hechqisi yo'q",
+       "g": true
+      },
+      {
+       "h": "有点儿",
+       "p": "yǒudiǎnr",
+       "uz": "sal"
+      }
+     ]
+    },
+    {
+     "scene": "在咖啡店门口，王一雪和刘明在聊天儿。",
+     "words": [
+      {
+       "h": "近",
+       "p": "jìn",
+       "uz": "yaqin"
+      },
+      {
+       "h": "走路",
+       "p": "zǒu lù",
+       "uz": "piyoda yurmoq"
+      },
+      {
+       "h": "多长时间",
+       "p": "duō cháng shíjiān",
+       "uz": "qancha vaqt"
+      },
+      {
+       "h": "小时",
+       "p": "xiǎoshí",
+       "uz": "soat (davomiylik)"
+      },
+      {
+       "h": "半",
+       "p": "bàn",
+       "uz": "yarim",
+       "g": true
+      },
+      {
+       "h": "上下班",
+       "p": "shàng-xiàbān",
+       "uz": "ishga borib-kelmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在房间，王一雪在写日记。",
+     "words": [
+      {
+       "h": "周",
+       "p": "zhōu",
+       "uz": "hafta"
+      },
+      {
+       "h": "商店",
+       "p": "shāngdiàn",
+       "uz": "do'kon"
+      },
+      {
+       "h": "买到",
+       "p": "mǎidào",
+       "uz": "sotib olishga muvaffaq bo'lmoq",
+       "g": true
+      },
+      {
+       "h": "出来",
+       "p": "chūlai",
+       "uz": "chiqib kelmoq"
+      },
+      {
+       "h": "坐",
+       "p": "zuò",
+       "uz": "o'tirmoq"
+      }
+     ]
+    }
+   ],
+   "10": [
+    {
+     "scene": "在房间，刘明在帮刘小明准备东西。",
+     "words": [
+      {
+       "h": "次",
+       "p": "cì",
+       "uz": "marta"
+      },
+      {
+       "h": "意思",
+       "p": "yìsi",
+       "uz": "ma'no",
+       "g": true
+      },
+      {
+       "h": "还是",
+       "p": "háishi",
+       "uz": "yoki (so'roqda)",
+       "g": true
+      },
+      {
+       "h": "床",
+       "p": "chuáng",
+       "uz": "karavot",
+       "g": true
+      },
+      {
+       "h": "上学",
+       "p": "shàngxué",
+       "uz": "maktabga bormoq",
+       "g": true
+      },
+      {
+       "h": "上次",
+       "p": "shàng cì",
+       "uz": "o'tgan safar",
+       "g": true
+      },
+      {
+       "h": "开学",
+       "p": "kāixué",
+       "uz": "o'qish boshlanmoq"
+      },
+      {
+       "h": "门",
+       "p": "mén",
+       "uz": "eshik"
+      },
+      {
+       "h": "后面",
+       "p": "hòumian",
+       "uz": "orqasida"
+      },
+      {
+       "h": "笔",
+       "p": "bǐ",
+       "uz": "ruchka"
+      },
+      {
+       "h": "下次",
+       "p": "xià cì",
+       "uz": "keyingi safar"
+      },
+      {
+       "h": "帮",
+       "p": "bāng",
+       "uz": "yordam bermoq"
+      }
+     ]
+    },
+    {
+     "scene": "在房间，王一委和刘小雪在聊学习。",
+     "words": [
+      {
+       "h": "考试",
+       "p": "kǎoshì",
+       "uz": "imtihon"
+      },
+      {
+       "h": "这些",
+       "p": "zhèxiē",
+       "uz": "bular"
+      },
+      {
+       "h": "词",
+       "p": "cí",
+       "uz": "so'z"
+      },
+      {
+       "h": "本子",
+       "p": "běnzi",
+       "uz": "daftar"
+      },
+      {
+       "h": "错",
+       "p": "cuò",
+       "uz": "xato"
+      },
+      {
+       "h": "题",
+       "p": "tí",
+       "uz": "savol"
+      }
+     ]
+    },
+    {
+     "scene": "在客厅，王一雪和孩子们在聊天儿。",
+     "words": [
+      {
+       "h": "快要",
+       "p": "kuàiyào",
+       "uz": "tez orada"
+      },
+      {
+       "h": "饭菜",
+       "p": "fàncài",
+       "uz": "taomlar",
+       "g": true
+      },
+      {
+       "h": "第一名",
+       "p": "dì-yī míng",
+       "uz": "birinchi o'rin"
+      },
+      {
+       "h": "洗手",
+       "p": "xǐ shǒu",
+       "uz": "qo'l yuvmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在房间，刘小雪在写日记。",
+     "words": [
+      {
+       "h": "笑",
+       "p": "xiào",
+       "uz": "kulmoq"
+      },
+      {
+       "h": "问",
+       "p": "wèn",
+       "uz": "so'ramoq"
+      },
+      {
+       "h": "忙",
+       "p": "máng",
+       "uz": "band"
+      }
+     ]
+    }
+   ],
+   "11": [
+    {
+     "scene": "在教室，王一飞和白家月在聊天儿。",
+     "words": [
+      {
+       "h": "接",
+       "p": "jiē",
+       "uz": "kutib olmoq",
+       "g": true
+      },
+      {
+       "h": "这么",
+       "p": "zhème",
+       "uz": "shunchalik",
+       "g": true
+      },
+      {
+       "h": "送",
+       "p": "sòng",
+       "uz": "sovg'a qilmoq"
+      },
+      {
+       "h": "开",
+       "p": "kāi",
+       "uz": "ochmoq"
+      },
+      {
+       "h": "更",
+       "p": "gèng",
+       "uz": "yanada",
+       "g": true
+      },
+      {
+       "h": "舒服",
+       "p": "shūfu",
+       "uz": "qulay"
+      },
+      {
+       "h": "睡觉",
+       "p": "shuìjiào",
+       "uz": "uxlamoq",
+       "g": true
+      },
+      {
+       "h": "坐",
+       "p": "zuò",
+       "uz": "o'tirmoq",
+       "g": true
+      },
+      {
+       "h": "头",
+       "p": "tóu",
+       "uz": "bosh"
+      },
+      {
+       "h": "疼",
+       "p": "téng",
+       "uz": "og'rimoq"
+      },
+      {
+       "h": "经常",
+       "p": "jīngcháng",
+       "uz": "tez-tez",
+       "g": true
+      },
+      {
+       "h": "动",
+       "p": "dòng",
+       "uz": "qimirlamoq"
+      }
+     ]
+    },
+    {
+     "scene": "在王一飞车里，王一飞和白家月在聊天儿，李文打来一个电话。",
+     "words": [
+      {
+       "h": "着",
+       "p": "zhe",
+       "uz": "-ib turibdi (holat davomi)"
+      },
+      {
+       "h": "路上",
+       "p": "lùshang",
+       "uz": "yo'lda"
+      },
+      {
+       "h": "慢",
+       "p": "màn",
+       "uz": "sekin"
+      },
+      {
+       "h": "一点儿",
+       "p": "yìdiǎnr",
+       "uz": "ozgina",
+       "g": true
+      },
+      {
+       "h": "没什么",
+       "p": "méi shénme",
+       "uz": "hech narsa emas"
+      },
+      {
+       "h": "下雪",
+       "p": "xià xuě",
+       "uz": "qor yog'moq",
+       "g": true
+      },
+      {
+       "h": "请进",
+       "p": "qǐng jìn",
+       "uz": "kiring",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在房间，李文来看望白家月。",
+     "words": [
+      {
+       "h": "医生",
+       "p": "yīshēng",
+       "uz": "shifokor"
+      },
+      {
+       "h": "药",
+       "p": "yào",
+       "uz": "dori"
+      },
+      {
+       "h": "身体",
+       "p": "shēntǐ",
+       "uz": "tana"
+      },
+      {
+       "h": "时",
+       "p": "shí",
+       "uz": "payt"
+      },
+      {
+       "h": "最",
+       "p": "zuì",
+       "uz": "eng"
+      },
+      {
+       "h": "药店",
+       "p": "yàodiàn",
+       "uz": "dorixona",
+       "g": true
+      },
+      {
+       "h": "看",
+       "p": "kàn",
+       "uz": "ko'rmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在房间，白家月在写日记。",
+     "words": [
+      {
+       "h": "生病",
+       "p": "shēng bìng",
+       "uz": "kasal bo'lmoq"
+      }
+     ]
+    }
+   ],
+   "12": [
+    {
+     "scene": "在房间，王一雪接到白家月的电话。",
+     "words": [
+      {
+       "h": "快乐",
+       "p": "kuàilè",
+       "uz": "baxtli",
+       "g": true
+      },
+      {
+       "h": "记得",
+       "p": "jìde",
+       "uz": "esida bo'lmoq",
+       "g": true
+      },
+      {
+       "h": "事情",
+       "p": "shìqing",
+       "uz": "ish"
+      },
+      {
+       "h": "说话",
+       "p": "shuō huà",
+       "uz": "gapirmoq"
+      },
+      {
+       "h": "天气",
+       "p": "tiānqì",
+       "uz": "ob-havo"
+      },
+      {
+       "h": "晴天",
+       "p": "qíngtiān",
+       "uz": "ochiq kun"
+      },
+      {
+       "h": "正",
+       "p": "zhèng",
+       "uz": "ayni paytda"
+      },
+      {
+       "h": "冷",
+       "p": "lěng",
+       "uz": "sovuq"
+      },
+      {
+       "h": "雪",
+       "p": "xuě",
+       "uz": "qor"
+      }
+     ]
+    },
+    {
+     "scene": "在客厅，王一雪给王一飞打电话。",
+     "words": [
+      {
+       "h": "外面",
+       "p": "wàimian",
+       "uz": "tashqarida"
+      },
+      {
+       "h": "阴天",
+       "p": "yīntiān",
+       "uz": "bulutli kun"
+      },
+      {
+       "h": "少",
+       "p": "shǎo",
+       "uz": "kam"
+      },
+      {
+       "h": "上课",
+       "p": "shàngkè",
+       "uz": "darsga kirmoq"
+      },
+      {
+       "h": "吃的",
+       "p": "chī de",
+       "uz": "yegulik"
+      }
+     ]
+    },
+    {
+     "scene": "在房间，李文给白家月打电话。",
+     "words": [
+      {
+       "h": "从小",
+       "p": "cóngxiǎo",
+       "uz": "yoshligidan"
+      },
+      {
+       "h": "地铁",
+       "p": "dìtiě",
+       "uz": "metro"
+      },
+      {
+       "h": "楼",
+       "p": "lóu",
+       "uz": "bino"
+      },
+      {
+       "h": "楼下",
+       "p": "lóuxià",
+       "uz": "pastki qavatda"
+      },
+      {
+       "h": "爱",
+       "p": "ài",
+       "uz": "sevmoq"
+      },
+      {
+       "h": "能",
+       "p": "néng",
+       "uz": "qila olmoq (imkon)"
+      },
+      {
+       "h": "慢慢",
+       "p": "mànmàn",
+       "uz": "sekin-asta"
+      },
+      {
+       "h": "站",
+       "p": "zhàn",
+       "uz": "bekat",
+       "g": true
+      },
+      {
+       "h": "一直",
+       "p": "yìzhí",
+       "uz": "doim",
+       "g": true
+      },
+      {
+       "h": "每天",
+       "p": "měi tiān",
+       "uz": "har kuni",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在房间，白家月在写日记。",
+     "words": []
+    }
+   ],
+   "13": [
+    {
+     "scene": "在教室，白家月和陈天中在聊天儿。",
+     "words": [
+      {
+       "h": "时间",
+       "p": "shíjiān",
+       "uz": "vaqt"
+      },
+      {
+       "h": "过",
+       "p": "guò",
+       "uz": "o'tmoq"
+      },
+      {
+       "h": "同学",
+       "p": "tóngxué",
+       "uz": "sinfdosh"
+      },
+      {
+       "h": "花",
+       "p": "huā",
+       "uz": "gul"
+      },
+      {
+       "h": "笔",
+       "p": "bǐ",
+       "uz": "ruchka",
+       "g": true
+      },
+      {
+       "h": "本子",
+       "p": "běnzi",
+       "uz": "daftar",
+       "g": true
+      },
+      {
+       "h": "一点儿",
+       "p": "yìdiǎnr",
+       "uz": "ozgina",
+       "g": true
+      },
+      {
+       "h": "最",
+       "p": "zuì",
+       "uz": "eng",
+       "g": true
+      },
+      {
+       "h": "新年",
+       "p": "xīnnián",
+       "uz": "yangi yil"
+      },
+      {
+       "h": "教",
+       "p": "jiāo",
+       "uz": "o'rgatmoq"
+      },
+      {
+       "h": "花店",
+       "p": "huādiàn",
+       "uz": "gul do'koni"
+      },
+      {
+       "h": "希望",
+       "p": "xīwàng",
+       "uz": "umid qilmoq"
+      },
+      {
+       "h": "送给",
+       "p": "sòng gěi",
+       "uz": "sovg'a qilmoq (kimgadir)"
+      }
+     ]
+    },
+    {
+     "scene": "在教室，王一飞在上课。",
+     "words": [
+      {
+       "h": "上面",
+       "p": "shàngmian",
+       "uz": "ustida"
+      },
+      {
+       "h": "洗手间",
+       "p": "xǐshǒujiān",
+       "uz": "hojatxona"
+      },
+      {
+       "h": "里面",
+       "p": "lǐmian",
+       "uz": "ichida"
+      },
+      {
+       "h": "学会",
+       "p": "xuéhuì",
+       "uz": "o'rganib olmoq"
+      },
+      {
+       "h": "字",
+       "p": "zì",
+       "uz": "iyeroglif"
+      },
+      {
+       "h": "写错",
+       "p": "xiěcuò",
+       "uz": "xato yozmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在教室，安妮和白家月在聊天儿。",
+     "words": [
+      {
+       "h": "可能",
+       "p": "kěnéng",
+       "uz": "ehtimol"
+      },
+      {
+       "h": "上网",
+       "p": "shàng wǎng",
+       "uz": "internetga kirmoq",
+       "g": true
+      },
+      {
+       "h": "那样",
+       "p": "nàyàng",
+       "uz": "unday"
+      },
+      {
+       "h": "咖啡杯",
+       "p": "kāfēi bēi",
+       "uz": "qahva finjoni"
+      }
+     ]
+    },
+    {
+     "scene": "在房间，白家月在写日记。",
+     "words": [
+      {
+       "h": "告诉",
+       "p": "gàosu",
+       "uz": "aytmoq"
+      },
+      {
+       "h": "班",
+       "p": "bān",
+       "uz": "sinf"
+      }
+     ]
+    }
+   ],
+   "14": [
+    {
+     "scene": "在回家路上，李文和王一飞边走边聊。",
+     "words": [
+      {
+       "h": "拿",
+       "p": "ná",
+       "uz": "olmoq"
+      },
+      {
+       "h": "这样",
+       "p": "zhèyàng",
+       "uz": "bunday",
+       "g": true
+      },
+      {
+       "h": "个子",
+       "p": "gèzi",
+       "uz": "bo'y",
+       "g": true
+      },
+      {
+       "h": "楼下",
+       "p": "lóuxià",
+       "uz": "pastki qavatda"
+      },
+      {
+       "h": "站",
+       "p": "zhàn",
+       "uz": "tik turmoq"
+      },
+      {
+       "h": "手里",
+       "p": "shǒu li",
+       "uz": "qo'lida"
+      },
+      {
+       "h": "包",
+       "p": "bāo",
+       "uz": "sumka"
+      },
+      {
+       "h": "男朋友",
+       "p": "nán péngyou",
+       "uz": "yigit do'st"
+      },
+      {
+       "h": "过年",
+       "p": "guònián",
+       "uz": "yangi yilni nishonlamoq"
+      },
+      {
+       "h": "没意思",
+       "p": "méi yìsi",
+       "uz": "zerikarli"
+      }
+     ]
+    },
+    {
+     "scene": "在楼下，王一飞见到杨同乐。",
+     "words": [
+      {
+       "h": "位",
+       "p": "wèi",
+       "uz": "nafar (hurmat bilan)"
+      },
+      {
+       "h": "前面",
+       "p": "qiánmian",
+       "uz": "oldida"
+      },
+      {
+       "h": "没想到",
+       "p": "méi xiǎngdào",
+       "uz": "kutmagan edim",
+       "g": true
+      },
+      {
+       "h": "学医",
+       "p": "xué yī",
+       "uz": "tibbiyotni o'qimoq",
+       "g": true
+      },
+      {
+       "h": "真是",
+       "p": "zhēn shi",
+       "uz": "haqiqatan ham"
+      },
+      {
+       "h": "早早",
+       "p": "zǎozǎo",
+       "uz": "ancha erta"
+      },
+      {
+       "h": "住",
+       "p": "zhù",
+       "uz": "yashamoq"
+      }
+     ]
+    },
+    {
+     "scene": "在王一飞家里，王一飞和杨同乐在客厅聊天儿。",
+     "words": [
+      {
+       "h": "房子",
+       "p": "fángzi",
+       "uz": "uy"
+      },
+      {
+       "h": "小孩儿",
+       "p": "xiǎoháir",
+       "uz": "bola"
+      },
+      {
+       "h": "女孩儿",
+       "p": "nǚháir",
+       "uz": "qiz bola"
+      },
+      {
+       "h": "跑上来",
+       "p": "pǎo shànglai",
+       "uz": "yugurib chiqib kelmoq",
+       "g": true
+      },
+      {
+       "h": "人很好",
+       "p": "rén hěn hǎo",
+       "uz": "yaxshi odam"
+      }
+     ]
+    },
+    {
+     "scene": "",
+     "words": [
+      {
+       "h": "姓",
+       "p": "xìng",
+       "uz": "familiyasi ... bo'lmoq"
+      },
+      {
+       "h": "眼睛",
+       "p": "yǎnjing",
+       "uz": "ko'z"
+      },
+      {
+       "h": "跳舞",
+       "p": "tiàowǔ",
+       "uz": "raqs tushmoq"
+      },
+      {
+       "h": "喜欢上",
+       "p": "xǐhuan shang",
+       "uz": "yoqtirib qolmoq"
+      },
+      {
+       "h": "见到",
+       "p": "jiàndào",
+       "uz": "ko'rmoq"
+      }
+     ]
+    }
+   ],
+   "15": [
+    {
+     "scene": "在教室，同学们在考试。",
+     "words": [
+      {
+       "h": "机场",
+       "p": "jīchǎng",
+       "uz": "aeroport"
+      },
+      {
+       "h": "次",
+       "p": "cì",
+       "uz": "marta"
+      },
+      {
+       "h": "再",
+       "p": "zài",
+       "uz": "yana"
+      },
+      {
+       "h": "回国",
+       "p": "huí guó",
+       "uz": "vataniga qaytmoq",
+       "g": true
+      },
+      {
+       "h": "题",
+       "p": "tí",
+       "uz": "savol"
+      },
+      {
+       "h": "可能",
+       "p": "kěnéng",
+       "uz": "ehtimol",
+       "g": true
+      },
+      {
+       "h": "姓名",
+       "p": "xìngmíng",
+       "uz": "ism-familiya"
+      },
+      {
+       "h": "写上",
+       "p": "xiě shang",
+       "uz": "yozib qo'ymoq"
+      },
+      {
+       "h": "大家",
+       "p": "dàjiā",
+       "uz": "hamma"
+      },
+      {
+       "h": "考完",
+       "p": "kǎo wán",
+       "uz": "imtihonni tugatmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在咖啡店，李文和白家月在聊天儿。",
+     "words": [
+      {
+       "h": "出国",
+       "p": "chū guó",
+       "uz": "chet elga chiqmoq"
+      },
+      {
+       "h": "门票",
+       "p": "ménpiào",
+       "uz": "kirish chiptasi"
+      },
+      {
+       "h": "高中",
+       "p": "gāozhōng",
+       "uz": "yuqori sinflar (litsey)"
+      },
+      {
+       "h": "出门",
+       "p": "chū mén",
+       "uz": "uydan chiqmoq"
+      },
+      {
+       "h": "路",
+       "p": "lù",
+       "uz": "yo'l"
+      },
+      {
+       "h": "烤鸭",
+       "p": "kǎoyā",
+       "uz": "qovurilgan o'rdak"
+      }
+     ]
+    },
+    {
+     "scene": "在咖啡店，李文和白家月在聊天儿。",
+     "words": [
+      {
+       "h": "机票",
+       "p": "jīpiào",
+       "uz": "aviachipta"
+      },
+      {
+       "h": "飞",
+       "p": "fēi",
+       "uz": "uchmoq"
+      },
+      {
+       "h": "想到",
+       "p": "xiǎngdào",
+       "uz": "o'ylab topmoq"
+      },
+      {
+       "h": "不到",
+       "p": "bú dào",
+       "uz": "-ga yetmaydi"
+      }
+     ]
+    },
+    {
+     "scene": "在房间，李文在写日记。",
+     "words": [
+      {
+       "h": "想家",
+       "p": "xiǎng jiā",
+       "uz": "uyini sog'inmoq"
+      },
+      {
+       "h": "带",
+       "p": "dài",
+       "uz": "olib ketmoq",
+       "g": true
+      },
+      {
+       "h": "半年",
+       "p": "bàn nián",
+       "uz": "yarim yil",
+       "g": true
+      },
+      {
+       "h": "星期六",
+       "p": "xīngqīliù",
+       "uz": "shanba",
+       "g": true
+      }
+     ]
+    }
+   ]
+  },
+  "3": {
+   "1": [
+    {
+     "scene": "在家里，刘明和王一雪在沙发上聊天儿。",
+     "words": [
+      {
+       "h": "照片",
+       "p": "zhàopiàn",
+       "uz": "surat",
+       "g": true
+      },
+      {
+       "h": "以为",
+       "p": "yǐwéi",
+       "uz": "deb o'ylamoq (noto'g'ri)"
+      },
+      {
+       "h": "看上去",
+       "p": "kàn shàngqu",
+       "uz": "ko'rinishidan"
+      },
+      {
+       "h": "像",
+       "p": "xiàng",
+       "uz": "o'xshamoq"
+      },
+      {
+       "h": "长",
+       "p": "zhǎng",
+       "uz": "o'smoq"
+      },
+      {
+       "h": "身高",
+       "p": "shēngāo",
+       "uz": "bo'y (uzunligi)"
+      },
+      {
+       "h": "米",
+       "p": "mǐ",
+       "uz": "metr"
+      },
+      {
+       "h": "接",
+       "p": "jiē",
+       "uz": "kutib olmoq"
+      },
+      {
+       "h": "机场",
+       "p": "jīchǎng",
+       "uz": "aeroport"
+      },
+      {
+       "h": "比",
+       "p": "bǐ",
+       "uz": "-dan ko'ra (qiyoslash)"
+      }
+     ]
+    },
+    {
+     "scene": "在机场，李文和和白家月在行李领取处。",
+     "words": [
+      {
+       "h": "行李",
+       "p": "xíngli",
+       "uz": "yuk"
+      },
+      {
+       "h": "行李箱",
+       "p": "xínglixiāng",
+       "uz": "chamadon"
+      },
+      {
+       "h": "丢",
+       "p": "diū",
+       "uz": "yo'qotmoq"
+      },
+      {
+       "h": "箱子",
+       "p": "xiāngzi",
+       "uz": "quti"
+      },
+      {
+       "h": "号码",
+       "p": "hàomǎ",
+       "uz": "raqam"
+      },
+      {
+       "h": "好像",
+       "p": "hǎoxiàng",
+       "uz": "go'yo"
+      },
+      {
+       "h": "拿错",
+       "p": "ná cuò",
+       "uz": "adashib olmoq"
+      },
+      {
+       "h": "重要",
+       "p": "zhòngyào",
+       "uz": "muhim"
+      },
+      {
+       "h": "着急",
+       "p": "zháojí",
+       "uz": "xavotirlanmoq"
+      },
+      {
+       "h": "护照",
+       "p": "hùzhào",
+       "uz": "pasport"
+      },
+      {
+       "h": "服务台",
+       "p": "fúwùtái",
+       "uz": "qabulxona (resepshn)"
+      }
+     ]
+    },
+    {
+     "scene": "在机场大厅，刘明和王一雪接机。",
+     "words": [
+      {
+       "h": "早就",
+       "p": "zǎo jiù",
+       "uz": "allaqachon"
+      },
+      {
+       "h": "应该",
+       "p": "yīnggāi",
+       "uz": "kerak"
+      },
+      {
+       "h": "中间",
+       "p": "zhōngjiān",
+       "uz": "o'rtasida"
+      },
+      {
+       "h": "个子",
+       "p": "gèzi",
+       "uz": "bo'y"
+      },
+      {
+       "h": "头发",
+       "p": "tóufa",
+       "uz": "soch"
+      },
+      {
+       "h": "短",
+       "p": "duǎn",
+       "uz": "qisqa"
+      },
+      {
+       "h": "年轻",
+       "p": "niánqīng",
+       "uz": "yosh"
+      },
+      {
+       "h": "穿",
+       "p": "chuān",
+       "uz": "kiymoq"
+      },
+      {
+       "h": "后面",
+       "p": "hòumian",
+       "uz": "orqasida"
+      }
+     ]
+    },
+    {
+     "scene": "在宾馆房间，李文在写日记。",
+     "words": [
+      {
+       "h": "花",
+       "p": "huā",
+       "uz": "gul"
+      },
+      {
+       "h": "发现",
+       "p": "fāxiàn",
+       "uz": "aniqlamoq"
+      },
+      {
+       "h": "不见",
+       "p": "bú jiàn",
+       "uz": "yo'qolmoq"
+      },
+      {
+       "h": "带",
+       "p": "dài",
+       "uz": "olib ketmoq"
+      },
+      {
+       "h": "帮助",
+       "p": "bāngzhù",
+       "uz": "yordam bermoq"
+      },
+      {
+       "h": "日记",
+       "p": "rìjì",
+       "uz": "kundalik"
+      }
+     ]
+    }
+   ],
+   "2": [
+    {
+     "scene": "在饭馆，王一雪、刘明、白家月和李文在点菜。",
+     "words": [
+      {
+       "h": "菜单",
+       "p": "càidān",
+       "uz": "menyu"
+      },
+      {
+       "h": "饮料",
+       "p": "yǐnliào",
+       "uz": "ichimlik"
+      },
+      {
+       "h": "饿",
+       "p": "è",
+       "uz": "och"
+      },
+      {
+       "h": "渴",
+       "p": "kě",
+       "uz": "chanqagan"
+      },
+      {
+       "h": "客气",
+       "p": "kèqi",
+       "uz": "xushmuomala"
+      },
+      {
+       "h": "好久",
+       "p": "hǎojiǔ",
+       "uz": "uzoq vaqt"
+      },
+      {
+       "h": "绿茶",
+       "p": "lǜchá",
+       "uz": "ko'k choy"
+      },
+      {
+       "h": "饺子",
+       "p": "jiǎozi",
+       "uz": "chuchvara (szyaoszi)"
+      },
+      {
+       "h": "点",
+       "p": "diǎn",
+       "uz": "buyurtma qilmoq (taom)"
+      }
+     ]
+    },
+    {
+     "scene": "在饭馆，王一雪、刘明、白家月和李文一起吃饭。",
+     "words": [
+      {
+       "h": "服务员",
+       "p": "fúwùyuán",
+       "uz": "ofitsiant"
+      },
+      {
+       "h": "双",
+       "p": "shuāng",
+       "uz": "juft",
+       "g": true
+      },
+      {
+       "h": "筷子",
+       "p": "kuàizi",
+       "uz": "cho'p tayoqchalar",
+       "g": true
+      },
+      {
+       "h": "碗",
+       "p": "wǎn",
+       "uz": "kosa"
+      },
+      {
+       "h": "热情",
+       "p": "rèqíng",
+       "uz": "samimiy"
+      },
+      {
+       "h": "尝",
+       "p": "cháng",
+       "uz": "tatib ko'rmoq"
+      },
+      {
+       "h": "记住",
+       "p": "jìzhù",
+       "uz": "eslab qolmoq"
+      },
+      {
+       "h": "送",
+       "p": "sòng",
+       "uz": "sovg'a qilmoq"
+      },
+      {
+       "h": "水果",
+       "p": "shuǐguǒ",
+       "uz": "meva"
+      }
+     ]
+    },
+    {
+     "scene": "在饭馆，王一雪、刘明、白家月和李文继续边吃边聊。",
+     "words": [
+      {
+       "h": "鸡肉",
+       "p": "jīròu",
+       "uz": "tovuq go'shti"
+      },
+      {
+       "h": "张",
+       "p": "zhāng",
+       "uz": "varaq (yassi narsalar uchun hisob so'zi)"
+      },
+      {
+       "h": "不用",
+       "p": "búyòng",
+       "uz": "kerak emas"
+      },
+      {
+       "h": "选",
+       "p": "xuǎn",
+       "uz": "tanlamoq"
+      },
+      {
+       "h": "外卖",
+       "p": "wàimài",
+       "uz": "yetkazib beriladigan ovqat"
+      },
+      {
+       "h": "方便",
+       "p": "fāngbiàn",
+       "uz": "qulay"
+      },
+      {
+       "h": "手机",
+       "p": "shǒujī",
+       "uz": "mobil telefon"
+      }
+     ]
+    },
+    {
+     "scene": "在李文家，李文在写日记。",
+     "words": [
+      {
+       "h": "蛋糕",
+       "p": "dàngāo",
+       "uz": "tort"
+      },
+      {
+       "h": "只",
+       "p": "zhǐ",
+       "uz": "faqat"
+      },
+      {
+       "h": "方便面",
+       "p": "fāngbiànmiàn",
+       "uz": "tez tayyorlanadigan lag'mon"
+      },
+      {
+       "h": "简单",
+       "p": "jiǎndān",
+       "uz": "oddiy"
+      },
+      {
+       "h": "国外",
+       "p": "guówài",
+       "uz": "chet elda"
+      },
+      {
+       "h": "好几",
+       "p": "hǎo jǐ",
+       "uz": "bir necha (ancha)"
+      },
+      {
+       "h": "面包",
+       "p": "miànbāo",
+       "uz": "non"
+      }
+     ]
+    }
+   ],
+   "3": [
+    {
+     "scene": "在家里，刘明和王一雪在聊天儿。",
+     "words": [
+      {
+       "h": "小区",
+       "p": "xiǎoqū",
+       "uz": "turar-joy majmuasi"
+      },
+      {
+       "h": "初中",
+       "p": "chūzhōng",
+       "uz": "o'rta maktab (quyi bosqich)"
+      },
+      {
+       "h": "换",
+       "p": "huàn",
+       "uz": "almashtirmoq"
+      },
+      {
+       "h": "环境",
+       "p": "huánjìng",
+       "uz": "muhit"
+      },
+      {
+       "h": "挺",
+       "p": "tǐng",
+       "uz": "ancha"
+      },
+      {
+       "h": "地铁站",
+       "p": "dìtiě zhàn",
+       "uz": "metro bekati"
+      },
+      {
+       "h": "空调",
+       "p": "kōngtiáo",
+       "uz": "konditsioner"
+      },
+      {
+       "h": "洗衣机",
+       "p": "xǐyījī",
+       "uz": "kir yuvish mashinasi"
+      },
+      {
+       "h": "层",
+       "p": "céng",
+       "uz": "qavat"
+      },
+      {
+       "h": "花园",
+       "p": "huāyuán",
+       "uz": "bog'"
+      }
+     ]
+    },
+    {
+     "scene": "在新家，王一雪在收拾房间，刘明进来了。",
+     "words": [
+      {
+       "h": "收拾",
+       "p": "shōushi",
+       "uz": "yig'ishtirmoq"
+      },
+      {
+       "h": "灯",
+       "p": "dēng",
+       "uz": "chiroq"
+      },
+      {
+       "h": "关",
+       "p": "guān",
+       "uz": "yopmoq"
+      },
+      {
+       "h": "坏",
+       "p": "huài",
+       "uz": "yomon"
+      },
+      {
+       "h": "冰箱",
+       "p": "bīngxiāng",
+       "uz": "muzlatkich"
+      },
+      {
+       "h": "卫生间",
+       "p": "wèishēngjiān",
+       "uz": "hammom"
+      },
+      {
+       "h": "打扫",
+       "p": "dǎsǎo",
+       "uz": "tozalamoq (supurmoq)"
+      },
+      {
+       "h": "搬家",
+       "p": "bān jiā",
+       "uz": "ko'chib o'tmoq"
+      },
+      {
+       "h": "洗",
+       "p": "xǐ",
+       "uz": "yuvmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，刘明和王一雪在客厅聊天儿。",
+     "words": [
+      {
+       "h": "办",
+       "p": "bàn",
+       "uz": "rasmiylashtirmoq"
+      },
+      {
+       "h": "信用卡",
+       "p": "xìnyòngkǎ",
+       "uz": "kredit karta"
+      },
+      {
+       "h": "还",
+       "p": "huán",
+       "uz": "qaytarmoq"
+      },
+      {
+       "h": "听说",
+       "p": "tīngshuō",
+       "uz": "eshitishimcha"
+      },
+      {
+       "h": "银行",
+       "p": "yínháng",
+       "uz": "bank"
+      },
+      {
+       "h": "才",
+       "p": "cái",
+       "uz": "faqat"
+      },
+      {
+       "h": "医院",
+       "p": "yīyuàn",
+       "uz": "kasalxona"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，刘明和王一雪讨论搬家计划。",
+     "words": [
+      {
+       "h": "纸箱",
+       "p": "zhǐxiāng",
+       "uz": "karton quti"
+      },
+      {
+       "h": "位",
+       "p": "wèi",
+       "uz": "nafar (hurmat bilan)"
+      },
+      {
+       "h": "帮忙",
+       "p": "bāng máng",
+       "uz": "yordam bermoq"
+      },
+      {
+       "h": "最多",
+       "p": "zuì duō",
+       "uz": "ko'pi bilan"
+      },
+      {
+       "h": "最少",
+       "p": "zuì shǎo",
+       "uz": "kamida"
+      },
+      {
+       "h": "需要",
+       "p": "xūyào",
+       "uz": "kerak bo'lmoq"
+      },
+      {
+       "h": "公司",
+       "p": "gōngsī",
+       "uz": "kompaniya"
+      }
+     ]
+    }
+   ],
+   "4": [
+    {
+     "scene": "在王一飞家客厅，杨同乐和王一飞在聊天儿。",
+     "words": [
+      {
+       "h": "带",
+       "p": "dài",
+       "uz": "olib ketmoq",
+       "g": true
+      },
+      {
+       "h": "热情",
+       "p": "rèqíng",
+       "uz": "samimiy",
+       "g": true
+      },
+      {
+       "h": "假期",
+       "p": "jiàqī",
+       "uz": "ta'til"
+      },
+      {
+       "h": "海边",
+       "p": "hǎibiān",
+       "uz": "dengiz bo'yi"
+      },
+      {
+       "h": "海",
+       "p": "hǎi",
+       "uz": "dengiz"
+      },
+      {
+       "h": "草原",
+       "p": "cǎoyuán",
+       "uz": "dasht"
+      },
+      {
+       "h": "主意",
+       "p": "zhǔyi",
+       "uz": "fikr"
+      },
+      {
+       "h": "骑",
+       "p": "qí",
+       "uz": "minmoq (ot"
+      },
+      {
+       "h": "马",
+       "p": "mǎ",
+       "uz": "ot"
+      },
+      {
+       "h": "月亮",
+       "p": "yuèliang",
+       "uz": "oy (osmondagi)",
+       "g": true
+      },
+      {
+       "h": "特别",
+       "p": "tèbié",
+       "uz": "ayniqsa",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在王一飞家客厅，杨同乐和王一飞在聊天儿。",
+     "words": [
+      {
+       "h": "起飞",
+       "p": "qǐfēi",
+       "uz": "parvoz qilmoq (uchib ketmoq)"
+      },
+      {
+       "h": "宾馆",
+       "p": "bīnguǎn",
+       "uz": "mehmonxona"
+      },
+      {
+       "h": "别的",
+       "p": "bié de",
+       "uz": "boshqa"
+      },
+      {
+       "h": "一样",
+       "p": "yíyàng",
+       "uz": "bir xil"
+      },
+      {
+       "h": "牛",
+       "p": "niú",
+       "uz": "sigir"
+      },
+      {
+       "h": "羊",
+       "p": "yáng",
+       "uz": "qo'y"
+      },
+      {
+       "h": "相机",
+       "p": "xiàngjī",
+       "uz": "fotoapparat"
+      },
+      {
+       "h": "放心",
+       "p": "fàng xīn",
+       "uz": "xotirjam bo'lmoq",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在一层，请跟我来。",
+     "words": [
+      {
+       "h": "欢迎",
+       "p": "huānyíng",
+       "uz": "xush kelibsiz"
+      },
+      {
+       "h": "司机",
+       "p": "sījī",
+       "uz": "haydovchi"
+      },
+      {
+       "h": "晚点",
+       "p": "wǎn diǎn",
+       "uz": "kechikmoq (reys)"
+      },
+      {
+       "h": "久",
+       "p": "jiǔ",
+       "uz": "uzoq (vaqt)"
+      },
+      {
+       "h": "除了",
+       "p": "chúle",
+       "uz": "-dan tashqari"
+      },
+      {
+       "h": "以外",
+       "p": "yǐwài",
+       "uz": "-dan tashqari"
+      },
+      {
+       "h": "包",
+       "p": "bāo",
+       "uz": "sumka"
+      },
+      {
+       "h": "先",
+       "p": "xiān",
+       "uz": "avval"
+      }
+     ]
+    },
+    {
+     "scene": "在宾馆房间，王一飞在写日记。",
+     "words": [
+      {
+       "h": "一直",
+       "p": "yìzhí",
+       "uz": "doim"
+      },
+      {
+       "h": "干净",
+       "p": "gānjìng",
+       "uz": "toza"
+      },
+      {
+       "h": "满意",
+       "p": "mǎnyì",
+       "uz": "mamnun"
+      },
+      {
+       "h": "没想到",
+       "p": "méi xiǎngdào",
+       "uz": "kutmagan edim",
+       "g": true
+      },
+      {
+       "h": "黑",
+       "p": "hēi",
+       "uz": "qora"
+      }
+     ]
+    }
+   ],
+   "5": [
+    {
+     "scene": "",
+     "words": [
+      {
+       "h": "张",
+       "p": "zhāng",
+       "uz": "varaq (yassi narsalar uchun hisob so'zi)"
+      },
+      {
+       "h": "总是",
+       "p": "zǒngshì",
+       "uz": "doim"
+      },
+      {
+       "h": "阴天",
+       "p": "yīntiān",
+       "uz": "bulutli kun"
+      },
+      {
+       "h": "终于",
+       "p": "zhōngyú",
+       "uz": "nihoyat"
+      },
+      {
+       "h": "晴",
+       "p": "qíng",
+       "uz": "ochiq (havo)"
+      },
+      {
+       "h": "爬山",
+       "p": "pá shān",
+       "uz": "tog'ga chiqmoq"
+      },
+      {
+       "h": "锻炼",
+       "p": "duànliàn",
+       "uz": "chiniqmoq",
+       "g": true
+      },
+      {
+       "h": "照",
+       "p": "zhào",
+       "uz": "(rasmga) olmoq"
+      },
+      {
+       "h": "鞋",
+       "p": "xié",
+       "uz": "poyabzal"
+      },
+      {
+       "h": "大衣",
+       "p": "dàyī",
+       "uz": "palto",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在出租车上，王一雪和白家月在聊天儿。",
+     "words": [
+      {
+       "h": "拍照",
+       "p": "pāi zhào",
+       "uz": "suratga olmoq"
+      },
+      {
+       "h": "照相",
+       "p": "zhào xiàng",
+       "uz": "suratga olmoq"
+      },
+      {
+       "h": "感兴趣",
+       "p": "gǎn xìngqù",
+       "uz": "qiziqmoq"
+      },
+      {
+       "h": "大笑",
+       "p": "dàxiào",
+       "uz": "qah-qah otib kulmoq"
+      },
+      {
+       "h": "难看",
+       "p": "nánkàn",
+       "uz": "xunuk"
+      },
+      {
+       "h": "比较",
+       "p": "bǐjiào",
+       "uz": "nisbatan"
+      },
+      {
+       "h": "水平",
+       "p": "shuǐpíng",
+       "uz": "daraja (bilim)"
+      }
+     ]
+    },
+    {
+     "scene": "在山上，王一委和和白家月边走边聊。",
+     "words": [
+      {
+       "h": "太阳",
+       "p": "tàiyáng",
+       "uz": "quyosh"
+      },
+      {
+       "h": "那边",
+       "p": "nàbian",
+       "uz": "u tomon"
+      },
+      {
+       "h": "干",
+       "p": "gàn",
+       "uz": "qilmoq (ish)"
+      },
+      {
+       "h": "树",
+       "p": "shù",
+       "uz": "daraxt"
+      },
+      {
+       "h": "鸟",
+       "p": "niǎo",
+       "uz": "qush"
+      },
+      {
+       "h": "只",
+       "p": "zhī",
+       "uz": "ta (hayvonlar uchun hisob so'zi)"
+      },
+      {
+       "h": "电",
+       "p": "diàn",
+       "uz": "elektr"
+      },
+      {
+       "h": "飞",
+       "p": "fēi",
+       "uz": "uchmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在咖啡厅里，王一雪给白家月发短信。",
+     "words": [
+      {
+       "h": "收到",
+       "p": "shōudào",
+       "uz": "olmoq (xat"
+      },
+      {
+       "h": "封",
+       "p": "fēng",
+       "uz": "ta (xat uchun hisob so'zi)"
+      },
+      {
+       "h": "邮件",
+       "p": "yóujiàn",
+       "uz": "xat"
+      },
+      {
+       "h": "难过",
+       "p": "nánguò",
+       "uz": "xafa"
+      },
+      {
+       "h": "音乐",
+       "p": "yīnyuè",
+       "uz": "musiqa"
+      },
+      {
+       "h": "兴趣",
+       "p": "xìngqù",
+       "uz": "qiziqish"
+      },
+      {
+       "h": "音乐会",
+       "p": "yīnyuèhuì",
+       "uz": "konsert"
+      },
+      {
+       "h": "结束",
+       "p": "jiéshù",
+       "uz": "tugamoq"
+      }
+     ]
+    }
+   ],
+   "6": [
+    {
+     "scene": "在咖啡厅里，李文和和白家月在聊天儿。",
+     "words": [
+      {
+       "h": "早就",
+       "p": "zǎo jiù",
+       "uz": "allaqachon"
+      },
+      {
+       "h": "该",
+       "p": "gāi",
+       "uz": "kerak"
+      },
+      {
+       "h": "高铁",
+       "p": "gāotiě",
+       "uz": "tezyurar poyezd"
+      },
+      {
+       "h": "打算",
+       "p": "dǎsuan",
+       "uz": "rejalashtirmoq"
+      },
+      {
+       "h": "票",
+       "p": "piào",
+       "uz": "chipta"
+      },
+      {
+       "h": "舒服",
+       "p": "shūfu",
+       "uz": "qulay"
+      }
+     ]
+    },
+    {
+     "scene": "在车上，刘明开车送白家月和李文去高铁站。",
+     "words": [
+      {
+       "h": "路口",
+       "p": "lùkǒu",
+       "uz": "chorraha"
+      },
+      {
+       "h": "站",
+       "p": "zhàn",
+       "uz": "bekat"
+      },
+      {
+       "h": "小心",
+       "p": "xiǎoxīn",
+       "uz": "ehtiyot bo'lmoq"
+      },
+      {
+       "h": "迟到",
+       "p": "chídào",
+       "uz": "kechikmoq"
+      },
+      {
+       "h": "红绿灯",
+       "p": "hónglǜdēng",
+       "uz": "svetofor",
+       "g": true
+      },
+      {
+       "h": "急",
+       "p": "jí",
+       "uz": "shoshilinch"
+      },
+      {
+       "h": "如果",
+       "p": "rúguǒ",
+       "uz": "agar"
+      },
+      {
+       "h": "以前",
+       "p": "yǐqián",
+       "uz": "ilgari"
+      }
+     ]
+    },
+    {
+     "scene": "在高铁站，李文和白家月排队安检、检票。",
+     "words": [
+      {
+       "h": "耳机",
+       "p": "ěrjī",
+       "uz": "quloqchin"
+      },
+      {
+       "h": "充电宝",
+       "p": "chōngdiànbǎo",
+       "uz": "powerbank"
+      },
+      {
+       "h": "常用",
+       "p": "chángyòng",
+       "uz": "tez-tez ishlatiladigan"
+      },
+      {
+       "h": "排队",
+       "p": "pái duì",
+       "uz": "navbatga turmoq"
+      },
+      {
+       "h": "分开",
+       "p": "fēnkāi",
+       "uz": "ajratmoq"
+      },
+      {
+       "h": "检查",
+       "p": "jiǎnchá",
+       "uz": "tekshirmoq"
+      },
+      {
+       "h": "刷",
+       "p": "shuā",
+       "uz": "(karta) o'tkazmoq"
+      },
+      {
+       "h": "检票",
+       "p": "jiǎn piào",
+       "uz": "chiptani tekshirmoq"
+      },
+      {
+       "h": "电梯",
+       "p": "diàntī",
+       "uz": "lift"
+      }
+     ]
+    },
+    {
+     "scene": "",
+     "words": [
+      {
+       "h": "越来越",
+       "p": "yuè lái yuè",
+       "uz": "tobora"
+      },
+      {
+       "h": "放假",
+       "p": "fàng jià",
+       "uz": "ta'tilga chiqmoq"
+      },
+      {
+       "h": "沙发",
+       "p": "shāfā",
+       "uz": "divan"
+      },
+      {
+       "h": "安静",
+       "p": "ānjìng",
+       "uz": "tinch"
+      },
+      {
+       "h": "选择",
+       "p": "xuǎnzé",
+       "uz": "tanlamoq"
+      },
+      {
+       "h": "车站",
+       "p": "chēzhàn",
+       "uz": "bekat"
+      },
+      {
+       "h": "必须",
+       "p": "bìxū",
+       "uz": "albatta kerak"
+      }
+     ]
+    }
+   ],
+   "7": [
+    {
+     "scene": "在家里，王一雪和刘明商量去买东西。",
+     "words": [
+      {
+       "h": "送",
+       "p": "sòng",
+       "uz": "sovg'a qilmoq",
+       "g": true
+      },
+      {
+       "h": "辆",
+       "p": "liàng",
+       "uz": "ta (transport uchun hisob so'zi)"
+      },
+      {
+       "h": "自行车",
+       "p": "zìxíngchē",
+       "uz": "velosiped"
+      },
+      {
+       "h": "旧",
+       "p": "jiù",
+       "uz": "eski"
+      },
+      {
+       "h": "商场",
+       "p": "shāngchǎng",
+       "uz": "savdo markazi"
+      },
+      {
+       "h": "店",
+       "p": "diàn",
+       "uz": "do'kon"
+      },
+      {
+       "h": "长高",
+       "p": "zhǎng gāo",
+       "uz": "bo'yi o'smoq",
+       "g": true
+      },
+      {
+       "h": "着",
+       "p": "zhe",
+       "uz": "-ib turibdi (holat davomi)"
+      }
+     ]
+    },
+    {
+     "scene": "在商场，刘明和王一雪买完自行车，又来挑选衣服。",
+     "words": [
+      {
+       "h": "黄色",
+       "p": "huángsè",
+       "uz": "sariq rang"
+      },
+      {
+       "h": "短裤",
+       "p": "duǎnkù",
+       "uz": "shortik"
+      },
+      {
+       "h": "大小",
+       "p": "dàxiǎo",
+       "uz": "o'lcham"
+      },
+      {
+       "h": "合适",
+       "p": "héshì",
+       "uz": "mos"
+      },
+      {
+       "h": "裙子",
+       "p": "qúnzi",
+       "uz": "yubka"
+      },
+      {
+       "h": "更",
+       "p": "gèng",
+       "uz": "yanada"
+      },
+      {
+       "h": "决定",
+       "p": "juédìng",
+       "uz": "qaror qilmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在商店，王一雪在买东西。",
+     "words": [
+      {
+       "h": "店员",
+       "p": "diànyuán",
+       "uz": "do'kon xodimi"
+      },
+      {
+       "h": "西瓜",
+       "p": "xīguā",
+       "uz": "tarvuz"
+      },
+      {
+       "h": "新鲜",
+       "p": "xīnxiān",
+       "uz": "yangi (uzilgan)"
+      },
+      {
+       "h": "甜",
+       "p": "tián",
+       "uz": "shirin"
+      },
+      {
+       "h": "斤",
+       "p": "jīn",
+       "uz": "jin (yarim kilogramm)"
+      },
+      {
+       "h": "公斤",
+       "p": "gōngjīn",
+       "uz": "kilogramm"
+      },
+      {
+       "h": "极了",
+       "p": "jí le",
+       "uz": "juda ham",
+       "g": true
+      },
+      {
+       "h": "一共",
+       "p": "yígòng",
+       "uz": "jami",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在家里，刘明在看电视。",
+     "words": [
+      {
+       "h": "电视",
+       "p": "diànshì",
+       "uz": "televizor"
+      },
+      {
+       "h": "问题",
+       "p": "wèntí",
+       "uz": "savol"
+      },
+      {
+       "h": "结婚",
+       "p": "jié hūn",
+       "uz": "turmush qurmoq"
+      },
+      {
+       "h": "不但",
+       "p": "búdàn",
+       "uz": "nafaqat"
+      },
+      {
+       "h": "而且",
+       "p": "érqiě",
+       "uz": "balki"
+      },
+      {
+       "h": "声",
+       "p": "shēng",
+       "uz": "ovoz"
+      },
+      {
+       "h": "开机",
+       "p": "kāi jī",
+       "uz": "(qurilmani) yoqmoq"
+      }
+     ]
+    }
+   ],
+   "8": [
+    {
+     "scene": "在学校的体育馆，李文遇到了陈天中。",
+     "words": [
+      {
+       "h": "体育馆",
+       "p": "tǐyùguǎn",
+       "uz": "sport zali"
+      },
+      {
+       "h": "最近",
+       "p": "zuìjìn",
+       "uz": "yaqinda"
+      },
+      {
+       "h": "习惯",
+       "p": "xíguàn",
+       "uz": "odat"
+      },
+      {
+       "h": "胖",
+       "p": "pàng",
+       "uz": "semiz"
+      },
+      {
+       "h": "下去",
+       "p": "xiàqu",
+       "uz": "pastga tushib ketmoq"
+      },
+      {
+       "h": "健康",
+       "p": "jiànkāng",
+       "uz": "sog'lom"
+      },
+      {
+       "h": "羽毛球",
+       "p": "yǔmáoqiú",
+       "uz": "badminton"
+      },
+      {
+       "h": "不怎么样",
+       "p": "bù zěnmeyàng",
+       "uz": "unchalik emas"
+      },
+      {
+       "h": "耳朵",
+       "p": "ěrduo",
+       "uz": "quloq",
+       "g": true
+      },
+      {
+       "h": "疼",
+       "p": "téng",
+       "uz": "og'rimoq",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在这里，下个星期就去找新房子。",
+     "words": [
+      {
+       "h": "发烧",
+       "p": "fā shāo",
+       "uz": "isitmasi chiqmoq"
+      },
+      {
+       "h": "低",
+       "p": "dī",
+       "uz": "past"
+      },
+      {
+       "h": "医生",
+       "p": "yīshēng",
+       "uz": "shifokor"
+      },
+      {
+       "h": "睡觉",
+       "p": "shuìjiào",
+       "uz": "uxlamoq",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在医院病房，安妮探望陈天中。",
+     "words": [
+      {
+       "h": "游泳",
+       "p": "yóuyǒng",
+       "uz": "suzmoq"
+      },
+      {
+       "h": "突然",
+       "p": "tūrán",
+       "uz": "to'satdan",
+       "g": true
+      },
+      {
+       "h": "腿",
+       "p": "tuǐ",
+       "uz": "oyoq"
+      },
+      {
+       "h": "住院",
+       "p": "zhù yuàn",
+       "uz": "kasalxonaga yotmoq"
+      },
+      {
+       "h": "病人",
+       "p": "bìngrén",
+       "uz": "bemor",
+       "g": true
+      },
+      {
+       "h": "生病",
+       "p": "shēng bìng",
+       "uz": "kasal bo'lmoq"
+      },
+      {
+       "h": "差不多",
+       "p": "chàbuduō",
+       "uz": "deyarli"
+      },
+      {
+       "h": "得",
+       "p": "děi",
+       "uz": "kerak (majburiyat)"
+      },
+      {
+       "h": "开心",
+       "p": "kāixīn",
+       "uz": "xursand"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，陈天中吃药、休息。",
+     "words": [
+      {
+       "h": "出院",
+       "p": "chū yuàn",
+       "uz": "kasalxonadan chiqmoq"
+      },
+      {
+       "h": "开",
+       "p": "kāi",
+       "uz": "ochmoq"
+      },
+      {
+       "h": "种",
+       "p": "zhǒng",
+       "uz": "xil"
+      },
+      {
+       "h": "药",
+       "p": "yào",
+       "uz": "dori"
+      },
+      {
+       "h": "方法",
+       "p": "fāngfǎ",
+       "uz": "usul"
+      },
+      {
+       "h": "其他",
+       "p": "qítā",
+       "uz": "boshqa"
+      },
+      {
+       "h": "心里",
+       "p": "xīnli",
+       "uz": "ko'nglida"
+      },
+      {
+       "h": "注意",
+       "p": "zhùyì",
+       "uz": "e'tibor bermoq"
+      },
+      {
+       "h": "希望",
+       "p": "xīwàng",
+       "uz": "umid qilmoq"
+      }
+     ]
+    }
+   ],
+   "9": [
+    {
+     "scene": "在图书馆门口，李文向白家月跑过去。",
+     "words": [
+      {
+       "h": "接",
+       "p": "jiē",
+       "uz": "kutib olmoq"
+      },
+      {
+       "h": "锻炼",
+       "p": "duànliàn",
+       "uz": "chiniqmoq",
+       "g": true
+      },
+      {
+       "h": "校园卡",
+       "p": "xiàoyuánkǎ",
+       "uz": "talaba kartasi"
+      },
+      {
+       "h": "球场",
+       "p": "qiúchǎng",
+       "uz": "maydon (to'p o'yinlari)"
+      },
+      {
+       "h": "为了",
+       "p": "wèile",
+       "uz": "uchun (maqsad)"
+      },
+      {
+       "h": "运动会",
+       "p": "yùndònghuì",
+       "uz": "sport musobaqalari"
+      },
+      {
+       "h": "男生",
+       "p": "nánshēng",
+       "uz": "o'g'il bola (talaba)"
+      },
+      {
+       "h": "练",
+       "p": "liàn",
+       "uz": "mashq qilmoq"
+      },
+      {
+       "h": "参加",
+       "p": "cānjiā",
+       "uz": "qatnashmoq"
+      },
+      {
+       "h": "网球",
+       "p": "wǎngqiú",
+       "uz": "tennis"
+      },
+      {
+       "h": "比赛",
+       "p": "bǐsài",
+       "uz": "musobaqa"
+      },
+      {
+       "h": "练习",
+       "p": "liànxí",
+       "uz": "mashq qilmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在校园里，李文和白家月在聊天儿。",
+     "words": [
+      {
+       "h": "好多",
+       "p": "hǎoduō",
+       "uz": "juda ko'p"
+      },
+      {
+       "h": "几乎",
+       "p": "jīhū",
+       "uz": "deyarli"
+      },
+      {
+       "h": "住",
+       "p": "zhù",
+       "uz": "yashamoq"
+      },
+      {
+       "h": "不好意思",
+       "p": "bù hǎoyìsi",
+       "uz": "kechirasiz",
+       "g": true
+      },
+      {
+       "h": "只是",
+       "p": "zhǐshì",
+       "uz": "faqat"
+      }
+     ]
+    },
+    {
+     "scene": "在李文家，李文、白家月和陈天中一起看电视。",
+     "words": [
+      {
+       "h": "啤酒",
+       "p": "píjiǔ",
+       "uz": "pivo"
+      },
+      {
+       "h": "回",
+       "p": "huí",
+       "uz": "qaytmoq"
+      },
+      {
+       "h": "球员",
+       "p": "qiúyuán",
+       "uz": "o'yinchi (to'p o'yinlari)"
+      },
+      {
+       "h": "紧张",
+       "p": "jǐnzhāng",
+       "uz": "hayajonlangan"
+      },
+      {
+       "h": "主要",
+       "p": "zhǔyào",
+       "uz": "asosiy"
+      },
+      {
+       "h": "受到",
+       "p": "shòudào",
+       "uz": "duch kelmoq"
+      },
+      {
+       "h": "影响",
+       "p": "yǐngxiǎng",
+       "uz": "ta'sir"
+      },
+      {
+       "h": "得分",
+       "p": "dé fēn",
+       "uz": "ochko olmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，李文准备演讲稿。",
+     "words": [
+      {
+       "h": "体育",
+       "p": "tǐyù",
+       "uz": "jismoniy tarbiya"
+      },
+      {
+       "h": "世界",
+       "p": "shìjiè",
+       "uz": "dunyo"
+      },
+      {
+       "h": "运动员",
+       "p": "yùndòngyuán",
+       "uz": "sportchi"
+      },
+      {
+       "h": "得到",
+       "p": "dédào",
+       "uz": "olmoq"
+      },
+      {
+       "h": "成绩",
+       "p": "chéngjì",
+       "uz": "natija"
+      },
+      {
+       "h": "短跑",
+       "p": "duǎnpǎo",
+       "uz": "qisqa masofaga yugurish"
+      },
+      {
+       "h": "奥运会",
+       "p": "Àoyùnhuì",
+       "uz": "Olimpiya o'yinlari"
+      }
+     ]
+    }
+   ],
+   "10": [
+    {
+     "scene": "在教室里，刘小雪跟同学聊学习方法。",
+     "words": [
+      {
+       "h": "初中",
+       "p": "chūzhōng",
+       "uz": "o'rta maktab (quyi bosqich)",
+       "g": true
+      },
+      {
+       "h": "数学",
+       "p": "shùxué",
+       "uz": "matematika"
+      },
+      {
+       "h": "认真",
+       "p": "rènzhēn",
+       "uz": "jiddiy"
+      },
+      {
+       "h": "笔记",
+       "p": "bǐjì",
+       "uz": "konspekt"
+      },
+      {
+       "h": "清楚",
+       "p": "qīngchu",
+       "uz": "aniq"
+      },
+      {
+       "h": "黑板",
+       "p": "hēibǎn",
+       "uz": "doska"
+      },
+      {
+       "h": "把",
+       "p": "bǎ",
+       "uz": "把 konstruksiyasi"
+      },
+      {
+       "h": "作业",
+       "p": "zuòyè",
+       "uz": "uy vazifasi"
+      },
+      {
+       "h": "遍",
+       "p": "biàn",
+       "uz": "marta (boshidan oxirigacha)"
+      },
+      {
+       "h": "提高",
+       "p": "tígāo",
+       "uz": "oshirmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在教室里，刘小雪跟同学聊昨天的考试。",
+     "words": [
+      {
+       "h": "历史",
+       "p": "lìshǐ",
+       "uz": "tarix"
+      },
+      {
+       "h": "难",
+       "p": "nán",
+       "uz": "qiyin"
+      },
+      {
+       "h": "要求",
+       "p": "yāoqiú",
+       "uz": "talab"
+      },
+      {
+       "h": "差",
+       "p": "chà",
+       "uz": "yomon",
+       "g": true
+      },
+      {
+       "h": "复习",
+       "p": "fùxí",
+       "uz": "takrorlamoq"
+      },
+      {
+       "h": "外语",
+       "p": "wàiyǔ",
+       "uz": "chet tili"
+      },
+      {
+       "h": "当然",
+       "p": "dāngrán",
+       "uz": "albatta"
+      },
+      {
+       "h": "遇到",
+       "p": "yùdào",
+       "uz": "duch kelmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在生活上，我帮助她;              ，她帮助我。",
+     "words": [
+      {
+       "h": "办公室",
+       "p": "bàngōngshì",
+       "uz": "ofis"
+      },
+      {
+       "h": "页",
+       "p": "yè",
+       "uz": "sahifa"
+      },
+      {
+       "h": "对话",
+       "p": "duìhuà",
+       "uz": "suhbat"
+      },
+      {
+       "h": "明白",
+       "p": "míngbai",
+       "uz": "tushunmoq"
+      },
+      {
+       "h": "讲",
+       "p": "jiǎng",
+       "uz": "tushuntirmoq"
+      },
+      {
+       "h": "句",
+       "p": "jù",
+       "uz": "gap (hisob so'zi)"
+      },
+      {
+       "h": "句子",
+       "p": "jùzi",
+       "uz": "gap"
+      },
+      {
+       "h": "懂",
+       "p": "dǒng",
+       "uz": "tushunmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，刘小雪在写邮件。",
+     "words": [
+      {
+       "h": "年级",
+       "p": "niánjí",
+       "uz": "sinf"
+      },
+      {
+       "h": "后年",
+       "p": "hòunián",
+       "uz": "indinga yil (ikki yildan keyin)"
+      },
+      {
+       "h": "一般",
+       "p": "yìbān",
+       "uz": "odatda"
+      },
+      {
+       "h": "努力",
+       "p": "nǔlì",
+       "uz": "tirishmoq"
+      },
+      {
+       "h": "高中",
+       "p": "gāozhōng",
+       "uz": "yuqori sinflar (litsey)"
+      }
+     ]
+    }
+   ],
+   "11": [
+    {
+     "scene": "在办公室里，王一雪跟杨同乐在讨论工作。",
+     "words": [
+      {
+       "h": "接",
+       "p": "jiē",
+       "uz": "kutib olmoq"
+      },
+      {
+       "h": "干",
+       "p": "gàn",
+       "uz": "qilmoq (ish)",
+       "g": true
+      },
+      {
+       "h": "会议",
+       "p": "huìyì",
+       "uz": "majlis"
+      },
+      {
+       "h": "经理",
+       "p": "jīnglǐ",
+       "uz": "menejer"
+      },
+      {
+       "h": "开会",
+       "p": "kāi huì",
+       "uz": "majlis o'tkazmoq"
+      },
+      {
+       "h": "地点",
+       "p": "dìdiǎn",
+       "uz": "joy"
+      },
+      {
+       "h": "会议室",
+       "p": "huìyìshì",
+       "uz": "majlislar zali"
+      },
+      {
+       "h": "发",
+       "p": "fā",
+       "uz": "jo'natmoq"
+      },
+      {
+       "h": "还是",
+       "p": "háishi",
+       "uz": "yoki (so'roqda)"
+      },
+      {
+       "h": "笔记本电脑",
+       "p": "bǐjìběn diànnǎo",
+       "uz": "noutbuk"
+      },
+      {
+       "h": "或者",
+       "p": "huòzhě",
+       "uz": "yoki",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在会议室，王一雪跟杨同乐在做会前准备。",
+     "words": [
+      {
+       "h": "出",
+       "p": "chū",
+       "uz": "chiqmoq"
+      },
+      {
+       "h": "试",
+       "p": "shì",
+       "uz": "sinab ko'rmoq"
+      },
+      {
+       "h": "声音",
+       "p": "shēngyīn",
+       "uz": "ovoz"
+      },
+      {
+       "h": "看来",
+       "p": "kànlái",
+       "uz": "ko'rinishidan"
+      },
+      {
+       "h": "办法",
+       "p": "bànfǎ",
+       "uz": "chora"
+      },
+      {
+       "h": "解决",
+       "p": "jiějué",
+       "uz": "hal qilmoq"
+      },
+      {
+       "h": "只能",
+       "p": "zhǐ néng",
+       "uz": "faqat ... qila oladi"
+      },
+      {
+       "h": "别人",
+       "p": "biéren",
+       "uz": "boshqalar"
+      }
+     ]
+    },
+    {
+     "scene": "在办公室里，王一雪跟杨同乐在聊天儿。",
+     "words": [
+      {
+       "h": "请假",
+       "p": "qǐng jià",
+       "uz": "ruxsat so'ramoq (ishdan)"
+      },
+      {
+       "h": "同事",
+       "p": "tóngshì",
+       "uz": "hamkasb"
+      },
+      {
+       "h": "休假",
+       "p": "xiū jià",
+       "uz": "ta'tilga chiqmoq"
+      },
+      {
+       "h": "怕",
+       "p": "pà",
+       "uz": "qo'rqmoq"
+      },
+      {
+       "h": "邮箱",
+       "p": "yóuxiāng",
+       "uz": "pochta qutisi"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，王一雪在写日记。",
+     "words": [
+      {
+       "h": "愿意",
+       "p": "yuànyì",
+       "uz": "rozi bo'lmoq"
+      },
+      {
+       "h": "丈夫",
+       "p": "zhàngfu",
+       "uz": "er"
+      },
+      {
+       "h": "城市",
+       "p": "chéngshì",
+       "uz": "shahar"
+      },
+      {
+       "h": "离开",
+       "p": "líkāi",
+       "uz": "tark etmoq"
+      },
+      {
+       "h": "机会",
+       "p": "jīhuì",
+       "uz": "imkoniyat"
+      },
+      {
+       "h": "生活",
+       "p": "shēnghuó",
+       "uz": "hayot"
+      },
+      {
+       "h": "家人",
+       "p": "jiārén",
+       "uz": "oila a'zolari"
+      }
+     ]
+    }
+   ],
+   "12": [
+    {
+     "scene": "在街上，王一飞和白家月边走边聊。",
+     "words": [
+      {
+       "h": "习惯",
+       "p": "xíguàn",
+       "uz": "odat",
+       "g": true
+      },
+      {
+       "h": "把",
+       "p": "bǎ",
+       "uz": "把 konstruksiyasi",
+       "g": true
+      },
+      {
+       "h": "或者",
+       "p": "huòzhě",
+       "uz": "yoki"
+      },
+      {
+       "h": "街",
+       "p": "jiē",
+       "uz": "ko'cha"
+      },
+      {
+       "h": "开花",
+       "p": "kāi huā",
+       "uz": "gullamoq"
+      },
+      {
+       "h": "公园",
+       "p": "gōngyuán",
+       "uz": "bog'"
+      },
+      {
+       "h": "船",
+       "p": "chuán",
+       "uz": "kema"
+      },
+      {
+       "h": "工作日",
+       "p": "gōngzuòrì",
+       "uz": "ish kuni"
+      },
+      {
+       "h": "地方",
+       "p": "dìfang",
+       "uz": "joy"
+      }
+     ]
+    },
+    {
+     "scene": "在街上，王一飞和和白家月一起散步。",
+     "words": [
+      {
+       "h": "刚才",
+       "p": "gāngcái",
+       "uz": "hozirgina"
+      },
+      {
+       "h": "刮",
+       "p": "guā",
+       "uz": "esmoq (shamol)",
+       "g": true
+      },
+      {
+       "h": "风",
+       "p": "fēng",
+       "uz": "shamol"
+      },
+      {
+       "h": "新闻",
+       "p": "xīnwén",
+       "uz": "yangiliklar"
+      },
+      {
+       "h": "伞",
+       "p": "sǎn",
+       "uz": "soyabon"
+      },
+      {
+       "h": "借",
+       "p": "jiè",
+       "uz": "qarzga olmoq/bermoq"
+      },
+      {
+       "h": "雨衣",
+       "p": "yǔyī",
+       "uz": "yomg'irpo'sh",
+       "g": true
+      },
+      {
+       "h": "变",
+       "p": "biàn",
+       "uz": "o'zgarmoq"
+      },
+      {
+       "h": "季节",
+       "p": "jìjié",
+       "uz": "fasl"
+      },
+      {
+       "h": "变化",
+       "p": "biànhuà",
+       "uz": "o'zgarish"
+      }
+     ]
+    },
+    {
+     "scene": "在教室里，王一飞和白家月躲雨。",
+     "words": [
+      {
+       "h": "冬天",
+       "p": "dōngtiān",
+       "uz": "qish"
+      },
+      {
+       "h": "雪",
+       "p": "xuě",
+       "uz": "qor"
+      },
+      {
+       "h": "常常",
+       "p": "chángcháng",
+       "uz": "tez-tez"
+      },
+      {
+       "h": "关注",
+       "p": "guānzhù",
+       "uz": "kuzatib bormoq"
+      },
+      {
+       "h": "就",
+       "p": "jiù",
+       "uz": "darhol"
+      },
+      {
+       "h": "躲",
+       "p": "duǒ",
+       "uz": "yashirinmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，王一飞在写日记。",
+     "words": [
+      {
+       "h": "四季",
+       "p": "sìjì",
+       "uz": "to'rt fasl"
+      },
+      {
+       "h": "春天",
+       "p": "chūntiān",
+       "uz": "bahor"
+      },
+      {
+       "h": "夏天",
+       "p": "xiàtiān",
+       "uz": "yoz"
+      },
+      {
+       "h": "凉快",
+       "p": "liángkuai",
+       "uz": "salqin"
+      },
+      {
+       "h": "秋天",
+       "p": "qiūtiān",
+       "uz": "kuz"
+      },
+      {
+       "h": "叶子",
+       "p": "yèzi",
+       "uz": "barg"
+      },
+      {
+       "h": "变成",
+       "p": "biànchéng",
+       "uz": "aylanmoq"
+      },
+      {
+       "h": "下来",
+       "p": "xiàlai",
+       "uz": "pastga tushmoq (bu yoqqa)"
+      }
+     ]
+    }
+   ],
+   "13": [
+    {
+     "scene": "在饭馆，杨同乐请同事吃饭。",
+     "words": [
+      {
+       "h": "音乐",
+       "p": "yīnyuè",
+       "uz": "musiqa",
+       "g": true
+      },
+      {
+       "h": "请客",
+       "p": "qǐng kè",
+       "uz": "mehmon qilmoq (pulini to'lamoq)"
+      },
+      {
+       "h": "鱼",
+       "p": "yú",
+       "uz": "baliq"
+      },
+      {
+       "h": "南方",
+       "p": "nánfāng",
+       "uz": "janub"
+      },
+      {
+       "h": "北方",
+       "p": "běifāng",
+       "uz": "shimol"
+      },
+      {
+       "h": "做法",
+       "p": "zuòfǎ",
+       "uz": "tayyorlash usuli"
+      },
+      {
+       "h": "不同",
+       "p": "bùtóng",
+       "uz": "har xil"
+      },
+      {
+       "h": "的话",
+       "p": "dehuà",
+       "uz": "agar ... bo'lsa"
+      },
+      {
+       "h": "做客",
+       "p": "zuò kè",
+       "uz": "mehmonga bormoq"
+      },
+      {
+       "h": "儿子",
+       "p": "érzi",
+       "uz": "o'g'il"
+      },
+      {
+       "h": "邻居",
+       "p": "línjū",
+       "uz": "qo'shni"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，王一雪和刘明为生日会做准备。",
+     "words": [
+      {
+       "h": "担心",
+       "p": "dān xīn",
+       "uz": "xavotir olmoq"
+      },
+      {
+       "h": "酒",
+       "p": "jiǔ",
+       "uz": "vino"
+      },
+      {
+       "h": "放进",
+       "p": "fàng jìn",
+       "uz": "solmoq"
+      },
+      {
+       "h": "客人",
+       "p": "kèrén",
+       "uz": "mehmon"
+      },
+      {
+       "h": "拿出来",
+       "p": "ná chūlai",
+       "uz": "olib chiqmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，王一雪和刘明办生日会。",
+     "words": [
+      {
+       "h": "晚会",
+       "p": "wǎnhuì",
+       "uz": "kecha (tadbir)"
+      },
+      {
+       "h": "礼物",
+       "p": "lǐwù",
+       "uz": "sovg'a"
+      },
+      {
+       "h": "画家",
+       "p": "huàjiā",
+       "uz": "rassom"
+      },
+      {
+       "h": "盘子",
+       "p": "pánzi",
+       "uz": "likopcha",
+       "g": true
+      },
+      {
+       "h": "一边",
+       "p": "yìbiān",
+       "uz": "bir vaqtda (... -ib)"
+      },
+      {
+       "h": "聊天儿",
+       "p": "liáo tiānr",
+       "uz": "suhbatlashmoq"
+      },
+      {
+       "h": "画笔",
+       "p": "huàbǐ",
+       "uz": "mo'yqalam"
+      },
+      {
+       "h": "当",
+       "p": "dāng",
+       "uz": "bo'lmoq (lavozim)",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在家里，王一雪在写日记。",
+     "words": [
+      {
+       "h": "来自",
+       "p": "láizì",
+       "uz": "-dan kelgan"
+      },
+      {
+       "h": "夫妻",
+       "p": "fūqī",
+       "uz": "er-xotin"
+      },
+      {
+       "h": "红茶",
+       "p": "hóngchá",
+       "uz": "qora choy"
+      },
+      {
+       "h": "直到",
+       "p": "zhídào",
+       "uz": "-gacha"
+      },
+      {
+       "h": "地图",
+       "p": "dìtú",
+       "uz": "xarita"
+      },
+      {
+       "h": "感到",
+       "p": "gǎndào",
+       "uz": "his qilmoq"
+      },
+      {
+       "h": "东方",
+       "p": "dōngfāng",
+       "uz": "sharq"
+      },
+      {
+       "h": "文化",
+       "p": "wénhuà",
+       "uz": "madaniyat"
+      },
+      {
+       "h": "英国",
+       "p": "Yīngguó",
+       "uz": "Angliya (Buyuk Britaniya)"
+      }
+     ]
+    }
+   ],
+   "14": [
+    {
+     "scene": "在校园餐厅，李文和白家月在聊天儿。",
+     "words": [
+      {
+       "h": "必须",
+       "p": "bìxū",
+       "uz": "albatta kerak",
+       "g": true
+      },
+      {
+       "h": "校园卡",
+       "p": "xiàoyuánkǎ",
+       "uz": "talaba kartasi",
+       "g": true
+      },
+      {
+       "h": "词典",
+       "p": "cídiǎn",
+       "uz": "lug'at"
+      },
+      {
+       "h": "最好",
+       "p": "zuìhǎo",
+       "uz": "eng yaxshisi"
+      },
+      {
+       "h": "节",
+       "p": "jié",
+       "uz": "dars (hisob so'zi)"
+      },
+      {
+       "h": "图书馆",
+       "p": "túshūguǎn",
+       "uz": "kutubxona"
+      },
+      {
+       "h": "纸",
+       "p": "zhǐ",
+       "uz": "qog'oz"
+      },
+      {
+       "h": "被",
+       "p": "bèi",
+       "uz": "tomonidan (majhul nisbat)"
+      },
+      {
+       "h": "名人",
+       "p": "míngrén",
+       "uz": "mashhur odam"
+      },
+      {
+       "h": "故事",
+       "p": "gùshi",
+       "uz": "hikoya"
+      }
+     ]
+    },
+    {
+     "scene": "在校园里，白家月和安妮在聊天儿。",
+     "words": [
+      {
+       "h": "然后",
+       "p": "ránhòu",
+       "uz": "keyin"
+      },
+      {
+       "h": "报纸",
+       "p": "bàozhǐ",
+       "uz": "gazeta"
+      },
+      {
+       "h": "忘记",
+       "p": "wàngjì",
+       "uz": "unutmoq"
+      },
+      {
+       "h": "电子书",
+       "p": "diànzǐshū",
+       "uz": "elektron kitob"
+      }
+     ]
+    },
+    {
+     "scene": "在校园餐厅，李文和白家月边吃边聊。",
+     "words": [
+      {
+       "h": "女生",
+       "p": "nǚshēng",
+       "uz": "qiz bola (talaba)"
+      },
+      {
+       "h": "表演",
+       "p": "biǎoyǎn",
+       "uz": "chiqish qilmoq"
+      },
+      {
+       "h": "节目",
+       "p": "jiémù",
+       "uz": "dastur"
+      },
+      {
+       "h": "怎么办",
+       "p": "zěnme bàn",
+       "uz": "nima qilish kerak?"
+      },
+      {
+       "h": "校长",
+       "p": "xiàozhǎng",
+       "uz": "maktab direktori",
+       "g": true
+      },
+      {
+       "h": "面前",
+       "p": "miànqián",
+       "uz": "oldida"
+      },
+      {
+       "h": "有些",
+       "p": "yǒuxiē",
+       "uz": "ba'zi"
+      },
+      {
+       "h": "相信",
+       "p": "xiāngxìn",
+       "uz": "ishonmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，白家月在写日记。",
+     "words": [
+      {
+       "h": "新年",
+       "p": "xīnnián",
+       "uz": "yangi yil"
+      },
+      {
+       "h": "班级",
+       "p": "bānjí",
+       "uz": "sinf"
+      },
+      {
+       "h": "跳",
+       "p": "tiào",
+       "uz": "sakramoq"
+      },
+      {
+       "h": "留学生",
+       "p": "liúxuéshēng",
+       "uz": "xorijlik talaba"
+      },
+      {
+       "h": "跳舞",
+       "p": "tiàowǔ",
+       "uz": "raqs tushmoq"
+      },
+      {
+       "h": "最后",
+       "p": "zuìhòu",
+       "uz": "oxirida"
+      },
+      {
+       "h": "一块儿",
+       "p": "yíkuàir",
+       "uz": "birga"
+      },
+      {
+       "h": "网站",
+       "p": "wǎngzhàn",
+       "uz": "veb-sayt"
+      },
+      {
+       "h": "视频",
+       "p": "shìpín",
+       "uz": "video"
+      }
+     ]
+    }
+   ],
+   "15": [
+    {
+     "scene": "在办公室里，王一委和杨同乐在聊天儿。",
+     "words": [
+      {
+       "h": "需要",
+       "p": "xūyào",
+       "uz": "kerak bo'lmoq"
+      },
+      {
+       "h": "看来",
+       "p": "kànlái",
+       "uz": "ko'rinishidan",
+       "g": true
+      },
+      {
+       "h": "段",
+       "p": "duàn",
+       "uz": "parcha",
+       "g": true
+      },
+      {
+       "h": "附近",
+       "p": "fùjìn",
+       "uz": "yaqinida"
+      },
+      {
+       "h": "马路",
+       "p": "mǎlù",
+       "uz": "ko'cha"
+      },
+      {
+       "h": "放学",
+       "p": "fàng xué",
+       "uz": "darsdan chiqmoq"
+      },
+      {
+       "h": "游戏",
+       "p": "yóuxì",
+       "uz": "o'yin"
+      },
+      {
+       "h": "老人",
+       "p": "lǎorén",
+       "uz": "qariya"
+      },
+      {
+       "h": "根据",
+       "p": "gēnjù",
+       "uz": "-ga ko'ra"
+      },
+      {
+       "h": "蓝天",
+       "p": "lántiān",
+       "uz": "moviy osmon"
+      }
+     ]
+    },
+    {
+     "scene": "在办公室里，王一委和杨同乐在聊天儿。",
+     "words": [
+      {
+       "h": "了解",
+       "p": "liǎojiě",
+       "uz": "tushunmoq"
+      },
+      {
+       "h": "可是",
+       "p": "kěshì",
+       "uz": "lekin"
+      },
+      {
+       "h": "以上",
+       "p": "yǐshàng",
+       "uz": "-dan ortiq"
+      },
+      {
+       "h": "城",
+       "p": "chéng",
+       "uz": "shahar"
+      },
+      {
+       "h": "景点",
+       "p": "jǐngdiǎn",
+       "uz": "diqqatga sazovor joy"
+      },
+      {
+       "h": "游客",
+       "p": "yóukè",
+       "uz": "sayyoh"
+      },
+      {
+       "h": "外地",
+       "p": "wàidì",
+       "uz": "boshqa shahar (joy)"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，王一雪和刘小明在聊天儿。",
+     "words": [
+      {
+       "h": "河",
+       "p": "hé",
+       "uz": "daryo"
+      },
+      {
+       "h": "颜色",
+       "p": "yánsè",
+       "uz": "rang"
+      },
+      {
+       "h": "有关系",
+       "p": "yǒu guānxi",
+       "uz": "aloqasi bor"
+      },
+      {
+       "h": "河水",
+       "p": "héshuǐ",
+       "uz": "daryo suvi"
+      },
+      {
+       "h": "边上",
+       "p": "biānshang",
+       "uz": "chetida"
+      },
+      {
+       "h": "养",
+       "p": "yǎng",
+       "uz": "boqmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，王一雪在写日记。",
+     "words": [
+      {
+       "h": "西北",
+       "p": "xīběi",
+       "uz": "shimoli-g'arb"
+      },
+      {
+       "h": "经过",
+       "p": "jīngguò",
+       "uz": "orqali o'tmoq"
+      },
+      {
+       "h": "草地",
+       "p": "cǎodì",
+       "uz": "maysazor"
+      },
+      {
+       "h": "长大",
+       "p": "zhǎngdà",
+       "uz": "ulg'aymoq"
+      },
+      {
+       "h": "遇见",
+       "p": "yùjiàn",
+       "uz": "uchratib qolmoq"
+      },
+      {
+       "h": "叫",
+       "p": "jiào",
+       "uz": "atalmoq"
+      },
+      {
+       "h": "不一会儿",
+       "p": "bù yíhuìr",
+       "uz": "ko'p o'tmay"
+      }
+     ]
+    }
+   ],
+   "16": [
+    {
+     "scene": "在一家宠物领养店，王一雪和孩子们在看动物。",
+     "words": [
+      {
+       "h": "好像",
+       "p": "hǎoxiàng",
+       "uz": "go'yo"
+      },
+      {
+       "h": "张",
+       "p": "zhāng",
+       "uz": "varaq (yassi narsalar uchun hisob so'zi)",
+       "g": true
+      },
+      {
+       "h": "相机",
+       "p": "xiàngjī",
+       "uz": "fotoapparat",
+       "g": true
+      },
+      {
+       "h": "干净",
+       "p": "gānjìng",
+       "uz": "toza"
+      },
+      {
+       "h": "只",
+       "p": "zhī",
+       "uz": "ta (hayvonlar uchun hisob so'zi)"
+      },
+      {
+       "h": "选择",
+       "p": "xuǎnzé",
+       "uz": "tanlamoq"
+      },
+      {
+       "h": "变",
+       "p": "biàn",
+       "uz": "o'zgarmoq"
+      },
+      {
+       "h": "脏",
+       "p": "zāng",
+       "uz": "iflos"
+      },
+      {
+       "h": "照顾",
+       "p": "zhàogù",
+       "uz": "g'amxo'rlik qilmoq"
+      },
+      {
+       "h": "认得",
+       "p": "rènde",
+       "uz": "tanimoq"
+      },
+      {
+       "h": "动物园",
+       "p": "dòngwùyuán",
+       "uz": "hayvonot bog'i"
+      }
+     ]
+    },
+    {
+     "scene": "在动物园，王一雪和孩子们边走边聊。",
+     "words": [
+      {
+       "h": "一会儿",
+       "p": "yíhuìr",
+       "uz": "bir oz (vaqt)"
+      },
+      {
+       "h": "大熊猫",
+       "p": "dàxióngmāo",
+       "uz": "katta panda"
+      },
+      {
+       "h": "奇怪",
+       "p": "qíguài",
+       "uz": "g'alati"
+      },
+      {
+       "h": "竹子",
+       "p": "zhúzi",
+       "uz": "bambuk"
+      },
+      {
+       "h": "肉",
+       "p": "ròu",
+       "uz": "go'sht"
+      },
+      {
+       "h": "国宝",
+       "p": "guóbǎo",
+       "uz": "milliy boylik",
+       "g": true
+      },
+      {
+       "h": "全",
+       "p": "quán",
+       "uz": "butun",
+       "g": true
+      },
+      {
+       "h": "关于",
+       "p": "guānyú",
+       "uz": "haqida",
+       "g": true
+      },
+      {
+       "h": "出国",
+       "p": "chū guó",
+       "uz": "chet elga chiqmoq"
+      },
+      {
+       "h": "爬",
+       "p": "pá",
+       "uz": "o'rmalamoq",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在能猫馆，王一雪和孩子们在看大熊猫。",
+     "words": [
+      {
+       "h": "饱",
+       "p": "bǎo",
+       "uz": "to'q"
+      },
+      {
+       "h": "嘴",
+       "p": "zuǐ",
+       "uz": "og'iz"
+      },
+      {
+       "h": "身边",
+       "p": "shēnbiān",
+       "uz": "yonida"
+      },
+      {
+       "h": "半天",
+       "p": "bàntiān",
+       "uz": "yarim kun"
+      },
+      {
+       "h": "一般来说",
+       "p": "yìbān lái shuō",
+       "uz": "odatda"
+      },
+      {
+       "h": "脸",
+       "p": "liǎn",
+       "uz": "yuz"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，王一雪在写日记。",
+     "words": [
+      {
+       "h": "大人",
+       "p": "dàren",
+       "uz": "kattalar"
+      },
+      {
+       "h": "喜爱",
+       "p": "xǐ'ài",
+       "uz": "yaxshi ko'rmoq"
+      },
+      {
+       "h": "馆",
+       "p": "guǎn",
+       "uz": "bino"
+      },
+      {
+       "h": "关门",
+       "p": "guān mén",
+       "uz": "eshikni yopmoq"
+      },
+      {
+       "h": "平时",
+       "p": "píngshí",
+       "uz": "odatda"
+      }
+     ]
+    }
+   ],
+   "17": [
+    {
+     "scene": "在教学楼里，刘小雪和同学边走边聊。",
+     "words": [
+      {
+       "h": "简单",
+       "p": "jiǎndān",
+       "uz": "oddiy"
+      },
+      {
+       "h": "主意",
+       "p": "zhǔyi",
+       "uz": "fikr",
+       "g": true
+      },
+      {
+       "h": "太阳",
+       "p": "tàiyáng",
+       "uz": "quyosh",
+       "g": true
+      },
+      {
+       "h": "结束",
+       "p": "jiéshù",
+       "uz": "tugamoq",
+       "g": true
+      },
+      {
+       "h": "更",
+       "p": "gèng",
+       "uz": "yanada",
+       "g": true
+      },
+      {
+       "h": "网站",
+       "p": "wǎngzhàn",
+       "uz": "veb-sayt",
+       "g": true
+      },
+      {
+       "h": "向",
+       "p": "xiàng",
+       "uz": "tomon"
+      },
+      {
+       "h": "楼梯",
+       "p": "lóutī",
+       "uz": "zinapoya"
+      },
+      {
+       "h": "害怕",
+       "p": "hàipà",
+       "uz": "qo'rqmoq"
+      },
+      {
+       "h": "生气",
+       "p": "shēng qì",
+       "uz": "jahli chiqmoq"
+      },
+      {
+       "h": "常见",
+       "p": "chángjiàn",
+       "uz": "ko'p uchraydigan"
+      },
+      {
+       "h": "聪明",
+       "p": "cōngming",
+       "uz": "aqlli"
+      },
+      {
+       "h": "认为",
+       "p": "rènwéi",
+       "uz": "hisoblamoq"
+      }
+     ]
+    },
+    {
+     "scene": "在就工作，还想继续学习，我爸妈也同意。",
+     "words": [
+      {
+       "h": "西边",
+       "p": "xībian",
+       "uz": "g'arb tomon"
+      },
+      {
+       "h": "到处",
+       "p": "dàochù",
+       "uz": "hamma yerda",
+       "g": true
+      },
+      {
+       "h": "继续",
+       "p": "jìxù",
+       "uz": "davom ettirmoq"
+      },
+      {
+       "h": "同意",
+       "p": "tóngyì",
+       "uz": "rozi bo'lmoq"
+      },
+      {
+       "h": "有关",
+       "p": "yǒuguān",
+       "uz": "aloqador",
+       "g": true
+      },
+      {
+       "h": "电脑",
+       "p": "diànnǎo",
+       "uz": "kompyuter"
+      }
+     ]
+    },
+    {
+     "scene": "在校园里，李文和陈天中在聊天儿。",
+     "words": [
+      {
+       "h": "关机",
+       "p": "guān jī",
+       "uz": "(qurilmani) o'chirmoq"
+      },
+      {
+       "h": "前天",
+       "p": "qiántiān",
+       "uz": "o'tgan kuni (kecha-avval)"
+      },
+      {
+       "h": "留学",
+       "p": "liúxué",
+       "uz": "chet elda o'qimoq"
+      },
+      {
+       "h": "国家",
+       "p": "guójiā",
+       "uz": "davlat"
+      },
+      {
+       "h": "比如",
+       "p": "bǐrú",
+       "uz": "masalan",
+       "g": true
+      }
+     ]
+    },
+    {
+     "scene": "在家里，陈天中在写日记。",
+     "words": [
+      {
+       "h": "容易",
+       "p": "róngyì",
+       "uz": "oson"
+      },
+      {
+       "h": "回答",
+       "p": "huídá",
+       "uz": "javob bermoq"
+      },
+      {
+       "h": "方向",
+       "p": "fāngxiàng",
+       "uz": "yo'nalish"
+      },
+      {
+       "h": "只有",
+       "p": "zhǐyǒu",
+       "uz": "faqat (... bo'lsagina)"
+      },
+      {
+       "h": "真正",
+       "p": "zhēnzhèng",
+       "uz": "haqiqiy"
+      },
+      {
+       "h": "难题",
+       "p": "nántí",
+       "uz": "qiyin masala"
+      }
+     ]
+    }
+   ],
+   "18": [
+    {
+     "scene": "在飞机上，白家月和李文在聊天儿。",
+     "words": [
+      {
+       "h": "饮料",
+       "p": "yǐnliào",
+       "uz": "ichimlik",
+       "g": true
+      },
+      {
+       "h": "一直",
+       "p": "yìzhí",
+       "uz": "doim"
+      },
+      {
+       "h": "终于",
+       "p": "zhōngyú",
+       "uz": "nihoyat",
+       "g": true
+      },
+      {
+       "h": "习惯",
+       "p": "xíguàn",
+       "uz": "odat",
+       "g": true
+      },
+      {
+       "h": "得到",
+       "p": "dédào",
+       "uz": "olmoq",
+       "g": true
+      },
+      {
+       "h": "成绩",
+       "p": "chéngjì",
+       "uz": "natija",
+       "g": true
+      },
+      {
+       "h": "高中",
+       "p": "gāozhōng",
+       "uz": "yuqori sinflar (litsey)",
+       "g": true
+      },
+      {
+       "h": "离开",
+       "p": "líkāi",
+       "uz": "tark etmoq",
+       "g": true
+      },
+      {
+       "h": "晚会",
+       "p": "wǎnhuì",
+       "uz": "kecha (tadbir)"
+      },
+      {
+       "h": "礼物",
+       "p": "lǐwù",
+       "uz": "sovg'a",
+       "g": true
+      },
+      {
+       "h": "视频",
+       "p": "shìpín",
+       "uz": "video",
+       "g": true
+      },
+      {
+       "h": "节日",
+       "p": "jiérì",
+       "uz": "bayram"
+      },
+      {
+       "h": "怎样",
+       "p": "zěnyàng",
+       "uz": "qanday"
+      },
+      {
+       "h": "过节",
+       "p": "guò jié",
+       "uz": "bayramni nishonlamoq"
+      },
+      {
+       "h": "年夜饭",
+       "p": "niányèfàn",
+       "uz": "yangi yil arafasidagi kechki ovqat",
+       "g": true
+      },
+      {
+       "h": "包饺子",
+       "p": "bāo jiǎozi",
+       "uz": "chuchvara tugmoq"
+      },
+      {
+       "h": "大概",
+       "p": "dàgài",
+       "uz": "taxminan"
+      }
+     ]
+    },
+    {
+     "scene": "在李文家，白家月给李文的父母拜年。",
+     "words": [
+      {
+       "h": "过年",
+       "p": "guònián",
+       "uz": "yangi yilni nishonlamoq"
+      },
+      {
+       "h": "收",
+       "p": "shōu",
+       "uz": "olmoq"
+      },
+      {
+       "h": "见面",
+       "p": "jiàn miàn",
+       "uz": "uchrashmoq"
+      },
+      {
+       "h": "矿泉水",
+       "p": "kuàngquánshuǐ",
+       "uz": "mineral suv"
+      },
+      {
+       "h": "刚刚",
+       "p": "gānggāng",
+       "uz": "hozirgina"
+      }
+     ]
+    },
+    {
+     "scene": "在李文家，李文妈妈和白家月在聊天儿。",
+     "words": [
+      {
+       "h": "出发",
+       "p": "chūfā",
+       "uz": "yo'lga chiqmoq"
+      },
+      {
+       "h": "全家",
+       "p": "quán jiā",
+       "uz": "butun oila"
+      },
+      {
+       "h": "不久",
+       "p": "bùjiǔ",
+       "uz": "ko'p o'tmay"
+      },
+      {
+       "h": "发生",
+       "p": "fāshēng",
+       "uz": "sodir bo'lmoq"
+      },
+      {
+       "h": "只要",
+       "p": "zhǐyào",
+       "uz": "faqat ... bo'lsa (bas)"
+      },
+      {
+       "h": "学期",
+       "p": "xuéqī",
+       "uz": "semestr"
+      },
+      {
+       "h": "毕业",
+       "p": "bì yè",
+       "uz": "bitirmoq"
+      }
+     ]
+    },
+    {
+     "scene": "在家里，白家月在写日记。",
+     "words": [
+      {
+       "h": "出生",
+       "p": "chūshēng",
+       "uz": "tug'ilmoq"
+      },
+      {
+       "h": "过去",
+       "p": "guòqu",
+       "uz": "u yoqqa o'tmoq"
+      },
+      {
+       "h": "懂得",
+       "p": "dǒngde",
+       "uz": "tushunmoq"
+      },
+      {
+       "h": "坚持",
+       "p": "jiānchí",
+       "uz": "davom ettirmoq"
+      },
+      {
+       "h": "完成",
+       "p": "wánchéng",
+       "uz": "bajarmoq"
+      },
+      {
+       "h": "目标",
+       "p": "mùbiāo",
+       "uz": "maqsad"
+      },
+      {
+       "h": "发展",
+       "p": "fāzhǎn",
+       "uz": "rivojlanmoq"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
