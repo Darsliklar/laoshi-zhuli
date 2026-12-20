@@ -45,6 +45,14 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Postlar ostiga tugmalar (havola tugmalari), Telegram so'rovnomasi (oddiy / **anonim** / viktorina), va hokazo.
 - Qaysi panel: Laoshi Zhuli'dagi `kanal/` (institut kanali) yoki alohida `umidjon-userbot/chinese-content-manager` (@xiaogou_hsk) — boshlashda aniqlashtirish.
 
+### 8a. 🔐 Yangi qurilmadan kirishni Telegram orqali tasdiqlash
+- **Admin yoki laoshi** yangi qurilmadan kirsa, botga «Siz kiryapsizmi? ✅ / ❌» xabari keladi; **tasdiqlanmaguncha ruxsat berilmaydi**.
+- Maqsad: parol o'g'irlansa ham begona kira olmasin.
+
+### 8b. 🚨 Shubhali harakat haqida darhol xabar
+- Kimdir qisqa vaqtda ko'p o'quvchini o'chirsa, to'lovni o'zgartirsa yoki ko'p kodni yangilasa — adminga **darhol** xabar.
+- (Hozirgi kunlik jurnal faqat kechqurun keladi.)
+
 ### 9. Oxirgi ro'yxatdan (20-dekabr) yozib qo'yilganlar
 - 📖 Darajalangan o'qish (分级阅读): matnlar, pinyin yoqish/o'chirish, so'z bosilsa tarjima, audio.
 - 🗣 HSKK tayyorlovi: og'zaki imtihon formatida ovozli javob, laoshi baholaydi.
