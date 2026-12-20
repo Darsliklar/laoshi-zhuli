@@ -78,3 +78,12 @@ body.at-entry{background:#f8f7f0;color:#163f37}
 }
 @media(max-width:420px){#app header .brand-m b{display:none}#app header [data-action=theme]{display:none}}
 #app .hero2 h1,#app h1{font-family:Georgia,"Times New Roman","Noto Serif SC",serif}
+/* ---- 📝 Vazifalar ---- */
+#app .tk-give{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-bottom:8px}
+#app .tk-card{display:block;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-weight:600}
+#app a.tk-card:hover,#app details.tk-card[open]{border-color:#9fd3b8}
+#app details.tk-card>summary{cursor:pointer}
+#app details.tk-card label{font-weight:400;font-size:13px}
+#app details.tk-hsk{margin-top:18px}#app details.tk-hsk>summary{cursor:pointer}
+@media(max-width:760px){#app header .ci-lang{display:none}}
+#app h2{font-family:Georgia,"Times New Roman","Noto Serif SC",serif}

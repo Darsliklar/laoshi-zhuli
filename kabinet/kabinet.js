@@ -1,6 +1,16 @@
 'use strict';
 (()=>{
 const D={
+tasks:'Vazifalar|Задания|Assignments|作业',tGroup:'Guruh|Группа|Group|班级',tGive:'＋ Vazifa berish|＋ Задать|＋ Assign|＋ 布置',
+tWords:'📝 Dars so‘zlari vazifasi + PDF varaqlar (guruh chatiga)|📝 Задание по словам урока + PDF (в чат группы)|📝 Lesson words task + PDF sheets (to group chat)|📝 课文生词作业 + PDF（发到班级群）',
+tTest:'🧪 Dars testi havolasi (guruh chatiga)|🧪 Ссылка на тест урока (в чат)|🧪 Lesson test link (to group chat)|🧪 课文测验链接（发到班级群）',
+tLaoshi:'📚 Laoshi Zhuli testi (Testlar va Hanzi)|📚 Тест Laoshi Zhuli|📚 Laoshi Zhuli test|📚 Laoshi Zhuli 测试',
+tLevelUp:'⬆️ Daraja o‘tish testi|⬆️ Тест перехода на уровень|⬆️ Level-up test|⬆️ 升级测试',
+tHsk:'🎮 HSK Xotira paneli — diktant, talaffuz, bellashuv, rag‘bat, sovg‘alar|🎮 Панель HSK Xotira|🎮 HSK Xotira panel — dictation, pronunciation, battles, rewards|🎮 HSK Xotira 面板',
+tList:'Berilgan vazifalar|Выданные задания|Assigned tasks|已布置作业',tDone:'bajardi|выполнили|done|完成',tDue:'muddat|срок|due|截止',
+tNoChat:'Guruhning Telegram chati ulanmagan — ⚙ Guruh sozlamalari → 📲 Telegram|Чат группы не подключён — ⚙ Настройки группы|Group chat not linked — ⚙ Group settings|班级群未绑定——⚙ 班级设置',
+tSent:'✅ Guruh chatiga yuborildi|✅ Отправлено в чат группы|✅ Sent to the group chat|✅ 已发送到班级群',tLevel:'Daraja|Уровень|Level|级别',tLesson:'Dars|Урок|Lesson|课',tPart:'Qism|Часть|Part|部分',tAll:'Butun dars|Весь урок|Whole lesson|整课',tSend:'📨 Yuborish|📨 Отправить|📨 Send|📨 发送',
+tEmpty:'Hali vazifa berilmagan|Заданий пока нет|No tasks yet|暂无作业',tBot:'Botda ham bor: guruhda /zuoye va /test|В боте: /zuoye и /test в группе|Also in the bot: /zuoye and /test in the group|机器人里也可以：群里发 /zuoye 和 /test',
 sysSettings:'Sozlamalar|Настройки|Settings|设置',sStaff:'👥 Xodimlar|👥 Сотрудники|👥 Staff|👥 员工',sBot:'🤖 Bot va avtomatika|🤖 Бот и автоматизация|🤖 Bot & automation|🤖 机器人与自动化',sApply:'📝 Qabul|📝 Приём|📝 Admissions|📝 招生',sPause:'⏸ Davomat qoidalari|⏸ Правила посещаемости|⏸ Attendance rules|⏸ 考勤规则',sSys:'🖥 Tizim|🖥 Система|🖥 System|🖥 系统',
 sHealth:'🩺 Holati|🩺 Состояние|🩺 Health|🩺 状态',sLimits:'📈 Limitlar|📈 Лимиты|📈 Limits|📈 限额',sBackup:'🗄 Zaxira|🗄 Резервные копии|🗄 Backup|🗄 备份',sAudit:'📜 Amallar tarixi|📜 Журнал|📜 Audit log|📜 操作记录',
 applyTest:'Ariza formasida tezkor daraja testi|Тест уровня в форме заявки|Level test in the application form|报名表中的水平测试',applyHint:'Testli va testsiz QR kodlar, arizalar ro‘yxati — Hisobotlar → Arizalar.|QR-коды и список заявок — Отчёты → Заявки.|QR codes and the list — Reports → Applications.|二维码与报名列表——报表 → 报名。',
@@ -172,7 +182,7 @@ function error(){record('operation');if($('#status'))$('#status').textContent=t(
 function render(){
  unwatch();unwatch=()=>{};
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
- const tick=++epoch,nav=['home','alerts',...(can('diary',true)?['diary']:[]),'board',...(role==='teacher'?[]:['stats']),...(role==='admin'?['settings']:[])];
+ const tick=++epoch,nav=['home','alerts',...(can('diary',true)?['diary']:[]),'board','tasks',...(role==='teacher'?[]:['stats']),...(role==='admin'?['settings']:[])];
  if(view==='roles'){view='settings';sTab='staff'} if(view==='routes'){if(role==='admin'){view='settings';sTab='bot'}else{view='home';setTimeout(()=>CI.mySettings&&CI.mySettings(),50)}}
  if(view==='login'||view==='welcome'||view==='hub'||!nav.includes(view))view='home';
  if(role!=='admin')tgTab='mine';
@@ -289,6 +299,45 @@ async function hbReady(){
  if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=4';l.dataset.hb=1;document.head.appendChild(l)}
  await loadOnce('../hisobot/i18n.js?v=gs1');
 }
+let tGid='';
+async function tasksView(box,tick){
+ groups=await read('groups')||{};
+ if(tick!==epoch)return;
+ const mine=active().filter(([,g])=>CI.isAdmin()||g.ownerUid===uid||g.members?.[uid]===true);
+ if(!mine.length){box.textContent=t('empty');return}
+ if(!mine.some(([id])=>id===tGid))tGid=get('tgid')[0]||mine[0][0];
+ if(!mine.some(([id])=>id===tGid))tGid=mine[0][0];
+ box.innerHTML=`<article class="line" style="gap:10px;align-items:end"><label style="flex:1;min-width:200px">${t('tGroup')}<select id="tk-g">${options(mine.map(([id,g])=>[id,g.name]),tGid)}</select></label>${CI.groupSettings?CI.groupSettingsBtn(tGid,''):''}</article><div id="tk-body">…</div>`;
+ $('#tk-g').onchange=ev=>{tGid=ev.target.value;set('tgid',[tGid]);tasksView(box,tick)};
+ const body=$('#tk-body');
+ let info,st;
+ try{info=await CI.sbRpc('t_lesson_info',{p_gid:tGid});if(info?.code)st=await CI.sbRpc('t_group_stats',{p_code:info.code}).catch(()=>null)}catch{error();body.textContent=t('error');return}
+ if(tick!==epoch)return;
+ if(!info?.code){body.innerHTML=`<article>${t('empty')}</article>`;return}
+ const chat=!!(info.chat&&info.chat.on),hw=(st&&st.homework)||[],n=(st&&(st.students||[]).length)||0;
+ const due=d=>d?new Date(d).toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit'}):'';
+ body.innerHTML=`<h2>${t('tGive')}</h2>
+ ${chat?'':`<p class="muted">⚠ ${t('tNoChat')}</p>`}
+ <div class="tk-give">
+  <details class="tk-card" ${chat?'':'disabled'}><summary>${t('tWords')}</summary><div class="line" style="gap:8px;align-items:end;margin-top:8px">
+   <label>${t('tLevel')}<select id="tk-l">${[1,2,3,4,5,6].map(l=>`<option ${l===(+info.level||1)?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label>${t('tLesson')}<input id="tk-n" type="number" min="1" max="40" value="${(info.last&&info.last.lesson)||1}" style="width:90px"></label>
+   <label>${t('tPart')}<select id="tk-p"><option value="">${t('tAll')}</option>${[1,2,3,4].map(i=>`<option value="${i}">${i}</option>`).join('')}</select></label>
+   <button type="button" id="tk-zy" ${chat?'':'disabled'}>${t('tSend')}</button></div></details>
+  <details class="tk-card"><summary>${t('tTest')}</summary><div id="tk-tests" class="line" style="gap:6px;margin-top:8px">…</div></details>
+  <a class="tk-card" href="../laoshi/#tests">${t('tLaoshi')} ↗</a>
+  <a class="tk-card" href="../daraja-test/natijalar.html">${t('tLevelUp')} ↗</a>
+ </div>
+ <p class="muted small">🤖 ${t('tBot')}</p>
+ <h2>${t('tList')}</h2>
+ ${hw.length?hw.map(h=>{const full=(h.done||[]).filter(d=>d.tasks>=(h.tasks||[]).length).length;return `<article class="line" style="justify-content:space-between;gap:8px"><div><b>${e(h.title)}</b><br><small class="muted">${h.due?t('tDue')+' '+due(h.due)+' · ':''}${full}/${n||'?'} ${t('tDone')}</small></div><a href="../hsk-xotira/#hw/${e(h.code)}" target="_blank" rel="noopener">↗</a></article>`}).join(''):`<p class="muted">${t('tEmpty')}</p>`}
+ <details class="tk-hsk" id="tk-hsk"><summary><h2 style="display:inline">${t('tHsk')}</h2></summary><iframe title="HSK Xotira" style="width:100%;height:80vh;border:1px solid var(--line);border-radius:14px;background:#fff" data-src="../hsk-xotira/?embed=1#teacher/${encodeURIComponent(info.code)}"></iframe></details>`;
+ const hk=$('#tk-hsk');hk.addEventListener('toggle',()=>{const f=hk.querySelector('iframe');if(hk.open&&!f.src)f.src=f.dataset.src});
+ const zy=$('#tk-zy');if(zy)zy.onclick=async()=>{zy.disabled=true;try{await CI.sbRpc('t_zy_send',{p_gid:tGid,p_level:+$('#tk-l').value,p_lesson:+$('#tk-n').value,p_part:$('#tk-p').value?+$('#tk-p').value:null});$('#status').textContent=t('tSent');setTimeout(()=>tasksView(box,tick),1200)}catch(err){alert(err.message)}zy.disabled=false};
+ const tl=$('#tk-tests');
+ CI.sbRpc('t_zl_tests_list',{}).then(L=>{if(tick!==epoch)return;tl.innerHTML=(L||[]).length?L.map(x=>`<button type="button" data-zt="${e(x.id)}" ${chat?'':'disabled'} title="${e(x.title||'')}">HSK ${x.level} · ${x.lesson}</button>`).join(''):t('empty');
+  tl.querySelectorAll('[data-zt]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await CI.sbRpc('t_zt_send',{p_gid:tGid,p_test:b.dataset.zt});$('#status').textContent=t('tSent')+' · '+b.textContent}catch(err){alert(err.message)}b.disabled=false})}).catch(()=>{tl.textContent=t('error')});
+}
 async function settingsView(box,tick){
  const tabs=['staff','bot','apply','pause','sys'];
  box.innerHTML=`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-st="${k}" class="${k===sTab?'selected':''}">${t({staff:'sStaff',bot:'sBot',apply:'sApply',pause:'sPause',sys:'sSys'}[k])}${k==='bot'?badge('routes'):''}</button>`).join('')}</div><div id="st-body"></div>`;
@@ -383,6 +432,7 @@ async function load(box,tick){
  if(view==='board')return board(box,tick);
  if(view==='routes')return telegram(box,tick);
  if(view==='settings')return settingsView(box,tick);
+ if(view==='tasks')return tasksView(box,tick);
  if(view==='roles'){
   const [staff,rights,access]=await Promise.all([read('teachers'),read('panelRoles'),read('panelAccess')]);
   if(tick!==epoch)return;

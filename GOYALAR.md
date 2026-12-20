@@ -84,6 +84,7 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Haftaning yulduzi + sertifikat (`sertifikat/yulduz.html`); javobsiz savollar paneli va 24 soatlik eslatma.
 - 🏛 Rahbariyat hisoboti — Hisobotlar → «🏛 Rahbariyat hisoboti» (`hisobot/rahbar.js`, qo'lda qism: Supabase `lead_report`).
 - 📢 Kanal menejeri (`kanal/`): so'rovnoma / viktorina / anonim, yonma-yon tugmalar (3 tagacha qatorda).
+- 📝 Vazifalar bitta joyda: Kabinet → 📝 Vazifalar (guruh bo'yicha: dars so'zlari vazifasi + PDF guruh chatiga, dars testi havolasi, Laoshi testlari, daraja testi, berilgan vazifalar ro'yxati, HSK Xotira laoshi paneli ichida). HSK Xotira'dagi laoshi paneli shu yerga yo'naltiradi. Botda: /zuoye, /test.
 - ⚙ Sozlamalar 3 joyda: 👥 Guruh sozlamalari (`shared/gsettings.js`, guruh yonidagi ⚙), 👤 Mening sozlamalarim (`CI.mySettings`), ⚙ Tizim sozlamalari (Kabinet → Sozlamalar: xodimlar, bot, qabul, davomat qoidalari, tizim).
 - 🧪 Daraja o'tish testi (`daraja-test/`): HSK 1→2, 2→3, 3→4上, 4上→4下, 4下→5上; kalitlar serverda (`lt_keys`), natijalar `daraja-test/natijalar.html`.
 - HSK 4 → 新HSK教程 4 darsliklari bo'yicha 20 dars, har darsda 4 qism.

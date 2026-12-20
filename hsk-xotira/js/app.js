@@ -1,6 +1,8 @@
 /* HSK Xotira O'yini — asosiy ilova mantig'i (Vanilla JS, tashqi kutubxonasiz) */
 (function () {
   'use strict';
+  const EMBED = /[?&]embed=1/.test(location.search);
+  if (EMBED) document.documentElement.classList.add('embed');
   const REC_TYPES = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm'];
   const UIEN = () => !!(window.HSKI18N && window.HSKI18N.lang === 'en');
   const MN = (w) => (w ? (UIEN() ? (w.en || w.uz) : (w.uz || w.en)) : '');
@@ -1994,6 +1996,15 @@
   const FB_ERR = (e) => { const c = String(e && (e.code || e.message) || ''); return /wrong-password|user-not-found|invalid-credential|invalid-login/.test(c) ? "Email yoki parol noto'g'ri" : /too-many/.test(c) ? "Juda ko'p urinish, birozdan so'ng qayta urining" : /network/.test(c) ? "Internet bilan muammo" : /invalid-email/.test(c) ? 'Email noto\'g\'ri' : (e.message || c); };
   const HW_KINDS = ['memory', 'speed', 'tone', 'write', 'build', 'speak', 'dict', 'chain', 'fill', 'order', 'family', 'chengyu'];
   async function vTeacher(v, code) {
+    // Laoshi paneli endi Laoshi Zhuli → Kabinet → 📝 Vazifalar ichida (bu sahifa u yerda ?embed=1 bilan ochiladi)
+    if (!EMBED && !sessionStorage.getItem('hskm_tdirect')) {
+      v.innerHTML = '<div class="card-ui" style="max-width:460px;margin:24px auto;text-align:center"><div style="font-size:46px">👩‍🏫</div><h2 style="margin:6px 0">Laoshi paneli ko\'chdi</h2>' +
+        '<p class="small muted">Uyga vazifa, testlar, diktant, talaffuz, bellashuv va guruh sozlamalari endi bitta joyda — <b>Laoshi Zhuli → Kabinet → 📝 Vazifalar</b>.</p>' +
+        '<a class="btn primary lg" style="width:100%;margin-top:10px" href="../kabinet/#tasks">📝 Vazifalarni ochish</a>' +
+        '<p class="small" style="margin-top:12px"><a href="#" id="tDirect">Shu yerda davom etish</a> · <a href="#home">← Ilovaga qaytish</a></p></div>';
+      $('#tDirect', v).onclick = (e) => { e.preventDefault(); sessionStorage.setItem('hskm_tdirect', '1'); render(); };
+      return;
+    }
     if (!TP.pin) {
       v.innerHTML = '<div class="card-ui" style="max-width:440px;margin:24px auto;text-align:center"><div style="font-size:46px">👩‍🏫</div><h2 style="margin:6px 0">O\'qituvchi paneli</h2><p class="small muted">Laoshi Zhuli\'dagi email va parolingiz bilan kiring.</p>' +
         '<div id="tAuto" class="small muted" style="margin:8px 0">⏳ Laoshi Zhuli sessiyasi tekshirilmoqda…</div>' +
