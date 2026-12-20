@@ -583,6 +583,9 @@ async function board(box,tick){
    await CI.db.ref().update(patch);CI.log('notice.post',{note:id});return notify(Object.keys(patch).filter(p=>p.startsWith('inbox/')));
   });
  }else box.innerHTML=center;
+ if(role==='admin'||role==='teacher'){
+  const host=document.createElement('article');host.id='groupPost';box.prepend(host);window.mountGroupPost(host);
+ }
  $('#noticeFind').oninput=ev=>{noticeQuery=ev.target.value.trim();inbox()};
  inbox();
  const ticket=epoch;

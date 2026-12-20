@@ -11,8 +11,8 @@ for(const file of docs){
   }
 }
 assert.match(readFileSync('CLAUDE.md','utf8'),/^@AGENTS\.md$/m);
-for(const file of ['kabinet/kabinet.js','shared/app.js','shared/sb.js','tools/tests/kabinet.cjs'])
+for(const file of ['kabinet/kabinet.js','kabinet/group-post.js','shared/app.js','shared/sb.js','tools/tests/kabinet.cjs'])
   execFileSync(process.execPath,['--check',file],{stdio:'inherit'});
-for(const suite of ['weak','telegram','break'])
+for(const suite of ['weak','telegram','group-post','break'])
   execFileSync(process.execPath,['tools/tests/'+suite+'.cjs'],{stdio:'inherit'});
 console.log('PASS shared docs, syntax, bot and scheduling');

@@ -1397,7 +1397,7 @@ export default async function handler(req: Request): Promise<Response> {
       return json({token});
     }
     let author='';
-    if(['panelAlert','noticeHistory','staffKey','endSessions','botStatus','selfTest','noticeAction'].includes(body.action) && typeof body.idToken==='string'){
+    if(['groupPost','panelAlert','noticeHistory','staffKey','endSessions','botStatus','selfTest','noticeAction'].includes(body.action) && typeof body.idToken==='string'){
       try{
         const {payload}=await jwtVerify(body.idToken,keys,{issuer:'https://securetoken.google.com/laoshi-zhuli',audience:'laoshi-zhuli',algorithms:['RS256']});
         if(!payload.sub||!payload.exp||!/^[A-Za-z0-9_-]+$/.test(payload.sub))return json({ok:false},401);
@@ -1410,6 +1410,7 @@ export default async function handler(req: Request): Promise<Response> {
       if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
     }
     if(body.action==='deliverNotice'&&!author)return await deliverNotice(body);
+    if(body.action==='groupPost')return await groupPost(author,body);
     if(body.action==='noticeAction')return await noticeAction(author,body);
     if(body.action==='botStatus'||body.action==='selfTest'){
       const user=author && await fbGet('teachers/'+author);
@@ -1587,4 +1588,122 @@ export default async function handler(req: Request): Promise<Response> {
     try { await sb.from('app_secrets').upsert({ k: 'tg_laoshi_err', v: JSON.stringify({ at: new Date().toISOString(), error: String(e) }) }); } catch (_) { /* */ }
     return json({ ok: false, error: String(e) }, 500);
   }
+}
+
+// Group announcements. Resolve every destination from the session and linked group.
+async function groupPost(author:string,b:any){
+ const fail=(reason:string,status=400)=>json({ok:false,reason},status);
+ if(!validKey(author))return fail('denied',403);
+ const me=await miniRead('teachers/'+author);
+ if(!me||me.active===false||!['admin','teacher'].includes(me.role))return fail('denied',403);
+ const admin=me.role==='admin';
+ if(!admin){
+   const limits=await miniRows(sb.from('zl_staff_limits').select('blocked').eq('uid',author));
+   if(limits[0]?.blocked?.includes('announce')||await miniRead('panelAccess/'+author+'/postNotice')==='deny')return fail('denied',403);
+ }
+ const languages=['uz','ru','en','zh'];
+ const {op,code}=b;
+ if(op==='list'){
+   const all=await miniRows(sb.from('groups').select('code,name,lang,zhuli_gid,frozen_at'));
+   const groups=await miniRead('groups');
+   return json({ok:true,groups:all.filter(g=>{
+     const x=groups?.[g.zhuli_gid];
+     return validKey(g.code)&&x&&!x.archived&&!g.frozen_at&&(admin||x.ownerUid===author||x.members?.[author]===true);
+   }).map(g=>({code:g.code,name:g.name,lang:g.lang}))});
+ }
+ if(!validKey(code))return fail('invalid');
+ const [g]=await miniRows(sb.from('groups').select('code,name,lang,zhuli_gid,frozen_at').eq('code',code));
+ if(!g||!validKey(g.zhuli_gid)||g.frozen_at)return fail('denied',403);
+ const group=await miniRead('groups/'+g.zhuli_gid);
+ if(!group||group.archived||(!admin&&group.ownerUid!==author&&group.members?.[author]!==true))return fail('denied',403);
+ const root='tgBoardV1/'+code;
+ const links=await miniRows(sb.from('group_chats').select('chat_id,title').eq('group_code',code).lt('chat_id',0));
+ const dest=Number(links[0]?.chat_id);
+ const linked=links.length===1&&Number.isSafeInteger(dest)&&dest<0;
+ const target=String(links[0]?.title||g.name);
+ if(op==='history'){
+   const rows=Object.values(await miniRead(root+'/recent')||{}).filter((x:any)=>admin||x.author===author);
+   return json({ok:true,linked,target,rows:rows.sort((a:any,b:any)=>b.at-a.at)});
+ }
+ if(op==='diagnose'){
+   if(!linked)return fail('unlinked');
+   const bot=await tg('getMe',{});
+   if(!bot.ok)return fail('unknown');
+   const member=await tg('getChatMember',{chat_id:dest,user_id:bot.result.id});
+   if(!member.ok)return fail('unknown');
+   const m=member.result;
+   return json({ok:true,status:m.status,pin:m.status==='creator'||!!m.can_pin_messages});
+ }
+ if(op==='versions'&&validKey(b.id)){
+   const row=await miniRead(root+'/recent/'+b.id);
+   if(!row||(!admin&&row.author!==author))return fail('denied',403);
+   const versions=await miniRead(root+'/versions/'+b.id);
+   return json({ok:true,rows:Object.values(versions||{}).map((v:any)=>({at:v.at,text:v.variants[v.lang].text,version:v.version}))});
+ }
+ const variants:Record<string,any>={};
+ for(const lang of languages){
+   const v=b.variants?.[lang];
+   if(!v)continue;
+   const text=String(v.text||'').trim(),label=String(v.label||'').trim();
+   if(!text||text.length>900||label.length>48)return fail('invalid');
+   variants[lang]={text,label};
+ }
+ const photo=String(b.photo||'').trim(),url=String(b.url||'').trim();
+ for(const link of [photo,url])if(link){
+   try{const u=new URL(link);if(link.length>500||u.protocol!=='https:'||u.username||u.password)return fail('invalid')}catch{return fail('invalid')}
+ }
+ const lang=b.lang;
+ if(!languages.includes(lang)||!variants[lang])return fail('language');
+ const {text,label}=variants[lang];
+ if(!!label!==!!url)return fail('invalid');
+ const markup={inline_keyboard:url?[[{text:label,url}]]:[]};
+ const content=photo?{photo,caption:text}:{text,disable_web_page_preview:true};
+ const send=(chat_id:number)=>tg(photo?'sendPhoto':'sendMessage',{chat_id,...content,...(url?{reply_markup:markup}:{})});
+ if(op==='sample'){
+   const chat=await destOf(author);
+   if(!Number.isSafeInteger(chat)||chat<=0)return fail('private');
+   const d=await tg('getChat',{chat_id:chat});
+   if(d.result?.type!=='private'||d.result.id!==chat)return fail('private');
+   const lock=await classRead('tgSampleV1/'+author);
+   if(Date.now()-(lock.current?.at||0)<4000||!await lock.commit({at:Date.now()}))return fail('duplicate',409);
+   return (await send(chat)).ok?json({ok:true}):fail('failed',502);
+ }
+ if(!linked)return fail('unlinked');
+ const [route]=await miniRows(sb.from('zl_routes').select('mode').eq('code',code));
+ if(!['group','both'].includes(route?.mode||'group'))return fail('denied',403);
+ if(lang!==g.lang)return fail('language');
+ const pin=b.pin===true;
+ const now=Date.now(),editing=!!b.id;
+ if(!['review','publish'].includes(op)||editing&&!validKey(b.id))return fail('invalid');
+ const snap=await classRead(root+'/recent'),recent=snap.current||{};
+ const prev=editing&&Object.hasOwn(recent,b.id)?recent[b.id]:null;
+ if(editing&&(!prev||prev.dest!==dest||(!admin&&prev.author!==author)||prev.version!==b.version||prev.photo!==photo))return fail('changed',409);
+ const draft={variants,lang,photo,url,pin};
+ const expires=op==='review'?now+120000:b.expires;
+ if(!Number.isSafeInteger(expires)||expires<now||expires>now+120000)return fail('changed',409);
+ const token=await sha(JSON.stringify([TOKEN,'tgBoardV1',author,code,dest,target,draft,b.id||'',prev?.version||0,expires]));
+ if(op==='review')return json({ok:true,token,expires,target,text,lang,label,url,photo,pin});
+ if(token!==b.token||b.confirm!==true)return fail('changed',409);
+ const gate=await sb.rpc('zl_auto_open');
+ if(gate.error||gate.data!==true)return fail('paused',409);
+ const digest=await sha(JSON.stringify([text,photo,label,url]));
+ const guard=await classRead('tgBoardGuardV1/'+dest);
+ const past=guard.current||{};
+ if(now-(past.at||0)<(editing?3000:15000)||(!editing&&now-(past.recent?.[digest]||0)<600000))return fail('duplicate',409);
+ const fresh=Object.fromEntries(Object.entries(past.recent||{}).filter(([,at])=>now-Number(at)<600000));
+ if(!await guard.commit({at:now,recent:{...fresh,[digest]:now}}))return fail('duplicate',409);
+ if((await classRead(root+'/recent')).etag!==snap.etag)return fail('changed',409);
+ const params={chat_id:dest,message_id:prev?.mid,reply_markup:markup};
+ const result=editing?await tg(photo?'editMessageCaption':'editMessageText',photo?{...params,caption:text}:{...params,text,disable_web_page_preview:true}):await send(dest);
+ if(!result.ok&&!(editing&&/message is not modified/i.test(result.description||'')))return fail('failed',502);
+ const mid=prev?.mid||result.result?.message_id;
+ if(!mid)return fail('unknown',502);
+ const id=prev?.id||crypto.randomUUID();
+ const row={...draft,id,mid,dest,target,author:prev?.author||author,by:author,at:now,version:(prev?.version||0)+1};
+ const keep=Object.fromEntries(Object.entries(recent).filter(([k])=>k!==id).sort((a:any,b:any)=>a[1].at-b[1].at).slice(-29));
+ if(!await snap.commit({...keep,[id]:row}))return fail('unknown',409);
+ await fbPatch({[root+'/versions/'+id+'/'+row.version]:row});
+ let pinned=false;
+ if(pin)pinned=!!(await tg('pinChatMessage',{chat_id:dest,message_id:mid,disable_notification:true}).catch(()=>null))?.ok;
+ return json({ok:true,pinned});
 }
