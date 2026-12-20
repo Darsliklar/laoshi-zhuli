@@ -2252,15 +2252,15 @@
   function doggy(mood, size, wear) {
     size = size || 96;
     if (wear === undefined) wear = ST && ST.dog ? ST.dog.wear : [];
-    const eyes = mood === 'sad' ? '<path d="M44 52q4-3 8 0M68 52q4-3 8 0" /><circle cx="48" cy="57" r="2.6" fill="#1c1a33"/><circle cx="72" cy="57" r="2.6" fill="#1c1a33"/>'
+    const eyes = mood === 'sleep' ? '<path d="M43 56q5 3 10 0M67 56q5 3 10 0"/>' : mood === 'sad' ? '<path d="M44 52q4-3 8 0M68 52q4-3 8 0" /><circle cx="48" cy="57" r="2.6" fill="#1c1a33"/><circle cx="72" cy="57" r="2.6" fill="#1c1a33"/>'
       : mood === 'wow' ? '<circle cx="48" cy="55" r="4.4" fill="#1c1a33"/><circle cx="72" cy="55" r="4.4" fill="#1c1a33"/><circle cx="49.5" cy="53.5" r="1.3" fill="#fff"/><circle cx="73.5" cy="53.5" r="1.3" fill="#fff"/>'
         : '<path d="M43 57q5-6 10 0M67 57q5-6 10 0"/>';
     const mouth = mood === 'sad' ? '<path d="M60 66.5v3M54 73.5q6-4.5 12 0"/>' : mood === 'wow' ? '<path d="M60 66.5v2"/><ellipse cx="60" cy="72.5" rx="3.6" ry="4.4" fill="#d62828" stroke="#1c1a33"/>' : '<path d="M60 66.5v2.5M53 69q3.5 3.5 7 0q3.5 3.5 7 0"/><path d="M57 71q3 8 6 0" fill="#ff8fa3"/>';
     const paw = mood === 'wave' ? '<path d="M82 89q12-6 15-29q1-7 6-6q5 1 4 8q-2 19-16 31z" fill="#fff"/><path d="M99.5 57l1-2.5M103.5 57.5l1.5-2" fill="none" stroke-width="1.4"/>' : mood === 'cheer' ? '<path d="M24 70q-12-10-8-24q2-5 7-2q3 2 1 10" fill="#fff"/><path d="M96 70q12-10 8-24q-2-5-7-2q-3 2-1 10" fill="#fff"/>' : '';
     const fur = dogFur(wear);
     const tear = mood === 'sad' ? '<path d="M76 61q-3 6 0 7q3-1 0-7z" fill="#5aa9e6" stroke="none"/>' : '';
-    const extra = mood === 'cheer' ? '<g fill="#d62828" stroke="none"><circle cx="14" cy="22" r="2.4"/><circle cx="106" cy="18" r="2.4"/><path d="M100 30l4 4M22 34l-4 4" stroke="#d62828" stroke-width="2.4"/></g>' : '';
-    return '<svg class="doggy" width="' + size + '" height="' + size + '" viewBox="0 0 120 120" role="img" aria-label="Doggy" fill="' + fur + '" stroke="#1c1a33" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' + dogBgSVG(wear) + dogBackSVG(wear) + extra +
+    const extra = mood === 'sleep' ? '<g fill="#5b4ff0" stroke="none" font-weight="900"><text x="88" y="30" font-size="12">Z</text><text x="98" y="20" font-size="9">z</text><text x="105" y="12" font-size="7">z</text></g>' : mood === 'cheer' ? '<g fill="#d62828" stroke="none"><circle cx="14" cy="22" r="2.4"/><circle cx="106" cy="18" r="2.4"/><path d="M100 30l4 4M22 34l-4 4" stroke="#d62828" stroke-width="2.4"/></g>' : '';
+    return '<svg class="doggy" width="' + size + '" height="' + size + '" viewBox="0 0 120 120" role="img" aria-label="Doggy" fill="' + fur + '" stroke="#1c1a33" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' + (fur.indexOf('url(') === 0 ? '<defs><linearGradient id="dgRb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd6e0"/><stop offset=".25" stop-color="#fff4b0"/><stop offset=".5" stop-color="#d4f5e4"/><stop offset=".75" stop-color="#d6e9ff"/><stop offset="1" stop-color="#e9dcff"/></linearGradient></defs>' : '') + dogBgSVG(wear) + dogBackSVG(wear) + extra +
       '<path d="M78 109c5 2 16 2 22-3c7-6 8-16 3-21c-4-4-11-2-11 4c4-2 8 0 7 4c-1 6-9 9-18 7z"/>' +
       '<path d="M38 112c-7-14-3-28 10-33h24c13 5 17 19 10 33z"/>' +
       '<path d="M38 111c-5-2-7-9-2-13M82 111c5-2 7-9 2-13" fill="none"/><path d="M50 81l3 5 3-4 4 5 4-5 3 4 3-5" fill="none" stroke-width="1.8"/>' +
@@ -2633,6 +2633,52 @@
     DI('bg_sea', 'Dengiz bo\'yi', 60, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#bfe6ff"/><circle cx="98" cy="20" r="9" fill="#ffd166"/><path d="M0 74q15-6 30 0t30 0 30 0 30 0V96H0z" fill="#4fa3e0"/><path d="M0 96H120V104Q120 120 104 120H16Q0 120 0 104Z" fill="#f4d7a1"/></g>'),
     DI('bg_snow', 'Qorli qish', 60, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#e6f0ff"/><g fill="#fff"><circle cx="14" cy="18" r="2.4"/><circle cx="34" cy="40" r="2"/><circle cx="100" cy="14" r="2.6"/><circle cx="108" cy="50" r="2"/><circle cx="10" cy="62" r="2.2"/><circle cx="84" cy="30" r="1.8"/></g><path d="M0 98q30-8 60 0t60 0V104Q120 120 104 120H16Q0 120 0 104Z" fill="#fff"/></g>'),
     DI('bg_space', 'Koinot', 120, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#14123a"/><circle cx="96" cy="24" r="10" fill="#f4a261"/><ellipse cx="96" cy="24" rx="16" ry="3.5" fill="none" stroke="#ffd166" stroke-width="2"/><circle cx="18" cy="30" r="6" fill="#52b788"/><g fill="#fff"><circle cx="40" cy="12" r="1.2"/><circle cx="66" cy="8" r="1.4"/><circle cx="8" cy="80" r="1.2"/><circle cx="112" cy="70" r="1.4"/><circle cx="30" cy="54" r="1"/></g></g>'),
+    DI('ev_earmuff', 'Quloqchin', 35, 'hat', '<g stroke="#1c1a33" stroke-width="2"><path d="M34 36Q36 10 60 10Q84 10 86 36" fill="none" stroke="#2f7cf6" stroke-width="4"/><circle cx="34" cy="38" r="8" fill="#e9f5ff"/><circle cx="86" cy="38" r="8" fill="#e9f5ff"/><circle cx="34" cy="38" r="3.5" fill="#bfe0ff" stroke="none"/><circle cx="86" cy="38" r="3.5" fill="#bfe0ff" stroke="none"/></g>', { ev: 'newyear' }),
+    DI('ev_snowman', 'Qor odam ⛄', 40, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M9 98l-6-5M23 98l6-5" fill="none" stroke="#8d5a3b"/><circle cx="16" cy="106" r="9.5" fill="#fff"/><circle cx="16" cy="91" r="6.5" fill="#fff"/><rect x="11" y="81" width="10" height="5" fill="#1c1a33"/><rect x="9" y="85" width="14" height="2" fill="#1c1a33"/><path d="M16 92l6 1.5-6 1z" fill="#f77f00" stroke="none"/><g fill="#1c1a33" stroke="none"><circle cx="13.6" cy="89.5" r="1"/><circle cx="18.2" cy="89.5" r="1"/><circle cx="16" cy="102" r="1.2"/><circle cx="16" cy="107" r="1.2"/></g></g>', { ev: 'newyear' }),
+    DI('ev_giftbox', 'Sovg\'a qutisi 礼物', 35, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><rect x="6" y="98" width="20" height="16" rx="2" fill="#d62828"/><rect x="4" y="93" width="24" height="6" rx="1.5" fill="#e63946"/><path d="M16 93v21" stroke="#f5b301" stroke-width="3.5"/><path d="M16 93q-8-8-9-2q0 4 9 2zM16 93q8-8 9-2q0 4-9 2z" fill="#f5b301"/></g>', { ev: 'newyear' }),
+    DI('bg_snowtown', 'Qorli shaharcha', 60, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#1d3557"/><g fill="#fff" opacity=".85"><circle cx="14" cy="14" r="1.6"/><circle cx="40" cy="26" r="1.3"/><circle cx="96" cy="10" r="1.6"/><circle cx="108" cy="34" r="1.3"/><circle cx="24" cy="44" r="1.1"/><circle cx="86" cy="46" r="1.1"/></g><path d="M0 72h14V60l8-7 8 7v12h62V58l9-8 9 8v14h10v48H0z" fill="#457b9d"/><g fill="#ffd166"><rect x="18" y="62" width="5" height="5"/><rect x="99" y="60" width="5" height="5"/></g><path d="M0 98Q30 90 60 96T120 94V102Q120 120 102 120H18Q0 120 0 102Z" fill="#f1faee"/></g>', { ev: 'newyear' }),
+    DI('ev_goat', 'Echkicha shoxlari 羊', 50, 'hat', '<g fill="none" stroke-linecap="round"><path d="M46 32q-6-14-18-12q-9 3-6 12q3 6 9 3q4-3 0-6" stroke="#1c1a33" stroke-width="7"/><path d="M46 32q-6-14-18-12q-9 3-6 12q3 6 9 3q4-3 0-6" stroke="#e9c46a" stroke-width="4"/><path d="M74 32q6-14 18-12q9 3 6 12q-3 6-9 3q-4-3 0-6" stroke="#1c1a33" stroke-width="7"/><path d="M74 32q6-14 18-12q9 3 6 12q-3 6-9 3q-4-3 0-6" stroke="#e9c46a" stroke-width="4"/></g>', { ev: 'spring' }),
+    DI('ev_fu', '福 nishoni', 30, 'chest', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M60 86l10 10-10 10-10-10z" fill="#d62828"/><text x="60" y="100" text-anchor="middle" font-size="10" font-weight="900" fill="#f5b301" stroke="none">福</text></g>', { ev: 'spring' }),
+    DI('ev_firecracker', 'Mushakchalar 鞭炮', 40, 'toy', '<g stroke="#1c1a33" stroke-width="1.6"><path d="M16 76v40" fill="none" stroke="#8d5a3b"/><g fill="#d62828"><rect x="8" y="80" width="7" height="5" rx="1.2"/><rect x="17" y="86" width="7" height="5" rx="1.2"/><rect x="8" y="92" width="7" height="5" rx="1.2"/><rect x="17" y="98" width="7" height="5" rx="1.2"/><rect x="8" y="104" width="7" height="5" rx="1.2"/><rect x="17" y="110" width="7" height="5" rx="1.2"/></g></g>', { ev: 'spring' }),
+    DI('bg_couplets', 'Bahor yozuvlari 春联', 65, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#fff1e0"/><rect x="5" y="8" width="13" height="92" rx="2" fill="#d62828"/><rect x="102" y="8" width="13" height="92" rx="2" fill="#d62828"/><g fill="#f5b301" font-size="10" font-weight="900" text-anchor="middle"><text x="11.5" y="24">春</text><text x="11.5" y="40">回</text><text x="11.5" y="56">大</text><text x="11.5" y="72">地</text><text x="108.5" y="24">福</text><text x="108.5" y="40">满</text><text x="108.5" y="56">人</text><text x="108.5" y="72">间</text></g><path d="M0 104H120Q120 120 104 120H16Q0 120 0 104Z" fill="#f4a261"/></g>', { ev: 'spring' }),
+    DI('g_hsk1', 'HSK 1 nishoni', 0, 'chest', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M53 82l7 9 7-9" fill="#d62828"/><circle cx="60" cy="99" r="8.5" fill="#2a9d8f"/><text x="60" y="101.4" text-anchor="middle" font-size="5.4" font-weight="900" fill="#fff" stroke="none">HSK1</text></g>', { gift: 1 }),
+    DI('g_hsk2', 'HSK 2 nishoni', 0, 'chest', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M53 82l7 9 7-9" fill="#d62828"/><circle cx="60" cy="99" r="8.5" fill="#2f7cf6"/><text x="60" y="101.4" text-anchor="middle" font-size="5.4" font-weight="900" fill="#fff" stroke="none">HSK2</text></g>', { gift: 1 }),
+    DI('g_hsk3', 'HSK 3 nishoni', 0, 'chest', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M53 82l7 9 7-9" fill="#d62828"/><circle cx="60" cy="99" r="8.5" fill="#7b2cbf"/><text x="60" y="101.4" text-anchor="middle" font-size="5.4" font-weight="900" fill="#fff" stroke="none">HSK3</text></g>', { gift: 1 }),
+    DI('g_hsk4', 'HSK 4 nishoni', 0, 'chest', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M53 82l7 9 7-9" fill="#d62828"/><circle cx="60" cy="99" r="8.5" fill="#f77f00"/><text x="60" y="101.4" text-anchor="middle" font-size="5.4" font-weight="900" fill="#fff" stroke="none">HSK4</text></g>', { gift: 1 }),
+    DI('g_hsk5', 'HSK 5 nishoni', 0, 'chest', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M53 82l7 9 7-9" fill="#d62828"/><circle cx="60" cy="99" r="8.5" fill="#e63946"/><text x="60" y="101.4" text-anchor="middle" font-size="5.4" font-weight="900" fill="#fff" stroke="none">HSK5</text></g>', { gift: 1 }),
+    DI('g_hsk6', 'HSK 6 nishoni', 0, 'chest', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M53 82l7 9 7-9" fill="#d62828"/><circle cx="60" cy="99" r="8.5" fill="#1c1a33"/><text x="60" y="101.4" text-anchor="middle" font-size="5.4" font-weight="900" fill="#fff" stroke="none">HSK6</text></g>', { gift: 1 }),
+    DI('g_ribbon', 'A\'lochi lentasi', 0, 'neck', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M40 80l8-1 32 27-6 5z" fill="#f5b301"/><text x="61" y="96" font-size="4.6" font-weight="900" fill="#d62828" stroke="none" transform="rotate(40 61 96)" text-anchor="middle">A\'LOCHI</text></g>', { gift: 1 }),
+    DI('g_attend', '100% davomat medali', 0, 'chest', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M53 82l7 9 7-9" fill="#2a9d8f"/><circle cx="60" cy="99" r="8.5" fill="#f5b301"/><text x="60" y="101.3" text-anchor="middle" font-size="5.2" font-weight="900" fill="#1c1a33" stroke="none">100%</text></g>', { gift: 1 }),
+    DI('g_starcrown', 'Haftaning yulduzi toji', 0, 'hat', '<g stroke="#1c1a33" stroke-width="2"><path d="M38 33l3-14 8 7 11-12 11 12 8-7 3 14z" fill="#ffd166"/><rect x="38" y="30" width="44" height="5" rx="2" fill="#f5b301"/><path d="M60 5l2 4.2 4.6.5-3.4 3.1 1 4.5-4.2-2.4-4.2 2.4 1-4.5-3.4-3.1 4.6-.5z" fill="#ef476f" stroke-width="1.2"/></g>', { gift: 1 }),
+    DI('g_zhuangyuan', 'Olim qalpog\'i 状元帽', 0, 'hat', '<g stroke="#1c1a33" stroke-width="2"><path d="M42 26q-14-4-20 2M78 26q14-4 20 2" fill="none" stroke-width="3"/><ellipse cx="20" cy="29" rx="5" ry="2.6" fill="#1c1a33"/><ellipse cx="100" cy="29" rx="5" ry="2.6" fill="#1c1a33"/><path d="M42 34q0-18 18-18t18 18z" fill="#1c1a33"/><rect x="40" y="29" width="40" height="6" rx="2" fill="#d62828"/><circle cx="60" cy="22" r="2.6" fill="#f5b301"/></g>', { gift: 1 }),
+    DI('bg_classroom', 'Sinfxona 教室', 0, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#f6efe3"/><rect x="8" y="8" width="104" height="44" rx="3" fill="#2d6a4f" stroke="#8d5a3b" stroke-width="3"/><text x="13" y="22" font-size="7" fill="#ffd166" font-weight="700">HSK</text><text x="91" y="22" font-size="8" fill="#fff" font-weight="700">你好</text><path d="M0 100H120V102Q120 120 102 120H18Q0 120 0 102Z" fill="#cdb38b"/></g>', { gift: 1 }),
+    DI('beret', 'Rassom beretkasi', 40, 'hat', '<g stroke="#1c1a33" stroke-width="2"><path d="M60 14v-4" stroke-width="3"/><path d="M34 30q4-16 28-16q22 1 26 12q-2 6-26 7q-22 0-28-3z" fill="#7b2cbf"/></g>'),
+    DI('headband', 'Kung-fu peshonabog\'i 功夫', 35, 'hat', '<g stroke="#1c1a33" stroke-width="2"><path d="M88 44l12-4-3 8 6 4-13-2" fill="#d62828"/><path d="M30 41q30-8 60 0v6q-30-8-60 0z" fill="#d62828"/><circle cx="60" cy="41" r="3.4" fill="#fff" stroke-width="1.4"/></g>'),
+    DI('cowboy', 'Kovboy shlyapasi', 70, 'hat', '<g stroke="#1c1a33" stroke-width="2"><path d="M42 33q-2-20 8-20q5 0 10 4q5-4 10-4q10 0 8 20q-18 4-36 0z" fill="#b5653a"/><path d="M26 32q6 6 34 6t34-6q-2 7-34 9q-32-2-34-9z" fill="#a0522d"/><path d="M42 29q18 4 36 0" fill="none" stroke-width="3"/></g>'),
+    DI('heart_glasses', 'Yurakcha ko\'zoynak', 50, 'eyes', '<g stroke="#1c1a33" stroke-width="2"><path d="M48 63q-10-6-10-12q0-5 5-5q3 0 5 3q2-3 5-3q5 0 5 5q0 6-10 12z" fill="#ef476f"/><path d="M72 63q-10-6-10-12q0-5 5-5q3 0 5 3q2-3 5-3q5 0 5 5q0 6-10 12z" fill="#ef476f"/><path d="M58 52h4M38 51l-7-3M82 51l7-3" fill="none"/></g>'),
+    DI('monocle', 'Monokl', 55, 'eyes', '<g fill="none" stroke="#1c1a33" stroke-width="2.4"><circle cx="72" cy="56" r="8" fill="#e8f4ff" fill-opacity=".5"/><path d="M80 59q4 10 0 24" stroke-width="1.4" stroke="#f5b301"/></g>'),
+    DI('bandana', 'Bandana', 30, 'neck', '<g stroke="#1c1a33" stroke-width="2"><path d="M36 80q24 8 48 0l-24 20z" fill="#2f7cf6"/><g fill="#fff" stroke="none"><circle cx="50" cy="85" r="1.4"/><circle cx="60" cy="91" r="1.4"/><circle cx="70" cy="85" r="1.4"/><circle cx="60" cy="84" r="1.4"/></g></g>'),
+    DI('pearls', 'Marjon shodasi', 45, 'neck', '<g fill="#fff" stroke="#1c1a33" stroke-width="1.3"><circle cx="40" cy="81" r="2.5"/><circle cx="45" cy="84" r="2.5"/><circle cx="50" cy="86" r="2.5"/><circle cx="55" cy="87.5" r="2.5"/><circle cx="60" cy="88" r="2.5"/><circle cx="65" cy="87.5" r="2.5"/><circle cx="70" cy="86" r="2.5"/><circle cx="75" cy="84" r="2.5"/><circle cx="80" cy="81" r="2.5"/></g>'),
+    DI('brush', 'Mo\'yqalam 毛笔', 40, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M8 80l14 26" stroke="#8d5a3b" stroke-width="4"/><path d="M20 104q4 2 5 10q-6-2-8-8z" fill="#1c1a33"/></g>'),
+    DI('abacus', 'Cho\'t 算盘', 45, 'toy', '<g stroke="#1c1a33" stroke-width="1.6"><rect x="3" y="92" width="26" height="20" rx="2" fill="#f6e7c8" stroke="#8d5a3b" stroke-width="2.4"/><path d="M3 98h26" stroke="#8d5a3b"/><path d="M9 92v20M16 92v20M23 92v20" stroke="#8d5a3b" stroke-width="1"/><g fill="#d62828" stroke-width="1"><ellipse cx="9" cy="95" rx="2.6" ry="1.8"/><ellipse cx="16" cy="95" rx="2.6" ry="1.8"/><ellipse cx="23" cy="95" rx="2.6" ry="1.8"/><ellipse cx="9" cy="102" rx="2.6" ry="1.8"/><ellipse cx="9" cy="106" rx="2.6" ry="1.8"/><ellipse cx="16" cy="106" rx="2.6" ry="1.8"/><ellipse cx="23" cy="102" rx="2.6" ry="1.8"/><ellipse cx="23" cy="109" rx="2.6" ry="1.8"/><ellipse cx="16" cy="109" rx="2.6" ry="1.8"/></g></g>'),
+    DI('fan', 'Yelpig\'ich 扇子', 50, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M16 110L2 94a20 20 0 0 1 28 0z" fill="#ffd6e0"/><path d="M16 110L9 91M16 110v-19M16 110l7-19" fill="none" stroke-width="1"/><path d="M5 97q11-8 22 0" fill="none" stroke="#d62828" stroke-width="1.4"/><circle cx="16" cy="110" r="1.8" fill="#1c1a33"/></g>'),
+    DI('drum', 'Baraban 鼓', 45, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M26 86l-6 10M30 90l-8 7" stroke="#8d5a3b" stroke-width="2.4"/><path d="M5 98v12q11 7 22 0V98q-11 7-22 0z" fill="#d62828"/><ellipse cx="16" cy="98" rx="11" ry="4" fill="#f6e7c8"/><path d="M8 102l6 10M24 102l-6 10" stroke="#f5b301" fill="none" stroke-width="1.2"/></g>'),
+    DI('rocket', 'Raketa', 80, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M11 102q5 12 5 14q0-2 5-14" fill="#f77f00"/><path d="M9 98l-5 8h6M23 98l5 8h-6" fill="#d62828"/><path d="M16 78q8 9 7 24h-14q-1-15 7-24z" fill="#e9ecef"/><circle cx="16" cy="91" r="3" fill="#5aa9e6"/></g>'),
+    DI('backpack', 'Maktab ryukzagi', 50, 'back', '<g stroke="#1c1a33" stroke-width="2"><rect x="30" y="84" width="60" height="26" rx="8" fill="#2a9d8f"/><rect x="26" y="94" width="8" height="12" rx="3" fill="#e9c46a"/><rect x="86" y="94" width="8" height="12" rx="3" fill="#e9c46a"/></g>'),
+    DI('butterfly', 'Kapalak qanotlari', 80, 'back', '<g stroke="#1c1a33" stroke-width="2"><path d="M42 90q-20-22-34-12q-4 10 10 14q-12 6-6 14q8 6 30-10z" fill="#ffafcc"/><path d="M78 90q20-22 34-12q4 10-10 14q12 6 6 14q-8 6-30-10z" fill="#a2d2ff"/><g fill="#fff" stroke="none"><circle cx="20" cy="84" r="2.4"/><circle cx="100" cy="84" r="2.4"/></g></g>'),
+    DI('skates', 'Konki', 55, 'feet', '<g stroke="#1c1a33" stroke-width="2"><path d="M43 102h13v8q0 3-3 3H42q-2 0-2-3z" fill="#fff"/><path d="M63 102h13v8q0 3-3 3H62q-2 0-2-3z" fill="#fff"/><path d="M40 116h17M60 116h17" stroke="#adb5bd" stroke-width="2.4"/><path d="M44 113v3M54 113v3M63 113v3M73 113v3" stroke-width="1.4"/></g>'),
+    DI('clothshoes', 'Xitoy tufli 布鞋', 30, 'feet', '<g fill="#1c1a33" stroke="#1c1a33" stroke-width="1.6"><path d="M43 106h14v4q0 4-4 4h-9q-3 0-3-3z"/><path d="M63 106h14v4q0 4-4 4h-9q-3 0-3-3z"/><path d="M44 106q6 3 12 0M64 106q6 3 12 0" stroke="#d62828" fill="none" stroke-width="1.4"/></g>'),
+    DI('bg_pagoda', 'Pagoda 宝塔', 80, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#ffe8cc"/><circle cx="96" cy="26" r="12" fill="#ffb703" opacity=".8"/><g fill="#9c2a2a"><path d="M16 14l-8 8h16z"/><rect x="11" y="22" width="10" height="10"/><path d="M5 32h22l-4 4H9z"/><rect x="10" y="36" width="12" height="12"/><path d="M3 48h26l-4 4H7z"/><rect x="9" y="52" width="14" height="14"/><path d="M1 66h30l-4 4H5z"/><rect x="8" y="70" width="16" height="30"/></g><path d="M0 100H120V102Q120 120 102 120H18Q0 120 0 102Z" fill="#8fbf6a"/></g>'),
+    DI('bg_westlake', 'G\'arbiy ko\'l 西湖', 90, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#e3f2fd"/><path d="M0 64l18-16 14 10 20-18 22 20 16-12 30 16v14H0z" fill="#90be6d" opacity=".75"/><path d="M0 74H120V102Q120 120 102 120H18Q0 120 0 102Z" fill="#7fb3d5"/><path d="M84 86q12-12 24 0" fill="none" stroke="#fff" stroke-width="2.4"/><g stroke="#fff" stroke-width="1" opacity=".7"><path d="M6 94h14M96 104h14M10 108h10"/></g></g>'),
+    DI('fur_lavender', 'Lavanda rang', 70, 'fur', '', { fur: '#e9dcff' }),
+    DI('fur_peach', 'Shaftoli rang', 70, 'fur', '', { fur: '#ffe0cc' }),
+    DI('set_lion', 'Sher raqsi boshi 舞狮', 0, 'hat', '<g stroke="#1c1a33" stroke-width="2"><path d="M30 38q0-28 30-28t30 28q-8-6-30-6t-30 6z" fill="#d62828"/><path d="M30 38q-4-6 0-10M90 38q4-6 0-10" fill="none" stroke="#f5b301" stroke-width="3"/><circle cx="48" cy="22" r="5" fill="#fff"/><circle cx="72" cy="22" r="5" fill="#fff"/><circle cx="48" cy="22" r="2.2" fill="#1c1a33"/><circle cx="72" cy="22" r="2.2" fill="#1c1a33"/><path d="M56 12q4-6 8 0z" fill="#f5b301"/><path d="M34 31q26-6 52 0" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/></g>', { set: 1 }),
+    DI('bg_library', 'Kutubxona 图书馆', 0, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#f3e9dc"/><rect x="4" y="14" width="4.4" height="14" fill="#2f7cf6"/><rect x="9" y="12" width="4.4" height="16" fill="#2a9d8f"/><rect x="14" y="16" width="4.4" height="12" fill="#f4a261"/><rect x="20" y="14" width="4.4" height="14" fill="#7b2cbf"/><rect x="94" y="14" width="4.4" height="14" fill="#2a9d8f"/><rect x="100" y="12" width="4.4" height="16" fill="#f4a261"/><rect x="105" y="16" width="4.4" height="12" fill="#7b2cbf"/><rect x="111" y="14" width="4.4" height="14" fill="#ffb703"/><rect x="4" y="40" width="4.4" height="16" fill="#2a9d8f"/><rect x="9" y="44" width="4.4" height="12" fill="#f4a261"/><rect x="14" y="42" width="4.4" height="14" fill="#7b2cbf"/><rect x="20" y="40" width="4.4" height="16" fill="#ffb703"/><rect x="94" y="40" width="4.4" height="16" fill="#f4a261"/><rect x="100" y="44" width="4.4" height="12" fill="#7b2cbf"/><rect x="105" y="42" width="4.4" height="14" fill="#ffb703"/><rect x="111" y="40" width="4.4" height="16" fill="#e63946"/><rect x="4" y="72" width="4.4" height="12" fill="#f4a261"/><rect x="9" y="70" width="4.4" height="14" fill="#7b2cbf"/><rect x="14" y="68" width="4.4" height="16" fill="#ffb703"/><rect x="20" y="72" width="4.4" height="12" fill="#e63946"/><rect x="94" y="72" width="4.4" height="12" fill="#7b2cbf"/><rect x="100" y="70" width="4.4" height="14" fill="#ffb703"/><rect x="105" y="68" width="4.4" height="16" fill="#e63946"/><rect x="111" y="72" width="4.4" height="12" fill="#2f7cf6"/><g fill="#8d5a3b"><rect x="2" y="28" width="26" height="3"/><rect x="2" y="56" width="26" height="3"/><rect x="2" y="84" width="26" height="3"/><rect x="92" y="28" width="26" height="3"/><rect x="92" y="56" width="26" height="3"/><rect x="92" y="84" width="26" height="3"/></g><path d="M0 100H120V102Q120 120 102 120H18Q0 120 0 102Z" fill="#c9a77c"/></g>', { set: 1 }),
+    DI('set_sled', 'Chana', 0, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M8 106v6M22 106v6" stroke="#8d5a3b" stroke-width="2"/><rect x="3" y="100" width="26" height="6" rx="2" fill="#d62828"/><path d="M2 112h24q6 0 6-6" fill="none" stroke="#8d5a3b" stroke-width="2.4"/></g>', { set: 1 }),
+    DI('set_heromask', 'Qahramon niqobi', 0, 'eyes', '<g stroke="#1c1a33" stroke-width="2"><path d="M34 54q4-8 14-6q6 1 12 4q6-3 12-4q10-2 14 6q-2 8-12 8q-8 0-14-5q-6 5-14 5q-10 0-12-8z" fill="#d62828"/><ellipse cx="48" cy="55" rx="4" ry="2.6" fill="#fff"/><ellipse cx="72" cy="55" rx="4" ry="2.6" fill="#fff"/></g>', { set: 1 }),
+    DI('set_peacock', 'Tovus dumi', 0, 'back', '<g stroke="#1c1a33" stroke-width="1.4"><g transform="rotate(-80 22.6 96.8)"><ellipse cx="22.6" cy="96.8" rx="6" ry="13" fill="#2a9d8f"/><circle cx="22.6" cy="91.8" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(-60 27.1 87.0)"><ellipse cx="27.1" cy="87.0" rx="6" ry="13" fill="#2a9d8f"/><circle cx="27.1" cy="82.0" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(-40 35.6 79.0)"><ellipse cx="35.6" cy="79.0" rx="6" ry="13" fill="#2a9d8f"/><circle cx="35.6" cy="74.0" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(-20 47.0 73.8)"><ellipse cx="47.0" cy="73.8" rx="6" ry="13" fill="#2a9d8f"/><circle cx="47.0" cy="68.8" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(0 60.0 72.0)"><ellipse cx="60.0" cy="72.0" rx="6" ry="13" fill="#2a9d8f"/><circle cx="60.0" cy="67.0" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(20 73.0 73.8)"><ellipse cx="73.0" cy="73.8" rx="6" ry="13" fill="#2a9d8f"/><circle cx="73.0" cy="68.8" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(40 84.4 79.0)"><ellipse cx="84.4" cy="79.0" rx="6" ry="13" fill="#2a9d8f"/><circle cx="84.4" cy="74.0" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(60 92.9 87.0)"><ellipse cx="92.9" cy="87.0" rx="6" ry="13" fill="#2a9d8f"/><circle cx="92.9" cy="82.0" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(80 97.4 96.8)"><ellipse cx="97.4" cy="96.8" rx="6" ry="13" fill="#2a9d8f"/><circle cx="97.4" cy="91.8" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g></g>', { set: 1 }),
+    DI('set_globe', 'Globus 地球仪', 0, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M16 106v6M9 114h14" fill="none" stroke="#8d5a3b" stroke-width="2.4"/><circle cx="16" cy="96" r="10" fill="#5aa9e6"/><path d="M10 90q4 2 3 6q-3 2-1 5M19 88q-2 4 2 6q4 0 4 4M14 104q3-2 6 0" fill="none" stroke="#90be6d" stroke-width="2"/><path d="M4 92q2 14 14 15" fill="none" stroke="#f5b301" stroke-width="1.6"/></g>', { set: 1 }),
+    DI('fur_rainbow', 'Kamalak mo\'yna', 0, 'fur', '', { fur: 'url(#dgRb)', set: 1 }),
   ];
   /* Har bo'limdan (shlyapa, yuz, bo'yin, ...) bittadan buyum kiyiladi — ustma-ust tushmasin */
   const slotOf = (id) => (DOG_ITEMS.find((x) => x.id === id) || {}).cat;
@@ -2698,7 +2744,46 @@
   function dogLove(d) { const days = d.loveAt ? Math.floor((Date.now() - d.loveAt) / 86400000) : 0; return Math.max(0, Math.min(100, (d.love || 0) - days * 15)); }
   /* ---- #dog sahifasi ---- */
   let dogTab = 'hat', dogTry = null;
-  const RAR = (x) => (x.adv ? ['adv', '🗺 Sayohat'] : x.ev ? ['ev', '⏳ Bayram'] : x.notif ? ['notif', '🔔 Bonus'] : x.gift ? ['gift', '🎁 Sovg\'a'] : x.price >= 100 ? ['leg', 'Afsonaviy'] : x.price >= 60 ? ['rare', 'Noyob'] : ['com', 'Oddiy']);
+  const RAR = (x) => (x.set ? ['set', '🧩 To\'plam'] : x.adv ? ['adv', '🗺 Sayohat'] : x.ev ? ['ev', '⏳ Bayram'] : x.notif ? ['notif', '🔔 Bonus'] : x.gift ? ['gift', '🎁 Sovg\'a'] : x.price >= 100 ? ['leg', 'Afsonaviy'] : x.price >= 60 ? ['rare', 'Noyob'] : ['com', 'Oddiy']);
+  /* 🧩 To'plamlar: hammasi yig'ilsa — maxsus buyum, 🦴 va yangi hiyla (tryuk) */
+  const DOG_SETS = [
+    { id: 'china', name: '🏮 Xitoy to\'plami', items: ['lantern', 'panda', 'teapot', 'jade', 'mask', 'fan'], reward: 'set_lion', bones: 60, trick: 'lion' },
+    { id: 'scholar', name: '🎓 A\'lochi to\'plami', items: ['glasses', 'book', 'cap', 'tie', 'brush', 'abacus'], reward: 'bg_library', bones: 50, trick: 'read' },
+    { id: 'winter', name: '❄️ Qish to\'plami', items: ['beanie', 'scarf', 'boots', 'bg_snow', 'skates'], reward: 'set_sled', bones: 50, trick: 'sleep' },
+    { id: 'hero', name: '🦸 Qahramon to\'plami', items: ['cape_hero', 'sun', 'sneakers', 'headband', 'medal'], reward: 'set_heromask', bones: 60, trick: 'kungfu' },
+    { id: 'garden', name: '🌸 Bog\' to\'plami', items: ['flower', 'bg_sakura', 'bg_bamboo', 'butterfly', 'bg_westlake'], reward: 'set_peacock', bones: 60, trick: 'fly' },
+    { id: 'colors', name: '🎨 Ranglar to\'plami', items: ['fur_cream', 'fur_gray', 'fur_brown', 'fur_blue', 'fur_pink', 'fur_mint', 'fur_lemon'], reward: 'fur_rainbow', bones: 80, trick: 'spinbow' },
+    { id: 'travel', name: '🗺 Sayohatchi to\'plami', items: ['bg_forbidden', 'bg_shanghai', 'bg_guilin', 'terracotta', 'pandacub', 'dimsum'], reward: 'set_globe', bones: 80, trick: 'bow' }
+  ];
+  /* 🐾 Hiylalar: bosilganda Doggy harakat qiladi va xitoycha so'zni aytadi */
+  const DOG_TRICKS = [
+    { id: 'jump', ic: '⬆️', zh: '跳', py: 'tiào', uz: 'sakramoq' },
+    { id: 'wave', ic: '👋', zh: '你好', py: 'nǐ hǎo', uz: 'salom', mood: 'wave' },
+    { id: 'spin', ic: '🔄', zh: '转圈', py: 'zhuàn quān', uz: 'aylanmoq', days: 7 },
+    { id: 'dance', ic: '💃', zh: '跳舞', py: 'tiàowǔ', uz: 'raqs tushmoq', days: 30 },
+    { id: 'flip', ic: '🤸', zh: '翻跟头', py: 'fān gēntou', uz: 'salto qilmoq', days: 100 },
+    { id: 'lion', ic: '🦁', zh: '舞狮', py: 'wǔshī', uz: 'sher raqsi', set: 'china', add: 'set_lion' },
+    { id: 'read', ic: '📖', zh: '看书', py: 'kàn shū', uz: 'kitob o\'qimoq', set: 'scholar', add: 'book' },
+    { id: 'sleep', ic: '💤', zh: '睡觉', py: 'shuìjiào', uz: 'uxlamoq', set: 'winter', mood: 'sleep' },
+    { id: 'kungfu', ic: '🥋', zh: '功夫', py: 'gōngfu', uz: 'kung-fu', set: 'hero', add: 'headband' },
+    { id: 'fly', ic: '🦋', zh: '飞', py: 'fēi', uz: 'uchmoq', set: 'garden', add: 'butterfly' },
+    { id: 'spinbow', ic: '🌈', zh: '彩虹', py: 'cǎihóng', uz: 'kamalak', set: 'colors', add: 'fur_rainbow' },
+    { id: 'bow', ic: '🙇', zh: '谢谢', py: 'xièxie', uz: 'rahmat (ta\'zim)', set: 'travel' }
+  ];
+  const trickOpen = (t, d, st) => (t.set ? !!(d.sets || {})[t.set] : !t.days || st.days >= t.days);
+  const trickNeed = (t) => (t.set ? (DOG_SETS.find((x) => x.id === t.set) || {}).name + 'ni yig\'ing' : t.days + ' faol kun');
+  function setsHTML(d) {
+    return '<div class="section-title"><h3>🧩 To\'plamlar</h3><span class="small muted">to\'liq yig\'sangiz — maxsus buyum va yangi hiyla</span></div><div class="sets">' + DOG_SETS.map((S) => {
+      const n = S.items.filter((i) => d.items[i]).length, done = n === S.items.length, got = (d.sets || {})[S.id], rw = DOG_ITEMS.find((x) => x.id === S.reward) || {}, tr = DOG_TRICKS.find((x) => x.id === S.trick) || {};
+      return '<div class="set-c' + (got ? ' got' : done ? ' ready' : '') + '"><div class="set-h"><b>' + S.name + '</b><span>' + n + '/' + S.items.length + '</span></div>' +
+        '<div class="set-its">' + S.items.map((i) => { const it = DOG_ITEMS.find((x) => x.id === i); return it ? '<span class="set-it' + (d.items[i] ? ' on' : '') + '" title="' + esc(it.name) + '">' + doggy('happy', 34, [i]) + '</span>' : ''; }).join('') + '</div>' +
+        '<div class="set-rw">' + doggy('cheer', 44, [S.reward]) + '<div class="small"><b>' + esc(rw.name || '') + '</b><br>+ 🦴 ' + S.bones + ' · hiyla ' + (tr.ic || '') + ' ' + esc(tr.zh || '') + '</div>' +
+        (got ? '<span class="pill">✅ Olingan</span>' : done ? '<button class="btn sm primary" data-set="' + S.id + '">🎁 Olish</button>' : '<span class="small muted">🔒</span>') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function tricksHTML(d, st) {
+    return '<div class="tricks">' + DOG_TRICKS.map((t) => { const on = trickOpen(t, d, st); return '<button class="trick' + (on ? '' : ' lock') + '" data-trick="' + t.id + '" title="' + esc(on ? t.zh + ' — ' + t.uz : '🔒 ' + trickNeed(t)) + '"><span>' + (on ? t.ic : '🔒') + '</span><b>' + esc(t.zh) + '</b></button>'; }).join('') + '</div>';
+  }
   function dogPut(d, id) { const s = slotOf(id); d.wear = d.wear.filter((w) => slotOf(w) !== s); d.wear.push(id); }
   function vDog(v) {
     if (!P.active) { go('home'); return; }
@@ -2709,11 +2794,12 @@
     const tr = dogTry && DOG_ITEMS.find((x) => x.id === dogTry);
     if (tr) { wearNow = wearNow.filter((w) => slotOf(w) !== tr.slot); wearNow.push(tr.id); }
     const own = DOG_ITEMS.filter((x) => d.items[x.id]).length;
-    const evNow = (activeEvent() || {}).id, list = DOG_ITEMS.filter((x) => x.cat === dogTab && (!x.adv || d.items[x.id]) && (!x.ev || d.items[x.id] || x.ev === evNow));
+    const evNow = (activeEvent() || {}).id, list = DOG_ITEMS.filter((x) => x.cat === dogTab && (!(x.adv || x.set) || d.items[x.id]) && (!x.ev || d.items[x.id] || x.ev === evNow));
     const love = dogLove(d);
     v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>🐶 ' + esc(d.name || 'Doggy') + ' <button class="icon-btn ghost" id="dgName" title="Ism qo\'yish" style="vertical-align:middle">' + IC.edit + '</button></h2><span class="pill">🦴 ' + (d.bones || 0) + ' suyak</span></div>' +
       '<div class="card-ui dog-hero"><div class="dog-big" id="dgBig" title="Bosing — so\'z o\'rgatadi">' + doggy(tr ? 'wow' : mood, Math.round(190 * st.scale), wearNow) + '</div>' +
       (tr ? '<div class="dog-say2">👀 Kiyib ko\'ryapmiz: <b>' + esc(tr.name) + '</b>' + (d.items[tr.id] ? '' : tr.gift ? ' — faqat ustoz sovg\'asi' : ' — 🦴 ' + tr.price) + ' <button class="btn sm ghost" id="dgTryX">✕</button></div>' : '<div class="dog-say2" id="dgSay">' + esc(DOG_MOOD_TXT[mood]) + '<div class="small muted" style="margin-top:4px">👆 Meni bosing — yangi so\'z o\'rgataman</div></div>') +
+      tricksHTML(d, st) +
       '<div class="love"><div class="xpbar-t"><span>❤️ <b>Mehr</b></span><span>' + love + '/100</span></div><div class="xpbar-b love-b"><i style="width:' + love + '%"></i></div></div>' +
       '<div class="treats">' + TREATS.map(([id, ic, nm, pr]) => '<button class="treat" data-feed="' + id + '"' + ((d.bones || 0) < pr ? ' disabled' : '') + '><span>' + ic + '</span><b>' + esc(nm) + '</b><em>🦴 ' + pr + '</em></button>').join('') + '</div>' +
       '<div style="width:100%;max-width:420px"><div class="xpbar-t"><span><b>' + st.name + '</b> · ' + st.days + ' faol kun</span><span>' + (st.next ? st.nextName + ': ' + st.next + ' kun' : 'Eng yuqori bosqich!') + '</span></div><div class="xpbar-b"><i style="width:' + pct + '%"></i></div></div>' +
@@ -2729,6 +2815,7 @@
         const btn = has ? '<button class="btn sm ' + (on ? 'primary' : '') + '" data-wear="' + x.id + '">' + (on ? 'Kiyilgan ✓' : 'Kiyish') + '</button>' : x.notif ? '<button class="btn sm primary" data-notif="1">🔔 Yoqish</button>' : x.gift ? '<span class="small muted">🔒 ustozdan</span>' : '<button class="btn sm" data-buy="' + x.id + '"' + ((d.bones || 0) < x.price ? ' disabled' : '') + '>🦴 ' + x.price + '</button>';
         return '<div class="shop-it r-' + r[0] + (on ? ' on' : '') + (dogTry === x.id ? ' try' : '') + (x.gift && !has ? ' locked' : '') + '" data-try="' + x.id + '"><span class="rar">' + r[1] + '</span>' + doggy('happy', 74, [x.id]) + '<b>' + esc(x.name) + '</b>' + btn + '</div>';
       }).join('') + '</div>' +
+      setsHTML(d) +
       '<p class="small muted" style="margin-top:8px">Buyumni bosing — Doggy\'da kiyib ko\'rasiz. 🎁 belgilisini faqat ustozingiz sovg\'a qila oladi.</p>' + badgesHTML() + '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="dgGifts">🎁 Mening sovg\'alarim</button></div>';
     const x0 = $('#dgTryX', v); if (x0) x0.onclick = () => { dogTry = null; render(); };
     $('#dgName', v).onclick = () => {
@@ -2765,9 +2852,29 @@
     $$('[data-try]', v).forEach((c) => (c.onclick = (e) => { if (e.target.closest('button')) return; dogTry = dogTry === c.dataset.try ? null : c.dataset.try; render(); }));
     $$('[data-buy]', v).forEach((b) => (b.onclick = () => { const it = DOG_ITEMS.find((x) => x.id === b.dataset.buy); if (!it || it.gift || (d.bones || 0) < it.price) return; d.bones -= it.price; d.items[it.id] = 1; dogPut(d, it.id); dogTry = null; saveST(); scheduleBackup(); toast('🎁 ' + it.name + ' Doggy\'ga kiyildi!', 'ok'); render(); }));
     $$('[data-wear]', v).forEach((b) => (b.onclick = () => { const id = b.dataset.wear, i = d.wear.indexOf(id); if (i >= 0) d.wear.splice(i, 1); else dogPut(d, id); dogTry = null; saveST(); render(); }));
+    let tkT = 0;
+    $$('[data-trick]', v).forEach((b) => (b.onclick = () => {
+      const t = DOG_TRICKS.find((x) => x.id === b.dataset.trick); if (!t) return;
+      if (!trickOpen(t, d, st)) return toast('🔒 ' + t.zh + ' (' + t.uz + ') — ' + trickNeed(t), 'warn');
+      const bg = $('#dgBig', v), say = $('#dgSay', v), sz = Math.round(190 * st.scale);
+      let w = d.wear.slice(); if (t.add) { const it = DOG_ITEMS.find((x) => x.id === t.add); if (it) { w = w.filter((x) => slotOf(x) !== it.cat); w.push(t.add); } }
+      clearTimeout(tkT); bg.className = 'dog-big'; bg.innerHTML = doggy(t.mood || 'cheer', sz, w); void bg.offsetWidth; bg.classList.add('tk-' + t.id);
+      if (say) say.innerHTML = t.ic + ' <span class="dog-word inl"><b class="han">' + esc(t.zh) + '</b> <span>' + esc(t.py) + '</span> — <em>' + esc(t.uz) + '</em></span>';
+      speak(t.zh, true);
+      tkT = setTimeout(() => { bg.className = 'dog-big'; bg.innerHTML = doggy(dogMoodNow(), sz, d.wear); }, 2600);
+    }));
+    $$('[data-set]', v).forEach((b) => (b.onclick = () => {
+      const S = DOG_SETS.find((x) => x.id === b.dataset.set); if (!S || (d.sets || {})[S.id] || !S.items.every((i) => d.items[i])) return;
+      d.sets = d.sets || {}; d.sets[S.id] = Date.now(); d.items[S.reward] = 1; dogPut(d, S.reward); d.bones = (d.bones || 0) + S.bones;
+      saveST(); scheduleBackup();
+      const rw = DOG_ITEMS.find((x) => x.id === S.reward) || {}, tr = DOG_TRICKS.find((x) => x.id === S.trick) || {};
+      const m = modal('<div class="gift-modal"><div class="gift-box open">🧩</div><h2>' + S.name + ' to\'liq!</h2><div class="gift-got">' + doggy('cheer', 130, d.wear) + '<div><b>' + esc(rw.name || '') + '</b> + 🦴 ' + S.bones + '</div><div class="small" style="margin-top:6px">Yangi hiyla ochildi: ' + (tr.ic || '') + ' <b class="han">' + esc(tr.zh || '') + '</b> ' + esc(tr.py || '') + ' — ' + esc(tr.uz || '') + '</div></div><div class="actions" style="justify-content:center"><button class="btn primary" data-a="ok">Zo\'r!</button></div></div>');
+      burst(m.el, ['🧩', '🌟', '🎉']);
+      m.el.querySelector('[data-a="ok"]').onclick = () => { m.close(); render(); };
+    }));
     $('#dgBox', v).onclick = () => {
       if ((d.bones || 0) < 35) return;
-      const pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !x.adv && !d.items[x.id]);
+      const pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !x.adv && !x.set && !d.items[x.id]);
       if (!pool.length) return toast("Do'kondagi hamma buyum sizda bor! 🏆", 'ok');
       d.bones -= 35;
       const w = pool.map((x) => (x.price >= 100 ? 1 : x.price >= 60 ? 2.5 : 5)), tot = w.reduce((a, b) => a + b, 0);
@@ -3652,7 +3759,7 @@
   const GIFT_IC = { bones: '🦴', xp: '⭐', item: '👕', box: '📦', badge: '🏅' };
   function giftRoll(g) {
     const rnd = seededRng(strSeed('gift' + g.id + (me() || {}).sid));
-    const d = dogState(), pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !x.adv && !d.items[x.id]);
+    const d = dogState(), pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !x.adv && !x.set && !d.items[x.id]);
     if (pool.length && rnd() < 0.45) { const rare = pool.filter((x) => x.price >= 60), use = rare.length && rnd() < 0.35 ? rare : pool; return { item: use[Math.floor(rnd() * use.length)].id }; }
     return { bones: [15, 20, 25, 30, 40, 50, 75, 100][Math.floor(rnd() * rnd() * 8)] };
   }
@@ -3725,7 +3832,7 @@
         $$('[data-am]', body).forEach((b) => (b.onclick = () => { st.amount = +b.dataset.am; draw(); }));
       } else if (st.kind === 'item') {
         if (!st.item) st.item = (DOG_ITEMS.find((x) => x.gift) || DOG_ITEMS[0]).id;
-        body.innerHTML = '<div class="gift-items">' + DOG_ITEMS.filter((x) => !x.notif && !x.ev && !x.adv).sort((a, b) => (b.gift ? 1 : 0) - (a.gift ? 1 : 0)).map((x) => '<button data-it="' + x.id + '" class="' + (x.id === st.item ? 'active' : '') + '" title="' + esc(x.name) + '">' + doggy('happy', 56, [x.id]) + '<span>' + esc(x.name) + '</span>' + (x.gift ? '<em>sovg\'a</em>' : '') + '</button>').join('') + '</div><p class="small muted" style="margin:6px 0 0">«sovg\'a» belgisidagilarni do\'kondan sotib bo\'lmaydi — faqat ustoz beradi.</p>';
+        body.innerHTML = '<div class="gift-items">' + DOG_ITEMS.filter((x) => !x.notif && !x.ev && !x.adv && !x.set).sort((a, b) => (b.gift ? 1 : 0) - (a.gift ? 1 : 0)).map((x) => '<button data-it="' + x.id + '" class="' + (x.id === st.item ? 'active' : '') + '" title="' + esc(x.name) + '">' + doggy('happy', 56, [x.id]) + '<span>' + esc(x.name) + '</span>' + (x.gift ? '<em>sovg\'a</em>' : '') + '</button>').join('') + '</div><p class="small muted" style="margin:6px 0 0">«sovg\'a» belgisidagilarni do\'kondan sotib bo\'lmaydi — faqat ustoz beradi.</p>';
         $$('[data-it]', body).forEach((b) => (b.onclick = () => { st.item = b.dataset.it; draw(); }));
       } else if (st.kind === 'box') body.innerHTML = '<p class="small" style="margin:0">📦 Ochilganda tasodifiy sovg\'a chiqadi: 15–100 suyak yoki do\'kondagi o\'quvchida hali yo\'q buyum (ba\'zan noyobi!).</p>';
       else body.innerHTML = '<p class="small muted" style="margin:0">Faqat nishon (pastdan tanlang).</p>';
@@ -4031,8 +4138,8 @@
 
   /* ---- 🎉 Bayram tadbirlari ---- */
   const EVENTS = [
-    { id: 'newyear', name: 'Yangi yil', zh: '新年快乐', py: 'xīnnián kuàilè', ic: '❄️', cls: 'ev-ny', from: '12-15', to: '01-10', items: ['ev_tree', 'ev_nyscarf', 'bg_fireworks'] },
-    { id: 'spring', name: 'Bahor bayrami (Xitoy Yangi yili)', zh: '春节快乐', py: 'chūnjié kuàilè', ic: '🧧', cls: 'ev-sp', dates: [['2027-02-03', '2027-02-21'], ['2028-01-23', '2028-02-10'], ['2029-02-10', '2029-02-28'], ['2030-01-30', '2030-02-17']], items: ['ev_hongbao', 'ev_tang', 'bg_lanterns'] },
+    { id: 'newyear', name: 'Yangi yil', zh: '新年快乐', py: 'xīnnián kuàilè', ic: '❄️', cls: 'ev-ny', from: '12-15', to: '01-10', items: ['ev_tree', 'ev_nyscarf', 'bg_fireworks', 'ev_earmuff', 'ev_snowman', 'ev_giftbox', 'bg_snowtown'] },
+    { id: 'spring', name: 'Bahor bayrami (Xitoy Yangi yili)', zh: '春节快乐', py: 'chūnjié kuàilè', ic: '🧧', cls: 'ev-sp', dates: [['2027-02-03', '2027-02-21'], ['2028-01-23', '2028-02-10'], ['2029-02-10', '2029-02-28'], ['2030-01-30', '2030-02-17']], items: ['ev_hongbao', 'ev_tang', 'bg_lanterns', 'ev_goat', 'ev_fu', 'ev_firecracker', 'bg_couplets'] },
     { id: 'navruz', name: 'Navro\'z', zh: '春天来了', py: 'chūntiān lái le', ic: '🌷', cls: 'ev-nv', from: '03-14', to: '03-25', items: ['ev_tulip', 'ev_sumalak', 'bg_spring'] },
     { id: 'dragon', name: 'Ajdar qayig\'i bayrami', zh: '端午节快乐', py: 'duānwǔjié kuàilè', ic: '🐉', cls: 'ev-dr', dates: [['2027-06-05', '2027-06-12'], ['2028-05-25', '2028-06-01'], ['2029-06-13', '2029-06-20']], items: ['ev_zongzi'] },
     { id: 'indep', name: 'Mustaqillik kuni', zh: '独立日快乐', py: 'dúlìrì kuàilè', ic: '🇺🇿', cls: 'ev-uz', from: '08-28', to: '09-03', items: ['ev_flag'] },
@@ -4464,7 +4571,7 @@
       const b = [10, 15, 20, 25, 30][Math.floor(Math.random() * 5)] + (ST.chestStreak % 7 === 0 ? 50 : 0);
       d.bones = (d.bones || 0) + b;
       let extra = '';
-      const pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !x.adv && !d.items[x.id] && x.price <= 45);
+      const pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !x.adv && !x.set && !d.items[x.id] && x.price <= 45);
       if (pool.length && Math.random() < 0.2) { const it = pool[Math.floor(Math.random() * pool.length)]; d.items[it.id] = 1; extra = '<div class="reward item">' + doggy('happy', 70, [it.id]) + '<b>' + esc(it.name) + '</b><small>sandiqdan!</small></div>'; }
       ws.forEach((w) => (ST.learned[w.id] = ST.learned[w.id] || Date.now()));
       addActivity({ xp: 15 }); saveST(); scheduleBackup();

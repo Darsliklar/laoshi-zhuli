@@ -1166,3 +1166,41 @@ html{--z:1}
 /* Laoshi Zhuli Kabinet ichida (?embed=1): ilova sarlavhasi va pastki menyusi yashiriladi */
 html.embed .topbar,html.embed .bottomnav{display:none!important}
 html.embed body{padding-bottom:0!important}
+/* 🐾 Doggy hiylalari va 🧩 to'plamlar */
+.tricks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;max-width:440px;margin-top:8px}
+.trick{display:flex;flex-direction:column;align-items:center;min-width:52px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:5px 6px;cursor:pointer;color:var(--text);font:inherit}
+.trick span{font-size:18px;line-height:1.1}.trick b{font-size:11px;font-weight:700}
+.trick.lock{opacity:.5}
+.trick:not(.lock):active{transform:scale(.94)}
+.dog-big svg{transform-origin:50% 70%}
+.dog-big.tk-jump svg{animation:dhop .5s ease 2}
+.dog-big.tk-wave svg{animation:tkwave 1s ease 2}
+.dog-big.tk-spin svg,.dog-big.tk-spinbow svg{animation:tkspin 1.4s ease}
+.dog-big.tk-dance svg,.dog-big.tk-lion svg{animation:tkdance 1.6s ease}
+.dog-big.tk-flip svg{animation:tkflip 1.2s ease}
+.dog-big.tk-kungfu svg{animation:tkkf 1.2s ease}
+.dog-big.tk-sleep svg{animation:tkslp 1.3s ease-in-out 2}
+.dog-big.tk-fly svg{animation:tkfly 2.4s ease}
+.dog-big.tk-bow svg{animation:tkbow 1.6s ease}
+.dog-big.tk-read svg{animation:tkslp 1.3s ease-in-out 2}
+@keyframes tkwave{50%{transform:rotate(-4deg)}}
+@keyframes tkspin{0%,100%{transform:scaleX(1)}25%,75%{transform:scaleX(-1)}50%{transform:scaleX(1) translateY(-8px)}}
+@keyframes tkdance{0%,100%{transform:none}15%,45%{transform:rotate(-12deg) translateY(-6px)}30%,60%{transform:rotate(12deg)}75%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes tkflip{0%{transform:none}40%{transform:translateY(-40px) rotate(180deg)}80%{transform:translateY(0) rotate(360deg)}100%{transform:none}}
+@keyframes tkkf{0%,100%{transform:none}20%{transform:translateX(-10px) rotate(-6deg)}35%{transform:translateX(14px) rotate(4deg) scale(1.05)}55%{transform:translateX(-8px)}70%{transform:translateX(12px) rotate(3deg)}}
+@keyframes tkslp{50%{transform:scale(1.03,.97)}}
+@keyframes tkfly{0%,100%{transform:none}35%,70%{transform:translateY(-28px) rotate(-3deg)}52%{transform:translateY(-34px) rotate(3deg)}}
+@keyframes tkbow{0%,100%{transform:none}35%,65%{transform:rotate(16deg) translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.dog-big[class*="tk-"] svg{animation:none!important}}
+.shop-it.r-set .rar{background:#fdf0d5;color:#9a3412}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.set-c{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 12px}
+.set-c.ready{border-color:#f5b301;box-shadow:0 0 0 3px rgba(245,179,1,.18)}
+.set-c.got{opacity:.85}
+.set-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.set-h span{font-size:12px;font-weight:800;color:var(--muted)}
+.set-its{display:flex;flex-wrap:wrap;gap:4px}
+.set-it{border-radius:10px;background:var(--line);opacity:.35;filter:grayscale(1);display:inline-flex}
+.set-it.on{opacity:1;filter:none;background:#e7f8ee}
+.set-rw{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.set-rw .small{flex:1;min-width:0}
