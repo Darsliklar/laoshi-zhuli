@@ -73,7 +73,7 @@ L.testById = id => L.tests[id] || L.shared[id];
 const TABS = [
   ['tests','📚'], ['editor','➕'], ['live','📊'], ['groups','👥'], ['words','📖'], ['library','🌐'],
   null,
-  ['teachers','👩‍🏫', 'admin'], ['alltests','📋', 'admin'], ['announce','📢', 'admin'], ['trash','↺'], ['backup','💾', 'admin']
+  ['alltests','📋', 'admin'], ['trash','↺']
 ];
 L.go = (v, arg) => {
   if(v === 'editor' && arg === undefined){ L.editId = null; L.editSrc = null; }

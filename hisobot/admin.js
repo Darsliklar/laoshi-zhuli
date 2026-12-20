@@ -251,7 +251,10 @@ H.drawBackup = async body => {
     <div class="card" id="rt-box"><h2 style="margin-top:0;font-size:17px">🧪 ${T('rt.title')}</h2><p class="muted">${CI.t('hb.load')}</p></div>
     <div class="card"><h2 style="margin-top:0;font-size:17px">🔑 ${T('bk.setup')}</h2><ol style="line-height:1.75;padding-left:20px;margin:6px 0">${[1, 2, 3, 4, 5].map(i => `<li>${T('bk.s' + i)}</li>`).join('')}</ol>
       <p class="muted" style="font-size:13px">${T('bk.safe')}</p></div>
-    <div class="card"><h2 style="margin-top:0;font-size:17px">♻️ ${T('bk.restore')}</h2><p class="muted" style="margin:0">${T('bk.restoreHint')}</p></div>`;
+    <div class="card"><h2 style="margin-top:0;font-size:17px">♻️ ${T('bk.restore')}</h2><p class="muted" style="margin:0">${T('bk.restoreHint')}</p></div>
+    <div class="card"><h2 style="margin-top:0;font-size:17px">⬇ ${({uz:"Qo'lda zaxira (Firebase: testlar, guruhlar, davomat)",ru:'Ручная копия (Firebase)',en:'Manual backup (Firebase)',zh:'手动备份（Firebase）'})[CI.lang] || "Qo'lda zaxira"}</h2>
+      <p class="muted">${({uz:"JSON faylni yuklab olish, fayldan tiklash va eski «Laoshi Test» zaxirasini import qilish.",ru:'Скачать JSON, восстановить из файла, импорт старой копии.',en:'Download JSON, restore from file, import old backup.',zh:'下载JSON、从文件恢复、导入旧备份。'})[CI.lang] || ''}</p>
+      <a class="btn btn-ghost" href="../laoshi/#backup">${({uz:'Ochish',ru:'Открыть',en:'Open',zh:'打开'})[CI.lang] || 'Ochish'} →</a></div>`;
   const draw = r => {
     const l = r.last;
     const fbOk = l && l.firebase === 'ok';
@@ -296,7 +299,7 @@ const AU_CAT = [['', 'all'], ['test.', 'test'], ['group.', 'group'], ['pay.', 'p
 H.drawAudit = async body => {
   H.au = H.au || { days: 30, cat: '', q: '' };
   body.innerHTML = `<div class="card"><div class="flex" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0">📜 ${T('au.title')}</h2>
-      <button class="btn-ghost btn-sm" id="au-ver">🔒 ${T('au.verify')}</button></div>
+      <span class="flex" style="gap:6px"><a class="btn btn-ghost btn-sm" href="../laoshi/#logs">🧾 ${({uz:'Sayt amallari (Firebase)',ru:'Действия на сайте',en:'Site actions',zh:'网站操作'})[CI.lang] || 'Firebase'}</a><button class="btn-ghost btn-sm" id="au-ver">🔒 ${T('au.verify')}</button></span></div>
     <p class="muted" style="font-size:13px">${T('au.hint')}</p><div id="au-vres"></div>
     <div class="flex mt" style="flex-wrap:wrap;gap:8px">
       <select id="au-cat" style="max-width:220px">${AU_CAT.map(([v, k]) => `<option value="${v}" ${H.au.cat === v ? 'selected' : ''}>${T('au.cat.' + k)}</option>`).join('')}</select>

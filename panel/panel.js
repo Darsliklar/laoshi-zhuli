@@ -1,6 +1,14 @@
 'use strict';
 (()=>{
 const D={
+deskCards:'Bugun|Сегодня|Today|今天',unread:'o‘qilmagan|непрочитано|unread|未读',myTg:'Telegram|Telegram|Telegram|Telegram',favHint:'yulduzcha (☆) bosib tez havolalarga qo‘shing|нажмите ☆, чтобы добавить в быстрые ссылки|tap ☆ to pin|点 ☆ 加入快捷方式',
+allSections:'Barcha bo‘limlar|Все разделы|All sections|全部板块',tgMine:'Mening ulanishim va guruhlarim|Мой Telegram и группы|My link and groups|我的绑定与班级',tgAuto:'Avtomatik xabarlar|Автосообщения|Automatic messages|自动消息',tgQueue:'Navbat va yo‘nalishlar|Очередь и маршруты|Queue and routes|队列与路由',
+newStaff:'Yangi xodim|Новый сотрудник|New staff member|新员工',newStaffHint:'Email va boshlang‘ich parol bilan hisob ochiladi. Kirgandan keyin parolni o‘zi almashtiradi. Telegram uchun «Yangi kod va PIN» bering.|Создаётся аккаунт с email и паролем.|Creates an account with email and a starting password.|使用邮箱和初始密码创建账户。',
+name:'Ism|Имя|Name|姓名',email:'Email|Email|Email|邮箱',password:'Parol|Пароль|Password|密码',add:'Qo‘shish|Добавить|Add|添加',created:'Hisob ochildi|Аккаунт создан|Account created|账户已创建',
+restricted:'Cheklangan|Ограничен|Restricted|已限制',you:'siz|вы|you|你',restrict:'⛔ Cheklash|⛔ Ограничить|⛔ Restrict|⛔ 限制',allowIn:'✓ Ruxsat berish|✓ Разрешить|✓ Allow|✓ 允许',
+makeAdmin:'🛡 Admin qilish|🛡 Сделать админом|🛡 Make admin|🛡 设为管理员',makeTeacher:'👤 Oddiy xodim qilish|👤 Сделать сотрудником|👤 Make staff|👤 设为普通员工',resetLink:'🔑 Parol tiklash xati|🔑 Письмо для сброса|🔑 Reset email|🔑 重置邮件',
+force111:'🔁 Parolni 111111 qilish|🔁 Пароль 111111|🔁 Set password 111111|🔁 重置为111111',delStaff:'🗑 O‘chirish|🗑 Удалить|🗑 Delete|🗑 删除',sure:'Ishonchingiz komilmi?|Вы уверены?|Are you sure?|确定吗？',
+settings:'⚙ Rol, ruxsatlar va kirish|⚙ Роль, права и вход|⚙ Role, rights and access|⚙ 角色、权限与登录',noGas:'Bu amal uchun Apps Script sozlanmagan|Не настроен Apps Script|Apps Script not configured|未配置 Apps Script',
 seeAs:'👁 Boshqa xodim ko‘zi bilan ko‘rish|👁 Посмотреть глазами сотрудника|👁 See it as staff|👁 以员工视角查看',
 seeAsHint:'Admin sifatida sizga hamma narsa ochiq — rol tanlash shart emas. Bu tugmalar faqat sinov uchun: laoshi, moderator yoki direktor panelda nimani ko‘rishini tekshirasiz. Hech narsa o‘zgarmaydi.|Админу открыто всё — выбирать роль не нужно. Эти кнопки только для проверки: увидите, что видит учитель, модератор или директор. Ничего не меняется.|As admin you see everything — no role needed. These buttons only preview what a teacher, moderator or director sees. Nothing changes.|管理员可以看到一切，无需选择角色。这些按钮仅用于预览教师、协调员或校长看到的内容，不会更改任何设置。',
 previewNow:'Sinov ko‘rinishi: siz hozir panelni «{r}» ko‘zi bilan ko‘ryapsiz|Режим просмотра: панель глазами «{r}»|Preview: you see the panel as «{r}»|预览：您正以「{r}」视角查看',
@@ -66,22 +74,26 @@ const button=(k,title,attr='')=>`<button type="button" data-action="${k}" ${attr
 const entries=x=>Object.entries(x||{}), active=()=>entries(groups).filter(([,g])=>!g.archived);
 function links(){
  const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.path,m.icon]);
- return [...all,['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archive'),'laoshi/#'+(role==='admin'?'logs':'trash'),'↺'],...(role==='admin'?[['staff',t('staff'),'laoshi/#teachers','师'],['cert',t('cert'),'sertifikat/','证']]:[])];
+ return [...all,['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archive'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
 }
 function tiles(items){
  return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${`href="../${path}" data-link="${id}"`}>${e(name)}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
 }
 function home(q=''){
- const list=links(),chosen=k=>get(k).map(id=>list.find(a=>a[0]===id)).filter(Boolean);
+ const list=links(),find=id=>list.find(a=>a[0]===id),fav=get('fav');
  if(q)return tiles(list.filter(a=>a[1].toLowerCase().includes(q.toLowerCase()))) ;
- return (['fav','recent'].map(k=>chosen(k).length?`<h2>${t(k)}</h2>${tiles(chosen(k))}`:'').join(''))+'<h2>'+t('modules')+'</h2>'+tiles(list);
+ const pins=(fav.length?fav:['davomat','laoshi','cards','hsk']).map(find).filter(Boolean),rec=get('recent').filter(id=>!pins.some(p=>p[0]===id)).map(find).filter(Boolean);
+ const card=(href,icon,title,sub)=>`<a class="desk-card" href="${href}"><em>${icon}</em><b>${e(title)}</b><small>${sub}</small></a>`;
+ return `<div class="desk">${card('#board','📢',t('board'),count()+' '+t('unread'))}${can('diary',true)?card('#diary','📓',t('diary'),e(CI.dayKey())):''}${card('#routes','📲',t('myTg'),'@bot')}${role==='admin'?card('#roles','👥',t('roles'),''):role!=='teacher'?card('#stats','📊',t('stats'),''):''}</div>
+ <h2>⭐ ${t('fav')}</h2>${tiles(pins)}${rec.length?`<h2>${t('recent')}</h2>${tiles(rec)}`:''}
+ <details class="allmods"><summary>${t('allSections')} <small>· ${t('favHint')}</small></summary>${tiles(list)}</details>`;
 }
 function count(){return entries(notices).filter(([,x])=>!x.state&&!x.removed).length}
 function error(){record('operation');if($('#status'))$('#status').textContent=t('error')}
 function render(){
  unwatch();unwatch=()=>{};
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
- const tick=++epoch,nav=['home',...(can('diary',true)?['diary']:[]),'board',...(role==='teacher'?[]:['stats']),...(role==='admin'?['roles','routes']:[])];
+ const tick=++epoch,nav=['home',...(can('diary',true)?['diary']:[]),'board',...(role==='teacher'?[]:['stats']),'routes',...(role==='admin'?['roles']:[])];
  if(!nav.includes(view))view='home';
  if(location.hash!=='#'+view)history.replaceState(null,'','#'+view);
  app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${t(k)}</a>`).join('')}<a href="../">↗ ${t('modules')}</a></aside>
@@ -137,6 +149,22 @@ async function botConsole(box,tick){
  }
  await refresh();
 }
+let tgTab='mine';
+function loadJs(src){return new Promise((ok,no)=>{if(document.querySelector('script[data-src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.dataset.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function telegram(box,tick){
+ if(!window.HB)window.HB={rpc:(fn,a)=>CI.sbRpc(fn,a)};
+ if(!CI.G)CI.G={groups:{}};
+ CI.G.groups=groups&&Object.keys(groups).length?groups:(await read('groups')||{});
+ if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=4';l.dataset.hb=1;document.head.appendChild(l)}
+ await loadJs('../hisobot/bot.js?v=7');
+ if(tick!==epoch)return;
+ const tabs=role==='admin'?['mine','auto','queue']:['mine'];if(!tabs.includes(tgTab))tgTab='mine';
+ box.innerHTML=(tabs.length>1?`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-tg="${k}" class="${k===tgTab?'selected':''}">${t({mine:'tgMine',auto:'tgAuto',queue:'tgQueue'}[k])}</button>`).join('')}</div>`:'')+'<div id="hb-body"></div>';
+ box.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{tgTab=b.dataset.tg;telegram(box,tick)});
+ const body=$('#hb-body');
+ if(tgTab==='queue')return botConsole(body,tick);
+ return tgTab==='auto'?HB.drawBot(body):HB.drawTg(body);
+}
 const localTime=at=>new Date(at).toLocaleString('en-GB',{timeZone:'Asia/Tashkent'});
 function staffTools(box,staff,tick){
  const names=entries(staff).map(([id,x])=>[id,x.name]);
@@ -144,7 +172,7 @@ function staffTools(box,staff,tick){
  <details><summary>${t('visits')}</summary><select id="visitUser">${options([['',t('all')],...names],'')}</select>
  <div id="visits" style="max-height:22rem;overflow:auto"></div></details></article>`);
  for(const form of box.querySelectorAll('[data-role]')){
-   const id=form.dataset.role,article=form.closest('article');
+   const id=form.dataset.role,article=form.closest('.staff-more')||form.closest('article');
    article.insertAdjacentHTML('beforeend',' '+button('endSessions',t('endSessions'),`data-id="${e(id)}"`)+
      `<details><summary>${t('previewStaff')}</summary><div class="staffPreview"></div></details>`);
    const preview=()=>{
@@ -180,12 +208,21 @@ function staffTools(box,staff,tick){
 }
 async function load(box,tick){
  if(view==='board')return board(box,tick);
- if(view==='routes')return botConsole(box,tick);
+ if(view==='routes')return telegram(box,tick);
  if(view==='roles'){
   const [staff,rights,access]=await Promise.all([read('teachers'),read('panelRoles'),read('panelAccess')]);
   if(tick!==epoch)return;
-  box.innerHTML=`<article class="roles-help"><h2>${t('rolesHelp')}</h2><ul><li><b>${t('teacher')}</b> — ${t('rTeacher')}</li><li><b>${t('moderator')}</b> — ${t('rModerator')}</li><li><b>${t('director')}</b> — ${t('rDirector')}</li></ul>
-   <details><summary>${t('seeAs')}</summary><p class="muted">${t('seeAsHint')}</p><div class="line">${roles.slice(0,3).map(k=>button('preview',t(k),`data-id="${k}"`)).join('')}</div></details></article>`+entries(staff).filter(([,s])=>s.role!=='admin'&&s.active!==false).map(([id,s])=>`<article class="staff-card"><form class="staff-form" data-role="${e(id)}"><b class="staff-name">${e(s.name)}</b><label>${t('staffRole')}<select name="role">${options(roles.slice(0,3).map(k=>[k,t(k)]),rights?.[id]||'teacher')}</select></label>${['diary','editDiary','postNotice'].map(k=>`<label>${t(k)}<select name="${k}">${options(['defaults','allow','deny'].map(v=>[v,t(v)]),access?.[id]?.[k]||'defaults')}</select></label>`).join('')}<button>${t('save')}</button></form><div data-caps="${e(id)}"></div>${['makeKey','dropKey'].map(k=>button(k,t(k),`data-id="${e(id)}"`)).join(' ')}</article>`).join('')||t('empty');
+  const me=CI.me(),list=entries(staff).sort((x,y)=>(x[1].role==='admin'?0:1)-(y[1].role==='admin'?0:1)||(x[1].active===false)-(y[1].active===false)||String(x[1].name).localeCompare(String(y[1].name)));
+  const acct=(id,s)=>id===me?'':`<div class="line staff-acts">${s.active===false?button('stActive',t('allowIn'),`data-id="${e(id)}" data-v="1"`):button('stActive',t('restrict'),`data-id="${e(id)}" data-v="0"`)}
+    <details class="more"><summary>⋯</summary><div class="line">${button('stRole',s.role==='admin'?t('makeTeacher'):t('makeAdmin'),`data-id="${e(id)}" data-v="${s.role==='admin'?'teacher':'admin'}"`)}${s.email?button('stReset',t('resetLink'),`data-id="${e(id)}"`):''}${button('stForce',t('force111'),`data-id="${e(id)}"`)}${button('stDel',t('delStaff'),`data-id="${e(id)}"`)}</div></details></div>`;
+  box.innerHTML=`<article class="new-staff"><details><summary><b>➕ ${t('newStaff')}</b></summary><p class="muted small">${t('newStaffHint')}</p>
+   <form id="newStaff" class="staff-form"><label>${t('name')}<input name="n" required minlength="2"></label><label>${t('email')}<input name="e" type="email" required></label><label>${t('password')}<input name="p" value="111111" minlength="6" required></label><button>${t('add')}</button></form></details></article>
+   <article class="roles-help"><details><summary><b>${t('rolesHelp')}</b></summary><ul><li><b>${t('teacher')}</b> — ${t('rTeacher')}</li><li><b>${t('moderator')}</b> — ${t('rModerator')}</li><li><b>${t('director')}</b> — ${t('rDirector')}</li></ul>
+   <p class="muted">${t('seeAsHint')}</p><div class="line">${roles.slice(0,3).map(k=>button('preview','👁 '+t(k),`data-id="${k}"`)).join('')}</div></details></article>`+
+   list.map(([id,s])=>`<article class="staff-card ${s.active===false?'off':''}"><div class="staff-head"><div><b class="staff-name">${e(s.name)}</b> ${s.role==='admin'?'<span class="pill">🛡 '+t('admin')+'</span>':'<span class="pill g">'+t(rights?.[id]||'teacher')+'</span>'}${s.active===false?' <span class="pill r">⛔ '+t('restricted')+'</span>':''}${id===me?' <span class="pill">'+t('you')+'</span>':''}<br><small class="muted">${e(s.email||'')}</small></div>${acct(id,s)}</div>
+   ${s.role!=='admin'&&s.active!==false?`<details class="staff-more"><summary>${t('settings')}</summary><form class="staff-form" data-role="${e(id)}"><label>${t('staffRole')}<select name="role">${options(roles.slice(0,3).map(k=>[k,t(k)]),rights?.[id]||'teacher')}</select></label>${['diary','editDiary','postNotice'].map(k=>`<label>${t(k)}<select name="${k}">${options(['defaults','allow','deny'].map(v=>[v,t(v)]),access?.[id]?.[k]||'defaults')}</select></label>`).join('')}<button>${t('save')}</button></form><div data-caps="${e(id)}"></div>${['makeKey','dropKey'].map(k=>button(k,t(k),`data-id="${e(id)}"`)).join(' ')}</details>`:''}</article>`).join('')||t('empty');
+  $('#newStaff').onsubmit=newStaff;
+  window.__staff=staff;
   staffTools(box,staff,tick);
   if(CI.sbRpc&&!CI.cfg?.emulator){
    const limits=await CI.sbRpc('t_zl_limits',{}).catch(()=>null);
@@ -371,6 +408,31 @@ async function notify(paths){
   return success;
  }catch{record('telegram');return false}
 }
+let secApp=null;
+async function newStaff(ev){
+ ev.preventDefault();const f=new FormData(ev.currentTarget),b=ev.currentTarget.querySelector('button'),n=String(f.get('n')).trim(),em=String(f.get('e')).trim(),p=String(f.get('p'));
+ b.disabled=true;
+ try{
+  if(!secApp)secApp=firebase.initializeApp(CI.cfg.firebase,'secondary');
+  const sa=secApp.auth(),cred=await sa.createUserWithEmailAndPassword(em,p),u=cred.user.uid;await sa.signOut();
+  await CI.db.ref('teachers/'+u).set({name:n,email:em,role:'teacher',active:true,createdAt:Date.now(),createdBy:CI.myName()});
+  CI.log('teacher.create',{targetName:n,note:em});
+  alert(t('created')+'\n\n'+location.origin+location.pathname.replace(/panel\/.*$/,'panel/')+'\n'+em+'\n'+p);render();
+ }catch(err){b.disabled=false;alert((CI.authErr?CI.authErr(err):err.message))}
+}
+async function staffAction(action,id,el){
+ const s=(window.__staff||{})[id];if(!s)return;
+ const gas=body=>CI.cfg.appsScriptUrl?fetch(CI.cfg.appsScriptUrl,{method:'POST',body:JSON.stringify(body)}).then(r=>r.json()):Promise.reject(new Error(t('noGas')));
+ el.disabled=true;
+ try{
+  if(action==='stActive'){const v=el.dataset.v==='1';await CI.db.ref('teachers/'+id+'/active').set(v);CI.log(v?'teacher.allow':'teacher.restrict',{targetName:s.name})}
+  else if(action==='stRole'){if(!confirm(s.name+' → '+t(el.dataset.v==='admin'?'admin':'teacher')+'?'))return;await CI.db.ref('teachers/'+id+'/role').set(el.dataset.v);CI.log('teacher.role',{targetName:s.name,note:el.dataset.v})}
+  else if(action==='stReset'){await CI.auth.sendPasswordResetEmail(s.email);alert('✓ '+s.email);return}
+  else if(action==='stForce'){if(!confirm(t('force111')+' · '+s.name+'?'))return;const r=await gas({action:'resetPassword',idToken:await CI.user.getIdToken(),targetUid:id});if(!r.ok)throw new Error(r.error);CI.log('teacher.force111',{targetName:s.name});alert('✓');return}
+  else if(action==='stDel'){if(!confirm(t('delStaff')+' · '+s.name+'. '+t('sure')))return;await CI.trashPut('teacher',CI.me(),s.name,{uid:id,profile:s},{refId:id});await CI.db.ref('teachers/'+id).remove();gas({action:'deleteUser',idToken:await CI.user.getIdToken(),targetUid:id}).catch(()=>{});CI.log('teacher.delete',{targetName:s.name,note:s.email})}
+  render();
+ }catch(err){alert(err.message||t('error'))}finally{el.disabled=false}
+}
 function submit(fn){return async ev=>{
  ev.preventDefault();if(!navigator.onLine){error();return}
  const form=ev.currentTarget,b=form.querySelector('button');b.disabled=true;
@@ -405,6 +467,7 @@ app.addEventListener('click',async ev=>{
  }
  if(el.dataset.view||action==='board'){ev.preventDefault();view=el.dataset.view||'board';render();return}
  if(action==='exit')return CI.logout();
+ if(['stActive','stRole','stReset','stForce','stDel'].includes(action)&&actual==='admin'&&CI.isAdmin())return staffAction(action,id,el);
  if(action==='preview'&&actual==='admin'&&roles.includes(id)){role=id;view='home';gid=student='';historyRows=[];render();scrollTo(0,0);return}
  if(action==='backAdmin'&&actual==='admin'){role=actual;view='roles';gid=student='';historyRows=[];render();return}
  if(action==='theme'){CI.ls.set('darkPanel',document.body.classList.toggle('dark'));return}

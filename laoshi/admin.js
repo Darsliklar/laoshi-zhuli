@@ -20,7 +20,7 @@ A.render = view => {
 let secApp = null;
 function secondaryAuth(){ if(!secApp) secApp = firebase.initializeApp(CI.cfg.firebase, 'secondary');
   const a = secApp.auth(); if(CI.cfg.emulator && !a._emu){ a.useEmulator(`http://${CI.cfg.emulator.host}:${CI.cfg.emulator.authPort}`); a._emu = true; } return a; }
-async function teachers(){
+async function teachers(){ location.assign(CI.root + 'panel/#roles'); return;
   const [ts, tests] = await Promise.all([CI.db.ref('teachers').once('value').then(s => s.val() || {}), Promise.resolve(L.tests)]);
   const cnt = {}; Object.values(tests).forEach(x => cnt[x.ownerUid] = (cnt[x.ownerUid]||0) + 1);
   const list = Object.entries(ts).sort((a,b) => (a[1].role === 'admin' ? 0 : 1) - (b[1].role === 'admin' ? 0 : 1) || String(a[1].name).localeCompare(String(b[1].name)));

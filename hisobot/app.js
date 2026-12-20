@@ -43,14 +43,15 @@ document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); }
 (() => { const q = new URLSearchParams(location.search), g = q.get('g'), tm = q.get('tm');
   if(g && tm){ H.tab = 'res'; H.gid = g; H.sec = 'ALL'; H.openTm = tm; history.replaceState(null, '', location.pathname); }
   else if(['tg','audit','month'].includes(q.get('tab'))){ H.tab = q.get('tab'); history.replaceState(null, '', location.pathname); } })();
-H.go = tab => { H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
+H.go = tab => { if(tab === 'tg' || tab === 'bot'){ location.assign(CI.root + 'panel/#routes'); return; } H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
 /* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
 const SECTIONS = [
-  { id: 'rep', tabs: ['res', 'month', 'lead', 'risk', 'tg'] },
-  { id: 'adm', tabs: ['apps', 'pause', 'dups', 'bot', 'promo'], admin: true },
+  { id: 'rep', tabs: ['res', 'month', 'lead', 'risk'] },
+  { id: 'adm', tabs: ['apps', 'pause', 'dups', 'promo'], admin: true },
   { id: 'sys', tabs: ['health', 'limits', 'backup', 'audit'], admin: true }
 ];
 function draw(){
+  if(H.tab === 'tg' || H.tab === 'bot'){ location.replace(CI.root + 'panel/#routes'); return; }
   const admin = CI.isAdmin();
   const secs = SECTIONS.filter(x => admin || !x.admin);
   if(!secs.some(x => x.tabs.includes(H.tab)) || (H.tab === 'lead' && !admin)) H.tab = 'res';

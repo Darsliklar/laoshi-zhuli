@@ -99,3 +99,35 @@ body.dark #app .staff-form label{color:#c8c4ba}
 #app .login-card #a-go:hover{background:#005f3c}
 #app .login-card .muted{font-size:13px;text-align:center}
 #app .login-card .flex{justify-content:center!important}
+/* --- ish stoli --- */
+#app .desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:4px 0 8px}
+#app a.desk-card{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px #212a330a,0 4px 14px #212a330f;transition:transform .15s}
+#app a.desk-card:hover{transform:translateY(-2px);border-color:#9fd3b8}
+#app a.desk-card em{grid-row:1/3;width:44px;height:44px;display:grid;place-items:center;background:#e3f3eb;border-radius:12px;font-style:normal;font-size:22px}
+#app a.desk-card b{font-size:16px}#app a.desk-card small{color:#6b7280;font-size:13px}
+#app details.allmods{margin-top:22px}
+#app details.allmods>summary{cursor:pointer;font-weight:700;font-size:17px;padding:8px 0;color:#00744a}
+#app details.allmods>summary small{font-weight:400;color:#6b7280;font-size:13px}
+#app details.allmods .tiles{margin-top:10px}
+/* --- telegram --- */
+#app .tg-tabs{gap:8px;margin-bottom:12px}
+#app .tg-tabs button.selected{background:#00744a;color:#fff;border-color:#00744a}
+#app #hb-body .card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:12px}
+/* --- xodimlar --- */
+#app .staff-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start}
+#app .staff-head .staff-name{font:700 18px var(--serif,Georgia);color:#00744a}
+#app .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:#eef0f3;color:#384150;vertical-align:middle}
+#app .pill.g{background:#e3f3eb;color:#00744a}#app .pill.r{background:#fde8e6;color:#a12a1f}
+#app .staff-card.off{opacity:.75}
+#app .staff-acts{gap:6px;align-items:flex-start}
+#app .staff-acts button{font-size:13px;padding:7px 11px}
+#app .staff-acts details.more{position:relative}
+#app .staff-acts details.more>summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:5px 12px;font-weight:700}
+#app .staff-acts details.more>summary::-webkit-details-marker{display:none}
+#app .staff-acts details.more[open]>div{position:absolute;right:0;top:calc(100% + 6px);z-index:6;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 12px 30px #212a3326;display:grid;gap:6px;min-width:220px}
+#app .staff-acts details.more[open]>div button{text-align:left;width:100%}
+#app details.staff-more{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+#app details.staff-more>summary,#app .new-staff summary,#app .roles-help>details>summary{cursor:pointer;color:#00744a;padding:4px 0}
+#app .staff-more form.staff-form{margin:10px 0}
+#app .staff-more>button{display:inline-block;width:auto!important;font-size:13px;padding:7px 11px;margin:0 6px 6px 0}
+#app .new-staff form.staff-form{margin-top:8px}
