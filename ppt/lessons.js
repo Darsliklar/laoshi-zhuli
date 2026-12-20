@@ -12,7 +12,7 @@
     return new Promise(function (res, rej) {
       if (window.HSK_BASE) return res(index(window.HSK_BASE));
       var s = document.createElement("script");
-      s.src = "../hsk-xotira/js/data.js";
+      s.src = "../hsk-xotira/js/data.js?v=20261220";
       s.onload = function () { window.HSK_BASE ? res(index(window.HSK_BASE)) : rej(new Error("HSK bazasi topilmadi")); };
       s.onerror = function () { rej(new Error("HSK bazasini yuklab bo'lmadi")); };
       document.head.appendChild(s);
@@ -31,6 +31,7 @@
   loadBase().catch(function () {});
 
   function loadTitles(level) {
+    if (level === 4 && !titles[4]) titles[4] = {1:"我们来中国学习了",2:"租到了合适的房子",3:"手机扫一下",4:"很高兴能帮到你",5:"“不怕辣”和“怕不辣”",6:"我陪你去看病",7:"在工作中学习",8:"该放松时就放松",9:"遇见你，刚刚好",10:"南方不懂北方的冷",11:"活到老学到老",12:"幸福的家庭",13:"美好的日子",14:"合适才买",15:"我去应聘了",16:"计划赶不上变化",17:"运动让我更健康",18:"科技改变生活",19:"他们都很棒",20:"看不完也读不完"}; // 新HSK教程 4 上/下
     if (titles[level] || level > 3) return Promise.resolve(titles[level] || {});
     return fetch("dialogs/hsk" + level + ".json").then(function (r) { return r.json(); }).then(function (d) {
       var t = {}; (d || []).forEach(function (l) { t[l.lesson] = l.title; }); titles[level] = t; return t;
@@ -108,11 +109,11 @@
     loadTitles(st.level).then(function (t) {
       var n = lessonCount(st.level);
       if (st.lesson > n) st.lesson = 1;
-      var real = st.level <= 3;
+      var real = st.level <= 4;
       var h = "";
       for (var i = 1; i <= n; i++) {
         var c = wordsOf(st.level, i, optNames).length;
-        h += '<button data-n="' + i + '" class="' + (i === st.lesson ? "on" : "") + '"><b>' + (real ? i + "-dars" : i + "-qism") + "</b>" +
+        h += '<button data-n="' + i + '" class="' + (i === st.lesson ? "on" : "") + '"><b>' + (st.level === 4 && i > 20 ? "Qo'shimcha " + (i - 20) : real ? i + "-dars" : i + "-qism") + "</b>" +
           '<span>' + (t[i] || "") + "</span><small>" + c + "</small></button>";
       }
       $(".ls").innerHTML = h;
@@ -122,7 +123,7 @@
   }
   function renderWords(t) {
     var list = wordsOf(st.level, st.lesson, optNames);
-    var real = st.level <= 3;
+    var real = st.level <= 4;
     var head = "HSK " + st.level + " · " + (real ? st.lesson + "-dars" : st.lesson + "-qism") + ((t && t[st.lesson]) ? " — " + t[st.lesson] : "");
     $(".wd").innerHTML =
       "<h4>" + head + "</h4>" +
@@ -133,7 +134,7 @@
       '<div class="chips">' + list.map(function (w) {
         return '<button class="chip' + (st.off[w.hanzi] ? " off" : "") + '" data-h="' + w.hanzi + '" title="' + (w.uz || "").replace(/"/g, "&quot;") + '"><span class="h">' + w.hanzi + '</span><span class="p">' + (w.pinyin || "") + "</span></button>";
       }).join("") + "</div>" +
-      (real ? "" : '<p style="font-size:12px;color:var(--ink-faint);margin:0">HSK 4–6 uchun darslik bo\'linmasi yo\'q — so\'zlar 50 tadan qismlarga bo\'lingan.</p>');
+      (real ? "" : '<p style="font-size:12px;color:var(--ink-faint);margin:0">HSK 5–6 uchun darslik bo\'linmasi yo\'q — so\'zlar 50 tadan qismlarga bo\'lingan.</p>');
     $(".go").textContent = "▶ " + selected().length + " ta so'zdan slayd yasash";
   }
   function selected() {

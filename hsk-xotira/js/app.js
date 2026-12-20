@@ -94,7 +94,7 @@
   };
   const TYPES = { w: 'So\'zlar', n: 'Ismlar va joy nomlari', g: 'Grammatik qoliplar' };
   const LEVELS = [1, 2, 3, 4, 5, 6];
-  const lessonWord = (lv) => (lv <= 3 ? 'dars' : 'to\'plam');
+  const lessonWord = (lv) => (lv <= 4 ? 'dars' : 'to\'plam');
 
   let installEvt = null, G = null, FL = null;
   /* ================= Lug'at ma'lumotlari ================= */
@@ -628,7 +628,7 @@
       '<div class="title"><b>HSK ' + L + ' — o\'yinni sozlash</b><span>' + levelWords(L).length + ' ta so\'z, ' + lessons.length + ' ' + lessonWord(L) + '</span></div>' + (zlList().some((x) => x.level === L) ? '<button class="btn sm" id="zlGo">📝 Dars testlari</button>' : '') + '<button class="btn sm" id="shGo2" title="Yozish varag\'i">🖨</button></div>' +
       '<div class="setup">' +
       '<div class="card-ui"><h3>Mashq turi</h3><div class="act-grid" id="acts">' + Object.entries(ACTS).filter(([k, a]) => !a.hidden).map(([k, a]) => '<button class="act" data-k="' + k + '"><span class="ai">' + a.ic + '</span><b>' + a.name + '</b></button>').join('') + '</div><p class="small muted" id="actHint" style="margin:10px 0 0"></p></div>' +
-      '<div class="card-ui"><h3><span>' + (L <= 3 ? 'Darslar' : 'To\'plamlar (50 tadan)') + '</span><span class="row"><button class="btn sm" id="lsAll">Hammasi</button><button class="btn sm ghost" id="lsNone">Tozalash</button></span></h3><div class="chips" id="lsChips"></div><p class="small muted" style="margin:10px 0 0">Hech narsa tanlanmasa — butun daraja. Qizil nuqta: shu darsda xato qilingan so\'z bor.</p></div>' +
+      '<div class="card-ui"><h3><span>' + (L <= 3 ? 'Darslar' : L === 4 ? 'Darslar (新HSK教程 4; 21+ — darslikda yo\'q qo\'shimcha so\'zlar)' : 'To\'plamlar (50 tadan)') + '</span><span class="row"><button class="btn sm" id="lsAll">Hammasi</button><button class="btn sm ghost" id="lsNone">Tozalash</button></span></h3><div class="chips" id="lsChips"></div><p class="small muted" style="margin:10px 0 0">Hech narsa tanlanmasa — butun daraja. Qizil nuqta: shu darsda xato qilingan so\'z bor.</p></div>' +
       '<div class="card-ui" id="cSize"><h3>Qiyinlik darajasi</h3><div class="size-opts" id="sizes"></div></div>' +
       '<div class="card-ui" id="cMode"><h3>Kartalar turi</h3><div class="seg" id="modes"></div><p class="small muted" id="modeHint" style="margin:10px 0 0"></p></div>' +
       '<div class="card-ui"><h3>So\'z turlari</h3><div id="types"></div></div>' +

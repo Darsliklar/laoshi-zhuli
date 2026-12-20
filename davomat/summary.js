@@ -50,8 +50,8 @@ const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m
 let BASE = null;
 const loadBase = () => BASE ? Promise.resolve(BASE) : new Promise((ok, no) => {
   if(window.HSK_BASE){ BASE = window.HSK_BASE; return ok(BASE); }
-  const s = document.createElement('script'); s.src = '../hsk-xotira/js/data.js'; s.onload = () => { BASE = window.HSK_BASE; ok(BASE); }; s.onerror = no; document.head.appendChild(s);
-}).then(b => window.HSK_PARTS ? b : new Promise(ok => { const s = document.createElement('script'); s.src = '../hsk-xotira/js/parts.js?v=1'; s.onload = s.onerror = () => ok(b); document.head.appendChild(s); }));
+  const s = document.createElement('script'); s.src = '../hsk-xotira/js/data.js?v=20261220'; s.onload = () => { BASE = window.HSK_BASE; ok(BASE); }; s.onerror = no; document.head.appendChild(s);
+}).then(b => window.HSK_PARTS ? b : new Promise(ok => { const s = document.createElement('script'); s.src = '../hsk-xotira/js/parts.js?v=2'; s.onload = s.onerror = () => ok(b); document.head.appendChild(s); }));
 const partsOf = (L, ls) => ((window.HSK_PARTS || {})[L + '.' + ls] || []);
 function lessonWords(L, ls, pt){
   if(!BASE || !L || !ls) return [];
