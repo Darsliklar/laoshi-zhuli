@@ -91,3 +91,21 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - ✂️ Qism chegaralarini o'zgartirish: Dars xulosasi → «✏️ Qismlarni o'zgartirish» (hamma laoshi uchun umumiy, asl holiga qaytarish bor).
 - ✂️ Darslarni matnlar bo'yicha qismlab o'tish (HSK 1–3): guruh jadvalida yoqiladi; xulosa, bot so'rovi, /zuoye, PDF varaqlar, kartochka, HSK Xotira qism bo'yicha.
 - Dars yo'q kunlar; bir xil testlar ogohlantirishi; bir xil ismli o'quvchilar; kartochka / 田字格 / diktant varaqlari.
+
+
+## ✅ 2026-12-20 — 🧠 Zaif so'zlar eslatmasi
+- Dush/chor/juma 08:30 (yakshanbasiz, har 2 kunda) laoshiga botda har guruh bo'yicha so'nggi 14 kunda eng ko'p xato qilingan 8 tagacha so'z (pinyin + tarjima + necha o'quvchi).
+- Tugmalar: «📲 Guruhga takrorlash o'yinini yuborish» (zaif so'zlardan vazifa, 2 kun muddat, guruh chatiga havola) va «⏭ Kerak emas». Muzlatilgan guruhlar o'tkazib yuboriladi. (_weak_tick, _wk_cb, weak_req; cron weak-words)
+
+## 💡 2026-12-20 g'oyalari (hali qilinmagan)
+1. 🩺 Guruh holati kartasi (🟢🟡🔴: davomat, vazifa, test, botga ulanish, xavfdagilar).
+2. 🧭 Yangi laoshi yo'riqnomasi (5 qadam: guruh → o'quvchi → jadval → Telegram → birinchi vazifa).
+3. 🗓 Semestr rejasi (darslar sanalarga taqsimlanadi, «2 dars orqadasiz»).
+4. 🔍 Haqiqiy umumiy qidiruv Ctrl K (o'quvchi, kod, guruh, test, ariza).
+5. 📅 Laoshining haftalik jadvali + Google Calendar (ICS).
+6. ⏰ Vazifa muddatidan 1 kun oldin bajarmaganlarga shaxsiy eslatma.
+7. ⬆️ Darslik oxiriga yetganda daraja testini avtomatik taklif qilish.
+9. 📁 O'quvchi portfoliosi PDF.
+10. 🧾 To'lov cheki PDF botda.
+11. 🎓 Bitiruvchilar ro'yxati + yangi guruhga taklif.
+12. 📈 Guruh to'lish prognozi.

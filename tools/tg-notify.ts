@@ -10,6 +10,7 @@
 // 3) {key, action:'dc_morning'|'dc_evening'|'dc_check'} -> @xiaogou_hsk kanaliga kunlik chellenj posti.
 // 4) notify_queue.to_channel = true -> kanalga (a'lochilar, promokod e'lonlari), btn_text/btn_url -> tugma.
 //    notify_queue.photo_id -> lesson_photos dagi rasm (doska surati) sendPhoto bilan.
+// 9) callback_query wk: — 🧠 zaif so'zlar eslatmasi (dush/chor/juma 08:30, _weak_tick), laoshi guruhga takrorlash yuboradi (_wk_cb).
 // 8) callback_query ls:… — darsdan keyin laoshi xulosani botdan tasdiqlaydi (_lp_cb), guruhga forward uchun havola oladi.
 // 7) callback_query: «Davom etasizmi?» (ap:ID:y|p|n) -> _att_answer, javob adminga kechki hisobotda.
 // 6) {key, action:'tgcheck'} -> har kuni: o'quvchi botni bloklaganmi (sendChatAction), blokdan chiqarganlar qayta ulanadi.
@@ -123,6 +124,15 @@ async function handleLs(cq: any) {
   if (r.extra) await sb.rpc('_kick_notify');
 }
 
+// 🧠 Zaif so'zlar (wk:<id>:send|skip) — laoshi guruhga takrorlash o'yinini yuboradi yoki o'tkazib yuboradi
+async function handleWk(cq: any) {
+  const mt = String(cq.data || '').match(/^wk:(\d+):(send|skip)$/);
+  const { data: r } = await sb.rpc('_wk_cb', { p_id: +mt![1], p_chat: cq.from.id, p_act: mt![2] });
+  if (!r || !r.ok) { await tg('answerCallbackQuery', { callback_query_id: cq.id, text: r?.msg || 'Xato', show_alert: true }); return; }
+  await tg('answerCallbackQuery', { callback_query_id: cq.id });
+  if (cq.message) await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: String(cq.message.text || '') + '\n\n' + r.append, disable_web_page_preview: true });
+}
+
 // /test — guruhda: daraja (HSK 1–6) → dars testlari ro'yxati → bosilgan test havolasi guruhga yuboriladi.
 // Menyu yopilmaydi: ketma-ket bir nechta test yuborish mumkin. Faqat guruh admini yoki shu guruh laoshisi (Telegrami botga ulangan).
 async function ztAllowed(chat: number, from: any) {
@@ -214,6 +224,7 @@ async function handleUpdate(u: any) {
   if (u.callback_query && /^zy:/.test(String(u.callback_query.data || ''))) return await handleZy(u.callback_query);
   if (u.callback_query && /^zt:/.test(String(u.callback_query.data || ''))) return await handleZt(u.callback_query);
   if (u.callback_query && /^ls:/.test(String(u.callback_query.data || ''))) return await handleLs(u.callback_query);
+  if (u.callback_query && /^wk:\d+:(send|skip)$/.test(String(u.callback_query.data || ''))) return await handleWk(u.callback_query);
   if (u.callback_query) return await handleCb(u.callback_query);
   const m = u.message; if (!m || !m.text) return;
   if (m.chat?.type === 'group' || m.chat?.type === 'supergroup') return await handleGroup(m);
