@@ -555,6 +555,10 @@ async function load(box,tick){
  if(!kids.some(([id])=>id===student))student=kids[0]?.[0];
  box.innerHTML=`<article class="line"><select id="group">${options(mine.map(([id,s])=>[id,s.name]),gid)}</select><select id="student">${options(kids.map(([id,s])=>[id,s.name]),student)}</select><select id="lesson">${options(['1','2','3','4'].map(n=>[n,'№ '+n]),lesson)}</select><input type="date" id="day" value="${day}"></article>`;
  if(!student){box.insertAdjacentText('beforeend',t('empty'));return}
+ if(role==='admin'&&CI.isAdmin()&&CI.studentCard){
+   const open=document.createElement('button');open.type='button';open.textContent='👤 '+CI.cardTitle();
+   open.onclick=()=>CI.studentCard(gid,student);box.querySelector('#student').after(open);
+ }
  const date=day+(lesson==='1'?'':'_'+lesson);const path='diary/'+gid+'/'+student+'/'+date,att='attendance/'+gid+'/'+date;
  const [old,a]=await Promise.all([read(path),read(att)]);
  if(tick!==epoch)return;

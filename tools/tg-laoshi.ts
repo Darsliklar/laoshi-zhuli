@@ -1397,7 +1397,7 @@ export default async function handler(req: Request): Promise<Response> {
       return json({token});
     }
     let author='';
-    if(['groupPost','panelAlert','noticeHistory','staffKey','endSessions','botStatus','selfTest','noticeAction'].includes(body.action) && typeof body.idToken==='string'){
+    if(['adminStudent','groupPost','panelAlert','noticeHistory','staffKey','endSessions','botStatus','selfTest','noticeAction'].includes(body.action) && typeof body.idToken==='string'){
       try{
         const {payload}=await jwtVerify(body.idToken,keys,{issuer:'https://securetoken.google.com/laoshi-zhuli',audience:'laoshi-zhuli',algorithms:['RS256']});
         if(!payload.sub||!payload.exp||!/^[A-Za-z0-9_-]+$/.test(payload.sub))return json({ok:false},401);
@@ -1410,6 +1410,7 @@ export default async function handler(req: Request): Promise<Response> {
       if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
     }
     if(body.action==='deliverNotice'&&!author)return await deliverNotice(body);
+    if(body.action==='adminStudent')return await adminStudent(author,body);
     if(body.action==='groupPost')return await groupPost(author,body);
     if(body.action==='noticeAction')return await noticeAction(author,body);
     if(body.action==='botStatus'||body.action==='selfTest'){
@@ -1719,4 +1720,80 @@ async function groupPost(author:string,b:any){
  let pinned=false;
  if(pin)pinned=!!(await tg('pinChatMessage',{chat_id:dest,message_id:mid,disable_notification:true}).catch(()=>null))?.ok;
  return json({ok:true,pinned});
+}
+
+// Read one student only. Contact overrides live outside teacher-readable rosters.
+async function adminStudent(author:string,b:any){
+ const answer=(data:any,status=200)=>{
+   const res=json(data,status);res.headers.set('Cache-Control','private, no-store');return res;
+ };
+ try{
+   const {gid,sid}=b;
+   if(!validKey(author)||!validKey(gid)||!validKey(sid))return answer({ok:false},403);
+   const profile=await miniRead('teachers/'+author);
+   if(profile?.role!=='admin'||profile.active===false)return answer({ok:false},403);
+   const [g,s]=await Promise.all([miniRead('groups/'+gid),miniRead('groupStudents/'+gid+'/'+sid)]);
+   if(!s?.name||!g?.name)return answer({ok:false},404);
+   const contact=await classRead('privateStudentContacts/'+sid);
+   const old=contact.current||{},version=old.version||0;
+   if(b.op==='save'){
+     const phone=String(b.phone||'').trim(),email=String(b.email||'').trim(),tg=String(b.tg||'').trim().replace(/^@/,'');
+     if((phone&&(!/^\+?[0-9 ()-]{7,28}$/.test(phone)||!/^\d{7,15}$/.test(phone.replace(/\D/g,''))))||
+        (email&&(email.length>254||!/^\S+@[^@\s]+\.[^@\s]+$/.test(email)))||(tg&&!/^[a-zA-Z0-9_]{5,32}$/.test(tg)))return answer({ok:false},400);
+     if(b.version!==version||!await contact.commit({phone,email,tg,version:version+1,by:author,at:Date.now()}))return answer({ok:false},409);
+     await fbLog('admin.student.contacts',{byUid:author,groupId:gid,studentId:sid});
+     return answer({ok:true});
+   }
+   if(b.op!=='read')return answer({ok:false},400);
+   const month=monthKey();
+   const monthRows=async(path:string)=>{
+     const query=new URLSearchParams({access_token:await fbToken(),orderBy:'"$key"',startAt:JSON.stringify(month+'-01'),endAt:JSON.stringify(month+'-31~')});
+     const r=await fetch(FB+'/'+path+'.json?'+query);if(!r.ok)throw Error('read');return r.json();
+   };
+   const [teacher,diary,att,pay]=await Promise.all([validKey(g.ownerUid)?miniRead('teachers/'+g.ownerUid):null,
+     monthRows('diary/'+gid+'/'+sid),monthRows('attendance/'+gid),miniRead('payments/'+month+'/'+gid+'/'+sid)]);
+   const counts:Record<string,number>={p:0,l:0,a:0,e:0};
+   for(const [date,day] of Object.entries<any>(att||{})){
+     const status=day?.rec?.[sid]?.st;
+     if(date.startsWith(month)&&Object.hasOwn(counts,status))counts[status]++;
+   }
+   const grades=Object.entries<any>(diary||{}).filter(([k,x])=>k.startsWith(month)&&x?.grade!=null).sort(([a],[b])=>b.localeCompare(a)).map(([date,x])=>({date,grade:x.grade}));
+   const out:any={ok:true,name:s.name,code:s.code,gid,sid,group:g.name,teacher:teacher?.name,bday:s.bday,added:s.addedAt,
+      frozen:!!s.frozen,month,counts,grades,payment:pay?{status:pay.st,amount:pay.amt,date:pay.date,note:pay.note}:null,
+      version,phone:old.phone||s.phone||'',email:old.email||s.email||'',tg:old.tg||s.tg||'',updated:old.at};
+   try{
+     const [group]=await miniRows(sb.from('groups').select('code,level,lang').eq('zhuli_gid',gid));
+     const matches=group?await miniRows(sb.from('students').select('id,bday,created_at,last_seen,frozen_at').eq('zhuli_sid',sid).eq('group_code',group.code)):[];
+     if(matches.length===1){
+       const st=matches[0];
+       Object.assign(out,{studentId:st.id,level:group.level,lang:group.lang,seen:st.last_seen,bday:s.bday||st.bday,created:st.created_at});
+       const [link]=await miniRows(sb.from('student_tg').select('chat_id,linked_at,blocked_at,last_ok,remind,remind_at').eq('student_id',st.id));
+       const chat=Number(link?.chat_id);
+       out.link=link?{at:link.linked_at,blocked:link.blocked_at,lastOk:link.last_ok,remind:link.remind,time:link.remind_at}:null;
+       if(Number.isSafeInteger(chat)&&chat>0){
+         out.chatId=String(chat);
+         const details=await tg('getChat',{chat_id:chat}).catch(()=>null);
+         const user=details?.result;
+         if(user?.type==='private'&&user.id===chat){
+           out.telegramName=[user.first_name,user.last_name].filter(Boolean).join(' ');
+           out.username=user.username;
+         }
+       }
+       const {data:recent,count,error}=await sb.from('results').select('kind,level,score,created_at',{count:'exact'}).eq('student_id',st.id).order('created_at',{ascending:false}).limit(5);
+       if(error)out.partial=true;else{out.results=recent;out.total=count}
+     }else out.unmapped=true;
+     // Enrollment records store the exact group and code at the end of admin_note.
+     if(/^[A-Z0-9]{6}$/.test(s.code)){
+       const apps=await miniRows(sb.from('applications').select('id,created_at,admin_note,phone,email,tg,age,course,target,goal,lang,test_level,source,time_pref,days,studied,duration,hsk_cert,note')
+         .eq('status','enrolled').like('admin_note','% · '+s.code).limit(10));
+       const exact=apps.filter(a=>String(a.admin_note).split(' · ').slice(-2).join(' · ')===g.name+' · '+s.code);
+       if(exact.length===1){
+         const {admin_note,...application}=exact[0];
+         out.application=application;
+       }
+     }
+   }catch{out.partial=true}
+   await fbLog('admin.student.read',{byUid:author,groupId:gid,studentId:sid});
+   return answer(out);
+ }catch{return answer({ok:false},503)}
 }
