@@ -220,11 +220,11 @@ async function delegate(u: any) {
 }
 
 async function handleUpdate(u: any) {
+  if (u.callback_query && /^wk:\d+:(send|skip)$/.test(String(u.callback_query.data || ''))) return await handleWk(u.callback_query);
   if (await delegate(u)) return;
   if (u.callback_query && /^zy:/.test(String(u.callback_query.data || ''))) return await handleZy(u.callback_query);
   if (u.callback_query && /^zt:/.test(String(u.callback_query.data || ''))) return await handleZt(u.callback_query);
   if (u.callback_query && /^ls:/.test(String(u.callback_query.data || ''))) return await handleLs(u.callback_query);
-  if (u.callback_query && /^wk:\d+:(send|skip)$/.test(String(u.callback_query.data || ''))) return await handleWk(u.callback_query);
   if (u.callback_query) return await handleCb(u.callback_query);
   const m = u.message; if (!m || !m.text) return;
   if (m.chat?.type === 'group' || m.chat?.type === 'supergroup') return await handleGroup(m);

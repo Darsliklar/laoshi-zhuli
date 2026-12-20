@@ -37,13 +37,20 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
  await page.click('.choices a:first-child');await page.click('#return');
  await page.click('.choices a:first-child');await page.fill('#a-name','Demo');
  await page.fill('#a-email','test@example.invalid');await page.fill('#a-pass','Demo123456!');
- await page.click('#a-go');await page.waitForSelector('[data-view=roles]');
+ await page.click('#a-go');await page.waitForSelector('[data-view=settings]');
  await page.waitForSelector('.directory [data-link=groups]');
  await page.reload();await page.waitForSelector('.directory [data-link=groups]');
  assert.equal(await page.locator('[data-view=hub]').count(),0);
  assert.equal(await page.isVisible('#entry'),false);
+ // The emulator banner covers the phone's bottom navigation.
+ await page.addStyleTag({content:'.firebase-emulator-warning{pointer-events:none!important}'});
  for(const width of [390,1366]){
   await page.setViewportSize({width,height:844});
+  await page.click('aside [data-view=settings]');
+  await page.waitForSelector('[data-st=staff].selected');
+  await page.waitForSelector('#st-body .new-staff');
+  await page.click('aside [data-view=home]');
+  await page.waitForSelector('.directory [data-link=groups]');
   await page.screenshot({path:'../test/kb-'+width+'.png'});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'dashboard overflow');
  }
@@ -63,4 +70,4 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
   assert.deepEqual(errors,[]);
  }catch(err){console.error((await page.locator('body').innerText()).slice(-400),errors);throw err}
  finally{await browser.close()}
-})().catch(err=>{console.error(err.message.slice(0,350));process.exitCode=1})
+})().catch(err=>{console.error(err.message.slice(0,1000));process.exitCode=1})
