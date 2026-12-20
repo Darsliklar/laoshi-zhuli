@@ -34,7 +34,7 @@
 'use strict';
 const app = document.getElementById('app'), esc = CI.esc;
 const TT = Object.fromEntries((window.LV_TESTS || []).map(t => [t.id, t.title]));
-let rows = [], f = { test: '', q: '', st: '' }, open = null;
+let rows = [], f = { test: '', q: '', st: '' }, open = /^\d+$/.test(new URLSearchParams(location.search).get('id') || '') ? +new URLSearchParams(location.search).get('id') : null;
 const st = r => { const tot = r.auto_max + r.manual_max, got = r.auto_pts + (r.manual_pts || 0);
   if (r.manual_max && r.manual_pts == null) { if (100 * r.auto_pts / tot > 70) return ['pass', "o'tdi"]; if (100 * (r.auto_pts + r.manual_max) / tot <= 70) return ['fail', "o'tmadi"]; return ['pend', 'baholash kerak']; }
   return 100 * got / tot > 70 ? ['pass', "o'tdi"] : ['fail', "o'tmadi"]; };

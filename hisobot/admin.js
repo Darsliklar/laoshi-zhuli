@@ -39,7 +39,7 @@ zh:{ 'ha.tst':'水平测试', 'ha.tstHint':'用于普通链接和二维码。下
 const errBox = e => `<div class="note red">${esc(CI.t('hb.sbErr', { e: e.message || e }))}</div>`;
 
 /* ================================================================ ARIZALAR */
-H.appF = CI.ls.get('hb.appF') || 'open';
+H.appF = H.appFocus ? 'all' : (CI.ls.get('hb.appF') || 'open');
 H.apps = null;
 H.drawApps = async body => {
   const link = FORM(), lT = link + '?test=1', l0 = link + '?test=0';
@@ -63,6 +63,8 @@ H.drawApps = async body => {
     const cnt = k => H.apps.filter(a => a.status === k).length;
     $('#ap-list').innerHTML = `<div class="hb-kpis">${STS.map(s => `<div class="hb-kpi"><b>${cnt(s[0])}</b><small>${esc(stName(s[0]))}</small></div>`).join('')}</div>` +
       (list.length ? list.map(appCard).join('') : `<div class="card center muted">${T('none')}</div>`);
+    if(H.appFocus){ const el = document.getElementById('ap-' + H.appFocus); H.appFocus = null;
+      if(el){ el.style.outline = '3px solid #00865a'; el.style.outlineOffset = '3px'; setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); } }
   }catch(e){ $('#ap-list').innerHTML = errBox(e); }
 };
 H.tstOn = null;
@@ -76,7 +78,7 @@ H.tstSet = on => tstPaint(!!on);
 const tLevel = a => a.test_level == null ? '' : (a.test_level === 0 ? T('tst0') : 'HSK ' + a.test_level) + (a.test && a.test.n ? ` · ${a.test.ok}/${a.test.n}` : '') + (a.test && a.test.secs ? ` · ${Math.round(a.test.secs / 60)} min` : '');
 function appCard(a){
   const rows = LK.filter(k => a[k]).map(k => `<dt>${lbl(k)}</dt><dd>${k === 'phone' ? `<a href="tel:${esc(a.phone)}">${esc(a.phone)}</a>` : k === 'tg' ? `<a href="https://t.me/${esc(String(a.tg).replace(/^@/, ''))}" target="_blank">${esc(a.tg)}</a>` : k === 'lang' ? esc(String(a.lang).toUpperCase()) : esc(ansTr(k, a[k]))}</dd>`).join('');
-  return `<div class="app-card"><h3>#${a.id} ${esc(a.name)} ${CI.pill(stCls(a.status), esc(stName(a.status)))}</h3><div class="muted" style="font-size:12.5px">${fmt(a.created_at)}${a.handled_by ? ' · ' + esc(a.handled_by) + ' — ' + fmt(a.handled_at) : ''}</div>
+  return `<div class="app-card" id="ap-${a.id}"><h3>#${a.id} ${esc(a.name)} ${CI.pill(stCls(a.status), esc(stName(a.status)))}</h3><div class="muted" style="font-size:12.5px">${fmt(a.created_at)}${a.handled_by ? ' · ' + esc(a.handled_by) + ' — ' + fmt(a.handled_at) : ''}</div>
     <dl>${a.test_level != null ? `<dt>🧪 ${T('tstRes')}</dt><dd><b>${esc(tLevel(a))}</b></dd>` : ''}${a.lt ? `<dt>📝 ${({uz:"Daraja o'tish testi",ru:'Тест уровня',en:'Level-up test',zh:'升级测试'})[CI.lang] || 'Daraja testi'}</dt><dd><b>${esc(a.lt.test)} · ${a.lt.auto}/${a.lt.auto_max}${a.lt.manual_max ? ' (+' + a.lt.manual_max + ' laoshi)' : ''} · ${a.lt.pct}%</b> <a href="../daraja-test/natijalar.html" target="_blank">↗</a></dd>` : ''}${rows}${a.admin_note ? `<dt>📌 ${T('adminNote')}</dt><dd>${esc(a.admin_note)}</dd>` : ''}</dl>
     <div class="act no-print">${a.status !== 'enrolled' ? `<button class="btn-brand btn-sm" onclick="HB.appEnroll(${a.id})">➕ ${T('enroll')}</button>` : ''}
       <select id="ap-s-${a.id}">${STS.map(x => `<option value="${x[0]}" ${x[0] === a.status ? 'selected' : ''}>${esc(stName(x[0]))}</option>`).join('')}</select>

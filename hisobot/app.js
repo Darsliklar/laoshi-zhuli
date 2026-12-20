@@ -42,6 +42,7 @@ document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); }
 /* Botdagi «🗑 O'chirish joyi» havolasi: ?g=<guruh>&tm=<test> — shu guruh natijalari va test oynasi ochiladi */
 (() => { const q = new URLSearchParams(location.search), g = q.get('g'), tm = q.get('tm');
   if(g && tm){ H.tab = 'res'; H.gid = g; H.sec = 'ALL'; H.openTm = tm; history.replaceState(null, '', location.pathname); }
+  else if(q.get('tab') === 'apps'){ H.tab = 'apps'; if(/^\d+$/.test(q.get('app') || '')){ H.appFocus = +q.get('app'); H.appF = 'all'; } history.replaceState(null, '', location.pathname); }
   else if(['tg','audit','month'].includes(q.get('tab'))){ H.tab = q.get('tab'); history.replaceState(null, '', location.pathname); } })();
 H.go = tab => { if(tab === 'tg' || tab === 'bot'){ location.assign(CI.root + 'panel/#routes'); return; } H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
 /* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
