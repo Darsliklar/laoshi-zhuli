@@ -12,11 +12,13 @@ window.CI_MODULES = [
   { id:'hsk',     path:'hsk-xotira/', icon:'记', color:'#5B4FF0', tags:['game','hanzi','offline'] },
   { id:'ppt',     path:'ppt/',     icon:'课', color:'#2F5750', tags:['hanzi','board'], teacher:true },   // faqat laoshi kirgan qurilmada
   { id:'hisobot', path:'hisobot/', icon:'报', color:'#8A5A00', tags:['test','report'] },
+  { id:'daraja',  path:'daraja-test/natijalar.html', icon:'升', color:'#0E7C66', tags:['test','online'], teacher:true },
   { id:'kanal',   path:'kanal/',   icon:'孔', color:'#C8102E', tags:['tg','admin'], admin:true }   // faqat admin kirgan qurilmada ko'rinadi
 ];
 
 CI.add({
 uz:{
+  'mod.daraja.t':"Daraja o'tish testi", 'mod.daraja.d':"HSK 1→2, 2→3, 3→4上, 4上→4下, 4下→5上 onlayn testlari: o'quvchiga havola, avtomatik tekshirish, yozma/og'zaki qismni baholash, natijalar.",
   'mod.hisobot.t':'Natijalar va hisobotlar', 'mod.hisobot.d':"Guruh bo'yicha HSK dars testlari natijalari jadvali (Excel), testni guruhga ochish, oylik hisobot (darslar, davomat, testlar, to'lovlar), kursga arizalar, promokodlar.", 'tag.report':'Hisobot', 'portal.apply':'Kursga yozilish', 'portal.applyText':"Hali o'qimaysizmi? Qisqa formani to'ldiring — biz siz bilan bog'lanamiz.",
   'mod.kanal.t':'Kanal menejeri', 'mod.kanal.d':"@samarkand_confucius_institute kanali uchun post tayyorlash, rejalashtirish va yuborish: rasm/video albomlar, shablonlar, tugmalar, Telegram ko'rinishi. Parol bilan himoyalangan, hamma narsa shifrlangan.", 'tag.tg':'Telegram', 'tag.admin':'Faqat admin',
   'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':"So'zlarni yozing — Doggy rasmi, pinyin, o'zbekcha tarjima va misollar bilan slaydlar tayyor bo'ladi. Ierogliflarning yozilish tartibi, ovoz, katta ekran va PDF. 💬 HSK 1–3 dialoglari ovoz bilan, rollarda o'qish, o'z JSON dialoglaringiz. Doskadan Alt+P (Mac: ⌥ Option+P).",
@@ -31,6 +33,7 @@ uz:{
   'portal.studentBtn':"Kod bilan kirish", 'portal.guide':"Qo'llanma"
 },
 ru:{
+  'mod.daraja.t':'Тест перехода на уровень', 'mod.daraja.d':'Онлайн-тесты HSK 1→2, 2→3, 3→4上, 4上→4下, 4下→5上: ссылка ученику, автопроверка, оценка письменной/устной части, результаты.',
   'mod.hisobot.t':'Результаты и отчёты', 'mod.hisobot.d':'Таблица результатов тестов HSK по группе (Excel), открытие теста группе, месячный отчёт (уроки, посещаемость, тесты, оплаты), заявки, промокоды.', 'tag.report':'Отчёт', 'portal.apply':'Записаться на курс', 'portal.applyText':'Ещё не учитесь у нас? Заполните короткую форму — мы свяжемся с вами.',
   'mod.kanal.t':'Менеджер канала', 'mod.kanal.d':'Подготовка, планирование и отправка постов в канал @samarkand_confucius_institute: альбомы фото/видео, шаблоны, кнопки, предпросмотр Telegram. Защищён паролем, всё зашифровано.', 'tag.tg':'Telegram', 'tag.admin':'Только админ',
   'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':'Введите слова — получите слайды с картинкой Doggy, пиньинем, переводом и примерами. Порядок черт, озвучка, большой экран и PDF. 💬 Диалоги HSK 1–3 с озвучкой, чтение по ролям, свои диалоги в JSON. С доски — Alt+P (Mac: ⌥ Option+P).',
@@ -45,6 +48,7 @@ ru:{
   'portal.studentBtn':'Войти по коду', 'portal.guide':'Инструкция'
 },
 en:{
+  'mod.daraja.t':'Level-up test', 'mod.daraja.d':'Online tests HSK 1→2, 2→3, 3→4A, 4A→4B, 4B→5A: student link, auto-checking, grading written/oral parts, results.',
   'mod.hisobot.t':'Results & reports', 'mod.hisobot.d':'Group results table for HSK lesson tests (Excel), open a test to a group, monthly report (lessons, attendance, tests, payments), applications, promo codes.', 'tag.report':'Reports', 'portal.apply':'Apply for a course', 'portal.applyText':'Not studying with us yet? Fill in a short form and we will contact you.',
   'mod.kanal.t':'Channel manager', 'mod.kanal.d':'Prepare, schedule and send posts to the @samarkand_confucius_institute channel: photo/video albums, templates, buttons, Telegram preview. Password-protected, everything encrypted.', 'tag.tg':'Telegram', 'tag.admin':'Admin only',
   'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':'Type the words and get slides with a Doggy picture, pinyin, translations and examples. Stroke order, audio, big screen and PDF. 💬 HSK 1–3 dialogues with audio, role reading and your own JSON dialogues. From the board: Alt+P (Mac: ⌥ Option+P).',
@@ -59,6 +63,7 @@ en:{
   'portal.studentBtn':'Enter with a code', 'portal.guide':'Guide'
 },
 zh:{
+  'mod.daraja.t':'升级测试', 'mod.daraja.d':'HSK 1→2、2→3、3→4上、4上→4下、4下→5上在线测试：学生链接、自动批改、书面/口语评分、成绩。',
   'mod.hisobot.t':'成绩与报表', 'mod.hisobot.d':'按班级查看 HSK 课程测验成绩表（Excel）、向班级开放测验、月度报告（课次、出勤、测验、缴费）、报名申请、优惠码。', 'tag.report':'报表', 'portal.apply':'报名课程', 'portal.applyText':'还没有在这里学习？填写简短表格，我们会联系您。',
   'mod.kanal.t':'频道管理', 'mod.kanal.d':'为 @samarkand_confucius_institute 频道撰写、定时和发布帖子：图片/视频相册、模板、按钮、Telegram 预览。密码保护，全部加密。', 'tag.tg':'Telegram', 'tag.admin':'仅限管理员',
   'mod.ppt.t':'Make Easy PPT', 'mod.ppt.d':'输入词语，即可生成带 Doggy 插图、拼音、翻译和例句的幻灯片。笔顺动画、朗读、大屏展示和 PDF。💬 HSK 1–3 课文对话朗读、分角色朗读，可导入自己的 JSON 对话。白板中按 Alt+P (Mac: ⌥ Option+P) 打开。',

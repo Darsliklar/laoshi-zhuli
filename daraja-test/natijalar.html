@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daraja o'tish testi — natijalar · Laoshi Zhuli</title>
+<link rel="icon" href="../shared/logo.svg">
+<link rel="stylesheet" href="../shared/core.css">
+<style>
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 14px 60px}
+  .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .top img{width:44px;height:44px}.top h1{margin:0;font-size:22px;color:#00744a}
+  .flt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+  .flt select,.flt input{width:auto}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:14.5px}
+  th,td{padding:9px 10px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+  th{background:#f3f1ea;font-size:13px}
+  .pass{color:#0b7a4b;font-weight:700}.fail{color:#b3261e;font-weight:700}.pend{color:#8a6d00;font-weight:700}
+  tr.det td{background:#fbfaf6}
+  .ans{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+  .ans span{border:1px solid #eee;border-radius:8px;padding:4px 8px;background:#fff}
+  .ans .y{border-color:#bfe3cf}.ans .x{border-color:#f2c1bb;background:#fff7f6}.ans .m{border-color:#f0d77a;background:#fffbea}
+  .gr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.gr input{width:90px}.gr input.nt{width:260px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">…</div>
+<script src="../shared/i18n.js"></script><script src="../config.js"></script>
+<script src="../shared/vendor/firebase-app-compat.js"></script><script src="../shared/vendor/firebase-auth-compat.js"></script><script src="../shared/vendor/firebase-database-compat.js"></script>
+<script src="../shared/app.js?v=staff5"></script><script src="../shared/sb.js?v=staff4"></script>
+<script src="tests.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+const app = document.getElementById('app'), esc = CI.esc;
+const TT = Object.fromEntries((window.LV_TESTS || []).map(t => [t.id, t.title]));
+let rows = [], f = { test: '', q: '', st: '' }, open = null;
+const st = r => { const tot = r.auto_max + r.manual_max, got = r.auto_pts + (r.manual_pts || 0);
+  if (r.manual_max && r.manual_pts == null) { if (100 * r.auto_pts / tot > 70) return ['pass', "o'tdi"]; if (100 * (r.auto_pts + r.manual_max) / tot <= 70) return ['fail', "o'tmadi"]; return ['pend', 'baholash kerak']; }
+  return 100 * got / tot > 70 ? ['pass', "o'tdi"] : ['fail', "o'tmadi"]; };
+function draw(){
+  const L = rows.filter(r => (!f.test || r.test === f.test) && (!f.q || (r.name + ' ' + (r.grp || '')).toLowerCase().includes(f.q.toLowerCase())) && (!f.st || st(r)[0] === f.st));
+  app.innerHTML = `<div class="top"><img src="../shared/logo.svg" alt=""><h1>🧪 Daraja o'tish testi — natijalar</h1><a class="btn btn-ghost btn-sm" href="./" target="_blank">↗ Test sahifasi</a></div>
+  <div class="flt"><select id="ft"><option value="">Barcha testlar</option>${Object.entries(TT).map(([k, v]) => `<option value="${k}" ${f.test === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+    <select id="fs"><option value="">Hammasi</option><option value="pend" ${f.st === 'pend' ? 'selected' : ''}>⏳ Baholash kerak</option><option value="pass" ${f.st === 'pass' ? 'selected' : ''}>✅ O'tdi</option><option value="fail" ${f.st === 'fail' ? 'selected' : ''}>❌ O'tmadi</option></select>
+    <input id="fq" placeholder="Ism yoki guruh…" value="${esc(f.q)}"><span class="muted">${L.length} ta</span>
+    <button class="btn-ghost btn-sm" id="link">🔗 O'quvchiga havola</button></div>
+  <table><thead><tr><th>Sana</th><th>O'quvchi</th><th>Test</th><th>Avtomatik</th><th>Laoshi</th><th>Jami</th><th></th></tr></thead><tbody>
+  ${L.map(r => { const s = st(r), tot = r.auto_max + r.manual_max, got = r.auto_pts + (r.manual_pts || 0);
+    return `<tr><td>${esc(new Date(r.created_at).toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short' }))}</td><td><b>${esc(r.name)}</b>${r.grp ? '<br><span class="muted">' + esc(r.grp) + '</span>' : ''}</td><td>${esc(TT[r.test] || r.test)}</td>
+    <td>${r.auto_pts}/${r.auto_max}</td><td>${r.manual_max ? (r.manual_pts == null ? '— /' + r.manual_max : r.manual_pts + '/' + r.manual_max) : '—'}</td>
+    <td>${Math.round(100 * got / tot)}% <span class="${s[0]}">${s[1]}</span></td><td><button class="btn-ghost btn-sm" data-open="${r.id}">${open === r.id ? '▲' : '▼'}</button></td></tr>
+    ${open === r.id ? `<tr class="det"><td colspan="7">${detail(r)}</td></tr>` : ''}`; }).join('') || '<tr><td colspan="7" class="muted">Hali natija yo\'q</td></tr>'}
+  </tbody></table>`;
+  const on = (id, ev, fn) => { const e = document.getElementById(id); if (e) e[ev] = fn; };
+  on('ft', 'onchange', e => { f.test = e.target.value; draw(); });
+  on('fs', 'onchange', e => { f.st = e.target.value; draw(); });
+  on('fq', 'oninput', e => { f.q = e.target.value; const p = e.target.selectionStart; draw(); const n = document.getElementById('fq'); n.focus(); n.setSelectionRange(p, p); });
+  on('link', 'onclick', () => { const u = new URL('./', location.href).href + (f.test ? '?t=' + f.test : ''); navigator.clipboard && navigator.clipboard.writeText(u); CI.toast('Nusxalandi: ' + u, 'ok', 5000); });
+  app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { open = open === +b.dataset.open ? null : +b.dataset.open; draw(); });
+  const g = document.getElementById('g-save'); if (g) g.onclick = grade;
+  const dl = document.getElementById('g-del'); if (dl) dl.onclick = del;
+}
+function detail(r){
+  const ks = Object.keys(r.detail || {}).sort((a, b) => a - b);
+  return `<div class="ans">${ks.map(k => { const v = r.detail[k], a = (r.answers || {})[k];
+    return `<span class="${v === true ? 'y' : v === false ? 'x' : 'm'}"><b>${k}.</b> ${v === true ? '✅' : v === false ? '❌' : '✍️'} ${esc(a || '—')}</span>`; }).join('')}</div>
+    ${r.secs ? `<p class="muted mt">⏱ ${Math.round(r.secs / 60)} daqiqa</p>` : ''}
+    ${r.manual_max ? `<div class="gr"><b>Yozma/og'zaki qism bahosi:</b><input id="g-pts" type="number" min="0" max="${r.manual_max}" value="${r.manual_pts ?? ''}" placeholder="0–${r.manual_max}"> / ${r.manual_max}
+      <input id="g-note" class="nt" maxlength="300" placeholder="Izoh (ixtiyoriy)" value="${esc(r.note || '')}"><button class="btn-brand btn-sm" id="g-save" data-id="${r.id}">💾 Saqlash</button>
+      ${r.graded_name ? `<span class="muted">${esc(r.graded_name)} · ${esc(new Date(r.graded_at).toLocaleDateString('uz-UZ'))}</span>` : ''}</div>` : ''}
+    ${r.can_delete ? `<div class="gr"><button class="btn-ghost btn-sm" id="g-del" data-id="${r.id}">🗑 O'chirish</button></div>` : ''}`;
+}
+async function grade(e){
+  const id = +e.currentTarget.dataset.id, pts = parseInt(document.getElementById('g-pts').value, 10);
+  try{ await CI.sbRpc('t_lt_grade', { p_id: id, p_pts: pts, p_note: document.getElementById('g-note').value }); CI.toast('Saqlandi', 'ok'); await load(); }catch(err){ CI.toast(CI.errMsg ? CI.errMsg(err) : err.message, 'err'); }
+}
+async function del(e){
+  const id = +e.currentTarget.dataset.id; if (!confirm("Bu natija butunlay o'chirilsinmi?")) return;
+  try{ await CI.sbRpc('t_lt_delete', { p_id: id }); open = null; await load(); }catch(err){ CI.toast(err.message, 'err'); }
+}
+async function load(){ try{ rows = await CI.sbRpc('t_lt_list', { p_days: 365 }) || []; draw(); }catch(e){ app.innerHTML = `<div class="note red">${esc(e.message)}</div>`; } }
+CI.requireTeacher(app, load);
+})();
+</script>
+</body>
+</html>
