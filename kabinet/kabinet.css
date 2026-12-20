@@ -87,3 +87,19 @@ body.at-entry{background:#f8f7f0;color:#163f37}
 #app details.tk-hsk{margin-top:18px}#app details.tk-hsk>summary{cursor:pointer}
 @media(max-width:760px){#app header .ci-lang{display:none}}
 #app h2{font-family:Georgia,"Times New Roman","Noto Serif SC",serif}
+/* 🤖 Bot yoqish/pauza tugmasi */
+header .bot-sw{white-space:nowrap;font-weight:700;border-radius:99px;padding:6px 12px;background:#e7f8ee;color:#166534;border:1px solid #bbe5c9}
+header .bot-sw.off{background:#fff3cd;color:#8a5a00;border-color:#f3d27a}
+@media (max-width:420px){header .bot-sw{padding:5px 8px;font-size:12px}}
+/* 🖼 Ramka boshqaruvi */
+.fr-card{display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:16px;align-items:start}
+@media (max-width:760px){.fr-card{grid-template-columns:1fr}}
+.fr-prev img{width:100%;border-radius:12px;border:1px solid var(--line);background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px}
+.fr-side input[type=text],.fr-side input:not([type]){width:100%}
+.fr-list{display:flex;flex-direction:column;gap:6px}
+.fr-it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px}
+.pp-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:760px){.pp-wrap{grid-template-columns:1fr}}
+.tgpost{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.15);overflow:hidden;color:#111;max-width:420px}
+.tgtx{white-space:pre-wrap;font-size:13.5px;line-height:1.4;padding:8px 10px;max-height:240px;overflow:auto}
+.tgbtn{margin:0 6px 6px;padding:8px;text-align:center;border-radius:8px;background:#eef3f8;color:#2a7bd0;font-weight:600;font-size:13px}

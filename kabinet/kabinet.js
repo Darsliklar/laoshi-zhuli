@@ -180,6 +180,46 @@ function home(q=''){
 }
 function count(){return entries(notices).filter(([,x])=>!x.state&&!x.removed).length}
 function error(){record('operation');if($('#status'))$('#status').textContent=t('error')}
+/* 🤖 Avtomatik bot xabarlari: admin bir bosishda Pauza qiladi / yoqadi (t_zl_control). Pauzada xabarlar navbatda kutadi. */
+/* 🖼 Rasm ramkasi: admin yangi ramka yuklaydi (eskisi arxivda qoladi), o'quvchilar ../ramka/ sahifasida ishlatadi */
+const FR_URL='https://darsliklar.github.io/laoshi-zhuli/ramka/';
+function fileToImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Rasm ochilmadi'));i.src=u})}
+async function frameAdmin(el){
+ el.innerHTML='<div class="card"><p class="muted">Yuklanmoqda…</p></div>';
+ let L=[];try{L=await CI.sbRpc('t_frame_list',{})}catch(x){el.innerHTML='<div class="card"><p>⚠ '+e(x.message)+'</p></div>';return}
+ const act=L.find(x=>x.active);
+ el.innerHTML='<div class="card fr-card"><div class="fr-prev"><img id="frImg" alt="" src="'+(act?'':'../ramka/frame.webp')+'"></div><div class="fr-side">'+
+  '<h3 style="margin-top:0">🖼 Rasm ramkasi</h3><p class="muted">O\'quvchilar havolani ochib, o\'z rasmini shu ramkaga joylaydi, ismini yozadi va yuklab oladi. Yangi ramka yuklasangiz, sahifa darrov o\'shani ko\'rsatadi. Ramka o\'rtasi <b>shaffof</b> (PNG) yoki <b>oq</b> bo\'lishi kerak.</p>'+
+  '<p><b>Hozirgi:</b> '+(act?e(act.title||'Nomsiz')+' · '+e(String(act.at).slice(0,10)):'standart (Yangi yil)')+'</p>'+
+  '<div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn sm" href="../ramka/" target="_blank" rel="noopener">↗ Sahifani ochish</a><button class="btn sm" id="frCopy">🔗 Havolani nusxalash</button><button class="btn sm primary" id="frPost">📣 Kanalga e\'lon</button></div>'+
+  '<hr><label>Yangi ramka nomi (sahifa sarlavhasi)</label><input id="frT" maxlength="80" placeholder="Masalan: ❄️ Yangi Yilda Yangi Marralar!"><input type="file" id="frF" accept="image/png,image/webp,image/jpeg" hidden><button class="btn primary" id="frUp" style="margin-top:8px">⬆ Yangi ramka yuklash</button>'+
+  (L.length?'<h4>Oldingi ramkalar</h4><div class="fr-list">'+L.map(x=>'<div class="fr-it"><span>'+(x.active?'✅ ':'')+e(x.title||'Nomsiz')+' <small class="muted">'+e(String(x.at).slice(0,10))+' · '+x.kb+' KB</small></span>'+(x.active?'':'<button class="btn sm" data-fra="'+x.id+'">Faol qilish</button>')+'</div>').join('')+'</div>':'')+'</div></div>';
+ if(act){CI.sbRpc&&fetch('https://tpxxsijbrgmtjjynzkqs.supabase.co/rest/v1/rpc/frame_current',{method:'POST',headers:{apikey:'sb_publishable_9EhZ28gunFg3RWcOyOmkIg_j5jPHttj',Authorization:'Bearer sb_publishable_9EhZ28gunFg3RWcOyOmkIg_j5jPHttj','Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(d=>{if(d&&d.data)$('#frImg').src='data:'+d.mime+';base64,'+d.data}).catch(()=>{})}
+ $('#frCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(FR_URL);CI.toast&&CI.toast('🔗 Nusxalandi','ok')};
+ el.querySelectorAll('[data-fra]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await CI.sbRpc('t_frame_activate',{p_id:+b.dataset.fra});frameAdmin(el)}catch(x){CI.toast(x.message,'err');b.disabled=false}});
+ $('#frUp').onclick=()=>$('#frF').click();
+ $('#frF').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;const up=$('#frUp');up.disabled=true;up.textContent='⏳ Tayyorlanmoqda…';
+  try{const img=await fileToImg(f),k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   let mime='image/webp',url=c.toDataURL(mime,.92);if(!url.startsWith('data:image/webp')){mime='image/png';url=c.toDataURL(mime)}
+   await CI.sbRpc('t_frame_upload',{p_title:$('#frT').value.trim(),p_data:url.split(',')[1],p_mime:mime});CI.toast('✅ Yangi ramka faol','ok');frameAdmin(el)}
+  catch(x){CI.toast(x.message,'err');up.disabled=false;up.textContent='⬆ Yangi ramka yuklash'}};
+ $('#frPost').onclick=()=>{const im=$('#frImg');const def="🖼 Yangi rasm ramkasi!\n\nRasmingizni yuklang, ismingizni yozing va tayyor rasmni yuklab oling 👇\n\n"+FR_URL+"\n\n#xiaogou_hsk";
+  const m=CI.modal({title:'📣 Kanalga e\'lon',html:'<label class="chk"><input type="checkbox" id="fpImg" checked> 🖼 Ramka rasmi bilan</label><div class="pp-wrap"><textarea id="fpTx" rows="9" style="width:100%">'+e(def)+'</textarea><div><div class="muted" style="font-size:12px">👁 Kanalda shunday ko\'rinadi</div><div class="tgpost"><img id="fpI" src="'+im.src+'" style="display:block;width:100%"><div class="tgtx" id="fpPv"></div><div class="tgbtn">🖼 Ramkani ochish</div></div></div></div>',
+   actions:[{label:CI.t('c.cancel'),cls:'btn-ghost'},{label:'📣 Yuborish',cls:'btn-brand',keep:true,fn:close=>{send(close);return false}}]});
+  const me=m.el,tx=me.querySelector('#fpTx'),ck=me.querySelector('#fpImg'),upd=()=>{me.querySelector('#fpPv').textContent=tx.value;me.querySelector('#fpI').style.display=ck.checked?'':'none'};tx.oninput=upd;ck.onchange=upd;upd();
+  async function send(close){const t0=tx.value.trim();if(ck.checked&&t0.length>1024)return CI.toast('Rasm izohi 1024 belgidan oshmasin','err');
+   try{let b64=null;if(ck.checked){const c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1280/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);b64=c.toDataURL('image/jpeg',.86).split(',')[1]}
+    await CI.sbRpc('t_channel_post',{p_text:t0,p_img:b64,p_btn_text:'🖼 Ramkani ochish',p_btn_url:FR_URL,p_preview:true});CI.toast('📣 Navbatga qo\'yildi','ok');close()}catch(x){CI.toast(x.message,'err')}}};
+}
+async function botSwitch(){
+ const b=document.getElementById('botSw');if(!b)return;
+ const paint=d=>{b.dataset.p=d.paused?'1':'0';b.classList.toggle('off',!!d.paused);b.textContent=d.paused?'⏸ Bot pauzada'+(d.held?' · '+d.held:''):'🤖 Bot yoqiq';
+  b.title=d.paused?'Avtomatik xabarlar to\'xtatilgan'+(d.held?' — navbatda '+d.held+' ta xabar kutmoqda':'')+'. Bosing — yoqish':'Avtomatik xabarlar ishlayapti. Bosing — vaqtincha to\'xtatish (Pauza)'};
+ try{paint(await CI.sbRpc('t_zl_control',{}))}catch(e){b.textContent='🤖 ?';return}
+ b.onclick=async()=>{const off=b.dataset.p==='1';
+  if(!confirm(off?'Bot xabarlarini YOQAMIZMI? Navbatda kutayotgan xabarlar ham yuboriladi.':'Bot xabarlarini PAUZA qilamizmi? Yangi xabarlar navbatda kutib turadi, yoqqaningizda yuboriladi.'))return;
+  b.disabled=true;try{paint(await CI.sbRpc('t_zl_control',{p_pause:!off}));CI.toast&&CI.toast(off?'🤖 Bot yoqildi':'⏸ Bot pauzada','ok')}catch(e){CI.toast&&CI.toast(e.message,'err')}finally{b.disabled=false}};
+}
 function render(){
  unwatch();unwatch=()=>{};
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
@@ -190,12 +230,13 @@ function render(){
  const hash='#'+view+(view==='settings'?'/'+sTab+(sTab==='bot'&&tgTab==='queue'?'/queue':sTab==='sys'?'/'+sysTab:''):'');
  if(location.hash!==hash)history.replaceState(null,'',hash);
  app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='settings'?'⚙ '+t('sysSettings'):t(k)}${badge(k==='settings'?'routes':k)}</a>`).join('')}${role==='admin'?'<a href="../hisobot/?tab=apps&filter=all">'+t('apps')+badge('apps')+'</a>':''}</aside>
- <main><header><a class="brand-m" href="#home" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}"><button data-view="alerts" id="bell" aria-label="${t('alerts')}">🔔${badge('alerts')}</button>${CI.mySettings?`<button type="button" onclick="CI.mySettings()" title="${e(t('mySettings'))}" aria-label="${e(t('mySettings'))}">⚙</button>`:button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
+ <main><header><a class="brand-m" href="#home" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}"><button data-view="alerts" id="bell" aria-label="${t('alerts')}">🔔${badge('alerts')}</button>${role==='admin'?'<button type="button" id="botSw" class="bot-sw" title="Avtomatik bot xabarlari">🤖 …</button>':''}${CI.mySettings?`<button type="button" onclick="CI.mySettings()" title="${e(t('mySettings'))}" aria-label="${e(t('mySettings'))}">⚙</button>`:button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
  <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${view==='settings'?'⚙ '+t('sysSettings'):t(view)}</h1><small id="badgeError" hidden>${t('unavailable')}</small>
 </section>
  ${actual==='admin'&&role!==actual?`<div class="preview-bar">👁 ${e(t('previewNow').replace('{r}',t(role)))} ${button('backAdmin','↩ '+t('backAdmin'))}</div>`:''}
  <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
  window.dispatchEvent(new Event('ci:visit'));
+ if(role==='admin')botSwitch();
  { const on=app.querySelector('aside a.on'),as=app.querySelector('aside'); if(on&&as&&as.scrollWidth>as.clientWidth)as.scrollLeft=Math.max(0,on.offsetLeft-(as.clientWidth-on.offsetWidth)/2); }
  const box=$('#content');
  if(view==='home')box.innerHTML=home();
@@ -434,7 +475,9 @@ async function load(box,tick){
  if(view==='routes')return telegram(box,tick);
  if(view==='settings')return settingsView(box,tick);
  if(view==='tasks')return tasksView(box,tick);
- if(view==='kanal'){const KS=[['mgr','📢 Kanal menejeri','../kanal/'],['ccm','🤖 Content Manager','https://umidjon-userbot.github.io/chinese-content-manager/']];let ks='mgr';try{ks=sessionStorage.getItem('kb.kanalTab')||'mgr'}catch(e){}if(!KS.some(k=>k[0]===ks))ks='mgr';const cur=KS.find(k=>k[0]===ks);
+ if(view==='kanal'){const KS=[['mgr','📢 Kanal menejeri','../kanal/'],['ccm','🤖 Content Manager','https://umidjon-userbot.github.io/chinese-content-manager/'],['frame','🖼 Rasm ramkasi','../ramka/']];let ks='mgr';try{ks=sessionStorage.getItem('kb.kanalTab')||'mgr'}catch(e){}if(!KS.some(k=>k[0]===ks))ks='mgr';const cur=KS.find(k=>k[0]===ks);
+ if(ks==='frame'){box.innerHTML='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+KS.map(k=>'<button class="btn sm'+(k[0]===ks?' primary':'')+'" data-kt="'+k[0]+'">'+k[1]+'</button>').join('')+'</div><div id="frBox"></div>';
+  box.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('kb.kanalTab',b.dataset.kt)}catch(e){}render()});frameAdmin($('#frBox'));return}
  box.innerHTML='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+KS.map(k=>'<button class="btn sm'+(k[0]===ks?' primary':'')+'" data-kt="'+k[0]+'">'+k[1]+'</button>').join('')+'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+cur[2]+'" style="margin-left:auto">↗ Alohida oynada</a></div><iframe title="'+cur[1]+'" src="'+cur[2]+'" style="width:100%;height:calc(100vh - 240px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';
  box.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('kb.kanalTab',b.dataset.kt)}catch(e){}render()});return}
  if(view==='roles'){
