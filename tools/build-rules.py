@@ -246,6 +246,19 @@ def guard(tree):
         if isinstance(value,dict): guard(value)
         elif key in ('.read','.write') and isinstance(value,str) and 'auth' in value:
             tree[key]="(auth === null || !root.child('staffCutoff').child(auth.uid).exists() || auth.token.auth_time * 1000 > root.child('staffCutoff').child(auth.uid).val()) && ("+value+")"
+# Personal organization never changes test visibility or ownership.
+R['taskShelf']={'$uid':{
+ '.read':f"{T} && auth.uid === $uid",'.write':f"{T} && auth.uid === $uid",
+ 'folders':{'$folder':{
+   '.validate':"$folder.matches(/^f_[a-zA-Z0-9_-]+$/) && newData.hasChildren(['name','parent'])",
+   'name':{'.validate':"newData.isString() && newData.val().length > 0 && newData.val().length <= 60"},
+   'parent':{'.validate':"newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{0,60}$/) && newData.val() !== $folder"},
+   '$other':{'.validate':False}}},
+ 'items':{'$test':{'.validate':"newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,60}$/)"}},
+ 'fav':{'$test':{'.validate':"newData.val() === true"}},
+ 'recent':{'$test':{'.validate':"newData.val() === now"}},
+ '$other':{'.validate':False}}}
+R['libraryShelf']={'.read':T,'$test':{'.write':ADM,'.validate':"root.child('tests').child($test).child('shared').val() === true && (newData.val() === 'general' || newData.val() === 'approved' || newData.val() === 'sample')"}}
 guard(R)
 R['staffCutoff']={'$uid':{'.read':'auth != null && auth.uid === $uid'}}
 out = os.path.join(os.path.dirname(__file__), '..', 'database.rules.json')

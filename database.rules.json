@@ -326,6 +326,51 @@
         }
       }
     },
+    "taskShelf": {
+      "$uid": {
+        ".read": "(auth === null || !root.child('staffCutoff').child(auth.uid).exists() || auth.token.auth_time * 1000 > root.child('staffCutoff').child(auth.uid).val()) && ((auth != null && root.child('teachers').child(auth.uid).exists() && root.child('teachers').child(auth.uid).child('active').val() !== false) && auth.uid === $uid)",
+        ".write": "(auth === null || !root.child('staffCutoff').child(auth.uid).exists() || auth.token.auth_time * 1000 > root.child('staffCutoff').child(auth.uid).val()) && ((auth != null && root.child('teachers').child(auth.uid).exists() && root.child('teachers').child(auth.uid).child('active').val() !== false) && auth.uid === $uid)",
+        "folders": {
+          "$folder": {
+            ".validate": "$folder.matches(/^f_[a-zA-Z0-9_-]+$/) && newData.hasChildren(['name','parent'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+            },
+            "parent": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{0,60}$/) && newData.val() !== $folder"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "items": {
+          "$test": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,60}$/)"
+          }
+        },
+        "fav": {
+          "$test": {
+            ".validate": "newData.val() === true"
+          }
+        },
+        "recent": {
+          "$test": {
+            ".validate": "newData.val() === now"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "libraryShelf": {
+      ".read": "(auth === null || !root.child('staffCutoff').child(auth.uid).exists() || auth.token.auth_time * 1000 > root.child('staffCutoff').child(auth.uid).val()) && ((auth != null && root.child('teachers').child(auth.uid).exists() && root.child('teachers').child(auth.uid).child('active').val() !== false))",
+      "$test": {
+        ".write": "(auth === null || !root.child('staffCutoff').child(auth.uid).exists() || auth.token.auth_time * 1000 > root.child('staffCutoff').child(auth.uid).val()) && ((auth != null && root.child('teachers').child(auth.uid).child('role').val() === 'admin' && root.child('teachers').child(auth.uid).child('active').val() !== false))",
+        ".validate": "root.child('tests').child($test).child('shared').val() === true && (newData.val() === 'general' || newData.val() === 'approved' || newData.val() === 'sample')"
+      }
+    },
     "staffCutoff": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"

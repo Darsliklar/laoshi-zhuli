@@ -6,37 +6,50 @@ const app = document.getElementById('app'), T = window.LV_TESTS || [];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LS = { get: k => { try { return JSON.parse(localStorage.getItem('lt.' + k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('lt.' + k, JSON.stringify(v)); } catch (e) {} }, del: k => { try { localStorage.removeItem('lt.' + k); } catch (e) {} } };
 const L = ['A', 'B', 'C', 'D', 'E', 'F'];
-const qs = new URLSearchParams(location.search);
-const APP = /^\d{1,12}$/.test(qs.get('app') || '') ? qs.get('app') : null;
-const S = { test: T.find(t => t.id === qs.get('t')) || null, name: (qs.get('n') || '').slice(0, 80), group: qs.get('g') || '', ans: {}, start: 0, timer: null };
 const items = t => t.sections.flatMap(s => s.items.map(i => Object.assign({ pts: s.pts }, i)));
 const hero = `<div class="hero"><img src="../shared/logo.svg" alt=""><h1>Daraja o'tish testi · 升级测试</h1><p>Samarqand davlat chet tillari instituti qoshidagi Konfutsiy instituti</p></div>`;
 
-function intro() {
-  const me = LS.get('me') || {};
-  S.name = S.name || (APP ? '' : me.name) || ''; S.group = S.group || me.group || '';
-  app.innerHTML = hero + `<div class="card"><h2>1. Testni tanlang</h2><div class="tests">${T.map(t => `<button data-t="${t.id}" class="${S.test && S.test.id === t.id ? 'on' : ''}"><b>${esc(t.title)}</b><small>${items(t).length} ta savol · ${t.mins} daqiqa</small></button>`).join('')}</div></div>
-  <div class="card"><h2>2. Ma'lumotlaringiz</h2>
-    <label class="f">Ism va familiya *</label><input id="nm" maxlength="80" autocomplete="name" value="${esc(S.name)}" ${APP ? 'readonly' : ''}>
-    ${APP ? `<div class="note ok">📝 Ariza #${esc(APP)} — natija arizangizga qo'shiladi</div>` : `<label class="f">Guruh (masalan: HSK 2, 10:30)</label><input id="gr" maxlength="60" value="${esc(S.group)}">`}
-    <div class="note ok">⏱ Vaqt chegaralangan. Bilmagan savolni bo'sh qoldiring — taxmin qilmang. 70% dan yuqori natija — keyingi darajaga o'tish uchun.</div>
-    <div id="err"></div><button class="btn-g btn-block" id="go">▶ Testni boshlash</button></div>
-  <p class="center small muted">Laoshilar uchun: <a href="natijalar.html">natijalar</a></p>`;
-  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { S.test = T.find(t => t.id === b.dataset.t); app.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); });
-  document.getElementById('go').onclick = () => {
-    S.name = document.getElementById('nm').value.trim().replace(/\s+/g, ' '); const gr = document.getElementById('gr'); S.group = gr ? gr.value.trim() : '';
-    const err = m => document.getElementById('err').innerHTML = `<div class="note red">${m}</div>`;
-    if (!S.test) return err('Testni tanlang');
-    if (S.name.length < 3) return err('Ism va familiyani yozing');
-    LS.set('me', { name: S.name, group: S.group });
-    const d = LS.get('draft.' + S.test.id);
-    if (d && d.name === S.name && Date.now() - d.start < S.test.mins * 60e3) { S.ans = d.ans || {}; S.start = d.start; }
-    else { S.ans = {}; S.start = Date.now(); }
-    run();
+const invite = new URLSearchParams(location.hash.slice(1)).get('invite');
+const S = {ans:{},start:0,timer:null};
+window.addEventListener('hashchange',()=>location.reload());
+const draftKey = 'draft.' + invite;
+async function post(path,body){
+  const r=await fetch(SB+path,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(body)});
+  const data=await r.json();
+  if(!r.ok) throw new Error(data.message||data.error||'connection');
+  return data;
+}
+function intro(){
+  if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(invite||'')){
+    app.innerHTML=hero+'<div class="card"><h2>Laoshi havolasi kerak</h2><p>Daraja testini boshlash uchun laoshingizdan shaxsiy havola oling.</p><a href="natijalar.html">Laoshi · Havola va natijalar</a></div>';
+    return;
+  }
+  app.innerHTML=hero+`<form class="card"><h2>Shaxsiy daraja testi</h2>
+    <label class="f" for="code">O‘quvchi kodi</label><input id="code" type="password" required maxlength="12" autocomplete="off" autocapitalize="characters">
+    <p>Faqat sizga berilgan havola va koddan foydalaning. Testni boshlashingiz bilan vaqt hisoblanadi.</p>
+    <div class="note red" role="alert" hidden></div><button class="btn-g btn-block">Testni boshlash</button></form>`;
+  app.querySelector('form').onsubmit=async e=>{
+    e.preventDefault();
+    const b=app.querySelector('button'),err=app.querySelector('[role=alert]');
+    if(b.disabled)return;
+    b.disabled=true;err.hidden=true;
+    try{
+      const {token}=await post('/functions/v1/student-auth',{code:document.getElementById('code').value.trim().toUpperCase()});
+      const info=await post('/rest/v1/rpc/lt_begin',{p_invite:invite,p_token:token});
+      S.test=T.find(t=>t.id===info.test);
+      if(!S.test) throw Error('invalid_invitation');
+      S.token=token; S.name=info.name;
+      const d=LS.get(draftKey);
+      S.start=d?.start||Date.now(); S.ans=d?.ans||{};
+      LS.set(draftKey,{start:S.start,ans:S.ans});
+      run();
+    }catch(ex){
+      b.disabled=false;err.hidden=false;
+      err.textContent=/invalid_invitation|bad_code/.test(ex.message)?'Kod mos emas yoki havola ishlatilgan yoxud eskirgan. Laoshi bilan tekshiring.':'Ulanib bo‘lmadi. Qayta urinib ko‘ring.';
+    }
   };
 }
-
-function save() { LS.set('draft.' + S.test.id, { name: S.name, start: S.start, ans: S.ans }); progress(); }
+function save(){LS.set(draftKey,{start:S.start,ans:S.ans});progress();}
 function progress() {
   const all = items(S.test), done = all.filter(i => String(S.ans[i.id] || '').trim()).length;
   const p = document.querySelector('.prog i'); if (p) p.style.width = (100 * done / all.length) + '%';
@@ -121,11 +134,8 @@ async function submit(auto) {
   const btn = document.getElementById('send'); if (btn) { btn.disabled = true; btn.textContent = '⏳ Yuborilmoqda…'; }
   const answers = {}; all.forEach(i => { if (S.ans[i.id]) answers[i.id] = String(S.ans[i.id]).slice(0, 400); });
   try {
-    const r = await fetch(SB + '/rest/v1/rpc/lt_submit', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SBK, Authorization: 'Bearer ' + SBK },
-      body: JSON.stringify({ p: { test: t.id, name: S.name, group: S.group, app: APP, answers, secs: Math.round((Date.now() - S.start) / 1000) } }) });
-    const d = await r.json().catch(() => null);
-    if (!r.ok) throw new Error((d && d.message) || 'HTTP ' + r.status);
-    clearInterval(S.timer); LS.del('draft.' + t.id); result(d);
+    const d=await post('/rest/v1/rpc/lt_submit',{p:{invite,token:S.token,answers,secs:Math.round((Date.now()-S.start)/1000)}});
+    clearInterval(S.timer); LS.del(draftKey); result(d);
   } catch (e) {
     if (btn) { btn.disabled = false; btn.textContent = '📨 Javoblarni yuborish'; }
     const m = /too_often/.test(e.message) ? 'Hozirgina yuborilgan — bir necha daqiqadan keyin qayta urinib ko\'ring' : 'Yuborilmadi: ' + e.message + '. Internetni tekshirib, qayta bosing.';
@@ -141,11 +151,10 @@ function result(d) {
     <p>Avtomatik tekshirildi: <b>${d.auto}/${d.auto_max}</b> ball${pend ? ` · laoshi baholaydi: <b>${d.manual_max}</b> ball` : ''}</p>
     <div class="note ${failSure ? 'red' : 'ok'}">${verdict}</div>
     <div class="grid-res">${Object.keys(d.detail).sort((a, b) => a - b).map(k => `<span class="${d.detail[k] === true ? 'y' : d.detail[k] === false ? 'x' : 'm'}" title="${k}">${k}</span>`).join('')}</div>
-    <p class="small muted">🟩 to'g'ri · 🟥 xato · 🟨 laoshi tekshiradi. Natija institut ma'muriyatiga yuborildi.</p>
+    <p class="small muted">🟩 to'g'ri · 🟥 xato · 🟨 laoshi tekshiradi. Natija laoshi va admin uchun saqlandi.</p>
     <button class="btn-block" onclick="location.href=location.pathname">↩ Bosh sahifa</button></div>`;
   scrollTo(0, 0);
 }
 
-if (S.test && (LS.get('me') || {}).name && LS.get('draft.' + S.test.id)) { S.name = LS.get('me').name; }
 intro();
 })();

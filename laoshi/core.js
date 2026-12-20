@@ -51,12 +51,12 @@ function start(){
 window.addEventListener('hashchange', () => { if(!L.started) return; const v = location.hash.replace('#',''); if(v && v !== L.view){ L.view = v; draw(); } });
 
 function attach(){
-  L.refs.forEach(r => r.off()); L.refs = [];
+  L.refs.forEach(r => r.off()); L.refs = []; L.shelf.start();
   const ref = CI.isAdmin() ? CI.db.ref('tests') : CI.db.ref('tests').orderByChild('ownerUid').equalTo(CI.me());
   ref.on('value', s => { L.tests = s.val() || {}; L.testsLoaded = true; if(['tests','live','library'].includes(L.view)) draw(); },
     e => { L.testsErr = e; draw(); });
   const sh = CI.db.ref('tests').orderByChild('shared').equalTo(true);
-  sh.on('value', s => { L.shared = s.val() || {}; if(L.view === 'library') draw(); });
+  sh.on('value', s => { L.shared = s.val() || {}; if(['library','tests'].includes(L.view)) draw(); });
   const an = CI.db.ref('announcements').limitToLast(5);
   an.on('value', s => { L.ann = s.val() || {}; if(L.view === 'tests') draw(); }, () => {});
   L.personal = {}; L.ann = {};
@@ -76,6 +76,8 @@ const TABS = [
   ['alltests','📋', 'admin'], ['trash','↺']
 ];
 L.go = (v, arg) => {
+  if(['tests','library'].includes(v))L.shelf.enter(v);
+  if(arg&&['live','editor'].includes(v))L.shelf.track(arg);
   if(v === 'editor' && arg === undefined){ L.editId = null; L.editSrc = null; }
   if(arg !== undefined){ if(v === 'editor') L.editId = arg; if(v === 'live') L.liveId = arg; }
   if(L.view === 'live' && v !== 'live' && L.live) L.live.detach();
@@ -108,7 +110,7 @@ function draw(){
 }
 
 /* ---------------------------------------------------------------- 📚 Topshiriqlar ro'yxati */
-let q = '', fStatus = '';
+
 function testRow(id, x, opts){
   opts = opts || {};
   const qs = L.qOrder(x); const types = {}; qs.forEach(k => { const ty = x.questions[k].type; types[ty] = (types[ty]||0) + 1; });
@@ -120,10 +122,10 @@ function testRow(id, x, opts){
       <div class="lrow-sub">${Object.entries(types).map(([ty,n]) => `${L.TYPE_ICON[ty]} ${n}`).join(' · ')} · ${t('l.qCount',{n:qs.length})}
         ${s.timeLimit ? ' · ⏱ ' + s.timeLimit + ' ' + t('c.min') : ''}
         · ${g ? '👥 ' + esc(g.name) : x.groupId ? '👥 ?' : '🔗 ' + t('l.openLink')}
-        ${!mine ? ' · 👤 ' + esc(x.ownerName || '') : ''} · ${CI.fmtD(x.createdAt)}
+        ${!mine ? ' · 👤 ' + esc(x.ownerName || '') : ''} · ${CI.fmtD(x.createdAt)}${L.shelf.place(id,x,opts.lib)}
         ${s.preset ? ' · ' + CI.pill('p-gray', t('preset.' + s.preset)) : ''}</div>
     </div>
-    <div class="lrow-act">${opts.lib ? `
+    <div class="lrow-act">${L.shelf.tools(id,x,opts.lib)}${opts.lib ? `
       <button class="btn-ghost btn-sm" onclick="L.preview('${id}')">👁 ${t('l.preview')}</button>
       <button class="btn-brand btn-sm" onclick="L.copyTest('${id}')">⧉ ${t('l.takeCopy')}</button>
       ${CI.isAdmin() ? `<button class="btn-ghost btn-sm" onclick="L.setShared('${id}', false)">🚫 ${t('l.unshare')}</button>` : ''}` : `
@@ -141,36 +143,8 @@ function testRow(id, x, opts){
       ])}`}
     </div></div>`;
 }
-function drawTests(){
-  if(!L.testsLoaded){ app.innerHTML = L.shell(`<p class="muted">${t('c.loading')}</p>`); return; }
-  let list = L.myTests();
-  const all = list.length;
-  if(q) list = list.filter(([id,x]) => String(x.title).toLowerCase().includes(q) || String(x.ownerName||'').toLowerCase().includes(q));
-  if(fStatus) list = list.filter(([id,x]) => (x.status || 'draft') === fStatus);
-  const open = L.myTests().filter(([,x]) => x.status === 'open').length;
-  app.innerHTML = L.shell(`
-    <div class="flex mb">
-      <button class="btn-red" onclick="L.go('editor')">➕ ${t('l.newTest')}</button>
-      <input placeholder="${esc(t('c.search'))}" value="${esc(q)}" style="max-width:260px" oninput="L.search(this.value)" id="l-q">
-      <select style="max-width:170px" onchange="L.filter(this.value)"><option value="">${t('c.all')} (${all})</option>
-        ${['open','draft','closed'].map(s => `<option value="${s}" ${fStatus===s?'selected':''}>${t('l.st.'+s)}</option>`).join('')}</select>
-      ${CI.isAdmin() ? `<label class="chk" style="margin:0"><input type="checkbox" ${L.showAll?'checked':''} onchange="L.showAll=this.checked;L.redraw()"> ${t('l.showAllTeachers')}</label>` : ''}
-      <span class="spacer"></span><span class="muted">${t('l.openNow',{n:open})}</span>
-    </div>
-    ${L.testsErr ? `<div class="note red">${CI.errMsg(L.testsErr)}</div>` : ''}
-    ${!list.length ? `<div class="card"><div class="empty"><span class="ico">📚</span>${all ? t('l.noMatch') : t('l.noTests')}</div>
-      ${all ? '' : `<div class="center"><button class="btn-red" onclick="L.go('editor')">➕ ${t('l.newTest')}</button></div>`}</div>` :
-      list.map(([id,x]) => testRow(id, x)).join('')}`);
-}
-L.search = v => { q = v.trim().toLowerCase(); drawTests(); const i = $('#l-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
-L.filter = v => { fStatus = v; drawTests(); };
-
-/* ---------------------------------------------------------------- 🌐 Umumiy kutubxona */
-function drawLibrary(){
-  const list = Object.entries(L.shared).sort((a,b) => (b[1].createdAt||0) - (a[1].createdAt||0));
-  app.innerHTML = L.shell(`<div class="card"><h2>🌐 ${t('l.tab.library')}</h2><p class="muted">${t('l.libHint')}</p></div>
-    ${!list.length ? `<div class="card"><div class="empty"><span class="ico">🌐</span>${t('l.libEmpty')}</div></div>` : list.map(([id,x]) => testRow(id, x, {lib:true})).join('')}`);
-}
+function drawTests(){ L.shelf.draw(testRow); }
+function drawLibrary(){ L.shelf.draw(testRow); }
 
 /* ---------------------------------------------------------------- amallar */
 L.setStatus = (id, st) => CI.db.ref('tests/' + id).update({ status: st, updatedAt: Date.now() })
@@ -196,6 +170,8 @@ L.copyTest = async id => {
   Object.assign(copy, { title: src.title + (src.ownerUid === CI.me() ? ' (2)' : ''), ownerUid: CI.me(), ownerName: CI.myName(),
     createdAt: Date.now(), updatedAt: Date.now(), status: 'draft', sourceId: id, groupId: null });
   const up = { ['tests/' + nid]: copy, ['testKeys/' + nid]: { answers: (keys && keys.answers) || {}, pin: L.newPin() } };
+  const folder=L.shelf.defaultFolder();
+  if(folder)up['taskShelf/'+CI.me()+'/items/'+nid]=folder;
   CI.db.ref().update(up).then(() => { CI.log('test.copy', { targetName: src.title, testId: nid }); CI.toast(t('l.copied'), 'ok'); L.go('editor', nid); },
     e => CI.toast(CI.errMsg(e), 'err'));
 };
@@ -212,6 +188,7 @@ L.delTest = async id => {
   }catch(e){ CI.toast(CI.errMsg(e), 'err'); }
 };
 L.share = id => {
+  L.shelf.track(id);
   const x = L.testById(id); const link = L.link(id); const g = x.groupId ? CI.G.groups[x.groupId] : null;
   CI.modal({ title: '🔗 ' + esc(x.title), html: `
     <p class="muted">${g ? t('l.shareGroup', {g: esc(g.name)}) : t('l.shareOpen')}</p>
@@ -228,7 +205,7 @@ L.bigQr = (link, title) => {
   el.innerHTML = `<h1>${esc(title)}</h1><div style="width:min(calc(80vh / var(--z, 1)),calc(90vw / var(--z, 1)))">${CI.qrSvg(link)}</div><div class="muted" style="font-size:18px">${esc(link)}</div>`;
   el.onclick = () => el.remove(); document.body.appendChild(el);
 };
-L.preview = id => window.open(L.link(id) + '&preview=1', '_blank');
+L.preview = id => { L.shelf.track(id); window.open(L.link(id) + '&preview=1', '_blank'); };
 
 /* Qog'ozda chop etish (oflayn imtihon uchun) */
 L.printPaper = async id => {

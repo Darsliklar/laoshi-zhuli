@@ -38,6 +38,7 @@ E.render = async () => {
         S.keys = k.answers || {}; S.pin = k.pin || L.newPin(); S.hasResults = ss.exists();
       }catch(e){ L.app.innerHTML = L.shell(`<div class="note red">${CI.errMsg(e)}</div>`); return; }
     } else {
+      S.folder=L.shelf.defaultFolder();
       S.test = { title: '', desc: '', groupId: '', status: 'draft', startAt: null, endAt: null,
         settings: Object.assign({}, BASE, E.PRESETS.simple, { preset: 'simple' }), order: [], questions: {} };
       S.keys = {}; S.pin = L.newPin();
@@ -56,6 +57,7 @@ function draw(){
   L.app.innerHTML = L.shell(`
     <div class="card">
       <h2>${S.id ? '✏️ ' + t('e.editTitle') : '➕ ' + t('l.newTest')}</h2>
+      ${!S.id?L.shelf.field(S.folder):''}
       ${S.hasResults ? `<div class="note red">⚠️ ${t('e.hasResults')}</div>` : ''}
       <label>${t('e.title')}</label><input id="e-title" value="${esc(x.title)}" placeholder="${esc(t('e.titlePh'))}" oninput="L.editor.f('title', this.value)">
       <label>${t('e.desc')} <span class="muted">(${t('c.optional')})</span></label>
@@ -281,9 +283,11 @@ E.save = async status => {
     ownerUid: isNew ? CI.me() : x.ownerUid, ownerName: isNew ? CI.myName() : x.ownerName, createdAt: isNew ? Date.now() : (x.createdAt || Date.now()),
     updatedAt: Date.now(), updatedBy: isNew ? null : CI.myName(), shared: x.shared || null, sourceId: x.sourceId || null };
   const up = { ['tests/' + id]: doc, ['testKeys/' + id]: { answers: keys, pin: S.pin } };
+  if(isNew&&S.folder)up['taskShelf/'+CI.me()+'/items/'+id]=S.folder;
   if(x.shared && CI.isAdmin()) up['libKeys/' + id] = { answers: keys };
   try{
     await CI.db.ref().update(up);
+    L.shelf.track(id);
     CI.log(isNew ? 'test.create' : 'test.edit', { targetName: doc.title, testId: id, note: t('l.qCount',{n:x.order.length}) });
     CI.toast(t('c.saved'), 'ok'); S = null; L.editId = null;
     if(status === 'open') { L.go('tests'); setTimeout(() => L.share(id), 300); } else L.go('tests');

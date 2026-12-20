@@ -32,7 +32,7 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
  await page.click('[data-view=home]');
  console.log('PASS presence, logged visits');
  console.log('PASS classic homepage + admin login');
- await page.click('[data-link=groups]');await page.waitForSelector('#g-name');
+ await page.click('details.allmods summary');await page.click('details.allmods [data-link=groups]');await page.waitForSelector('#g-name');
  await page.fill('#g-name','HSK 1');
  await page.locator('button').filter({hasText:'Guruh yaratish'}).first().click();
  await page.waitForSelector('textarea[id^="gs-"]');await page.fill('textarea[id^="gs-"]','Demo Student');
@@ -74,7 +74,7 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
    return Response.json({ok:true,bot:'local',online:true});
   };
  });
- await page.click('[data-view=routes]');await page.waitForSelector('#botHealth:has-text("local")');
+ await page.click('[data-view=routes]');await page.click('[data-tg=queue]');await page.waitForSelector('#botHealth:has-text("local")');
  await page.click('#selfTest');await page.waitForSelector('#status:not(:empty)');
  await page.check('#night [name=enabled]');await page.fill('#night [name=start]','23:15');await page.click('#night button');
  assert.equal(await page.inputValue('#night [name=start]'),'23:15');
@@ -92,7 +92,7 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
   await page.setViewportSize({width,height:840});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width)
  }
- await page.click('[data-link=archive]');await page.waitForSelector('#lg-q');
+ await page.click('details.allmods summary');await page.click('details.allmods [data-link=archive]');await page.click('button[onclick*="logs"]');await page.waitForSelector('#lg-q');
  await page.click('button[onclick*="trash"]');await page.waitForSelector('#l-body h2');
  console.log('PASS mobile/desktop, history & trash');
  await page.goto(base+'davomat/?gid=');
@@ -114,6 +114,38 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
  console.log('PASS 29-day break message preview and confirmation');
  await page.goto(base+'hisobot/?tab=month');
  await page.waitForSelector('#hb-m table');console.log('PASS monthly report');
+ await page.goto(base+'laoshi/#tests');
+ const tab=k=>page.click('.shelf-tab[data-id="'+k+'"]');
+ await tab('first');
+ await page.click('.shelf-body .btn-red');
+ assert.equal(await page.inputValue('#task-folder'),'first');
+ await page.fill('#e-title','HSK 1 · A');
+ await page.evaluate(()=>L.editor.addQ('tf',{type:'tf',text:'你好',points:1},{c:true}));
+ await page.click('.e-foot .btn-ghost:has-text("Qoralama")');
+ await page.waitForSelector('.shelf-body .lrow');
+ await tab('hsk1');await page.waitForSelector('.lrow-title');
+ await page.click('[data-shelf=star]');await tab('fav');await page.waitForSelector('.lrow-title');
+ await tab('recent');await page.waitForSelector('.lrow-title');
+ await tab('drafts');await page.waitForSelector('.lrow-title');
+ await page.click('[data-shelf=move]');await page.selectOption('.modal select','grammar');await page.click('.modal .btn-p');
+ await tab('grammar');await page.waitForSelector('.lrow-title');
+ await page.click('[data-shelf=add]');await page.fill('.modal input','Fe’llar');await page.click('.modal .btn-p');
+ await page.waitForSelector('.shelf-body h2:has-text("Fe’llar")');
+ await tab('grammar');await page.reload();await tab('grammar');await page.waitForSelector('.lrow-title');
+ await page.evaluate(()=>L.setShared(Object.keys(L.tests)[0],true));
+ await tab('library');await page.click('[data-shelf=move]');await page.selectOption('.modal select','approved');await page.click('.modal .btn-p');
+ await tab('approved');await page.waitForSelector('.lrow-title');
+ await tab('mine');await page.evaluate(()=>{void L.delTest(Object.keys(L.tests)[0])});
+ await page.click('.modal .btn-red');await page.waitForSelector('.shelf-body .lrow',{state:'detached'});
+ await page.click('.shelf-nav [onclick]');await page.click('.lrow-act .btn-brand');
+ await page.waitForSelector('.lrow-act .btn-brand',{state:'detached'});
+ await page.evaluate(()=>L.go('tests'));await tab('grammar');await page.waitForSelector('.lrow-title');
+ for(const width of [390,1366]){
+  await page.setViewportSize({width,height:840});
+  await page.screenshot({path:'../test/folders-'+width+'.png'});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'folder overflow '+width);
+ }
+ console.log('PASS folder selection, draft, favorites, recent, subfolder, move, approved library, reload, restore, mobile');
  assert.deepEqual(errors,[]);
  }catch(err){console.error((await page.locator('body').innerText()).slice(-400),errors);throw err}
  finally{await browser.close()}

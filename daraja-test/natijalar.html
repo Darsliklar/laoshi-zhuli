@@ -40,14 +40,14 @@ const st = r => { const tot = r.auto_max + r.manual_max, got = r.auto_pts + (r.m
   return 100 * got / tot > 70 ? ['pass', "o'tdi"] : ['fail', "o'tmadi"]; };
 function draw(){
   const L = rows.filter(r => (!f.test || r.test === f.test) && (!f.q || (r.name + ' ' + (r.grp || '')).toLowerCase().includes(f.q.toLowerCase())) && (!f.st || st(r)[0] === f.st));
-  app.innerHTML = `<div class="top"><img src="../shared/logo.svg" alt=""><h1>🧪 Daraja o'tish testi — natijalar</h1><a class="btn btn-ghost btn-sm" href="./" target="_blank">↗ Test sahifasi</a></div>
+  app.innerHTML = `<div class="top"><img src="../shared/logo.svg" alt=""><h1>🧪 Daraja o'tish testi — natijalar</h1></div>
   <div class="flt"><select id="ft"><option value="">Barcha testlar</option>${Object.entries(TT).map(([k, v]) => `<option value="${k}" ${f.test === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
     <select id="fs"><option value="">Hammasi</option><option value="pend" ${f.st === 'pend' ? 'selected' : ''}>⏳ Baholash kerak</option><option value="pass" ${f.st === 'pass' ? 'selected' : ''}>✅ O'tdi</option><option value="fail" ${f.st === 'fail' ? 'selected' : ''}>❌ O'tmadi</option></select>
     <input id="fq" placeholder="Ism yoki guruh…" value="${esc(f.q)}"><span class="muted">${L.length} ta</span>
-    <button class="btn-ghost btn-sm" id="link">🔗 O'quvchiga havola</button></div>
+    ${CI.isAdmin()?'':'<button class="btn-brand btn-sm" id="link">🔗 O‘quvchiga havola</button>'}</div><form id="issue" class="card" hidden></form>
   <table><thead><tr><th>Sana</th><th>O'quvchi</th><th>Test</th><th>Avtomatik</th><th>Laoshi</th><th>Jami</th><th></th></tr></thead><tbody>
   ${L.map(r => { const s = st(r), tot = r.auto_max + r.manual_max, got = r.auto_pts + (r.manual_pts || 0);
-    return `<tr><td>${esc(new Date(r.created_at).toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short' }))}</td><td><b>${esc(r.name)}</b>${r.app_id ? ' <span class="muted">· 📝 ariza #' + r.app_id + '</span>' : ''}${r.grp ? '<br><span class="muted">' + esc(r.grp) + '</span>' : ''}</td><td>${esc(TT[r.test] || r.test)}</td>
+    return `<tr><td>${esc(new Date(r.created_at).toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short' }))}</td><td><b>${esc(r.name)}</b>${r.issued_by?'<br><small>Laoshi · '+esc(r.issued_by)+'</small>':''}${r.app_id ? ' <span class="muted">· 📝 ariza #' + r.app_id + '</span>' : ''}${r.grp ? '<br><span class="muted">' + esc(r.grp) + '</span>' : ''}</td><td>${esc(TT[r.test] || r.test)}</td>
     <td>${r.auto_pts}/${r.auto_max}</td><td>${r.manual_max ? (r.manual_pts == null ? '— /' + r.manual_max : r.manual_pts + '/' + r.manual_max) : '—'}</td>
     <td>${Math.round(100 * got / tot)}% <span class="${s[0]}">${s[1]}</span></td><td><button class="btn-ghost btn-sm" data-open="${r.id}">${open === r.id ? '▲' : '▼'}</button></td></tr>
     ${open === r.id ? `<tr class="det"><td colspan="7">${detail(r)}</td></tr>` : ''}`; }).join('') || '<tr><td colspan="7" class="muted">Hali natija yo\'q</td></tr>'}
@@ -56,7 +56,47 @@ function draw(){
   on('ft', 'onchange', e => { f.test = e.target.value; draw(); });
   on('fs', 'onchange', e => { f.st = e.target.value; draw(); });
   on('fq', 'oninput', e => { f.q = e.target.value; const p = e.target.selectionStart; draw(); const n = document.getElementById('fq'); n.focus(); n.setSelectionRange(p, p); });
-  on('link', 'onclick', () => { const u = new URL('./', location.href).href + (f.test ? '?t=' + f.test : ''); navigator.clipboard && navigator.clipboard.writeText(u); CI.toast('Nusxalandi: ' + u, 'ok', 5000); });
+  if(document.getElementById('link'))   on('link','onclick',async()=>{
+    const box=document.getElementById('issue');
+    box.hidden=false;
+    box.innerHTML='<p>Guruhlar yuklanmoqda…</p>';
+    try{
+      const groups=(await CI.db.ref('groups').once('value')).val()||{};
+      const mine=Object.entries(groups).filter(([,g])=>g.ownerUid===CI.me()&&!g.archived);
+      const opt=(id,n)=>'<option value="'+esc(id)+'">'+esc(n)+'</option>';
+      box.innerHTML=`<p>Bir martalik havola 24 soat amal qiladi. O‘quvchi o‘z kodi bilan kiradi.</p>
+      <div class="flt"><select required aria-label="Guruh">${opt('',mine.length?'Guruhni tanlang':'Biriktirilgan guruh yo‘q')+mine.map(([id,g])=>opt(id,g.name)).join('')}</select>
+      <select required aria-label="O‘quvchi" disabled></select>
+      <select required aria-label="Test">${opt('','Testni tanlang')+Object.entries(TT).map(([id,n])=>opt(id,n)).join('')}</select>
+      <button class="btn-brand">Havola yaratish</button></div><div role="status"></div>`;
+      const [group,student,test]=box.querySelectorAll('select'),status=box.querySelector('[role=status]'),btn=box.querySelector('button');
+      test.value=f.test;
+      box.onchange=()=>{status.textContent=''};
+      group.onchange=async()=>{
+        const id=group.value;
+        student.disabled=true;student.innerHTML='';
+        if(!id)return;
+        try{
+          const list=Object.entries((await CI.db.ref('groupStudents/'+id).once('value')).val()||{}).filter(([,s])=>!s.frozen);
+          if(id!==group.value)return;
+          student.innerHTML=opt('',list.length?'O‘quvchini tanlang':'Faol o‘quvchi yo‘q')+list.map(([k,s])=>opt(k,s.name)).join('');
+          student.disabled=false;
+        }catch{status.textContent='Guruhni ochib bo‘lmadi.'}
+      };
+      box.onsubmit=async e=>{
+        e.preventDefault();if(!student.value||btn.disabled)return;
+        btn.disabled=group.disabled=student.disabled=test.disabled=true;
+        try{
+          const id=await CI.sbRpc('t_lt_invite',{p_gid:group.value,p_sid:student.value,p_test:test.value});
+          const url=new URL('./',location.href).href+'#invite='+id;
+          status.innerHTML='<div class="flt"><input readonly aria-label="Shaxsiy havola" style="flex:1;min-width:0"><button type="button" class="btn-ghost">Nusxalash</button></div>';
+          const input=status.querySelector('input');input.value=url;
+          status.querySelector('button').onclick=async()=>{try{await navigator.clipboard.writeText(url);CI.toast('Nusxalandi','ok')}catch{input.select();CI.toast('Havolani nusxalang')}};
+        }catch{status.textContent='Havola yaratilmadi. Guruh sizga biriktirilganini va ulanishni tekshiring.'}
+        finally{btn.disabled=group.disabled=student.disabled=test.disabled=false}
+      };
+    }catch{box.textContent='Guruhlar yuklanmadi.'}
+  });
   app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { open = open === +b.dataset.open ? null : +b.dataset.open; draw(); });
   const g = document.getElementById('g-save'); if (g) g.onclick = grade;
   const dl = document.getElementById('g-del'); if (dl) dl.onclick = del;
