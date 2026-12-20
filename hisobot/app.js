@@ -46,21 +46,21 @@ document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); }
 H.go = tab => { H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
 /* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
 const SECTIONS = [
-  { id: 'rep', tabs: ['res', 'month', 'risk', 'tg'] },
+  { id: 'rep', tabs: ['res', 'month', 'lead', 'risk', 'tg'] },
   { id: 'adm', tabs: ['apps', 'pause', 'dups', 'bot', 'promo'], admin: true },
   { id: 'sys', tabs: ['health', 'limits', 'backup', 'audit'], admin: true }
 ];
 function draw(){
   const admin = CI.isAdmin();
   const secs = SECTIONS.filter(x => admin || !x.admin);
-  if(!secs.some(x => x.tabs.includes(H.tab))) H.tab = 'res';
+  if(!secs.some(x => x.tabs.includes(H.tab)) || (H.tab === 'lead' && !admin)) H.tab = 'res';
   const cur = secs.find(x => x.tabs.includes(H.tab));
   app.innerHTML = CI.topbar({ title: t('hb.title'), sub: t('hb.sub'), right: CI.userMenu() }) +
     (secs.length > 1 ? `<div class="hb-secs no-print">${secs.map(x => `<button class="hb-sec ${x === cur ? 'on' : ''}" onclick="HB.go('${x === cur ? H.tab : x.tabs[0]}')">${t('hb.sec.' + x.id)}</button>`).join('')}</div>` : '') +
-    `<div class="tabs no-print">${cur.tabs.map(v => `<button class="tab ${H.tab === v ? 'on' : ''}" onclick="HB.go('${v}')">${t('hb.tab.' + v)}</button>`).join('')}</div><div id="hb-body"></div>`;
+    `<div class="tabs no-print">${cur.tabs.filter(v => v !== 'lead' || admin).map(v => `<button class="tab ${H.tab === v ? 'on' : ''}" onclick="HB.go('${v}')">${t('hb.tab.' + v)}</button>`).join('')}</div><div id="hb-body"></div>`;
   const body = $('#hb-body');
   if(!G.loaded){ body.innerHTML = `<p class="muted center">${t('hb.load')}</p>`; return; }
-  ({ res: drawRes, month: drawMonth, apps: H.drawApps, promo: H.drawPromo, backup: H.drawBackup, limits: H.drawLimits, health: H.drawHealth, audit: H.drawAudit, risk: H.drawRisk, pause: H.drawPause, dups: H.drawDups, bot: H.drawBot, tg: H.drawTg }[H.tab] || drawRes)(body);
+  ({ res: drawRes, month: drawMonth, apps: H.drawApps, promo: H.drawPromo, backup: H.drawBackup, limits: H.drawLimits, health: H.drawHealth, audit: H.drawAudit, risk: H.drawRisk, lead: H.drawLead, pause: H.drawPause, dups: H.drawDups, bot: H.drawBot, tg: H.drawTg }[H.tab] || drawRes)(body);
 }
 H.draw = draw;
 H.loadTests = f => loadTests(f); H.loadRes = (tid, f) => loadRes(tid, f);
