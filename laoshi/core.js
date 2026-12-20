@@ -97,6 +97,10 @@ function annBanner(){
 L.redraw = () => draw();
 function draw(){
   if(!CI.profile) return;
+  if(['announce','teachers'].includes(L.view)){
+    CI.ls.set('l.view','tests');
+    return location.replace(CI.root+({announce:'panel/#board',teachers:'panel/#roles'})[L.view]);
+  }
   switch(L.view){
     case 'editor': return L.editor.render();
     case 'live': return L.live.render();

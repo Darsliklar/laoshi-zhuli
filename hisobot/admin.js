@@ -39,7 +39,7 @@ zh:{ 'ha.tst':'水平测试', 'ha.tstHint':'用于普通链接和二维码。下
 const errBox = e => `<div class="note red">${esc(CI.t('hb.sbErr', { e: e.message || e }))}</div>`;
 
 /* ================================================================ ARIZALAR */
-H.appF = H.appFocus ? 'all' : (CI.ls.get('hb.appF') || 'open');
+H.appF = H.appF || (H.appFocus ? 'all' : (CI.ls.get('hb.appF') || 'open'));
 H.apps = null;
 H.drawApps = async body => {
   const link = FORM(), lT = link + '?test=1', l0 = link + '?test=0';
@@ -147,9 +147,10 @@ function appCard(a){
       <button class="btn-p btn-sm" onclick="HB.appSave(${a.id})">${CI.t('c.save')}</button><button class="btn-ghost btn-sm" title="${esc(CI.t('c.delete'))}" onclick="HB.appDel(${a.id})">🗑</button></div></div>`;
 }
 H.setAppF = v => { H.appF = v; CI.ls.set('hb.appF', v); H.draw(); };
-H.appsReload = () => { H.apps = null; H.draw(); };
+H.appsReload = () => { H.counts(true); H.apps = null; H.draw(); };
 async function setApp(id, st, note){
   await H.rpc('t_app_set', { p_id: id, p_status: st, p_note: note });
+  H.counts(true);
   const a = H.apps.find(z => z.id === id); if(a){ a.status = st; a.admin_note = note; a.handled_by = CI.myName(); a.handled_at = new Date().toISOString(); }
 }
 H.appSave = async id => {

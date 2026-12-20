@@ -436,7 +436,9 @@ CI.logout = () => { CI.log('auth.logout'); return CI.auth.signOut(); };
 CI.userMenu = extra => CI.user ? CI.connBadge() + CI.menuHtml('ci-um', [
   {label: '👤 ' + CI.esc(CI.myName()), fn: ''},
   {label: '🔑 ' + CI.t('auth.changePass'), fn: 'CI.changePassword()'},
-  {label: '📲 ' + CI.t('tg.menu'), fn: 'CI.tgModal()'}].concat(extra || [], [
+  {label:'▦ '+({uz:'Bo‘limlar',ru:'Разделы',en:'Sections',zh:'模块'})[CI.lang],fn:"location.assign(CI.root+'panel/#hub')"},
+  {label:'🔔 '+({uz:'Bildirishnomalar',ru:'Уведомления',en:'Notifications',zh:'通知'})[CI.lang],fn:"location.assign(CI.root+'panel/#alerts')"},
+  {label:'📲 '+CI.t('tg.menu'),fn:"location.assign(CI.root+'panel/#routes')" }].concat(extra || [], [
   {label: '🚪 ' + CI.t('auth.logout'), fn: 'CI.logout()', danger: true}])) : '';
 /* 📲 Laoshining Telegram boti: ulash, xabarnomalar, uzish (server: t_tg_status, t_tg_link, t_tg_set).
    Guruh chatlari va guruh avtomatikasi — Hisobotlar → «📲 Telegram». */
@@ -451,7 +453,7 @@ CI.tgModal = async done => {
   try{ if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js'); }catch(e){ return CI.toast(CI.errMsg(e), 'err'); }
   const m = CI.modal({ title: T('title'), html: '<div id="tg-b" class="muted">' + CI.t('c.loading') + '</div>', onClose: done, actions: [{ label: CI.t('c.close'), cls: 'btn-ghost' }] });
   const box = m.el.querySelector('#tg-b'), q = s => box.querySelector(s);
-  const grp = /\/hisobot\//.test(location.pathname) ? '' : '<p class="mt"><a href="' + CI.root + 'hisobot/?tab=tg">' + T('groups') + '</a></p>';
+  const grp = /\/panel\//.test(location.pathname) ? '' : '<p class="mt"><a href="' + CI.root + 'panel/#routes">' + T('groups') + '</a></p>';
   const draw = async again => {
     let s; try{ s = await CI.sbRpc('t_tg_status', {}); }catch(e){ box.innerHTML = '<div class="note red">' + E(CI.errMsg(e)) + '</div>'; return; }
     box.className = '';

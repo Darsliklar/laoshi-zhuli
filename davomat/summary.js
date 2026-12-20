@@ -192,7 +192,7 @@ A.summary = async () => {
       ${absent.length && S.useWords ? `<label class="chk"><input type="checkbox" id="ls-cu" ${S.catchup ? 'checked' : ''}> ${T('cu')}</label>` : ''}
       <label class="chk"><input type="checkbox" id="ls-tPar" ${S.toPar ? 'checked' : ''} ${info.parents ? '' : 'disabled'}> ${T('toPar', { n: info.parents || 0 })}</label>
       <div class="flex" style="gap:8px;align-items:center;flex-wrap:wrap"><label class="chk" style="margin:0"><input type="checkbox" id="ls-tCh" ${S.toChat && chat ? 'checked' : ''} ${chat ? '' : 'disabled'}> ${T('toChat')} <span class="muted">— ${chat ? esc(T('chatOn', { t: info.chat.title || '✓' })) : T('chatOff')}</span></label>
-        <button class="btn-ghost btn-sm" id="ls-link">${chat ? T('unlink') : '🔗 ' + T('link')}</button></div><div id="ls-how"></div>
+        <a class="btn btn-ghost btn-sm" href="${CI.root}panel/#routes" target="_blank" rel="noopener">📲 ${CI.t('tg.menu')} ↗</a></div>
       <details class="mt" ${info.sched && !info.sched.auto ? '' : 'open'}><summary style="cursor:pointer;font-weight:600">${T('sched')}${info.sched && info.sched.auto ? ` <span style="color:#BE3A2B;font-weight:500">— ${T('schedAuto')}</span>` : ''}${S.sched && S.sched.days && S.sched.days.length ? ` <span class="muted" style="font-weight:400">— ${esc(S.sched.days.map(d => T('days').split(',')[d - 1]).join(', '))} · ${esc(S.sched.time || '')}${S.sched.room ? ' · 🚪 ' + esc(S.sched.room) : ''}</span>` : ''}</summary>
         <div class="flex mt" style="gap:6px;flex-wrap:wrap;align-items:center">${T('days').split(',').map((d, i) => `<label class="chk" style="margin:0;padding:4px 10px;border:1px solid var(--line);border-radius:99px"><input type="checkbox" data-day="${i + 1}" ${(S.sched.days || []).includes(i + 1) ? 'checked' : ''}> ${esc(d)}</label>`).join('')}
           <span>${T('time')}</span><input type="time" id="ls-tm" value="${esc(S.sched.time || '')}" style="width:auto"></div>
@@ -230,13 +230,7 @@ A.summary = async () => {
       if(e.target.files.length > files.length) CI.toast(T('maxPhotos'), 'warn');
       keep(); for(const f of files){ try{ S.photos.push(await shrink(f)); }catch(_){} } draw();
     });
-    on('ls-link', 'onclick', async () => {
-      try{
-        if(chat){ if(!(await CI.confirm(T('unlink') + '?'))) return; await CI.sbRpc('t_group_chat_code', { p_gid: gid, p_unlink: true }); info.chat = null; S.toChat = false; keep(); draw(); return; }
-        const r = await CI.sbRpc('t_group_chat_code', { p_gid: gid });
-        $('#ls-how', body).innerHTML = `<div class="note mt" style="font-size:13.5px">${fill(T('linkHow'), { bot: esc(r.bot || 'bot'), code: esc(r.code) })}</div>`;
-      }catch(err){ CI.toast(CI.errMsg(err), 'err'); }
-    });
+
   }
   // Qayta chizishdan oldin qo'lda yozilgan matnni saqlab qolish
   function keep(){ const ta = $('#ls-msg', body), ab = $('#ls-abs', body); S._msg = ta && S.dirty ? ta.value : null; S._abs = ab && S.absDirty ? ab.value : null; }

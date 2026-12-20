@@ -1,6 +1,12 @@
 'use strict';
 (()=>{
 const D={
+auditHub:'Audit|Аудит|Audit|审计',limitsHub:'Limitlar|Лимиты|Limits|限额',promoHub:'Promokodlar|Промокоды|Promo codes|优惠码',duplicatesHub:'Takrorlangan talabalar|Дубликаты учеников|Duplicate students|重复学生',pausedStudents:'Pauzadagi talabalar|Приостановленные ученики|Paused students|暂停学员',localCopy:'Mahalliy nusxa|Локальная копия|Local backup|本地备份',
+hub:'Bo‘limlar|Разделы|Sections|模块',alerts:'Bildirishnomalar|Уведомления|Notifications|通知',urgent:'Shoshilinch|Срочно|Urgent|紧急',normal:'Yangi|Новое|New|新',emptyAlerts:'Yangi ogohlantirish yo‘q|Нет уведомлений|No new alerts|暂无通知',
+training:'Dars va topshiriqlar|Занятия и задания|Lessons and tasks|教学与任务',resources:'Dars materiallari|Материалы|Resources|教学资源',office:'Boshqaruv va hisobotlar|Управление и отчёты|Management and reports|管理与报告',system:'Tizim va arxiv|Система и архив|System and archive|系统与档案',
+apps:'Arizalar|Заявки|Applications|申请',health:'Tizim holati|Состояние системы|System health|系统状态',archiveHub:'Tarix va korzinka|История и корзина|History and trash|历史与回收站',
+botHub:'Bot boshqaruvi|Управление ботом|Bot management|机器人管理',paymentHub:'To‘lovlar|Платежи|Payments|付款',libraryHub:'Institut kutubxonasi|Библиотека|Library|学院资源库',monthHub:'Oylik hisobot|Месячный отчёт|Monthly report|月报',backupHub:'Zaxira nusxalari|Резервные копии|Backups|备份',riskHub:'Xavf guruhidagi talabalar|Студенты группы риска|Students at risk|风险学生',
+unavailable:'Hisoblagichlar yangilanmadi|Не удалось обновить счётчики|Counts unavailable|计数更新失败',pausedHub:'Yuborish pauzada|Отправка приостановлена|Delivery paused|发送已暂停',
 deskCards:'Bugun|Сегодня|Today|今天',unread:'o‘qilmagan|непрочитано|unread|未读',myTg:'Telegram|Telegram|Telegram|Telegram',favHint:'yulduzcha (☆) bosib tez havolalarga qo‘shing|нажмите ☆, чтобы добавить в быстрые ссылки|tap ☆ to pin|点 ☆ 加入快捷方式',
 allSections:'Barcha bo‘limlar|Все разделы|All sections|全部板块',tgMine:'Mening ulanishim va guruhlarim|Мой Telegram и группы|My link and groups|我的绑定与班级',tgAuto:'Avtomatik xabarlar|Автосообщения|Automatic messages|自动消息',tgQueue:'Navbat va yo‘nalishlar|Очередь и маршруты|Queue and routes|队列与路由',
 newStaff:'Yangi xodim|Новый сотрудник|New staff member|新员工',newStaffHint:'Email va boshlang‘ich parol bilan hisob ochiladi. Kirgandan keyin parolni o‘zi almashtiradi. Telegram uchun «Yangi kod va PIN» bering.|Создаётся аккаунт с email и паролем.|Creates an account with email and a starting password.|使用邮箱和初始密码创建账户。',
@@ -72,39 +78,106 @@ const key=k=>'panel.'+uid+'.'+k, get=k=>CI.ls.json(key(k),[]),set=(k,v)=>CI.ls.s
 const options=(rows,v)=>rows.map(([k,n])=>`<option value="${e(k)}" ${k===v?'selected':''}>${e(n)}</option>`).join('');
 const button=(k,title,attr='')=>`<button type="button" data-action="${k}" ${attr}>${e(title)}</button>`;
 const entries=x=>Object.entries(x||{}), active=()=>entries(groups).filter(([,g])=>!g.archived);
+const bucketIds={
+ training:['laoshi','groups','davomat','break','library','daraja'],
+ resources:['doska','jadval','ppt','hsk','tools','cards'],
+ office:['apps','hisobot','month','risk','pay','pause','dups','promo','kanal'],
+ system:['health','backup','copy','limits','audit','archive','cert']
+};
+function directory(list){
+ const shortcuts=['board',...(can('diary',true)?['diary']:[]),'routes',...(role==='admin'?['roles']:[]),...(role!=='teacher'?['stats']:[])];
+ return '<div class="hub-links">'+shortcuts.map(k=>'<a href="#'+k+'">'+(k==='routes'?t('botHub'):t(k))+badge(k)+'</a>').join('')+'</div>'+entries(bucketIds).map(([label,ids])=>{
+   const group=ids.map(id=>list.find(x=>x[0]===id)).filter(Boolean);
+   return group.length?'<section class="hub-group"><h2>'+t(label)+'</h2>'+tiles(group)+'</section>':'';
+ }).join('');
+}
+let totals={},badgesError=false,requestId=0,lastCheck=0;
+function numbers(){
+ const pending=entries(notices).filter(([,x])=>!x.removed&&x.state!=='done');
+ const urgent=pending.some(([,x])=>x.important||(x.due&&x.due<CI.dayKey()));
+ const d=role==='admin'?totals:{}, failed=Number(d.failed)||0,bad=Number(d.bad)||0;
+ return {board:[pending.length,urgent],apps:[Number(d.apps)||0,false],routes:[failed,failed>0],health:[bad+(Number(d.warn)||0),bad>0]};
+}
+function badge(id){return '<span data-counter="'+id+'" class="hub-count" hidden></span>'}
+function alertList(){
+ const rows=numbers(),data={board:[t('board'),'#board'],apps:[t('apps'),'../hisobot/?tab=apps&filter=new'],routes:[t('failed'),'#routes/queue'],health:[t('health'),'../hisobot/?tab=health']};
+ const visible=entries(rows).filter(([,v])=>v[0]).sort((x,y)=>Number(y[1][1])-Number(x[1][1]));
+ return '<div class="hub-alerts">'+visible.map(([k,[n,red]])=>`<a href="${data[k][1]}" class="${red?'severe':''}"><b>${data[k][0]}</b><span>${red?'! '+t('urgent'):t('normal')} · ${n}</span></a>`).join('')+
+ (badgesError&&role==='admin'?'<small>'+t('unavailable')+'</small>':visible.length?'':'<p>'+t('emptyAlerts')+'</p>')+'</div>';
+}
+function paintCounters(){
+ const map=numbers();map.alerts=[Object.values(map).reduce((n,[x])=>n+x,0),Object.values(map).some(([,x])=>x)];
+ app.querySelectorAll('[data-counter]').forEach(el=>{
+   const [n,red]=map[el.dataset.counter]||[0,false];
+   el.hidden=!n;el.textContent=n?(red?'! ':'')+n:'';el.classList.toggle('severe',red);
+   el.title=red?t('urgent'):t('normal');
+ });
+ if($('#alertList'))$('#alertList').innerHTML=alertList();
+ if($('#hubPaused'))$('#hubPaused').hidden=role!=='admin'||!totals.paused;
+ if($('#badgeError'))$('#badgeError').hidden=role!=='admin'||!badgesError;
+ if($('#boardSub'))$('#boardSub').textContent=count()+' '+t('unread');
+}
+async function refreshCounters(force=false){
+ paintCounters();
+ if(role!=='admin'||!CI.isAdmin()||document.hidden||!navigator.onLine||(!force&&Date.now()-lastCheck<60000))return;
+ const id=++requestId;lastCheck=Date.now();
+ try{
+   const d=await CI.sbRpc('t_panel_badges',{});
+   if(id!==requestId||role!=='admin'||uid!==CI.me())return;
+   totals=d;badgesError=false;
+ }catch{if(id!==requestId)return;badgesError=true}
+ paintCounters();
+}
+setInterval(()=>refreshCounters(),60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCounters()});
+window.addEventListener('online',()=>refreshCounters(true));
+window.addEventListener('pageshow',ev=>{if(ev.persisted)refreshCounters(true)});
+function parseView(){
+ const [name,tab]=location.hash.slice(1).split('/');
+ if(name==='routes')tgTab=['mine','auto','queue'].includes(tab)?tab:'mine';
+ return name||'home';
+}
 function links(){
  const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.path,m.icon]);
- return [...all,['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archive'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
+ return [...all,['library',t('libraryHub'),'laoshi/#library','典'],['month',t('monthHub'),'hisobot/?tab=month','月'],['risk',t('riskHub'),'hisobot/?tab=risk','!'],
+ ...(role==='admin'?[['limits',t('limitsHub'),'hisobot/?tab=limits','%'],['audit',t('auditHub'),'hisobot/?tab=audit','查'],['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['pause',t('pausedStudents'),'hisobot/?tab=pause','Ⅱ'],['copy',t('localCopy'),'laoshi/#backup','↓'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['health',t('health'),'hisobot/?tab=health','✚'],['backup',t('backupHub'),'hisobot/?tab=backup','↺'],['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
 }
 function tiles(items){
- return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${`href="../${path}" data-link="${id}"`}>${e(name)}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
+ return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${`href="../${path}" data-link="${id}"`}>${e(name)}${['apps','health'].includes(id)?badge(id):''}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
 }
 function home(q=''){
  const list=links(),find=id=>list.find(a=>a[0]===id),fav=get('fav');
- if(q)return tiles(list.filter(a=>a[1].toLowerCase().includes(q.toLowerCase()))) ;
+ if(q)return '<div class="hub-links">'+['routes','board',...(can('diary',true)?['diary']:[]),...(role==='admin'?['roles']:[])].filter(k=>(t(k)+(k==='routes'?t('botHub')+t('tgAuto')+t('tgMine')+t('tgQueue'):'')).toLowerCase().includes(q.toLowerCase())).map(k=>'<a href="#'+k+'">'+(k==='routes'?t('botHub'):t(k))+badge(k)+'</a>').join('')+'</div>'+tiles(list.filter(a=>a[1].toLowerCase().includes(q.toLowerCase()))) ;
  const pins=(fav.length?fav:['davomat','laoshi','cards','hsk']).map(find).filter(Boolean),rec=get('recent').filter(id=>!pins.some(p=>p[0]===id)).map(find).filter(Boolean);
- const card=(href,icon,title,sub)=>`<a class="desk-card" href="${href}"><em>${icon}</em><b>${e(title)}</b><small>${sub}</small></a>`;
- return `<div class="desk">${card('#board','📢',t('board'),count()+' '+t('unread'))}${can('diary',true)?card('#diary','📓',t('diary'),e(CI.dayKey())):''}${card('#routes','📲',t('myTg'),e(t('tgMine')))}${role==='admin'?card('#roles','👥',t('roles'),''):role!=='teacher'?card('#stats','📊',t('stats'),''):''}</div>
+ const card=(href,icon,title,sub)=>`<a class="desk-card" href="${href}"><em>${icon}</em><b>${e(title)}${badge(href.slice(1))}</b><small ${href==='#board'?'id="boardSub"':''}>${sub}</small></a>`;
+ return `<div class="desk">${card('#board','📢',t('board'),count()+' '+t('unread'))}${can('diary',true)?card('#diary','📓',t('diary'),e(CI.dayKey())):''}${card('#routes','📲',t('botHub'),e(t('tgMine')))}${role==='admin'?card('#roles','👥',t('roles'),''):role!=='teacher'?card('#stats','📊',t('stats'),''):''}</div>
+ <div class="hub-links"><a href="#alerts">${t('alerts')}${badge('alerts')}</a>${role==='admin'?`<a href="../hisobot/?tab=apps&filter=all">${t('apps')}${badge('apps')}</a><a href="../hisobot/?tab=health">${t('health')}${badge('health')}</a>`:''}<a href="#hub">${t('hub')} →</a></div>
  <h2>⭐ ${t('fav')}</h2>${tiles(pins)}${rec.length?`<h2>${t('recent')}</h2>${tiles(rec)}`:''}
- <details class="allmods"><summary>${t('allSections')} <small>· ${t('favHint')}</small></summary>${tiles(list)}</details>`;
+ <details class="allmods"><summary>${t('allSections')} <small>· ${t('favHint')}</small></summary>${directory(list)}</details>`;
 }
 function count(){return entries(notices).filter(([,x])=>!x.state&&!x.removed).length}
 function error(){record('operation');if($('#status'))$('#status').textContent=t('error')}
 function render(){
  unwatch();unwatch=()=>{};
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
- const tick=++epoch,nav=['home',...(can('diary',true)?['diary']:[]),'board',...(role==='teacher'?[]:['stats']),'routes',...(role==='admin'?['roles']:[])];
+ const tick=++epoch,nav=['home','hub','alerts',...(can('diary',true)?['diary']:[]),'board',...(role==='teacher'?[]:['stats']),'routes',...(role==='admin'?['roles']:[])];
  if(!nav.includes(view))view='home';
- if(location.hash!=='#'+view)history.replaceState(null,'','#'+view);
- app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${t(k)}</a>`).join('')}<a href="../">↗ ${t('modules')}</a></aside>
- <main><header><a class="brand-m" href="../" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}">${button('board','♢ '+(count()),'id="bell"')}${button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
- <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${t(view)}</h1>
+ if(role!=='admin')tgTab='mine';
+ const hash='#'+view+(view==='routes'&&tgTab!=='mine'?'/'+tgTab:'');
+ if(location.hash!==hash)history.replaceState(null,'',hash);
+ app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='routes'?t('botHub'):t(k)}${badge(k)}</a>`).join('')}${role==='admin'?'<a href="../hisobot/?tab=apps&filter=all">'+t('apps')+badge('apps')+'</a><a href="../hisobot/?tab=health">'+t('health')+badge('health')+'</a>':''}<a href="../">↗ ${t('modules')}</a></aside>
+ <main><header><a class="brand-m" href="../" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}"><button data-view="alerts" id="bell" aria-label="${t('alerts')}">🔔${badge('alerts')}</button>${button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
+ <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${view==='routes'?t('botHub'):t(view)}</h1><small id="badgeError" hidden>${t('unavailable')}</small>
 </section>
  ${actual==='admin'&&role!==actual?`<div class="preview-bar">👁 ${e(t('previewNow').replace('{r}',t(role)))} ${button('backAdmin','↩ '+t('backAdmin'))}</div>`:''}
  <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
  window.dispatchEvent(new Event('ci:visit'));
  const box=$('#content');
- if(view==='home'){box.innerHTML=home();return}
+ if(view==='home')box.innerHTML=home();
+ if(view==='hub')box.innerHTML=directory(links());
+ if(view==='alerts')box.innerHTML='<div id="alertList"></div>'+button('alertsRefresh',t('refresh'));
+ refreshCounters();
+ if(['home','hub','alerts'].includes(view))return;
  box.textContent='…';
  load(box,tick).catch(()=>{if(tick===epoch){box.innerHTML=button('retry',t('retry'));error()}});
 }
@@ -116,6 +189,7 @@ async function botConsole(box,tick){
  async function refresh(args={}){
   const data=await CI.sbRpc('t_zl_panel',args);
   if(tick!==epoch||role!=='admin')return;
+  totals.failed=data.failed;totals.paused=data.paused;paintCounters();
   const schedule=data.schedule||[],total=schedule.reduce((n,x)=>n+x.count,0);
   box.innerHTML=`<article class="bot-head"><div><b id="botHealth">…</b><small>Asia/Tashkent · ${new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Tashkent'})}</small></div>
   <button id="refreshBot">${t('refresh')}</button><button id="selfTest">${t('selfTest')}</button>
@@ -159,8 +233,9 @@ async function telegram(box,tick){
  await loadJs('../hisobot/bot.js?v=7');
  if(tick!==epoch)return;
  const tabs=role==='admin'?['mine','auto','queue']:['mine'];if(!tabs.includes(tgTab))tgTab='mine';
- box.innerHTML=(tabs.length>1?`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-tg="${k}" class="${k===tgTab?'selected':''}">${t({mine:'tgMine',auto:'tgAuto',queue:'tgQueue'}[k])}</button>`).join('')}</div>`:'')+'<div id="hb-body"></div>';
- box.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{tgTab=b.dataset.tg;telegram(box,tick)});
+ box.innerHTML='<div class="hub-links"><span id="hubPaused" hidden>⏸ '+t('pausedHub')+'</span><a href="#board">'+t('board')+badge('board')+'</a><a href="../laoshi/#groups">'+t('groups')+'</a>'+(role==='admin'?'<a href="../kanal/">'+CI.t('mod.kanal.t')+'</a>':'')+'</div>'+(tabs.length>1?`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-tg="${k}" class="${k===tgTab?'selected':''}">${t({mine:'tgMine',auto:'tgAuto',queue:'tgQueue'}[k])}${k==='queue'?badge('routes'):''}</button>`).join('')}</div>`:'')+'<div id="hb-body"></div>';
+ box.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{location.hash='routes/'+b.dataset.tg});
+ paintCounters();
  const body=$('#hb-body');
  if(tgTab==='queue')return botConsole(body,tick);
  return tgTab==='auto'?HB.drawBot(body):HB.drawTg(body);
@@ -446,6 +521,7 @@ app.addEventListener('submit',ev=>{
 app.addEventListener('click',async ev=>{
  const el=ev.target.closest('[data-view],[data-link],[data-action]');if(!el)return;
  const {action,id,link}=el.dataset;
+ if(action==='alertsRefresh')return refreshCounters(true);
  if(link)set('recent',[link,...get('recent').filter(x=>x!==link)].slice(0,4));
  if(['makeKey','dropKey','endSessions'].includes(action)&&role==='admin'&&CI.isAdmin()){
   if(!confirm(el.closest('article').querySelector('b').textContent+' · '+t(action)+'?'))return;
@@ -465,10 +541,10 @@ app.addEventListener('click',async ev=>{
   }
   return;
  }
- if(el.dataset.view||action==='board'){ev.preventDefault();view=el.dataset.view||'board';render();return}
+ if(el.dataset.view||action==='board'){ev.preventDefault();view=el.dataset.view||'board';if(view==='routes')tgTab='mine';render();return}
  if(action==='exit')return CI.logout();
  if(['stActive','stRole','stReset','stForce','stDel'].includes(action)&&actual==='admin'&&CI.isAdmin())return staffAction(action,id,el);
- if(action==='preview'&&actual==='admin'&&roles.includes(id)){role=id;view='home';gid=student='';historyRows=[];render();scrollTo(0,0);return}
+ if(action==='preview'&&actual==='admin'&&roles.includes(id)){requestId++;lastCheck=0;role=id;view='home';gid=student='';historyRows=[];render();scrollTo(0,0);return}
  if(action==='backAdmin'&&actual==='admin'){role=actual;view='roles';gid=student='';historyRows=[];render();return}
  if(action==='theme'){CI.ls.set('darkPanel',document.body.classList.toggle('dark'));return}
  if(action==='retry')render();
@@ -485,19 +561,19 @@ app.addEventListener('change',ev=>{
  else return;
  render();
 });
-app.addEventListener('input',ev=>{if(ev.target.id==='find'){epoch++;view='home';$('#content').innerHTML=home(ev.target.value.trim())}});
+app.addEventListener('input',ev=>{if(ev.target.id==='find'){epoch++;view='home';$('#content').innerHTML=home(ev.target.value.trim());paintCounters()}});
 document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'&&$('#find')){ev.preventDefault();$('#find').focus()}});
-window.addEventListener('hashchange',()=>{if(role){view=location.hash.slice(1)||'home';render()}});
+window.addEventListener('hashchange',()=>{if(role){view=parseView();if(view==='board')noticeTab='mine';render()}});
 document.addEventListener('ci:lang',render);
 document.body.classList.toggle('dark',CI.ls.get('darkPanel')==='true');
-function reset(){unwatch();unwatch=()=>{};noticeTab='mine';noticeQuery='';sentRows={};checks={};epoch++;off?.();role=null;notices={};legacy={};historyRows=[];gid=student='';view='home';}
+function reset(){totals={};requestId++;lastCheck=0;badgesError=false;tgTab='mine';unwatch();unwatch=()=>{};noticeTab='mine';noticeQuery='';sentRows={};checks={};epoch++;off?.();role=null;notices={};legacy={};historyRows=[];gid=student='';view='home';}
 function start(){
- reset();uid=CI.me();view=location.hash.slice(1)||'home';
+ reset();uid=CI.me();view=parseView();
  const perms=CI.db.ref('panelAccess/'+uid);access={};perms.on('value',s=>{access=s.val()||{};if(role)render()},error);
  const r=CI.db.ref('panelRoles/'+uid),n=CI.db.ref('inbox/'+uid).limitToLast(100);
  function apply(v){actual=role=CI.isAdmin()?'admin':(['director','moderator'].includes(v)?v:'teacher');render()}
  r.on('value',s=>apply(s.val()),()=>apply('teacher'));
- n.on('value',s=>{notices=s.val()||{};if($('#bell'))$('#bell').textContent='♢ '+count();inbox()},error);
+ n.on('value',s=>{notices=s.val()||{};paintCounters();inbox()},error);
  const a=CI.db.ref('announcements').limitToLast(100);
  a.on('value',s=>{legacy=s.val()||{};inbox()},error);
  off=()=>{perms.off();r.off();n.off();a.off()};

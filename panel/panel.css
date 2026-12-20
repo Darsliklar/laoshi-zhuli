@@ -131,3 +131,22 @@ body.dark #app .staff-form label{color:#c8c4ba}
 #app .staff-more form.staff-form{margin:10px 0}
 #app .staff-more>button{display:inline-block;width:auto!important;font-size:13px;padding:7px 11px;margin:0 6px 6px 0}
 #app .new-staff form.staff-form{margin-top:8px}
+
+/* Section directory and live counters */
+#app .hub-count{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-width:22px;margin-inline-start:7px;padding:3px 7px;border-radius:20px;background:#ffedba;color:#784200;font:bold 13px/1.25 system-ui;white-space:nowrap}
+#app .hub-count[hidden],#app #hubPaused[hidden],#app #badgeError[hidden]{display:none}
+#app .hub-count.severe{background:#b42332;color:white}
+#app aside a:has(.severe:not([hidden])){color:#b42332;background:#fff0ec}
+#app .hub-alerts{display:grid;gap:10px}
+#app .hub-alerts a{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:18px;border-radius:14px;background:#fff7df;color:#734300;border-inline-start:4px solid #da930b}
+#app .hub-alerts .severe{background:#fff1ef;color:#a4202a;border-color:#b42332}
+#app .hub-group{margin:1.5rem 0}
+#app .hub-group h2{margin-bottom:12px;font-size:1.2rem}
+#app .hub-links{display:flex;flex-wrap:wrap;gap:10px}
+#app .hub-links a,#app #hubPaused{padding:10px 14px;border-radius:12px;background:#e6f4ee;color:#066947;font-weight:600}
+#app #hubPaused{background:#fff0cb;color:#704200}
+#app #bell{display:flex;align-items:center;white-space:nowrap}
+#app .tg-tabs button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#app .desk-card b{overflow-wrap:anywhere}
+#app aside a{white-space:normal}
+@media(max-width:760px){#app aside a{white-space:nowrap;flex-shrink:0}#app aside{overflow-x:auto}#app .hub-links a{flex:1;text-align:center}#app .tg-tabs button{flex:1 1 145px}}

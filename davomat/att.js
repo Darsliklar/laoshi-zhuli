@@ -29,7 +29,7 @@ if(params.get('g') && params.get('k')){ studentPage(); return; }
 if(params.get('embed')){ window.LZ_NO_HOME = true; document.documentElement.classList.add('lz-embed'); }
 const wantQr = !!params.get('qr');
 // Telegram «Darsga tayyorlaning» tugmasi: ?gid=GURUH&qr=1 — o'sha guruhning bugungi darsi va QR
-if(params.get('tab')==='off') A.view='off';
+if(['off','pay','groups','report','lesson','journal'].includes(params.get('tab'))) A.view=params.get('tab');
 if(params.get('gid')){ A.gid = params.get('gid'); CI.ls.set('att.gid', A.gid); A.view = 'lesson'; A.date = CI.dayKey(); A.lesson = 1; }
 CI.requireTeacher(app, () => { G.listen(() => { if(A.view !== 'groups') draw(); autoQr(); }); if(wantQr) A.view = 'lesson'; draw(); }, { onProfile: () => draw() });
 function autoQr(){
@@ -46,13 +46,13 @@ function shell(inner){
         `<button class="tab ${A.view===v?'on':''}" onclick="ATT.go('${v}')">${i} ${t('a.tab.'+v)}</button>`).join('')}
     </div><div id="att-body">${inner||''}</div>`;
 }
-A.go = v => { A.view = v; CI.ls.set('att.view', v); draw(); };
+A.go = v => { if(v==='groups')return location.assign(CI.root+'laoshi/#groups'); A.view = v; CI.ls.set('att.view', v); draw(); };
 function detach(){ A.refs.forEach(r => r.off()); A.refs = []; clearInterval(A.poll); }
 A.shell = shell; A.detach = detach;   // To'lovlar bo'limi (pay.js) uchun
 
 function draw(){
   if(!CI.profile) return;
-  if(A.view === 'groups'){ detach(); app.innerHTML = shell(); G.renderManager($('#att-body')); return; }
+  if(A.view === 'groups'){ detach(); CI.ls.set('att.view','lesson'); location.replace(CI.root+'laoshi/#groups');return; }
   if(A.view === 'pay'){ if(CI.isAdmin() && A.drawPay) return A.drawPay(); A.view = 'lesson'; }
   if(A.view === 'off' && A.drawOff) return A.drawOff();
   if(A.view === 'journal') return drawJournal();

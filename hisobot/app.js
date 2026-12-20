@@ -42,24 +42,49 @@ document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); }
 /* Botdagi «🗑 O'chirish joyi» havolasi: ?g=<guruh>&tm=<test> — shu guruh natijalari va test oynasi ochiladi */
 (() => { const q = new URLSearchParams(location.search), g = q.get('g'), tm = q.get('tm');
   if(g && tm){ H.tab = 'res'; H.gid = g; H.sec = 'ALL'; H.openTm = tm; history.replaceState(null, '', location.pathname); }
-  else if(q.get('tab') === 'apps'){ H.tab = 'apps'; if(/^\d+$/.test(q.get('app') || '')){ H.appFocus = +q.get('app'); H.appF = 'all'; } history.replaceState(null, '', location.pathname); }
-  else if(['tg','audit','month'].includes(q.get('tab'))){ H.tab = q.get('tab'); history.replaceState(null, '', location.pathname); } })();
-H.go = tab => { if(tab === 'tg' || tab === 'bot'){ location.assign(CI.root + 'panel/#routes'); return; } H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
+  else if(q.get('tab') === 'apps'){ H.tab = 'apps'; if(['all','new'].includes(q.get('filter')))H.appF=q.get('filter'); if(/^\d+$/.test(q.get('app') || '')){ H.appFocus = +q.get('app'); H.appF = 'all'; } history.replaceState(null, '', location.pathname); }
+  else if(['tg','bot','audit','month','risk','health','backup','limits','res','promo','pause','dups','lead'].includes(q.get('tab'))){ H.tab = q.get('tab'); history.replaceState(null, '', location.pathname); } })();
+H.go = tab => { if(tab === 'tg' || tab === 'bot'){ location.assign(CI.root + 'panel/#routes'+(tab==='bot'?'/auto':'')); return; } H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
 /* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
 const SECTIONS = [
   { id: 'rep', tabs: ['res', 'month', 'lead', 'risk'] },
   { id: 'adm', tabs: ['apps', 'pause', 'dups', 'promo'], admin: true },
   { id: 'sys', tabs: ['health', 'limits', 'backup', 'audit'], admin: true }
 ];
+const counter=k=>['sys','adm','apps','health'].includes(k)?'<span hidden data-report-count="'+k+'"></span>':'';
+let checked=0,counts={},owner,request=0;
+H.counts=async(force=false)=>{
+ if(!CI.isAdmin()||document.hidden||!navigator.onLine)return;
+ const who=CI.me();
+ if(who!==owner){owner=who;counts={};checked=0}
+ if(force||Date.now()-checked>=60000){
+  checked=Date.now();
+  const id=++request;
+  try{
+   const data=await H.rpc('t_panel_badges',{});
+   if(id!==request||who!==CI.me()||!CI.isAdmin())return;
+   counts=data;
+  }catch{return}
+ }
+ document.querySelectorAll('[data-report-count]').forEach(el=>{
+  const sys=['sys','health'].includes(el.dataset.reportCount);
+  const n=sys?counts.bad+counts.warn:counts.apps;
+  el.hidden=!n;el.textContent=n?(sys&&counts.bad?'! ':'')+n:'';
+  el.style.cssText='margin-left:6px;padding:2px 7px;border-radius:12px;font-size:13px;'+(sys&&counts.bad?'background:#b42332;color:white':'background:#ffeab5;color:#724000');
+ });
+};
+setInterval(()=>H.counts(),60000);
+document.addEventListener('visibilitychange',()=>H.counts());
 function draw(){
-  if(H.tab === 'tg' || H.tab === 'bot'){ location.replace(CI.root + 'panel/#routes'); return; }
+  if(H.tab === 'tg' || H.tab === 'bot'){ CI.ls.set('hb.tab','res'); location.replace(CI.root + 'panel/#routes'+(H.tab==='bot'?'/auto':'')); return; }
   const admin = CI.isAdmin();
   const secs = SECTIONS.filter(x => admin || !x.admin);
   if(!secs.some(x => x.tabs.includes(H.tab)) || (H.tab === 'lead' && !admin)) H.tab = 'res';
   const cur = secs.find(x => x.tabs.includes(H.tab));
   app.innerHTML = CI.topbar({ title: t('hb.title'), sub: t('hb.sub'), right: CI.userMenu() }) +
-    (secs.length > 1 ? `<div class="hb-secs no-print">${secs.map(x => `<button class="hb-sec ${x === cur ? 'on' : ''}" onclick="HB.go('${x === cur ? H.tab : x.tabs[0]}')">${t('hb.sec.' + x.id)}</button>`).join('')}</div>` : '') +
-    `<div class="tabs no-print">${cur.tabs.filter(v => v !== 'lead' || admin).map(v => `<button class="tab ${H.tab === v ? 'on' : ''}" onclick="HB.go('${v}')">${t('hb.tab.' + v)}</button>`).join('')}</div><div id="hb-body"></div>`;
+    (secs.length > 1 ? `<div class="hb-secs no-print">${secs.map(x => `<button class="hb-sec ${x === cur ? 'on' : ''}" onclick="HB.go('${x === cur ? H.tab : x.tabs[0]}')">${t('hb.sec.' + x.id)}${counter(x.id)}</button>`).join('')}</div>` : '') +
+    `<div class="tabs no-print">${cur.tabs.filter(v => v !== 'lead' || admin).map(v => `<button class="tab ${H.tab === v ? 'on' : ''}" onclick="HB.go('${v}')">${t('hb.tab.' + v)}${counter(v)}</button>`).join('')}</div><div id="hb-body"></div>`;
+  H.counts();
   const body = $('#hb-body');
   if(!G.loaded){ body.innerHTML = `<p class="muted center">${t('hb.load')}</p>`; return; }
   ({ res: drawRes, month: drawMonth, apps: H.drawApps, promo: H.drawPromo, backup: H.drawBackup, limits: H.drawLimits, health: H.drawHealth, audit: H.drawAudit, risk: H.drawRisk, lead: H.drawLead, pause: H.drawPause, dups: H.drawDups, bot: H.drawBot, tg: H.drawTg }[H.tab] || drawRes)(body);
