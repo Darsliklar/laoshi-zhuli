@@ -70,7 +70,7 @@ window.mountGroupPost=function(host){
      const {sample,history,edit:index}=btn.dataset;
      if(btn.id==='gpCheck')run(async()=>{
        const r=await api({op:'diagnose',code:selected().code});
-       return 'Telegram · '+r.status+' · 📌 '+(r.pin?'✅':'❌');
+       return '🤖 '+r.status+' · 📌 '+(r.pin?'✅':'❌')+' · Laoshi · '+(r.teacher==='unknown'?tr('Noma’lum|Неизвестно|Unknown|未知'):r.teacher);
      });
      if(sample)run(async()=>{await api({...draft(sample),op:'sample'});return tr('Namuna faqat sizga yuborildi|Образец отправлен вам|Sent only to you|仅发送给您')});
      if(history)run(async()=>{

@@ -1,6 +1,8 @@
 'use strict';
 (()=>{
 const D={
+movePlan:'Vaqtni ko‘chirish|Перенести|Reschedule|改期',
+badPlanTime:'Kelajakdagi, vazifa muddatidan kech bo‘lmagan vaqtni tanlang|Выберите будущее время до срока задания|Choose a future time within the deadline|请选择截止日前的未来时间',
 kanal:'📢 Kanal|📢 Канал|📢 Channel|📢 频道',
 tasks:'Vazifalar|Задания|Assignments|作业',tGroup:'Guruh|Группа|Group|班级',tGive:'＋ Vazifa berish|＋ Задать|＋ Assign|＋ 布置',
 tWords:'📝 Dars so‘zlari vazifasi + PDF varaqlar (guruh chatiga)|📝 Задание по словам урока + PDF (в чат группы)|📝 Lesson words task + PDF sheets (to group chat)|📝 课文生词作业 + PDF（发到班级群）',
@@ -324,8 +326,20 @@ async function botConsole(box,tick){
   <article id="backupStatus" hidden></article><h2>${t('queue')}</h2><div class="bot-grid">${[['todaySent',data.sent],['waiting',data.waiting],['sending',data.sending],['failed',data.failed],['planned',total]].map(([k,v])=>`<article><small>${t(k)}</small><strong>${Number(v)||0}</strong></article>`).join('')}</div>
   <article id="queueManager"></article>
   <article><form id="night" class="line"><label><input type="checkbox" name="enabled" ${data.enabled?'checked':''}> ${t('quiet')}</label><label>${t('fromHour')}<input required type="time" name="start" value="${e(data.start)}"></label><label>${t('toHour')}<input required type="time" name="end" value="${e(data.end)}"></label><button>${t('save')}</button></form><small>${t('nightHint')}</small></article>
-  <article><details><summary>${t('planned')} · ${total}</summary>${schedule.map(x=>`<p>${e(x.day)} · ${e(x.time)} · ${e(x.name)} · ${Number(x.count)}</p>`).join('')||t('empty')}</details></article>
+  <article><details><summary>${t('planned')} · ${total}</summary>${schedule.map((x,i)=>`<form class="line" data-move="${i}"><label>${e(x.name)} · ${Number(x.count)} · Asia/Tashkent<input type="datetime-local" required name="next" value="${e(x.day)}T${e(x.time.slice(0,5))}"></label><button type="submit" ${x.id?'':'disabled'}>${t('movePlan')}</button></form>`).join('')||t('empty')}</details></article>
   <h2>${t('routeInfo')}</h2>`+(data.groups||[]).map(g=>`<article><form class="line" data-route="${e(g.code)}"><b>${e(g.name)}</b> ${g.linked?'':'⚠ '+t('missing')}<select name="mode">${options(['group','private','both','none'].map(k=>[k,t(k)]),g.mode)}</select><button>${t('save')}</button></form></article>`).join('');
+  for(const route of box.querySelectorAll('form[data-route]'))window.chatOptions(route.parentElement,route.dataset.route,refresh);
+  for(const form of box.querySelectorAll('form[data-move]'))form.onsubmit=ev=>{
+    ev.preventDefault();
+    const x=schedule[Number(form.dataset.move)],old=x.day+'T'+x.time.slice(0,5),next=form.elements.next.value;
+    if(!next||old===next||!confirm(x.name+' · Asia/Tashkent\n'+old.replace('T',' ')+' → '+next.replace('T',' ')+'?'))return;
+    const btn=form.querySelector('button');btn.disabled=true;
+    CI.sbRpc('t_zl_move',{p_id:x.id,p_old:old,p_new:next}).then(refresh).catch(err=>{
+      if(tick!==epoch)return;
+      btn.disabled=false;
+      CI.toast(/invalid_time/.test(err.message)?t('badPlanTime'):t('qChanged'),'err');
+    });
+  };
   manageQueue(box.querySelector('#queueManager'),tick,refresh);
   const health=$('#botHealth');
   call('botStatus').then(s=>{

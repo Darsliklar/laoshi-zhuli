@@ -8,15 +8,17 @@ Quyidagi ishlar rejalashtirilgan. Bajarishni boshlagan yordamchi band yoniga ism
 
 - [x] TG-01 (Codex · codex/tg-posts) **Faqat menga namuna**. Mavjud bot sinovidan tashqari tayyor e’lonning matni, rasmi, tili va tugmalarini yuboruvchining shaxsiy chatida ko‘rsatish. Guruhga hech narsa yuborilmasin.
 - [x] TG-02 (Codex · codex/tg-posts) Kabinetda yuborilgan e’lonni tahrirlash. Mavjud Telegram tahrirlash kodidan foydalanish. Asl xabar saqlansin, nusxa ketmasin. Har bir guruh bo‘yicha natija va o‘zgarishlar tarixi ko‘rinsin.
-- [ ] TG-03 Rejalashtirilgan xabarni boshqa sana yoki vaqtga ko‘chirish. Toshkent vaqti ko‘rinsin. Eski vaqt bekor bo‘lsin, yuborish boshlangan bo‘lsa tahrir bloklansin.
+- [x] TG-03 (Codex · codex/tg-posts) Rejalashtirilgan xabarni boshqa sana yoki vaqtga ko‘chirish. Toshkent vaqti ko‘rinsin. Eski vaqt bekor bo‘lsin, yuborish boshlangan bo‘lsa tahrir bloklansin.
 - [x] TG-04 (Codex · codex/tg-posts) Muhim deb belgilangan xabarni guruhda avtomatik mahkamlash. Huquq yetishmasa laoshiga tushuntirish, xabarni qayta jo‘natmaslik.
 - [x] TG-05 (Codex · codex/tg-posts) Bitta e’lon uchun o‘zbek, rus, ingliz va xitoy tili variantlarini tayyorlash. Guruh tiliga mos matn va tugmalarni yuborishdan oldin tasdiqlatish.
-- [ ] TG-06 Har bir guruh uchun bot sozlamalarini bir joyga yig‘ish. Til, jim vaqt, eslatma, vazifa va mahkamlash sozlamalari umumiy pauzaga bo‘ysunsin.
-- [ ] TG-07 Biriktirilgan laoshi Telegram guruhidan chiqsa, adminni bir marta ogohlantirish. Bot a’zolikni tekshira olmasa, holatni noma’lum deb ko‘rsatish.
-- [ ] TG-08 Telegram ulanishini eski chatdan yangisiga ko‘chirish. Ikkala chatni tasdiqlash, eski manzilga yuborishni to‘xtatish, tarixni saqlash. Navbatdagi xabarlar taqdirini admin tanlasin.
+- [x] TG-06 (Codex · codex/tg-posts) Har bir guruh uchun bot sozlamalarini bir joyga yig‘ish. Til, jim vaqt, eslatma, vazifa va mahkamlash sozlamalari umumiy pauzaga bo‘ysunsin.
+- [x] TG-07 (Codex · codex/tg-posts) Biriktirilgan laoshi Telegram guruhidan chiqsa, adminni bir marta ogohlantirish. Bot a’zolikni tekshira olmasa, holatni noma’lum deb ko‘rsatish.
+- [x] TG-08 (Codex · codex/tg-posts) Telegram ulanishini eski chatdan yangisiga ko‘chirish. Ikkala chatni tasdiqlash, eski manzilga yuborishni to‘xtatish, tarixni saqlash. Navbatdagi xabarlar taqdirini admin tanlasin.
 - [x] TG-09 (Codex · codex/tg-posts) [Bot diagnostikasi va faqat laoshi orqali ulash](GOYALAR.md). Avvalgi 11-banddagi talablar saqlanadi.
 
 Guruh e’lonlari uchun yangi tahrir tarixi shu kabinetdan yuborilgan oxirgi 30 xabarda ochiladi. Suratning o‘zi o‘zgarmaydi. TG-09 yangi a’zo hodisasi orqali ishlaydi. Telegram hisobi bog‘lanmagan yoki guruh noaniq bo‘lsa, kabinet orqali tanlash talab etiladi.
+
+TG-03 ta’til topshirig‘ining yuborish vaqtiga tegishli. TG-06 dagi til va pin kabinet e’lonlariga, jim vaqt va navbat turlari guruh chatiga tegishli. TG-07 Telegram a’zo chiqqani haqida xabar berganda ishlaydi. TG-08 da yangi chatga biriktirilgan laoshi /kochir buyrug‘ini yozadi. Admin ko‘chirishni yakunlaydi.
 
 ## Davomat
 

@@ -1606,13 +1606,15 @@ async function groupPost(author:string,b:any){
  if(op==='list'){
    const all=await miniRows(sb.from('groups').select('code,name,lang,zhuli_gid,frozen_at'));
    const groups=await miniRead('groups');
+   const policies=await miniRows(sb.from('zl_chat_policy').select('code,lang'));
+   for(const item of all)item.lang=policies.find(x=>x.code===item.code)?.lang||item.lang||'uz';
    return json({ok:true,groups:all.filter(g=>{
      const x=groups?.[g.zhuli_gid];
      return validKey(g.code)&&x&&!x.archived&&!g.frozen_at&&(admin||x.ownerUid===author||x.members?.[author]===true);
    }).map(g=>({code:g.code,name:g.name,lang:g.lang}))});
  }
  if(!validKey(code))return fail('invalid');
- const [g]=await miniRows(sb.from('groups').select('code,name,lang,zhuli_gid,frozen_at').eq('code',code));
+ const [g]=await miniRows(sb.from('groups').select('code,name,lang,zhuli_gid,frozen_at,teacher_id').eq('code',code));
  if(!g||!validKey(g.zhuli_gid)||g.frozen_at)return fail('denied',403);
  const group=await miniRead('groups/'+g.zhuli_gid);
  if(!group||group.archived||(!admin&&group.ownerUid!==author&&group.members?.[author]!==true))return fail('denied',403);
@@ -1632,7 +1634,15 @@ async function groupPost(author:string,b:any){
    const member=await tg('getChatMember',{chat_id:dest,user_id:bot.result.id});
    if(!member.ok)return fail('unknown');
    const m=member.result;
-   return json({ok:true,status:m.status,pin:m.status==='creator'||!!m.can_pin_messages});
+   let teacher='unknown';
+   if(g.teacher_id){
+     const {data:l}=await sb.from('tg_links').select('chat_id').eq('teacher_id',g.teacher_id).maybeSingle();
+     if(l?.chat_id>0){
+       const r=await tg('getChatMember',{chat_id:dest,user_id:l.chat_id});
+       if(r.ok)teacher=r.result.status;
+     }
+   }
+   return json({ok:true,status:m.status,teacher,pin:m.status==='creator'||!!m.can_pin_messages});
  }
  if(op==='versions'&&validKey(b.id)){
    const row=await miniRead(root+'/recent/'+b.id);
@@ -1671,7 +1681,9 @@ async function groupPost(author:string,b:any){
  if(!linked)return fail('unlinked');
  const [route]=await miniRows(sb.from('zl_routes').select('mode').eq('code',code));
  if(!['group','both'].includes(route?.mode||'group'))return fail('denied',403);
- if(lang!==g.lang)return fail('language');
+ const [policy]=await miniRows(sb.from('zl_chat_policy').select('lang,pin').eq('code',code));
+ if(b.pin&&policy?.pin===false)return fail('denied',403);
+ if(lang!==(policy?.lang||g.lang||'uz'))return fail('language');
  const pin=b.pin===true;
  const now=Date.now(),editing=!!b.id;
  if(!['review','publish'].includes(op)||editing&&!validKey(b.id))return fail('invalid');
@@ -1686,6 +1698,7 @@ async function groupPost(author:string,b:any){
  if(token!==b.token||b.confirm!==true)return fail('changed',409);
  const gate=await sb.rpc('zl_auto_open');
  if(gate.error||gate.data!==true)return fail('paused',409);
+ if((await sb.rpc('_zl_chat_open',{p_code:code,p_kind:'post'})).data!==true)return fail('paused',409);
  const digest=await sha(JSON.stringify([text,photo,label,url]));
  const guard=await classRead('tgBoardGuardV1/'+dest);
  const past=guard.current||{};

@@ -267,6 +267,18 @@ async function delegate(u: any) {
 async function handleUpdate(u: any) {
   if (u.callback_query && /^wk:\d+:(send|skip)$/.test(String(u.callback_query.data || ''))) return await handleWk(u.callback_query);
   const join=u.message;
+  const pair=String(join?.text||'').trim().match(/^\/kochir(?:@\w+)?\s+([a-f0-9]{32})$/i);
+  if(pair&&join.chat?.id<0){
+    await tg('deleteMessage',{chat_id:join.chat.id,message_id:join.message_id}).catch(()=>null);
+    const ok=!join.sender_chat&&join.from?.id>0&&!join.from.is_bot&&(await sb.rpc('_zl_pair',{p_chat:join.chat.id,p_actor:join.from.id,p_token:pair[1].toUpperCase(),p_title:String(join.chat.title||'')})).data===true;
+    return await tg('sendMessage',{chat_id:join.chat.id,text:ok?'So‘rov olindi. Admin kabinetda tasdiqlagach guruh ko‘chadi.':'Tasdiqlanmadi. Biriktirilgan laoshi va kod muddatini tekshiring.'});
+  }
+  if(join?.chat?.id<0){
+    const left=join.left_chat_member;
+    if(left&&!left.is_bot)await sb.rpc('_zl_membership',{p_chat:join.chat.id,p_actor:left.id,p_present:false});
+    const members=(join.new_chat_members||[]).filter((x:any)=>!x.is_bot);
+    if(members.length)await sb.from('zl_departures').delete().eq('chat_id',join.chat.id).in('actor',members.map((x:any)=>x.id));
+  }
   if(join?.chat?.id<0&&join.new_chat_members?.some((x:any)=>x.is_bot&&String(x.id)===TOKEN.split(':')[0])){
     return await inviteTeacher(join.chat.id,String(join.chat.title||''),join.sender_chat?0:join.from?.id||0);
   }
@@ -441,12 +453,14 @@ async function run() {
   await sb.rpc('_notify_collect');
   const gate=await sb.rpc('zl_auto_open');
   if(gate.error||gate.data!==true)return {ok:!gate.error,paused:true};
-  const { data: q } = await sb.from('notify_queue').select('id, teacher_id, chat_id, voice_id, photo_id, text, tries, to_channel, btn_text, btn_url, kb, preview').is('sent_at', null).lt('tries', 5).order('id').limit(80);
+  const {data:q,error:queueError}=await sb.rpc('_zl_batch');
+  if(queueError)return {ok:false,error:'queue'};
   let sent = 0; const okChats = new Set<number>();
   for (const it of q ?? []) {
     // Claim each item immediately before delivery. Paused or already claimed rows cannot be sent twice.
-    const {data:claimed}=await sb.from('notify_queue').update({tries:96}).eq('id',it.id).is('sent_at',null).eq('tries',it.tries).select('id').maybeSingle();
+    const {data:claimed}=await sb.from('notify_queue').update({tries:96}).eq('id',it.id).is('sent_at',null).eq('tries',it.tries).select('id,chat_id').maybeSingle();
     if(!claimed)continue;
+    it.chat_id=claimed.chat_id;
     let chat = it.chat_id as number | string | null;
     if (it.to_channel) chat = (await getSecret('channel_id')) || '@xiaogou_hsk';
     if (!chat && it.teacher_id) { const { data: l } = await sb.from('tg_links').select('chat_id').eq('teacher_id', it.teacher_id).maybeSingle(); chat = l?.chat_id ?? null; }
