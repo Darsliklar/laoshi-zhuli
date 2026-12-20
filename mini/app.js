@@ -30,14 +30,14 @@ const d=v=>{
 function theme(){document.documentElement.classList.toggle('dark',mini?.colorScheme==='dark'||(!mini&&matchMedia('(prefers-color-scheme: dark)').matches))}
 theme();mini?.onEvent('themeChanged',theme);mini?.ready();mini?.expand();
 function go(key){view=key;render();window.scrollTo(0,0)}
-mini?.BackButton?.onClick(()=>go('home'));
+mini?.BackButton?.onClick(()=>room?leave():go('home'));
 function message(key){
  data=null;view='home';nav.innerHTML='';mini?.BackButton?.hide();
  app.innerHTML='<section class="hero"><small>ZHULI · 助理</small><h1>'+t('student')+'</h1></section><article><p>'+t(key)+'</p><div class="actions">'+(key==='error'?'<button data-retry>'+t('retry')+'</button>':'<a class="primary" href="https://t.me/rest_osbot">@rest_osbot ↗</a>')+'</div></article>';
 }
 async function request(payload){
  const response=await fetch(api,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mini',initData:mini.initData,prefer:new URLSearchParams(location.search).get('view'),...payload}),signal:AbortSignal.timeout(18000)});
- if(!response.ok)throw Error(response.status===401?'expired':'error');
+ if(!response.ok)throw Error(response.status===401?'expired':(await response.json().catch(()=>({}))).reason||'error');
  return response.json();
 }
 async function run(role='',op='',id='',text=''){
@@ -69,7 +69,7 @@ function render(){
  const stat=(key,n)=>'<button data-tab="'+key+'"><strong>'+n+'</strong><span>'+t(key)+'</span></button>';
  const row=(a,b)=>'<div class="row"><b>'+a+'</b><span class="chip">'+b+'</span></div>';
  const cards=(title,rows)=>'<h2>'+t(title)+'</h2>'+(rows.length?rows.map(x=>'<article>'+x+'</article>').join(''):'<div class="empty">'+t('empty')+'</div>');
- const dateRows=rows=>rows.map(x=>row(esc(x.name),esc(x.time||'—'))+'<small>'+d(x.date)+'</small>');
+ const dateRows=rows=>rows.map(x=>row(esc(x.name),esc(x.time||'—'))+'<small>'+d(x.date)+'</small>'+(teacher?classButton(x):''));
  const news=()=>teacher?notices.map(x=>{
   const state=x.approved?'approved':x.state==='done'?'done':x.state==='ack'?'ack':'new';
   const act=k=>'<button data-op="'+k+'">'+t(k)+'</button>';
@@ -85,7 +85,7 @@ function render(){
   html+=cards(now.length?'today':'upcoming',dateRows(now.length?now:dates.slice(0,3)))+'<small>'+t('time')+'</small>';
   if((teacher?notices:posts).length)html+=cards('news',news().slice(0,1));
  }else if(view==='list'||view==='calendar'){
-  html+=cards(view,groups.map(g=>row(esc(g.name),esc(g.time||'—'))+'<p class="muted">'+(g.dates.map(d).join(' · ')||t('noDates'))+'</p>'))+'<small>'+t('time')+'</small>';
+  html+=cards(view,groups.map(g=>row(esc(g.name),esc(g.time||'—'))+'<p class="muted">'+(g.dates.map(d).join(' · ')||t('noDates'))+'</p>'+(teacher?classButton(g):'')))+'<small>'+t('time')+'</small>';
  }else if(view==='news')html+=cards('news',news());
  else if(view==='book')html+=cards('book',entries.map(x=>row(esc(x.date.replace('_',' · №')),t('grade')+' '+esc(x.grade||'—'))+'<small>'+(['p','a','l','e'].includes(x.status)?t(x.status):'—')+'</small><p>'+t('work')+' · '+esc(x.work||'—')+'</p><p class="muted">'+esc(x.note)+'</p>'));
  else if(view==='tasks')html+=cards('tasks',tasks.map(x=>'<h3>'+esc(x.title)+'</h3><small>'+t('due')+' · '+esc(x.due)+'</small><div class="actions"><a class="primary" href="../hsk-xotira/#hw/'+encodeURIComponent(x.code)+'">'+t('start')+' ↗</a></div>'));
@@ -98,6 +98,7 @@ document.addEventListener('click',e=>{
  if(link&&mini?.initData&&link.href.includes('/hsk-xotira/')){e.preventDefault();mini.openLink(link.href);return}
  const b=e.target.closest('button');if(!b||busy)return;
  const {tab,role,op}=b.dataset;
+ if(b.dataset.class)return openClass(b.dataset.class);
  if(tab)return go(tab);
  if(op){
   const card=b.closest('[data-id]'),text=op==='reply'?card.querySelector('textarea').value.trim():'';
@@ -107,4 +108,154 @@ document.addEventListener('click',e=>{
  run(role||data?.role);
 });
 lang.onchange=()=>data?render():run();
+
+// Native dialog keeps the class register separate from the student's workspace.
+Object.assign(labels,{
+ openClass:'Darsni boshqarish|Управление уроком|Manage class|课堂管理',
+ attendance:'Davomat|Посещаемость|Attendance|考勤',grades:'Baholar|Оценки|Grades|成绩',
+ assign:'Vazifa berish|Задать урок|Assign work|布置作业',announce:'E’lon yuborish|Объявление|Announce|发通知',
+ lesson:'Dars|Урок|Lesson|课',save:'Saqlash|Сохранить|Save|保存',saved:'Saqlandi|Сохранено|Saved|已保存',
+ left:'Qolganlar keldi|Остальные пришли|Mark unmarked present|其余出勤',
+ locked:'Dars yopilgan yoki ta’til kuni|Урок закрыт или выходной|Closed or a day off|已结束或休息日',
+ note:'Izoh|Комментарий|Comment|评语',studentName:'Talaba|Студент|Student|学生',
+ title:'Vazifa nomi|Название|Task title|作业标题',memory:'Kartalar|Карточки|Cards|记忆卡',tone:'Tonlar|Тоны|Tones|声调',write:'Yozish|Письмо|Writing|书写',speed:'Tezlik|Скорость|Speed|速度',build:'Ieroglif|Сборка|Build|拼字',dict:'Diktant|Диктант|Dictation|听写',
+ cabinet:'Guruhning HSK vazifalariga qo‘shiladi. Telegram xabari ketmaydi.|В задания группы HSK, без рассылки.|Adds a group HSK task without sending messages.|添加到班级HSK作业，不发消息。',
+ preview:'Oldindan ko‘rish|Предпросмотр|Preview|预览',cancel:'Bekor qilish|Отмена|Cancel|取消',
+ sendGroup:'Guruhga 1 ta xabar yuborish|Отправить 1 сообщение в группу|Send 1 group message|发送一条群消息',
+ sent:'Guruhga yuborildi|Отправлено в группу|Sent to group|已发到群里',
+ noArchive:'Yuborildi. Arxivga saqlanmadi.|Отправлено без архива.|Sent, archive failed.|已发，未存档。',
+ noGroup:'Guruh chati ulanmagan yoki yuborish yopiq.|Нет подключения к группе или отправка запрещена.|No active group route.|未关联群或禁止发送。',
+ duplicate:'Takroriy amal bloklandi. Biroz kuting.|Повтор заблокирован. Подождите.|Repeat blocked. Please wait.|已拦截重复操作，请稍候。',
+ conflict:'Ma’lumot o‘zgardi. Qayta oching.|Данные изменились. Откройте заново.|Data changed. Reopen.|数据已变，请重新打开。',
+ invalid:'Maydonlarni tekshiring.|Проверьте поля.|Check the fields.|请检查输入。',forbidden:'Ruxsat yo‘q|Нет доступа|Access denied|无权限',
+ failed:'Telegram rad etdi. Bot ruxsatlarini tekshiring.|Telegram отклонил отправку.|Telegram rejected delivery.|发送被拒。',
+ uncertain:'Natija noma’lum. Qayta yuborishdan oldin guruhni tekshiring.|Проверьте чат перед повтором.|Check the chat before retrying.|请先查看群消息。',
+ discard:'Saqlanmagan o‘zgarishlar bekor qilinsinmi?|Отменить изменения?|Discard changes?|放弃更改？'
+});
+const sheet=document.createElement('dialog');
+sheet.id='classroom';document.body.append(sheet);
+const find=selector=>sheet.querySelector(selector);
+const classButton=g=>'<button class="primary manage" data-class="'+esc(g.code)+'">'+t('openClass')+' →</button>';
+let room=null;
+function leave(){
+ if(room?.waiting||room?.dirty&&!confirm(t('discard')))return false;
+ room=null;sheet.close();sheet.innerHTML='';
+ if(view==='home')mini?.BackButton?.hide();
+ return true;
+}
+sheet.oncancel=e=>{e.preventDefault();leave()};
+const classOptions=(items,value)=>items.map(([v,name])=>'<option value="'+esc(v)+'" '+(String(value)===String(v)?'selected':'')+'>'+esc(name)+'</option>').join('');
+const range=n=>Array.from({length:n},(_,i)=>[i+1,i+1]);
+function statusClass(key,fail=false){
+ find('[role=status]').textContent=key?t(key):'';
+ find('[role=status]').className=fail?'hot':'';
+}
+async function operate(fn,posting=false){
+ if(!room||room.waiting)return;
+ room.waiting=true;sheet.setAttribute('aria-busy','true');find('fieldset').disabled=true;statusClass('');
+ try{await fn()}
+ catch(err){
+   const reason=Object.hasOwn(labels,err.message)?err.message:posting?'uncertain':'error';
+   statusClass(reason,true);
+   if(reason==='expired'){room.dirty=false;find('#workarea').innerHTML=''}
+ }finally{room.waiting=false;find('fieldset').disabled=false;sheet.removeAttribute('aria-busy')}
+}
+function classCall(op,fields={}){
+ return request({role:'teacher',group:room.g.code,op,day:room.day,lesson:room.lesson,...fields});
+}
+function openClass(code){
+ const g=data.groups.find(x=>x.code===code);if(!g||data.role!=='teacher')return;
+ room={g,day:data.today,lesson:1,mode:'attendance'};
+ sheet.innerHTML='<div class="row"><b>'+esc(g.name)+'</b><button id="dismiss" aria-label="'+t('cancel')+'">×</button></div>'+
+ '<fieldset><div class="modes"></div><div id="when"><input type="date" aria-label="'+t('calendar')+'" max="'+data.today+'" value="'+room.day+'"><select aria-label="'+t('lesson')+'">'+classOptions(range(4).map(([n])=>[n,t('lesson')+' '+n]),1)+'</select></div><div id="workarea"></div></fieldset><div role="status"></div>';
+ sheet.showModal();mini?.BackButton?.show();operate(loadRoster);
+}
+async function loadRoster(){
+ find('#workarea').innerHTML='<p class="wait">…</p>';room.loaded=false;
+ const r=await classCall('roster');Object.assign(room,r,{loaded:true,dirty:false});
+ const modes=['attendance',...(r.caps.grade?['grades']:[]),...(r.caps.hw?['assign']:[]),...(r.caps.announce?['announce']:[])];
+ if(!modes.includes(room.mode))room.mode=modes[0];
+ find('.modes').innerHTML=modes.map(k=>'<button data-mode="'+k+'">'+t(k)+'</button>').join('');
+ await showMode();
+}
+async function showMode(){
+ room.dirty=false;room.preview=null;
+ const {mode,roster,closed,holiday}=room,area=find('#workarea');
+ sheet.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===mode)));
+ find('#when').hidden=!['attendance','grades'].includes(mode);
+ if(mode==='attendance'){
+  area.innerHTML=closed||holiday?'<p class="hot">'+t('locked')+'</p>':!roster.length?'<p>'+t('empty')+'</p>':
+   '<button id="rest">'+t('left')+'</button>'+roster.map((s,i)=>'<label class="person">'+esc(s.name)+'<select data-index="'+i+'">'+classOptions([['','—'],...['p','a','l','e'].map(k=>[k,t(k)])],s.status)+'</select></label>').join('')+'<button class="primary save" id="mark">'+t('save')+'</button>';
+  for(const el of sheet.querySelectorAll('[data-index]'))if(el.value)el.options[0].disabled=true;
+ }else if(mode==='grades'){
+  area.innerHTML=roster.length?'<label>'+t('studentName')+'<select id="kid">'+classOptions(roster.map(s=>[s.id,s.name]),room.sid)+'</select></label><div id="entry"></div>':t('empty');
+  if(roster.length)await loadEntry();
+ }else if(mode==='assign'){
+  const future=n=>new Date(Date.parse(data.today)+86400000*n).toISOString().slice(0,10);
+  area.innerHTML='<p class="muted">'+t('cabinet')+'</p><label>'+t('title')+'<input id="title" maxlength="80" placeholder="HSK"></label><div class="pair"><label>HSK<select id="level">'+classOptions(range(6),1)+'</select></label><label>'+t('lesson')+'<select id="unit">'+classOptions(range(15),1)+'</select></label></div>'+
+   '<div class="kinds">'+['memory','tone','write','speed','build','dict'].map((k,i)=>'<label><input type="checkbox" value="'+k+'" '+(i<3?'checked':'')+'>'+t(k)+'</label>').join('')+'</div>'+
+   '<label>'+t('due')+'<input type="date" id="due" min="'+data.today+'" max="'+future(180)+'" value="'+future(3)+'"></label><button id="assign" class="primary save">'+t('assign')+'</button>';
+ }else{
+  area.innerHTML='<label>'+t('announce')+'<textarea maxlength="1000" rows="6" id="post"></textarea></label><button id="preview" class="primary save">'+t('preview')+'</button><div id="confirmation"></div>';
+ }
+}
+async function loadEntry(){
+ room.sid=find('#kid').value;room.dirty=false;find('#entry').innerHTML='';
+ const x=await classCall('entry',{sid:room.sid});room.version=x.tag;
+ find('#entry').innerHTML='<label>'+t('grade')+'<select id="grade">'+classOptions([['','—'],...range(5)],x.grade)+'</select></label>'+
+ ['work','note'].map(k=>'<label>'+t(k)+'<textarea rows="3" maxlength="800" id="'+k+'" '+(k==='work'&&!room.caps.hw?'readonly':'')+'>'+esc(x[k])+'</textarea></label>').join('')+
+ '<button class="primary save" id="record">'+t('save')+'</button>';
+}
+sheet.addEventListener('input',e=>{
+ if(e.target.closest('#workarea')&&e.target.id!=='kid')room.dirty=true;
+ if(e.target.id==='post'){room.preview=null;find('#confirmation').innerHTML=''}
+});
+sheet.addEventListener('change',e=>{
+ const x=e.target;
+ if(x.id==='level'){find('#unit').innerHTML=classOptions(range([15,15,18,20,32,36][x.value-1]),1);return}
+ if(x.id==='kid'||x.closest('#when')){
+   const key=x.id==='kid'?'sid':x.type==='date'?'day':'lesson';
+   if(!x.value||!x.checkValidity()||room.dirty&&!confirm(t('discard'))){x.value=room[key];return}
+   room[key]=key==='lesson'?Number(x.value):x.value;
+   operate(key==='sid'?loadEntry:loadRoster);
+ }
+});
+sheet.addEventListener('click',e=>{
+ e.stopPropagation();const b=e.target.closest('button');if(!b||!room||room.waiting)return;
+ if(b.id==='dismiss')return leave();
+ if(b.dataset.mode&&room.dirty&&!confirm(t('discard')))return;
+ operate(async()=>{
+   if(b.dataset.mode){room.mode=b.dataset.mode;return room.loaded?showMode():loadRoster()}
+   if(b.id==='rest'){
+    for(const x of sheet.querySelectorAll('[data-index]'))if(!x.value){x.value='p';room.dirty=true}
+    return;
+   }
+   if(b.id==='mark'){
+    const changes=[...sheet.querySelectorAll('[data-index]')].flatMap(x=>{
+     const s=room.roster[Number(x.dataset.index)];return x.value&&x.value!==s.status?[{id:s.id,status:x.value}]:[];
+    });
+    if(!changes.length)return statusClass('invalid',true);
+    await classCall('attendance',{tag:room.tag,changes});room.dirty=false;await loadRoster();
+   }else if(b.id==='record'){
+    await classCall('grade',{sid:room.sid,tag:room.version,grade:find('#grade').value,work:find('#work').value,note:find('#note').value});
+    room.dirty=false;await loadEntry();
+   }else if(b.id==='assign'){
+    const level=+find('#level').value,unit=+find('#unit').value;
+    const title=find('#title').value.trim()||'HSK '+level+' · '+t('lesson')+' '+unit;
+    await classCall('assign',{level,unit,title,due:find('#due').value,kinds:[...sheet.querySelectorAll('.kinds input:checked')].map(el=>el.value)});
+    room.dirty=false;await showMode();
+   }else if(b.id==='preview'){
+    const text=find('#post').value.trim(),preview=await classCall('preview',{text});room.preview={text,token:preview.token,expires:preview.expires};
+    find('#confirmation').innerHTML='<article><b>'+esc(preview.target)+'</b><p>'+esc(preview.message)+'</p><button class="primary save" id="publish">'+t('sendGroup')+'</button><button class="save" id="cancel">'+t('cancel')+'</button></article>';
+    find('#confirmation').scrollIntoView({block:'nearest'});return;
+   }else if(b.id==='cancel'){room.preview=null;find('#confirmation').innerHTML='';return}
+   else if(b.id==='publish'&&room.preview){
+    const preview=room.preview;room.preview=null;find('#confirmation').innerHTML='';
+    const result=await classCall('publish',{...preview,confirm:true});
+    room.dirty=false;find('#post').value='';return statusClass(result.archived?'sent':'noArchive');
+   }else return;
+   statusClass('saved');
+ },b.id==='publish');
+});
+
 run();

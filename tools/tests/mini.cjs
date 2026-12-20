@@ -9,12 +9,18 @@ const tables={groups:[{code:'G',name:'HSK 2',zhuli_gid:'g',sched},{code:'X',zhul
  no_lesson:[{group_code:'G',day:today},{hw_code:'later',day:'2099-12-01'}],
  homework:[{title:'HSK',code:'now',due:today},{code:'later'},{code:'foreign',students:['other']}],
  announcements:[{created_at:today,text:'<img onerror=alert(1)>'}]};
-const sb={rpc:async(n,{p_chat:c})=>({data:n==='_tg_teacher'?([2,3].includes(c)?{id:'t'}:null):([1,3].includes(c)?{sid:'S',gid:'g',zsid:'s',code:'G',gname:'HSK 2',name:'Ali',sched}:null)}),
- from(n){return {select(){return this},eq(){return this},maybeSingle:async()=>({data:{fb_uid:'t'}}),gte(){return this},lte(){return this},in(){return this},order(){return this},limit(){return this},data:tables[n]}}};
+const sent=[],assigned=[];
+tables.group_chats=[{chat_id:-555,title:'HSK 2'}];db['groupStudents/g']={s:{name:'Ali'},z:{name:'Frozen',frozen:true}};
+const sb={rpc:async(n,{p_chat:c,p_code:code,...args})=>({data:n==='_tg_can'?{ok:code==='G',gid:'g'}:n==='zl_mini_assign'?(assigned.push(args),{ok:true}):n==='_tg_teacher'?([2,3].includes(c)?{id:'t'}:null):([1,3].includes(c)?{sid:'S',gid:'g',zsid:'s',code:'G',gname:'HSK 2',name:'Ali',sched}:null)}),
+ from(n){return {lt(){return this},insert:async row=>({error:null}),select(){return this},eq(){return this},maybeSingle:async()=>({data:{fb_uid:'t'}}),gte(){return this},lte(){return this},in(){return this},order(){return this},limit(){return this},data:tables[n]}}};
 const fake=async(url,opt={})=>{
- const u=new URL(url);assert.equal(u.hostname,'laoshi-zhuli-default-rtdb.firebaseio.com');
+ const u=new URL(url);
+ if(u.hostname==='api.telegram.org'){sent.push(JSON.parse(opt.body));return Response.json({ok:true,result:{message_id:1}})}
+ const path=u.pathname.slice(1,-5);
+ if(opt.method==='PUT')db[path]=JSON.parse(opt.body);
+ assert.equal(u.hostname,'laoshi-zhuli-default-rtdb.firebaseio.com');
  if(opt.method==='PATCH')Object.assign(db,JSON.parse(opt.body));
- return Response.json(db[u.pathname.slice(1,-5)]||null);
+ return Response.json(db[path]||null,{headers:{etag:'version'}});
 };
 const handler=vm.runInNewContext(stripTypeScriptTypes(source)+';handler',{Deno:{env:{get:()=> 'local'}},crypto,createClient:()=>sb,fetch:fake,createRemoteJWKSet:()=>null,Response,TextEncoder,URL,URLSearchParams});
 function signed(id,age=0){
@@ -34,6 +40,20 @@ const call=(initData,args={})=>handler({method:'POST',json:async()=>({action:'mi
  assert.equal((await (await call(signed(2))).json()).groups.length,1);
  db['teachers/t'].active=false;assert.equal((await call(signed(2),{role:'teacher'})).status,403);db['teachers/t'].active=true;
  console.log('PASS Telegram signature, expiry, role isolation, holidays, HSK tasks');
+ const teacher=(op,args={})=>call(signed(2),{role:'teacher',group:'G',op,...args});
+ assert.equal((await call(signed(1),{role:'teacher',group:'G',op:'roster'})).status,403);
+ assert.equal((await teacher('roster',{group:'X'})).status,403);
+ assert.equal((await teacher('attendance',{changes:[{id:'s',status:'a'}],tag:'version'})).status,403);
+ tables.no_lesson=[];
+ assert.equal((await teacher('attendance',{changes:[{id:'s',status:'a'}],tag:'stale'})).status,409);
+ assert.equal((await teacher('entry',{sid:'missing'})).status,403);
+ db['panelAccess/t']={editDiary:'deny'};assert.equal((await teacher('entry',{sid:'s'})).status,403);delete db['panelAccess/t'];
+ tables.zl_staff_limits=[{blocked:['announce','homework']}];
+ assert.equal((await teacher('preview',{text:'Hello'})).status,403);
+ assert.equal((await teacher('assign')).status,403);tables.zl_staff_limits=[];
+ const preview=await (await teacher('preview',{text:'Salom'})).json();
+ assert.equal((await teacher('publish',{...preview,text:'Boshqa',confirm:true})).status,409);
+ assert.equal(sent.length,0);
  const browser=await require('playwright').chromium.launch({channel:'chrome'});
  try{
  const page=await browser.newPage({viewport:{width:375,height:780},locale:'uz-UZ'}),errors=[];
@@ -64,6 +84,24 @@ const call=(initData,args={})=>handler({method:'POST',json:async()=>({action:'mi
  await page.screenshot({path:'../test/teacher.png'});
  await page.click('[data-op=ack]');await page.waitForSelector('[data-op=ack]',{state:'detached'});
  assert.equal(db['inbox/t/msg/state'],'ack');
+ await page.click('nav [data-tab=list]');await page.click('[data-class=G]');
+ await page.waitForSelector('#rest');
+ await page.setViewportSize({width:320,height:680});
+ await page.screenshot({path:'../test/classroom.png'});
+ assert.ok(await page.locator('#classroom').evaluate(x=>x.scrollWidth<=x.clientWidth+1));
+ await page.click('#rest');await page.click('#mark');
+ const saved=()=>page.getByRole('status').filter({hasText:'Saqlandi'}).waitFor();
+ await saved();assert.equal(db['attendance/g/'+today].rec.s.st,'p');
+ await page.click('[data-mode=grades]');await page.selectOption('#grade','5');await page.fill('#work','Test');await page.click('#record');await saved();
+ assert.equal(db['diary/g/s/'+today].grade,'5');
+ await page.click('[data-mode=assign]');await page.fill('#title','Dars');
+ await page.screenshot({path:'../test/classwork.png'});
+ assert.ok(await page.locator('#classroom').evaluate(x=>x.scrollWidth<=x.clientWidth+1));await page.click('#assign');await saved();assert.equal(assigned.length,1);
+ await page.click('[data-mode=announce]');await page.fill('#post','Salom');await page.click('#preview');await page.waitForSelector('#publish');
+ assert.equal(sent.length,0);await page.click('#publish');await page.getByText('Guruhga yuborildi').waitFor();
+ assert.equal(sent.length,1);assert.equal(sent[0].chat_id,-555);
+ assert.equal((await teacher('publish',{...preview,text:'Salom',confirm:true})).status,409);assert.equal(sent.length,1);
+ console.log('PASS classroom controls, grades, HSK task, group-only preview and dedup');
  assert.deepEqual(errors,[]);console.log('PASS dual-role browser UI, four languages, escaping, receipt sync');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

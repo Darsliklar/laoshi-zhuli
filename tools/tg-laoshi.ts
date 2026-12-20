@@ -1215,9 +1215,112 @@ async function miniCalendar(groups:any[]){
    return {name:g.name,time:String(sched.time||'').slice(0,5),dates};
  });
 }
+// Teacher-only mini operations. Group, staff and destination are resolved afresh on each request.
+async function classRead(path:string){
+ const url=FB+'/'+path+'.json?access_token='+await fbToken();
+ const r=await fetch(url,{headers:{'X-Firebase-ETag':'true'}});
+ const etag=r.headers.get('etag');
+ if(!r.ok||!etag)throw Error('read');
+ const current=await r.json();
+ const commit=async(value:any)=>{
+   const put=await fetch(url,{method:'PUT',headers:{'if-match':etag,'Content-Type':'application/json'},body:JSON.stringify(value)});
+   if(put.status===412)return false;
+   if(!put.ok)throw Error('save');
+   return true;
+ };
+ return {current,etag,commit};
+}
+async function miniClass(chat:number,teacher:any,b:any){
+ const deny=(reason='forbidden',status=403)=>json({ok:false,reason},status);
+ const bad=()=>deny('invalid',400),stale=()=>deny('conflict',409);
+ if(!teacher||b.role!=='teacher'||!validKey(b.group))return deny();
+ const uid=teacher.uid,code=b.group;
+ const {data:c,error}=await sb.rpc('_tg_can',{p_chat:chat,p_code:code});
+ if(error||!c?.ok||!validKey(c.gid))return deny();
+ const gid=c.gid;
+ const [group,access,limits]=await Promise.all([miniRead('groups/'+gid),miniRead('panelAccess/'+uid),miniRows(sb.from('zl_staff_limits').select('blocked').eq('uid',uid))]);
+ if(!group||group.archived||(!teacher.admin&&group.ownerUid!==uid&&group.members?.[uid]!==true))return deny();
+ const allowed=(key:string)=>teacher.admin||!limits[0]?.blocked?.includes(key);
+ const caps={grade:teacher.admin||(access?.diary!=='deny'&&access?.editDiary!=='deny'),hw:allowed('homework'),announce:allowed('announce')};
+ const audit=(act:string,note:string)=>fbLog('mini.'+act,{byUid:uid,byName:teacher.name,groupId:gid,note});
+ const isDay=(v:any)=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+ const day=b.day||todayKey(),lesson=b.lesson??1;
+ if(!isDay(day)||day>todayKey()||![1,2,3,4].includes(lesson))return bad();
+ const date=day+(lesson===1?'':'_'+lesson);
+ if(b.op==='assign'){
+   if(!caps.hw)return deny();
+   const title=String(b.title||'').trim(),kinds=['memory','tone','write','speed','build','dict'];
+   const tasks=kinds.filter(k=>Array.isArray(b.kinds)&&b.kinds.includes(k)).map(k=>({k}));
+   if(!title||title.length>80||!tasks.length||!Number.isInteger(b.level)||!Number.isInteger(b.unit)||b.level<1||b.level>6||b.unit<1||b.unit>[15,15,18,20,32,36][b.level-1]||!isDay(b.due)||b.due<todayKey()||Date.parse(b.due)>Date.parse(todayKey())+180*86400000)return bad();
+   const r=await sb.rpc('zl_mini_assign',{p_chat:chat,p_group:code,p_title:title,p_level:b.level,p_lesson:b.unit,p_tasks:tasks,p_due:b.due});
+   if(r.error)throw Error('assign');
+   if(r.data?.duplicate)return deny('duplicate',409);
+   if(!r.data?.ok)return bad();
+   await audit('assign',title);return json({ok:true});
+ }
+ if(['preview','publish'].includes(b.op)){
+   if(!caps.announce)return deny();
+   const text=String(b.text||'').trim();
+   if(text.length<2||text.length>1000)return bad();
+   const [links,routes]=await Promise.all([miniRows(sb.from('group_chats').select('chat_id,title').eq('group_code',code).lt('chat_id',0)),miniRows(sb.from('zl_routes').select('mode').eq('code',code))]);
+   if(!['group','both'].includes(routes[0]?.mode||'group'))return deny('noGroup');
+   const dest=Number(links[0]?.chat_id);
+   if(links.length!==1||!Number.isSafeInteger(dest)||dest>=0)return deny('noGroup');
+   const target=String(links[0].title||group.name);
+   const message='📢 '+group.name+'\n\n'+text+'\n\n— '+teacher.name;
+   const now=Date.now(),expires=b.op==='preview'?now+120000:b.expires;
+   if(!Number.isSafeInteger(expires)||expires<now||expires>now+120000)return stale();
+   const token=await sha(JSON.stringify([TOKEN,'class-preview',chat,code,dest,target,message,expires]));
+   if(b.op==='preview')return json({ok:true,token,expires,target,message,count:1});
+   if(token!==b.token||b.confirm!==true)return stale();
+   const key=await sha(code+'|'+dest),guard=await classRead('miniPostGuard/'+key);
+   const digest=await sha(text),past=guard.current||{};
+   if(now-(past.at||0)<20000||now-(past.recent?.[digest]||0)<600000)return deny('duplicate',409);
+   const recent=Object.fromEntries(Object.entries(past.recent||{}).filter(([,at])=>Number(at)>now-600000));
+   if(!await guard.commit({at:now,recent:{...recent,[digest]:now}}))return stale();
+   let sent;
+   try{sent=await tg('sendMessage',{chat_id:dest,text:message,disable_web_page_preview:true})}
+   catch{return deny('uncertain',502)}
+   if(!sent.ok)return deny('failed',502);
+   let archived=false;
+   try{const r=await sb.from('announcements').insert({group_code:code,text,from_name:teacher.name});archived=!r.error}catch{}
+   await audit('announce',String(sent.result?.message_id||''));
+   return json({ok:true,archived});
+ }
+ const attPath='attendance/'+gid+'/'+date;
+ if(['roster','attendance'].includes(b.op)){
+   const [members,snap,off]=await Promise.all([miniRead('groupStudents/'+gid),classRead(attPath),miniRows(sb.from('no_lesson').select('day').eq('day',day).eq('group_code',code))]);
+   const obj=snap.current||{},closed=!!obj.meta?.closedAt,holiday=off.length>0;
+   const roster=Object.entries<any>(members||{}).filter(([id,s])=>validKey(id)&&s?.name&&!s.frozen).map(([id,s])=>({id,name:s.name,status:obj.rec?.[id]?.st||''})).sort((a,b)=>a.name.localeCompare(b.name));
+   if(b.op==='roster')return json({ok:true,roster,caps,tag:snap.etag,closed,holiday});
+   if(closed||holiday)return deny('locked');
+   if(b.tag!==snap.etag)return stale();
+   if(!Array.isArray(b.changes)||!b.changes.length||b.changes.length>roster.length)return bad();
+   const now=Date.now();
+   obj.rec??={};obj.meta={date:day,lesson,ownerUid:uid,startedAt:now,lateMin:10,...obj.meta};
+   for(const item of b.changes){
+     const person=roster.find(x=>x.id===item?.id);
+     if(!person||!['p','a','l','e'].includes(item.status))return bad();
+     obj.rec[item.id]={...obj.rec[item.id],st:item.status,at:now,via:'tg',by:uid,n:person.name};
+   }
+   if(!await snap.commit(obj))return stale();
+   await audit('attendance',date);return json({ok:true});
+ }
+ if(!caps.grade||!validKey(b.sid))return deny();
+ const kid=await miniRead('groupStudents/'+gid+'/'+b.sid);
+ if(!kid?.name||kid.frozen)return deny();
+ const snap=await classRead('diary/'+gid+'/'+b.sid+'/'+date),old=snap.current||{};
+ if(b.op==='entry')return json({ok:true,grade:old.grade||'',note:old.note||'',work:old.work||'',tag:snap.etag});
+ if(b.op!=='grade'||!['','1','2','3','4','5'].includes(b.grade)||typeof b.note!=='string'||typeof b.work!=='string'||b.note.length>800||b.work.length>800||(!b.grade&&!b.note.trim()&&!b.work.trim()))return bad();
+ if(!caps.hw&&b.work!==(old.work||''))return deny();
+ if(b.tag!==snap.etag||!await snap.commit({...old,grade:b.grade,note:b.note,work:b.work,by:uid,at:Date.now()}))return stale();
+ await audit('grade',date);return json({ok:true});
+}
+
 async function miniApp(body:any){
  const chat=await miniIdentity(body.initData).catch(()=>0);
  if(!chat)return json({ok:false},401);
+ if(['roster','attendance','entry','grade','assign','preview','publish'].includes(body.op))return miniClass(chat,await staffOf(chat),body);
  const [match,teacher]=await Promise.all([sb.rpc('_tg_me',{p_chat:chat}),staffOf(chat)]);
  if(match.error)throw Error('match');
  const s=match.data;
@@ -1241,7 +1344,7 @@ async function miniApp(body:any){
      return row&&!row.archived&&(teacher.admin||row.ownerUid===teacher.uid||row.members?.[teacher.uid]===true);
    });
    const notices=Object.entries<any>(letters||{}).reverse().filter(([id,x])=>validKey(id)&&!x.removed&&x.by).map(([id,x])=>({id,text:x.text,at:x.at,due:x.due,state:x.state,reply:x.reply,important:x.important,approved:x.approved}));
-   return json({ok:true,roles,role,today,name:teacher.name,groups:await miniCalendar(own),notices});
+   return json({ok:true,roles,role,today,name:teacher.name,groups:(await miniCalendar(own)).map((g,i)=>({...g,code:own[i].code})),notices});
  }
  if(role!=='student'||!student)return json({ok:false},403);
  const [groups,diary,attendance,posts,hw]=await Promise.all([

@@ -37,5 +37,15 @@ const {PGlite}=require('@electric-sql/pglite'),assert=require('node:assert/stric
  assert.equal((await q("select t_zl_control('x') v")).held,3);
  assert.equal((await q("select t_zl_control('x',false) v")).held,0);
  console.log('PASS preview, frequency, group-only, no schedule, missing chat, dedup, timed delivery, stop/resume');
+ await d.exec(`alter table homework add column created_at timestamptz default now();
+ create table tg_links(teacher_id uuid,chat_id bigint);insert into tg_links values(gen_random_uuid(),15);
+ create function _zl_require(uuid,text) returns void language plpgsql as $$begin return;end$$;`);
+ await d.exec(fs.readFileSync('tools/mini-class.sql','utf8'));
+ const hw=`select zl_mini_assign(15,'a','Dars',2,1,'[{"k":"memory"}]',_today()) v`;
+ assert.equal((await q(hw)).ok,true);assert.equal((await q(hw)).duplicate,true);
+ assert.equal(await q('select count(*)::int v from notify_queue'),3);
+ await assert.rejects(q(hw.replace('2,1,','2,60,')));
+ await d.exec('set role anon');await assert.rejects(q(hw));await d.exec('reset role');
+ console.log('PASS teacher assignment, dedup, ACL and no extra Telegram sends');
  await d.close()
 })().catch(e=>{console.error(e.message,e.where,e.position,e.detail);process.exitCode=1})
