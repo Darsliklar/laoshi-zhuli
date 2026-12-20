@@ -1,7 +1,7 @@
 // HSK Xotira — Telegram: o'qituvchi xabarnomalari, o'quvchi va ota-ona xabarlari, kanal chellenji.
 // 1) pg_cron har 10 daqiqada {key, action:'run'} bilan chaqiradi -> navbatdagi xabarlarni yuboradi.
 // 2) Telegram webhook: /start KOD -> o'qituvchi, /start s_KOD -> o'quvchi, /start p_TOKEN -> ota-ona chatini ulaydi.
-//    Guruh chatida (faqat guruh adminlari): /ulash KOD -> guruhning Telegram chati, /uzish -> uzish,
+//    Guruh chatida (/ulash faqat biriktirilgan laoshi): /ulash KOD -> guruhning Telegram chati, /uzish -> uzish,
 //    /test  -> daraja → dars testi → havola guruhga (menyu yopilmaydi; admin yoki laoshi)
 //    /zuoye -> daraja va dars tugmalari, tanlangan dars uyga vazifasi guruhga (_zy_start, _zy_cb),
 //    /ulanish -> kim botga ulangan/ulanmagan + «Botga ulanish» tugmasi.
@@ -53,16 +53,73 @@ async function setup() {
   return { ok: true, bot: me.result.username, webhook: wh, allowed: info.result?.allowed_updates ?? null, pending: info.result?.pending_update_count ?? null };
 }
 
-// Guruh chatida (group/supergroup): /ulash KOD, /uzish — faqat Telegram guruhining egasi yoki adminlari
+// Guruh chatida (group/supergroup): /ulash KOD, /uzish — ulash faqat biriktirilgan laoshi, uzish adminlar
 async function isGroupAdmin(m: any) {
   if (m.sender_chat && m.sender_chat.id === m.chat.id) return true;   // anonim admin
   if (!m.from) return false;
   const r = await tg('getChatMember', { chat_id: m.chat.id, user_id: m.from.id });
   return !!r.ok && (r.result.status === 'creator' || r.result.status === 'administrator');
 }
+// Resolve the teacher from linked accounts. A chat title never authorizes a link.
+async function inviteTeacher(chat:number,title:string,actor:number,privateStart=false){
+ const member=async(id:number)=>{
+   const r=await tg('getChatMember',{chat_id:chat,user_id:id});
+   return r.ok&&(['member','administrator','creator'].includes(r.result.status)||r.result.is_member===true);
+ };
+ if(privateStart){
+   if(!await member(actor))return;
+ }else if((await sb.rpc('_zl_join_hint',{p_chat:chat})).data!==true)return;
+ const [groups,links,used]=await Promise.all([
+   sb.from('groups').select('code,name,teacher_id').is('frozen_at',null),
+   sb.from('tg_links').select('teacher_id,chat_id').gt('chat_id',0),
+   sb.from('group_chats').select('group_code,chat_id').lt('chat_id',0)
+ ]);
+ if(groups.error||links.error||used.error||used.data?.some(x=>Number(x.chat_id)===chat))return;
+ const choices=(groups.data||[]).filter(g=>g.teacher_id&&!used.data?.some(x=>x.group_code===g.code))
+   .map(g=>({...g,uid:Number(links.data?.find(l=>l.teacher_id===g.teacher_id)?.chat_id)})).filter(g=>g.uid>0);
+ let list=choices.filter(g=>g.uid===actor);
+ if(!list.length&&!privateStart){
+   // Without a unique matching group, leave selection to the teacher in the cabinet.
+   const matching=choices.filter(g=>String(g.name).trim().toLowerCase()===title.trim().toLowerCase());
+   if(matching.length===1&&await member(matching[0].uid))list=matching;
+   else if(choices.length<=12){
+     const ids=Array.from(new Set(choices.map(g=>g.uid)));
+     const present=await Promise.all(ids.map(id=>member(id)));
+     list=choices.filter(g=>present[ids.indexOf(g.uid)]);
+   }
+ }
+ if(list.length>1)list=list.filter(g=>String(g.name).trim().toLowerCase()===title.trim().toLowerCase());
+ if(list.length===1){
+   const g=list[0];
+   const {data:code}=await sb.rpc('_zl_teacher_code',{p_actor:g.uid,p_group:g.code});
+   if(code){
+     const sent=await tg('sendMessage',{chat_id:g.uid,text:'📚 '+g.name+'\nTelegram: '+title+'\nGuruh mos bo‘lsa, o‘sha guruhga quyidagi buyruqni yuboring.\n\n/ulash '+code});
+     if(sent.ok)return;
+   }
+ }
+ if(privateStart){
+   await tg('sendMessage',{chat_id:actor,text:'Guruh aniq topilmadi. Kabinet → Guruhlar → Guruh sozlamalari → Telegram orqali hisobingizni va kerakli guruhni tanlang.'});
+   return;
+ }
+ const bot=await getSecret('bot_username')||'rest_osbot';
+ await tg('sendMessage',{chat_id:chat,text:'Laoshi, guruhni ulash uchun shaxsiy chatda Start tugmasini bosing. Faqat shu guruhga biriktirilgan laoshi ulay oladi.',
+   reply_markup:{inline_keyboard:[[{text:'Laoshi · Botni ochish',url:'https://t.me/'+bot+'?start=link_'+Math.abs(chat)}]]}});
+}
+async function acceptLink(m:any){
+ const chat=m.chat.id,raw=String(m.text).trim();
+ const cmd=raw.match(/^\/ulash(?:@(\w+))?\s+([a-z0-9]{6,12})$/i);
+ if(cmd?.[1]&&cmd[1].toLowerCase()!==String(await getSecret('bot_username')||'rest_osbot').toLowerCase())return;
+ if(cmd)await tg('deleteMessage',{chat_id:chat,message_id:m.message_id}).catch(()=>null);
+ const actor=m.from?.id;
+ const ok=cmd&&!m.sender_chat&&!m.from?.is_bot&&Number.isSafeInteger(actor)&&actor>0&&
+   (await sb.rpc('_zl_link_teacher',{p_actor:actor,p_chat:chat,p_code:cmd[2].toUpperCase(),p_title:String(m.chat.title||'')})).data===true;
+ await tg('sendMessage',{chat_id:chat,text:ok?'✅ Guruh ulandi.':'Ulanmadi. Faqat biriktirilgan laoshi amaldagi kod bilan bo‘sh chatni ulashi mumkin. Kabinetda ulanishni tekshiring.'});
+}
+
 async function handleGroup(m: any) {
   const chat = m.chat.id, txt = String(m.text || '').trim();
   if (!/^\/(ulash|uzish|zuoye|ulanish|test)(?:@\w+)?(\s|$)/.test(txt)) return;
+  if (/^\/ulash(?:@\w+)?(?:\s|$)/.test(txt)) return await acceptLink(m);
   if (/^\/test(?:@\w+)?$/.test(txt)) { await ztStart(m); return; }
   if (!(await isGroupAdmin(m))) { await tg('sendMessage', { chat_id: chat, reply_to_message_id: m.message_id, text: "⛔ Bu buyruq faqat guruh egasi yoki adminlari uchun." }); return; }
   if (/^\/ulanish(?:@\w+)?$/.test(txt)) {
@@ -82,18 +139,6 @@ async function handleGroup(m: any) {
     const { data: r } = await sb.rpc('_zy_start', { p_chat: chat, p_from: m.from?.id ?? m.sender_chat?.id ?? 0 });
     if (!r?.ok) { await tg('sendMessage', { chat_id: chat, text: r?.msg || 'Xato' }); return; }
     await tg('sendMessage', { chat_id: chat, text: r.text, parse_mode: 'HTML', reply_markup: r.kb });
-    return;
-  }
-  const lm = txt.match(/^\/ulash(?:@\w+)?\s+([A-Za-z0-9]{6,12})$/);
-  if (lm) {
-    const code = lm[1].toUpperCase();
-    const { data: l } = await sb.from('group_chats').select('group_code, link_at').eq('link_code', code).maybeSingle();
-    if (!l || Date.now() - new Date(l.link_at).getTime() > 24 * 3600e3) { await tg('sendMessage', { chat_id: chat, text: "❌ Kod topilmadi yoki eskirgan. Laoshi Zhuli → Guruhlar → ⚙ Guruh sozlamalari → 📲 Telegram → «🔗 Ulash» ni qayta bosing." }); return; }
-    // bitta chat — bitta guruh: shu chat boshqa guruhga ulangan bo'lsa, o'sha bog'lanish olib tashlanadi
-    await sb.from('group_chats').update({ chat_id: null }).eq('chat_id', chat);
-    await sb.from('group_chats').update({ chat_id: chat, title: String(m.chat.title || '').slice(0, 120), link_code: null, linked_at: new Date().toISOString() }).eq('group_code', l.group_code);
-    const { data: g } = await sb.from('groups').select('name').eq('code', l.group_code).maybeSingle();
-    await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `✅ Bu chat <b>${String(g?.name || '').replace(/[<>&]/g, '')}</b> guruhiga ulandi.\n\nEndi har darsdan keyin ustoz shu yerga dars xulosasini yuboradi: mavzu, yangi so'zlar, uy vazifasi va doska rasmi 📚\n\nUzish: /uzish` });
     return;
   }
   if (/^\/uzish(?:@\w+)?$/.test(txt)) {
@@ -221,6 +266,10 @@ async function delegate(u: any) {
 
 async function handleUpdate(u: any) {
   if (u.callback_query && /^wk:\d+:(send|skip)$/.test(String(u.callback_query.data || ''))) return await handleWk(u.callback_query);
+  const join=u.message;
+  if(join?.chat?.id<0&&join.new_chat_members?.some((x:any)=>x.is_bot&&String(x.id)===TOKEN.split(':')[0])){
+    return await inviteTeacher(join.chat.id,String(join.chat.title||''),join.sender_chat?0:join.from?.id||0);
+  }
   if (await delegate(u)) return;
   if (u.callback_query && /^zy:/.test(String(u.callback_query.data || ''))) return await handleZy(u.callback_query);
   if (u.callback_query && /^zt:/.test(String(u.callback_query.data || ''))) return await handleZt(u.callback_query);
@@ -230,6 +279,12 @@ async function handleUpdate(u: any) {
   if (m.chat?.type === 'group' || m.chat?.type === 'supergroup') return await handleGroup(m);
   if (m.chat?.type !== 'private') return;
   const chat = m.chat.id, txt = String(m.text).trim();
+  const invite=txt.match(/^\/start(?:@\w+)?\s+link_(\d{1,16})$/);
+  if(invite&&Number.isSafeInteger(+invite[1])&&+invite[1]>0){
+    const group=await tg('getChat',{chat_id:-Number(invite[1])});
+    if(group.ok)return await inviteTeacher(-Number(invite[1]),String(group.result.title||''),chat,true);
+    return;
+  }
   const sm = txt.match(/^\/start(?:@\w+)?\s+s_([a-z0-9]{8,24})$/);
   if (sm) {
     const { data: st } = await sb.from('student_tg').select('student_id, link_at').eq('link_code', sm[1]).maybeSingle();

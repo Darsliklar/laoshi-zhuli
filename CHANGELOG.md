@@ -4,7 +4,8 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
-| Codex · codex/tg-posts | Guruh e’lonlari, to‘rt til, namuna, tahrir, pin va bot holati | Telegram simulyatori, Chrome 320/390/1366, Firebase emulyatori |
+| Codex · codex/tg-posts | Laoshi kodi, Start va eski bog‘lanishni himoyalash | SQL va Telegram simulyatori |
+| Codex · ae51725 | Guruh e’lonlari, to‘rt til, namuna, tahrir, pin va bot holati | Telegram simulyatori, Chrome 320/390/1366, Firebase emulyatori |
 | Codex | Umumiy TODO, qoida, arxitektura, xatolar, Git himoyasi va GitHub sinovlari | Mahalliy tekshiruvlar va GitHub Actions |
 | Codex · d73545d | Zaif so‘zlar, takroriy qarorni cheklash, Sozlamalar → Xodimlar sinovi | Telegram simulyatori, PGlite, Firebase emulyatori va Chrome |
 | Codex · ab842bf | Guruh ulanishi, huquqlar va Doggy rejalari | GOYALAR.md 11–13 |

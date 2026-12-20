@@ -14,9 +14,9 @@ Quyidagi ishlar rejalashtirilgan. Bajarishni boshlagan yordamchi band yoniga ism
 - [ ] TG-06 Har bir guruh uchun bot sozlamalarini bir joyga yig‘ish. Til, jim vaqt, eslatma, vazifa va mahkamlash sozlamalari umumiy pauzaga bo‘ysunsin.
 - [ ] TG-07 Biriktirilgan laoshi Telegram guruhidan chiqsa, adminni bir marta ogohlantirish. Bot a’zolikni tekshira olmasa, holatni noma’lum deb ko‘rsatish.
 - [ ] TG-08 Telegram ulanishini eski chatdan yangisiga ko‘chirish. Ikkala chatni tasdiqlash, eski manzilga yuborishni to‘xtatish, tarixni saqlash. Navbatdagi xabarlar taqdirini admin tanlasin.
-- [ ] TG-09 [Bot diagnostikasi va faqat laoshi orqali ulash](GOYALAR.md). Avvalgi 11-banddagi talablar saqlanadi.
+- [x] TG-09 (Codex · codex/tg-posts) [Bot diagnostikasi va faqat laoshi orqali ulash](GOYALAR.md). Avvalgi 11-banddagi talablar saqlanadi.
 
-Guruh e’lonlari uchun yangi tahrir tarixi shu kabinetdan yuborilgan oxirgi 30 xabarda ochiladi. Suratning o‘zi o‘zgarmaydi. TG-09 uchun a’zolik va pin tekshiruvi tayyor, ulash jarayoni alohida.
+Guruh e’lonlari uchun yangi tahrir tarixi shu kabinetdan yuborilgan oxirgi 30 xabarda ochiladi. Suratning o‘zi o‘zgarmaydi. TG-09 yangi a’zo hodisasi orqali ishlaydi. Telegram hisobi bog‘lanmagan yoki guruh noaniq bo‘lsa, kabinet orqali tanlash talab etiladi.
 
 ## Davomat
 
