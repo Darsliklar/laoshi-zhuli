@@ -240,7 +240,7 @@ function queueItem(p, withDay, compact) {
   return `<li class="li" data-id="${esc(p.id)}">
     <span class="t">${withDay ? `<span class="small muted">${esc(fmtDay(dayKey(p.at)))}</span><br>` : ''}${fmtTime(p.at)}</span>
     <div class="b"><b>${esc(p._broken ? '⚠️ Ochib bo\'lmadi' : p.title || plain(p.body || p.text, 70) || '(matnsiz)')}</b>
-      <small>${p._broken ? esc(p._broken) : `${kindsIcons(p)} ${p.buttons?.length ? '🔘' : ''} ${p.repeat === 'daily' ? '🔁 har kuni' : p.repeat === 'weekly' ? '🔁 har hafta' : ''} ${p.opts?.pin ? '📌' : ''} · ${failTxt || (late(p) ? '<span class="warn-t">⏳ kechikmoqda — GitHub Actions ishlayaptimi?</span>' : rel(p.at))}`}</small></div>
+      <small>${p._broken ? esc(p._broken) : `${kindsIcons(p)} ${p.buttons?.length ? '🔘' : ''}${p.poll ? '📊' : ''} ${p.repeat === 'daily' ? '🔁 har kuni' : p.repeat === 'weekly' ? '🔁 har hafta' : ''} ${p.opts?.pin ? '📌' : ''} · ${failTxt || (late(p) ? '<span class="warn-t">⏳ kechikmoqda — GitHub Actions ishlayaptimi?</span>' : rel(p.at))}`}</small></div>
     ${compact ? '<a class="btn sm" href="#queue">›</a>' : `<div class="acts">${p._broken ? '' : `<button class="btn sm" data-a="edit" title="Tahrirlash">✏️</button><button class="btn sm" data-a="now" title="Hozir yuborish">⚡</button><button class="btn sm" data-a="copy" title="Nusxa">⧉</button>`}<button class="btn sm danger" data-a="del" title="O'chirish">🗑</button></div>`}</li>`;
 }
 
@@ -366,6 +366,7 @@ function useTemplate(t) {
     d.body = fill(t.text, vals);
     d.title = t.name;
     d.buttons = JSON.parse(JSON.stringify(t.buttons || []));
+    if (t.poll) d.poll = { ...d.poll, ...JSON.parse(JSON.stringify(t.poll)), on: true };
     d.opts = { ...d.opts, ...(t.opts || {}) };
     d.template = t.id;
     location.hash = '#compose';
@@ -395,15 +396,15 @@ function editTemplate(t) {
     <div class="when" style="grid-template-columns:80px 1fr"><div><label class="f">Belgi</label><input type="text" id="tI" maxlength="4" value="${esc(tt.icon || '⭐')}"></div><div><label class="f">Nomi</label><input type="text" id="tN" maxlength="60" value="${esc(tt.name)}"></div></div>
     <label class="f">Izoh (qanday media mos)</label><input type="text" id="tH" maxlength="80" value="${esc(tt.hint || '')}">
     <label class="f">Matn <span class="muted small">— {{Maydon}} ko'rinishida o'zgaruvchan joylar; {{bugun}} avtomatik</span></label><textarea id="tT" rows="10">${esc(tt.text)}</textarea>
-    <label class="f">Tugmalar <span class="muted small">(har qatorda: Nomi | https://havola)</span></label><textarea id="tB" rows="3">${esc((tt.buttons || []).map((r) => `${r[0].text} | ${r[0].url}`).join('\n'))}</textarea>
+    <label class="f">Tugmalar <span class="muted small">(har qatorda: Nomi | https://havola; yonma-yon tugmalar orasiga ||)</span></label><textarea id="tB" rows="3">${esc((tt.buttons || []).map((r) => r.map((b) => `${b.text} | ${b.url}`).join(' || ')).join('\n'))}</textarea>
     <div class="foot"><button class="btn" data-a="no">Bekor</button><button class="btn primary" data-a="ok">Saqlash</button></div>`, 'wide');
   $('[data-a=no]', m.el).onclick = m.close;
   $('[data-a=ok]', m.el).onclick = async () => {
     const name = $('#tN', m.el).value.trim(); const text = $('#tT', m.el).value;
     if (!name || !text.trim()) return toast('Nom va matn kerak', 'warn');
-    const buttons = $('#tB', m.el).value.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((x) => x[0] && x[1]).map(([a, b]) => [{ text: a, url: b }]);
-    if (buttons.some((r) => !/^https?:\/\//i.test(r[0].url))) return toast('Tugma havolasi https:// bilan boshlansin', 'warn');
-    const nt = { id: isNew ? uid() : tt.id, icon: $('#tI', m.el).value.trim() || '⭐', name, hint: $('#tH', m.el).value.trim(), text, buttons, opts: tt.opts || {} };
+    const buttons = $('#tB', m.el).value.split('\n').map((l) => l.split('||').map((c) => c.split('|').map((x) => x.trim())).filter((x) => x[0] && x[1]).slice(0, 3).map(([a, b]) => ({ text: a, url: b }))).filter((r) => r.length);
+    if (buttons.flat().some((b) => !/^https?:\/\//i.test(b.url))) return toast('Tugma havolasi https:// bilan boshlansin', 'warn');
+    const nt = { id: isNew ? uid() : tt.id, icon: $('#tI', m.el).value.trim() || '⭐', name, hint: $('#tH', m.el).value.trim(), text, buttons, poll: tt.poll || null, opts: tt.opts || {} };
     const list = isNew ? [...S.templates, nt] : S.templates.map((x) => (x.id === nt.id ? nt : x));
     try { await G.commit(`panel: shablon ${nt.id}`, [await encFile(P.templates, list)]); S.templates = list; m.close(); toast('⭐ Saqlandi'); vTemplates(); } catch (e) { toast(`❌ ${esc(e.message)}`, 'bad'); }
   };

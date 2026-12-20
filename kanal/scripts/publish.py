@@ -137,11 +137,32 @@ METHOD = {"photo": ("sendPhoto", "photo"), "video": ("sendVideo", "video"), "aud
           "document": ("sendDocument", "document"), "animation": ("sendAnimation", "animation")}
 
 
+def poll_payload(p):
+    """So'rovnoma → sendPoll parametrlari (js/telegram.js pollPayload bilan bir xil). Kanalda so'rovnoma doim anonim."""
+    if not p or not p.get("on"):
+        return None
+    options = [str(x or "").strip() for x in (p.get("options") or [])]
+    options = [x for x in options if x]
+    q = str(p.get("q") or "").strip()
+    if not q or len(options) < 2:
+        return None
+    o = {"question": q, "options": [{"text": t} for t in options], "is_anonymous": p.get("anon") is not False,
+         "type": "quiz" if p.get("type") == "quiz" else "regular"}
+    if o["type"] == "quiz":
+        o["correct_option_id"] = min(max(0, int(p.get("correct") or 0)), len(options) - 1)
+        if str(p.get("expl") or "").strip():
+            o["explanation"] = str(p["expl"]).strip()
+    elif p.get("multi"):
+        o["allows_multiple_answers"] = True
+    return o
+
+
 def send_post(token, chat, post, vault, dry=False):
     opts = post.get("opts") or {}
     text = post.get("text") or ""
     steps = build_plan(text, post.get("media"), post.get("buttons"), opts)
-    if not steps:
+    poll = poll_payload(post.get("poll"))
+    if not steps and not poll:
         raise TgError("bo'sh post")
     common = {"chat_id": chat}
     if opts.get("silent"):
@@ -155,6 +176,8 @@ def send_post(token, chat, post, vault, dry=False):
         for s in steps:
             for m in s.get("items", []):
                 blob(m)  # deshifrlash ishlashini tekshiramiz
+        if poll:
+            log(f"   [dry-run] + so'rovnoma: {poll['question'][:40]}")
         return []
     ids = []
     for i, s in enumerate(steps):
@@ -196,6 +219,11 @@ def send_post(token, chat, post, vault, dry=False):
                 arr.append(o)
             data["media"] = json.dumps(arr, ensure_ascii=False)
             ids += [x["message_id"] for x in call(token, "sendMediaGroup", data, files=files)]
+    if poll:
+        if ids:
+            time.sleep(0.5)
+        payload = dict(poll, chat_id=chat, disable_notification=bool(opts.get("silent")), protect_content=bool(opts.get("protect")))
+        ids.append(call(token, "sendPoll", payload)["message_id"])
     if opts.get("pin") and ids:
         try:
             call(token, "pinChatMessage", {"chat_id": chat, "message_id": ids[0], "disable_notification": bool(opts.get("silent"))})

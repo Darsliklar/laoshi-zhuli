@@ -11,7 +11,8 @@ Hammasi bepul: **GitHub Pages** (panel) + **GitHub Actions** (avtomatik yuborish
 | 🗓 **Rejalashtirish** | Sana va vaqtni tanlaysiz — GitHub Actions har 5 daqiqada tekshirib yuboradi. 🔁 Har kuni / har hafta takrorlash |
 | 🖼 **Multimedia** | Rasm, video, audio, PDF/Word, GIF. Bitta postda 100 tagacha fayl; 10 tadan ko'p rasm **avtomatik bir nechta albomga** bo'linadi |
 | ⭐ **Shablonlar** | E'lon, HSK imtihoni, Kunning so'zi 每日一词, Tadbir fotoreportaji, Kurslarga qabul, Bayram tabrigi, Video dars, Haftalik reja, Xitoy madaniyati + o'zingizniki. `{{Maydon}}` — to'ldiriladigan joy |
-| 🔘 **Tugmalar va sozlamalar** | Havola tugmalari, 📌 pin, 🔕 ovozsiz, 🛡 forward taqiqi, spoiler (xira rasm), asl sifatda fayl sifatida yuborish |
+| 📊 **So'rovnomalar** | Oddiy so'rovnoma, viktorina (to'g'ri javob + izoh), bir nechta javob; post ostidan alohida xabar. Kanalda so'rovnoma doim anonim |
+| 🔘 **Tugmalar va sozlamalar** | Havola tugmalari (qatorda 3 tagacha yonma-yon), 📌 pin, 🔕 ovozsiz, 🛡 forward taqiqi, spoiler (xira rasm), asl sifatda fayl sifatida yuborish |
 | 👁 **Telegram ko'rinishi** | Post kanalda qanday chiqishi va nechta xabarga bo'linishi oldindan ko'rinadi |
 | 🔒 **Himoya** | Hamma narsa **AES-256-GCM** bilan shifrlangan — repo ochiq bo'lsa ham postlar, rasmlar, tokenlar o'qib bo'lmaydi |
 

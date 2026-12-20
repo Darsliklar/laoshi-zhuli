@@ -58,7 +58,8 @@ const kb = (B) => (B && B.length ? JSON.stringify({ inline_keyboard: B.map((r) =
 export async function sendPost(token, chatId, post, media, onStep) {
   const opts = post.opts || {};
   const steps = buildPlan(post.text, media, post.buttons, opts);
-  if (!steps.length) throw new Error("Bo'sh post");
+  const poll = pollPayload(post.poll);
+  if (!steps.length && !poll) throw new Error("Bo'sh post");
   const common = (fd) => {
     fd.append('chat_id', chatId);
     if (opts.silent) fd.append('disable_notification', 'true');
@@ -110,10 +111,29 @@ export async function sendPost(token, chatId, post, media, onStep) {
       first = first || r[0];
     }
   }
+  if (poll) {
+    if (ids.length) await sleep(350);
+    onStep?.(steps.length + 1, steps.length + 1);
+    const r = await call(token, 'sendPoll', { chat_id: chatId, ...poll, disable_notification: Boolean(opts.silent), protect_content: Boolean(opts.protect) });
+    ids.push(r.message_id); first = first || r;
+  }
   if (opts.pin && ids.length) {
     try { await call(token, 'pinChatMessage', { chat_id: chatId, message_id: ids[0], disable_notification: Boolean(opts.silent) }); } catch { /* pin huquqi bo'lmasa — post baribir ketgan */ }
   }
   return { ids, first };
+}
+
+/** So'rovnoma → sendPoll parametrlari (kanalda so'rovnoma doim anonim bo'ladi — Telegram qoidasi) */
+export function pollPayload(p) {
+  if (!p || !p.on) return null;
+  const options = (p.options || []).map((t) => String(t || '').trim()).filter(Boolean);
+  if (!String(p.q || '').trim() || options.length < 2) return null;
+  const o = { question: String(p.q).trim(), options: options.map((text) => ({ text })), is_anonymous: p.anon !== false, type: p.type === 'quiz' ? 'quiz' : 'regular' };
+  if (o.type === 'quiz') {
+    o.correct_option_id = Math.min(Math.max(0, +p.correct || 0), options.length - 1);
+    if (String(p.expl || '').trim()) o.explanation = String(p.expl).trim();
+  } else if (p.multi) o.allows_multiple_answers = true;
+  return o;
 }
 
 export function postLink(username, id) {

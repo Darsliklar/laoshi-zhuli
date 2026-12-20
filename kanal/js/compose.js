@@ -13,11 +13,15 @@ const EMOJIS = ['🏮', '🇨🇳', '🇺🇿', '📢', '🎓', '📚', '📝', 
 export function newDraft() {
   const st = S.settings || {};
   return {
-    editId: null, origMedia: [], title: '', body: '', media: [], buttons: [],
+    editId: null, origMedia: [], title: '', body: '', media: [], buttons: [], poll: emptyPoll(),
     opts: { footer: st.footerOn !== false, silent: false, protect: false, noPreview: false, pin: false, textFirst: false, asFiles: false, compress: st.compress !== false },
     when: '', repeat: 'none', template: '',
   };
 }
+
+export function emptyPoll() { return { on: false, q: '', options: ['', ''], type: 'regular', anon: true, multi: false, correct: 0, expl: '' }; }
+const pollOn = (d) => Boolean(d.poll && d.poll.on);
+const pollLine = (d) => (pollOn(d) ? `📊 ${d.poll.type === 'quiz' ? 'Viktorina' : "So'rovnoma"}: ${plain(d.poll.q || '', 40)}` : '');
 
 function draft() { if (!S.draft) S.draft = newDraft(); return S.draft; }
 
@@ -94,9 +98,10 @@ function renderPreview(el) {
     const btns = s.buttons?.length ? `<div class="tg-btns">${s.buttons.map((r) => `<div class="r">${r.map((b) => `<span>${esc(b.text || '…')}</span>`).join('')}</div>`).join('')}</div>` : '';
     return `<div class="tg-msg">${body}<div class="tg-time">👁 ${d.opts.silent ? '🔕 ' : ''}${d.opts.pin ? '📌 ' : ''}hozir</div></div>${btns}`;
   }).join('');
+  const pv = pollOn(d) ? `<div class="tg-msg"><div class="tg-text"><b>${esc(d.poll.q || 'Savol…')}</b><br><span class="muted small">${d.poll.anon !== false ? 'Anonim ' : ''}${d.poll.type === 'quiz' ? 'viktorina' : "so'rovnoma"}${d.poll.multi && d.poll.type !== 'quiz' ? ' · bir nechta javob' : ''}</span>${d.poll.options.filter((x) => x.trim()).map((o, i) => `<div style="margin-top:6px;padding:6px 10px;border:1px solid rgba(0,0,0,.12);border-radius:8px">${d.poll.type === 'quiz' && i === +d.poll.correct ? '✅ ' : '○ '}${esc(o)}</div>`).join('')}</div><div class="tg-time">👁 hozir</div></div>` : '';
   el.innerHTML = `
     <div class="tg-head"><span class="seal small">孔</span><div><b>${esc(channel())}</b><small>Telegram ko'rinishi</small></div></div>
-    ${msgs || '<div class="tg-msg"><div class="tg-text muted">Matn yozing yoki fayl qo\'shing…</div></div>'}`;
+    ${msgs || pv ? msgs + pv : '<div class="tg-msg"><div class="tg-text muted">Matn yozing yoki fayl qo\'shing…</div></div>'}`;
   const len = tgLength(text);
   const limit = d.media.length ? (len <= CAPTION_LIMIT ? CAPTION_LIMIT : TEXT_LIMIT) : TEXT_LIMIT;
   return { steps, len, limit, text };
@@ -105,7 +110,18 @@ function renderPreview(el) {
 /* ---------- validation ---------- */
 function validate(d, text) {
   const errs = [];
-  if (!d.body.trim() && !d.media.length) errs.push("Matn yozing yoki fayl qo'shing");
+  if (!d.body.trim() && !d.media.length && !pollOn(d)) errs.push("Matn yozing yoki fayl qo'shing");
+  if (pollOn(d)) {
+    const P = d.poll, op = P.options.map((x) => x.trim()).filter(Boolean);
+    if (!P.q.trim()) errs.push("So'rovnoma savoli bo'sh");
+    if (P.q.trim().length > 300) errs.push("So'rovnoma savoli 300 belgidan oshmasin");
+    if (op.length < 2) errs.push("So'rovnomada kamida 2 ta javob bo'lsin");
+    if (op.length > 10) errs.push("So'rovnomada ko'pi bilan 10 ta javob");
+    if (op.some((x) => x.length > 100)) errs.push("Javob varianti 100 belgidan oshmasin");
+    if (new Set(op).size !== op.length) errs.push('Javob variantlari takrorlanmasin');
+    if (P.type === 'quiz' && !(P.options[+P.correct] || '').trim()) errs.push("Viktorina: to'g'ri javobni belgilang");
+    if (P.expl.length > 200) errs.push('Izoh 200 belgidan oshmasin');
+  }
   const h = checkHtml(text); if (h) errs.push(h);
   if (tgLength(text) > TEXT_LIMIT) errs.push(`Matn juda uzun: ${tgLength(text)} > ${TEXT_LIMIT} belgi`);
   errs.push(...validateMedia(d.media, d.opts));
@@ -148,6 +164,11 @@ export function renderCompose(main) {
       <div class="section-title">🔘 Tugmalar <span class="muted small">(havola tugmalari, ixtiyoriy)</span></div>
       <div class="btn-rows" id="btnRows"></div>
       <button type="button" class="btn sm" id="addBtn">＋ Tugma qo'shish</button>
+      <p class="muted small" style="margin:4px 0 0">Har qatorda 3 tagacha tugma — qator yonidagi «＋» yonma-yon tugma qo'shadi.</p>
+
+      <div class="section-title">📊 So'rovnoma <span class="muted small">(ixtiyoriy — post ostidan alohida xabar bo'lib chiqadi)</span></div>
+      <label class="check"><input type="checkbox" id="pOn"> So'rovnoma / viktorina qo'shish</label>
+      <div id="pollBox"></div>
 
       <div class="section-title">⚙ Sozlamalar</div>
       <div class="opts">
@@ -235,12 +256,47 @@ export function renderCompose(main) {
 
   const drawButtons = () => {
     const box = $('#btnRows', main);
-    box.innerHTML = d.buttons.map((r, i) => `<div class="brow" data-i="${i}"><input type="text" data-k="text" placeholder="Tugma nomi" maxlength="64" value="${esc(r[0].text)}"><input type="url" data-k="url" placeholder="https://…" value="${esc(r[0].url)}"><button class="btn sm danger" data-rm>✕</button></div>`).join('');
-    $$('.brow', box).forEach((row) => {
-      const i = +row.dataset.i;
-      $$('input', row).forEach((inp) => (inp.oninput = () => { d.buttons[i][0][inp.dataset.k] = inp.value; refresh(); }));
-      $('[data-rm]', row).onclick = () => { d.buttons.splice(i, 1); drawButtons(); refresh(); };
+    box.innerHTML = d.buttons.map((r, i) => `<div class="brow-grp" data-i="${i}" style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;padding-left:${r.length > 1 ? 8 : 0}px;border-left:${r.length > 1 ? '3px solid var(--gold,#c9a227)' : '0'}">${r.map((b, j) => `<div class="brow" data-j="${j}"><input type="text" data-k="text" placeholder="Tugma nomi" maxlength="64" value="${esc(b.text)}"><input type="url" data-k="url" placeholder="https://…" value="${esc(b.url)}">${j === 0 && r.length < 3 ? '<button class="btn sm" data-add title="Shu qatorga yonma-yon tugma">＋</button>' : ''}<button class="btn sm danger" data-rm>✕</button></div>`).join('')}</div>`).join('');
+    $$('.brow-grp', box).forEach((grp) => {
+      const i = +grp.dataset.i;
+      $$('.brow', grp).forEach((row) => {
+        const j = +row.dataset.j;
+        $$('input', row).forEach((inp) => (inp.oninput = () => { d.buttons[i][j][inp.dataset.k] = inp.value; refresh(); }));
+        $('[data-rm]', row).onclick = () => { d.buttons[i].splice(j, 1); if (!d.buttons[i].length) d.buttons.splice(i, 1); drawButtons(); refresh(); };
+        const ad = $('[data-add]', row); if (ad) ad.onclick = () => { if (d.buttons.flat().length >= 12) return toast("Ko'pi bilan 12 ta tugma", 'warn'); d.buttons[i].push({ text: '', url: '' }); drawButtons(); refresh(); };
+      });
     });
+  };
+
+  const drawPoll = () => {
+    if (!d.poll) d.poll = emptyPoll();
+    const P = d.poll, box = $('#pollBox', main);
+    $('#pOn', main).checked = P.on;
+    if (!P.on) { box.innerHTML = ''; return; }
+    box.innerHTML = `
+      <input type="text" id="pQ" maxlength="300" placeholder="Savol (masalan: Qaysi kuni dars qulay?)" value="${esc(P.q)}" style="width:100%;margin:6px 0">
+      <div id="pOpts">${P.options.map((o, i) => `<div class="brow" data-i="${i}">${P.type === 'quiz' ? `<label title="To'g'ri javob" style="display:flex;align-items:center"><input type="radio" name="pCor" data-cor ${+P.correct === i ? 'checked' : ''}></label>` : ''}<input type="text" data-o maxlength="100" placeholder="${i + 1}-javob" value="${esc(o)}">${P.options.length > 2 ? '<button class="btn sm danger" data-rm>✕</button>' : ''}</div>`).join('')}</div>
+      ${P.options.length < 10 ? '<button type="button" class="btn sm" id="pAdd">＋ Javob qo\'shish</button>' : ''}
+      <div class="opts" style="margin-top:8px">
+        <label class="check"><input type="radio" name="pT" value="regular" ${P.type !== 'quiz' ? 'checked' : ''}> 📊 Oddiy so'rovnoma</label>
+        <label class="check"><input type="radio" name="pT" value="quiz" ${P.type === 'quiz' ? 'checked' : ''}> 🧠 Viktorina (bitta to'g'ri javob)</label>
+        <label class="check"><input type="checkbox" id="pAnon" ${P.anon !== false ? 'checked' : ''}> 🕶 Anonim (kim nima tanlagani ko'rinmaydi)</label>
+        ${P.type !== 'quiz' ? `<label class="check"><input type="checkbox" id="pMulti" ${P.multi ? 'checked' : ''}> ☑️ Bir nechta javob tanlash mumkin</label>` : ''}
+      </div>
+      ${P.type === 'quiz' ? `<input type="text" id="pExpl" maxlength="200" placeholder="Izoh (ixtiyoriy — noto'g'ri javob berganga ko'rsatiladi)" value="${esc(P.expl)}" style="width:100%;margin-top:6px">` : ''}
+      <p class="muted small" style="margin:6px 0 0">ℹ️ Kanalda so'rovnomalar Telegram qoidasiga ko'ra doim anonim bo'ladi; «anonim emas» faqat guruhlarda ishlaydi.</p>`;
+    $('#pQ', box).oninput = (e) => { P.q = e.target.value; refresh(); };
+    $$('#pOpts .brow', box).forEach((row) => {
+      const i = +row.dataset.i;
+      $('[data-o]', row).oninput = (e) => { P.options[i] = e.target.value; refresh(); };
+      const rm = $('[data-rm]', row); if (rm) rm.onclick = () => { P.options.splice(i, 1); if (+P.correct >= P.options.length) P.correct = 0; drawPoll(); refresh(); };
+      const c = $('[data-cor]', row); if (c) c.onchange = () => { P.correct = i; refresh(); };
+    });
+    const pa = $('#pAdd', box); if (pa) pa.onclick = () => { P.options.push(''); drawPoll(); refresh(); $$('#pOpts input[data-o]', box).at(-1)?.focus(); };
+    $$('[name=pT]', box).forEach((r) => (r.onchange = () => { P.type = r.value; drawPoll(); refresh(); }));
+    $('#pAnon', box).onchange = (e) => { P.anon = e.target.checked; refresh(); };
+    const pm = $('#pMulti', box); if (pm) pm.onchange = (e) => { P.multi = e.target.checked; refresh(); };
+    const pe = $('#pExpl', box); if (pe) pe.oninput = (e) => { P.expl = e.target.value; };
   };
 
   const drawChips = () => {
@@ -277,7 +333,8 @@ export function renderCompose(main) {
   $$('[data-o]', main).forEach((c) => (c.onchange = () => { d.opts[c.dataset.o] = c.checked; drawThumbs(); refresh(); }));
   $('#cWhen', main).oninput = (e) => { d.when = e.target.value; drawChips(); };
   $('#cRepeat', main).onchange = (e) => { d.repeat = e.target.value; };
-  $('#addBtn', main).onclick = () => { if (d.buttons.length >= 8) return toast("Ko'pi bilan 8 ta tugma", 'warn'); d.buttons.push([{ text: '', url: '' }]); drawButtons(); refresh(); $$('#btnRows input', main).at(-2)?.focus(); };
+  $('#addBtn', main).onclick = () => { if (d.buttons.length >= 8 || d.buttons.flat().length >= 12) return toast("Ko'pi bilan 8 qator / 12 ta tugma", 'warn'); d.buttons.push([{ text: '', url: '' }]); drawButtons(); refresh(); $$('#btnRows input', main).at(-2)?.focus(); };
+  $('#pOn', main).onchange = (e) => { if (!d.poll) d.poll = emptyPoll(); d.poll.on = e.target.checked; drawPoll(); refresh(); };
 
   const drop = $('#drop', main); const fileIn = $('#fileIn', main);
   const rer = () => { drawThumbs(); refresh(); };
@@ -296,7 +353,7 @@ export function renderCompose(main) {
   $('#sendNow', main).onclick = () => doSendNow(main);
   $('#schedule', main).onclick = () => doSchedule(main);
 
-  drawThumbs(); drawButtons(); drawChips(); refresh();
+  drawThumbs(); drawButtons(); drawPoll(); drawChips(); refresh();
   if (!d.body) ta.focus();
 }
 
@@ -326,11 +383,11 @@ async function doSendNow(main) {
   const text = finalText(d);
   if (!showErrs(main, validate(d, text))) return;
   const steps = buildPlan(text, d.media, d.buttons, d.opts);
-  const ok = await confirmBox('🚀 Hozir yuborilsinmi?', `<p><b>${esc(channel())}</b> kanaliga darhol yuboriladi:</p><ol class="small">${describe(steps, Boolean(text.trim())).map((x) => `<li>${esc(x.replace(/^\d+\)\s*/, ''))}</li>`).join('')}</ol>`, '🚀 Yuborish');
+  const ok = await confirmBox('🚀 Hozir yuborilsinmi?', `<p><b>${esc(channel())}</b> kanaliga darhol yuboriladi:</p><ol class="small">${[...describe(steps, Boolean(text.trim())), pollLine(d)].filter(Boolean).map((x) => `<li>${esc(x.replace(/^\d+\)\s*/, ''))}</li>`).join('')}</ol>`, '🚀 Yuborish');
   if (!ok) return;
   lockButtons(main, true);
   try {
-    const res = await sendPost(S.sec.botToken, channel(), { text, buttons: d.buttons, opts: d.opts }, d.media,
+    const res = await sendPost(S.sec.botToken, channel(), { text, buttons: d.buttons, opts: d.opts, poll: d.poll }, d.media,
       (i, n) => progress(main, (i - 0.5) / n, `Yuborilmoqda: ${i}/${n} xabar…`));
     progress(main, 1, 'Yuborildi ✅');
     const link = postLink(channelUser(), res.ids[0]);
@@ -400,7 +457,7 @@ async function doSchedule(main) {
     }
     const now = nowIso();
     const post = {
-      v: 1, id, title: d.title || plain(d.body, 60), body: d.body, text, media, buttons: d.buttons,
+      v: 1, id, title: d.title || plain(d.body, 60) || (pollOn(d) ? '📊 ' + plain(d.poll.q, 50) : ''), body: d.body, text, media, buttons: d.buttons, poll: pollOn(d) ? d.poll : null,
       opts: d.opts, at: iso, repeat: d.repeat, template: d.template || '',
       created: d.created || now, updated: now,
     };
@@ -436,7 +493,7 @@ function saveAsTemplate(d) {
   $('[data-a=ok]', m.el).onclick = async () => {
     const name = $('#tN', m.el).value.trim();
     if (!name) return toast('Nom kiriting', 'warn');
-    const t = { id: uid(), icon: $('#tI', m.el).value.trim() || '⭐', name, text: d.body, buttons: d.buttons, opts: { ...d.opts }, hint: '' };
+    const t = { id: uid(), icon: $('#tI', m.el).value.trim() || '⭐', name, text: d.body, buttons: d.buttons, poll: pollOn(d) ? JSON.parse(JSON.stringify(d.poll)) : null, opts: { ...d.opts }, hint: '' };
     const list = [...S.templates, t];
     try { await G.commit(`panel: shablon ${t.id}`, [await encFile(P.templates, list)]); S.templates = list; m.close(); toast('⭐ Shablon saqlandi'); } catch (e) { toast(`❌ ${esc(e.message)}`, 'bad'); }
   };
@@ -458,7 +515,7 @@ export async function loadPost(post, mode) {
     Object.assign(d, {
       editId: mode === 'edit' ? post.id : null, origMedia: mode === 'edit' ? (post.media || []).map((x) => x.path) : [],
       title: mode === 'edit' ? post.title || '' : `${post.title || ''} (nusxa)`.trim(), body: post.body ?? post.text ?? '', media,
-      buttons: JSON.parse(JSON.stringify(post.buttons || [])), opts: { ...d.opts, ...(post.opts || {}) },
+      buttons: JSON.parse(JSON.stringify(post.buttons || [])), poll: post.poll ? { ...emptyPoll(), ...JSON.parse(JSON.stringify(post.poll)) } : emptyPoll(), opts: { ...d.opts, ...(post.opts || {}) },
       when: mode === 'edit' ? isoToInput(post.at) : '', repeat: mode === 'edit' ? post.repeat || 'none' : 'none', template: post.template || '', created: mode === 'edit' ? post.created : undefined,
     });
     m.close();

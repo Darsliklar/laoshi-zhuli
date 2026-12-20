@@ -41,10 +41,6 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Admin kirganda: **«👤 O'zimniki»** va **«🗂 Hammasi»**.
 - Hozir qisman bor: `laoshi/core.js` — admin testni «🌐 umumiy» (shared) qila oladi, laoshi kutubxonadan nusxa oladi; admin uchun `showAll`. Yetishmaydi: papkalar (daraja bo'yicha), bo'lim nomlari, HSK 1–3 va O'zbek testlarini birdaniga umumiy qilish.
 
-### 8. 📢 Kanal menejeriga tugmalar va so'rovnomalar
-- Postlar ostiga tugmalar (havola tugmalari), Telegram so'rovnomasi (oddiy / **anonim** / viktorina), va hokazo.
-- Qaysi panel: Laoshi Zhuli'dagi `kanal/` (institut kanali) yoki alohida `umidjon-userbot/chinese-content-manager` (@xiaogou_hsk) — boshlashda aniqlashtirish.
-
 ### 8a. 🔐 Yangi qurilmadan kirishni Telegram orqali tasdiqlash
 - **Admin yoki laoshi** yangi qurilmadan kirsa, botga «Siz kiryapsizmi? ✅ / ❌» xabari keladi; **tasdiqlanmaguncha ruxsat berilmaydi**.
 - Maqsad: parol o'g'irlansa ham begona kira olmasin.
@@ -92,5 +88,6 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Ota-onaga oylik hisobot va 2 dars ketma-ket kelmaslik xabari; adminga kunlik jurnal.
 - Haftaning yulduzi + sertifikat (`sertifikat/yulduz.html`); javobsiz savollar paneli va 24 soatlik eslatma.
 - 🏛 Rahbariyat hisoboti — Hisobotlar → «🏛 Rahbariyat hisoboti» (`hisobot/rahbar.js`, qo'lda qism: Supabase `lead_report`).
+- 📢 Kanal menejeri (`kanal/`): so'rovnoma / viktorina / anonim, yonma-yon tugmalar (3 tagacha qatorda).
 - ✂️ Darslarni matnlar bo'yicha qismlab o'tish (HSK 1–3): guruh jadvalida yoqiladi; xulosa, bot so'rovi, /zuoye, PDF varaqlar, kartochka, HSK Xotira qism bo'yicha.
 - Dars yo'q kunlar; bir xil testlar ogohlantirishi; bir xil ismli o'quvchilar; kartochka / 田字格 / diktant varaqlari.
