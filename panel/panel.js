@@ -84,7 +84,7 @@ function home(q=''){
  if(q)return tiles(list.filter(a=>a[1].toLowerCase().includes(q.toLowerCase()))) ;
  const pins=(fav.length?fav:['davomat','laoshi','cards','hsk']).map(find).filter(Boolean),rec=get('recent').filter(id=>!pins.some(p=>p[0]===id)).map(find).filter(Boolean);
  const card=(href,icon,title,sub)=>`<a class="desk-card" href="${href}"><em>${icon}</em><b>${e(title)}</b><small>${sub}</small></a>`;
- return `<div class="desk">${card('#board','📢',t('board'),count()+' '+t('unread'))}${can('diary',true)?card('#diary','📓',t('diary'),e(CI.dayKey())):''}${card('#routes','📲',t('myTg'),'@bot')}${role==='admin'?card('#roles','👥',t('roles'),''):role!=='teacher'?card('#stats','📊',t('stats'),''):''}</div>
+ return `<div class="desk">${card('#board','📢',t('board'),count()+' '+t('unread'))}${can('diary',true)?card('#diary','📓',t('diary'),e(CI.dayKey())):''}${card('#routes','📲',t('myTg'),e(t('tgMine')))}${role==='admin'?card('#roles','👥',t('roles'),''):role!=='teacher'?card('#stats','📊',t('stats'),''):''}</div>
  <h2>⭐ ${t('fav')}</h2>${tiles(pins)}${rec.length?`<h2>${t('recent')}</h2>${tiles(rec)}`:''}
  <details class="allmods"><summary>${t('allSections')} <small>· ${t('favHint')}</small></summary>${tiles(list)}</details>`;
 }
