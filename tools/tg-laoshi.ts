@@ -1173,10 +1173,116 @@ async function noticeHistory(){
   }
   return rows.sort((a,b)=>b.at-a.at).slice(0,100);
 }
+// Telegram Mini App. No account identifiers from the browser are trusted.
+const miniUrl='https://darsliklar.github.io/laoshi-zhuli/mini/';
+async function miniIdentity(raw:unknown){
+ if(!TOKEN||typeof raw!=='string'||raw.length>8192)return 0;
+ const params=new URLSearchParams(raw),hash=params.get('hash')||'';
+ if(!/^[a-f0-9]{64}$/.test(hash)||new Set(params.keys()).size!==[...params].length)return 0;
+ params.delete('hash');
+ const age=Date.now()/1000-Number(params.get('auth_date'));
+ if(!Number.isFinite(age)||age>900||age< -30)return 0;
+ const bytes=(s:string)=>new TextEncoder().encode(s);
+ const key=(v:Uint8Array)=>crypto.subtle.importKey('raw',v,{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+ const secret=await crypto.subtle.sign('HMAC',await key(bytes('WebAppData')),bytes(TOKEN));
+ const check=[...params.keys()].sort().map(k=>k+'='+params.get(k)).join('\n');
+ const signature=Uint8Array.from(hash.match(/../g)!,v=>parseInt(v,16));
+ if(!await crypto.subtle.verify('HMAC',await key(new Uint8Array(secret)),signature,bytes(check)))return 0;
+ const user=JSON.parse(params.get('user')||'null');
+ return Number.isSafeInteger(user?.id)&&user.id>0&&!user.is_bot?user.id:0;
+}
+async function miniRead(path:string,count=0){
+ const res=await fetch(FB+'/'+path+'.json?'+(count?'orderBy=%22%24key%22&limitToLast='+count+'&':'')+'access_token='+await fbToken());
+ if(!res.ok)throw Error('read');
+ return await res.json();
+}
+async function miniRows(q:any){
+ const {data,error}=await q;
+ if(error)throw Error('query');
+ return data||[];
+}
+async function miniCalendar(groups:any[]){
+ if(!groups.length)return [];
+ const start=todayKey(),days=Array.from({length:28},(_,i)=>new Date(Date.parse(start)+i*86400000).toISOString().slice(0,10));
+ const off=await miniRows(sb.from('no_lesson').select('group_code,day').in('group_code',groups.map(g=>g.code)).gte('day',start).lte('day',days[27]));
+ const skip=new Set(off.map((o:any)=>o.group_code+'/'+o.day));
+ return groups.map(g=>{
+   const sched=g.sched||{},week=Array.isArray(sched.days)?sched.days.map(Number):[];
+   const dates=days.filter(d=>week.some((n:number)=>n%7===new Date(d).getUTCDay())&&!skip.has(g.code+'/'+d)).slice(0,6);
+   return {name:g.name,time:String(sched.time||'').slice(0,5),dates};
+ });
+}
+async function miniApp(body:any){
+ const chat=await miniIdentity(body.initData).catch(()=>0);
+ if(!chat)return json({ok:false},401);
+ const [match,teacher]=await Promise.all([sb.rpc('_tg_me',{p_chat:chat}),staffOf(chat)]);
+ if(match.error)throw Error('match');
+ const s=match.data;
+ let student=null;
+ if(validKey(s?.gid)&&validKey(s?.zsid)){
+   const [member,group]=await Promise.all([miniRead('groupStudents/'+s.gid+'/'+s.zsid),miniRead('groups/'+s.gid)]);
+   if(member?.name&&!member.frozen&&group?.name&&!group.archived)student=s;
+ }
+ const roles=[...(student?['student']:[]),...(teacher?['teacher']:[])];
+ const role=body.role||roles[0],today=todayKey();
+ if(body.op){
+   if(role!=='teacher'||!teacher||!validKey(body.id)||!['ack','done','reply'].includes(body.op))return json({ok:false},403);
+   const x=await noticeReceipt(teacher.uid,body.id,body.op,String(body.text||''));
+   return x?json({ok:true,state:x.state,reply:x.reply}):json({ok:false},404);
+ }
+ if(!roles.length&&!body.role)return json({ok:true,roles});
+ if(role==='teacher'&&teacher){
+   const [all,letters,source]=await Promise.all([miniRead('groups'),miniRead('inbox/'+teacher.uid,60),miniRows(sb.from('groups').select('code,name,sched,zhuli_gid'))]);
+   const own=source.filter((g:any)=>{
+     const row=all?.[g.zhuli_gid];
+     return row&&!row.archived&&(teacher.admin||row.ownerUid===teacher.uid||row.members?.[teacher.uid]===true);
+   });
+   const notices=Object.entries<any>(letters||{}).reverse().filter(([id,x])=>validKey(id)&&!x.removed&&x.by).map(([id,x])=>({id,text:x.text,at:x.at,due:x.due,state:x.state,reply:x.reply,important:x.important,approved:x.approved}));
+   return json({ok:true,roles,role,today,name:teacher.name,groups:await miniCalendar(own),notices});
+ }
+ if(role!=='student'||!student)return json({ok:false},403);
+ const [groups,diary,attendance,posts,hw]=await Promise.all([
+   miniCalendar([{code:s.code,name:s.gname,sched:s.sched}]),
+   miniRead('diary/'+s.gid+'/'+s.zsid,12),
+   miniRead('attendance/'+s.gid,12),
+   miniRows(sb.from('announcements').select('text,created_at').eq('group_code',s.code).order('created_at',{ascending:false}).limit(20)),
+   miniRows(sb.from('homework').select('title,code,due,students').eq('group_code',s.code).gte('due',today).order('due').limit(80))
+ ]);
+ const assigned=hw.filter((x:any)=>validKey(x.code)&&(x.students==null||(Array.isArray(x.students)&&x.students.includes(s.sid))));
+ const special=assigned.length?await miniRows(sb.from('no_lesson').select('hw_code,day,send_time').eq('group_code',s.code).in('hw_code',assigned.map((x:any)=>x.code))):[];
+ const clock=new Date(Date.now()+5*3600000).toISOString().slice(11,16);
+ const tasks=assigned.filter((x:any)=>!special.some((v:any)=>v.hw_code===x.code&&(v.day>today||(v.day===today&&String(v.send_time||'').slice(0,5)>clock)))).map(({title,code,due}:any)=>({title,code,due}));
+ const dates=new Set([...Object.keys(diary||{}),...Object.keys(attendance||{}).filter(k=>attendance[k]?.rec?.[s.zsid]?.st)]);
+ const entries=[...dates].filter(k=>/^[0-9_-]+$/.test(k)).sort().reverse().slice(0,12).map(date=>{
+   const x=diary?.[date]||{};
+   return {date,grade:x.grade,work:x.work,note:x.note,status:attendance?.[date]?.rec?.[s.zsid]?.st};
+ });
+ return json({ok:true,roles,role,today,name:s.name,groups,entries,posts,tasks});
+}
+async function miniMenu(activate:boolean){
+ const read=()=>tg('getChatMenuButton',{});
+ const before=await read();
+ if(!before.ok)return json({ok:false},502);
+ const old=before.result;
+ if(activate&&['default','commands'].includes(old.type)){
+   const r=await tg('setChatMenuButton',{menu_button:{type:'web_app',text:'Zhuli',web_app:{url:miniUrl}}});
+   if(!r.ok)return json({ok:false},502);
+ }
+ const current=activate?await read():before;
+ return json({ok:current.ok,type:current.result?.type,linked:current.result?.web_app?.url===miniUrl});
+}
+
 export default async function handler(req: Request): Promise<Response> {
   try {
     if(req.method==='OPTIONS')return new Response(null,{headers:cors});
     const body = await req.json().catch(() => ({}));
+    if(body.action==='mini'){
+      try{
+        const result=await miniApp(body);
+        result.headers.set('Cache-Control','no-store');
+        return result;
+      }catch{return json({ok:false},503)}
+    }
     if(body.action==='staffLogin'){
       const code=String(body.code||'').trim().toUpperCase(),pin=String(body.pin||'');
       if(!/^L-[0-9A-F]{16}$/.test(code)||!/^\d{16}$/.test(pin))return json({ok:false},401);
@@ -1269,6 +1375,7 @@ export default async function handler(req: Request): Promise<Response> {
       if(staff?.role!=='admin'||staff.active===false)return json({ok:false},403);
       return json({ok:true,rows:await noticeHistory()});
     }
+    if(body.action==='miniMenu'&&!author)return await miniMenu(body.activate===true);
     if(body.action==='panelCheck'){
       const [bot,hook,menu,fb,rel]=await Promise.all([tg('getMe',{}),tg('getWebhookInfo',{}),tg('getMyCommands',{scope:{type:'all_private_chats'}}),fbGet('system/bootstrapped'),sb.from('teachers').select('id',{head:true,count:'exact'})]);
       const target=new URL('/functions/v1/tg-notify',Deno.env.get('SUPABASE_URL')!);

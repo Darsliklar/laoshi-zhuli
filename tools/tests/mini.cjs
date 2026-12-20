@@ -1,0 +1,67 @@
+// Local signed fixtures and a Chromium webview. No Telegram or production calls.
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const {createHmac,webcrypto:crypto}=require('node:crypto'),{stripTypeScriptTypes}=require('node:module');
+const source=fs.readFileSync('tools/tg-laoshi.ts','utf8').replace(/^import .*$/gm,'').replace('export default async function handler','async function handler').replace("let fbTok = '';","let fbTok = 'fake';").replace('let refreshAt=0','let refreshAt=Infinity');
+const today=new Date(Date.now()+18000000).toISOString().slice(0,10),sched={time:'16:00',days:[1,2,3,4,5,6,7]};
+const group={name:'HSK 2',ownerUid:'t'},msg={by:'admin',text:'Yangi topshiriq',due:today};
+const db={'teachers/t':{role:'teacher',name:'Aziza'},groups:{g:group},'groups/g':group,'groupStudents/g/s':{name:'Ali'},'inbox/t':{msg},'inbox/t/msg':msg,'diary/g/s':{[today]:{grade:5,work:'听力'}},'attendance/g':{[today]:{rec:{s:{st:'p'},other:{st:'a',name:'PRIVATE'}}}}};
+const tables={groups:[{code:'G',name:'HSK 2',zhuli_gid:'g',sched},{code:'X',zhuli_gid:'foreign'}],
+ no_lesson:[{group_code:'G',day:today},{hw_code:'later',day:'2099-12-01'}],
+ homework:[{title:'HSK',code:'now',due:today},{code:'later'},{code:'foreign',students:['other']}],
+ announcements:[{created_at:today,text:'<img onerror=alert(1)>'}]};
+const sb={rpc:async(n,{p_chat:c})=>({data:n==='_tg_teacher'?([2,3].includes(c)?{id:'t'}:null):([1,3].includes(c)?{sid:'S',gid:'g',zsid:'s',code:'G',gname:'HSK 2',name:'Ali',sched}:null)}),
+ from(n){return {select(){return this},eq(){return this},maybeSingle:async()=>({data:{fb_uid:'t'}}),gte(){return this},lte(){return this},in(){return this},order(){return this},limit(){return this},data:tables[n]}}};
+const fake=async(url,opt={})=>{
+ const u=new URL(url);assert.equal(u.hostname,'laoshi-zhuli-default-rtdb.firebaseio.com');
+ if(opt.method==='PATCH')Object.assign(db,JSON.parse(opt.body));
+ return Response.json(db[u.pathname.slice(1,-5)]||null);
+};
+const handler=vm.runInNewContext(stripTypeScriptTypes(source)+';handler',{Deno:{env:{get:()=> 'local'}},crypto,createClient:()=>sb,fetch:fake,createRemoteJWKSet:()=>null,Response,TextEncoder,URL,URLSearchParams});
+function signed(id,age=0){
+ const p=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)-age),query_id:'fixture',user:JSON.stringify({id,first_name:'王'})});
+ const key=createHmac('sha256','WebAppData').update('local').digest();
+ p.set('hash',createHmac('sha256',key).update([...p].map(a=>a.join('=')).join('\n')).digest('hex'));return p.toString();
+}
+const call=(initData,args={})=>handler({method:'POST',json:async()=>({action:'mini',initData,...args})});
+(async()=>{
+ for(const raw of ['',signed(1,1200),signed(1)+'&user=x',signed(1).replace('fixture','changed')])assert.equal((await call(raw)).status,401);
+ assert.equal((await call(signed(1),{role:'teacher'})).status,403);
+ assert.equal((await call(signed(1),{op:'done',id:'msg'})).status,403);
+ assert.deepEqual((await (await call(signed(4))).json()).roles,[]);
+ const student=await (await call(signed(1))).json();assert.equal(student.role,'student');assert.deepEqual(student.tasks.map(x=>x.code),['now']);assert.equal(student.entries[0].status,'p');assert.ok(!JSON.stringify(student).includes('PRIVATE'));assert.ok(!student.groups[0].dates.includes(today));
+ assert.equal((await (await call(signed(2))).json()).groups.length,1);
+ db['teachers/t'].active=false;assert.equal((await call(signed(2),{role:'teacher'})).status,403);db['teachers/t'].active=true;
+ console.log('PASS Telegram signature, expiry, role isolation, holidays, HSK tasks');
+ const browser=await require('playwright').chromium.launch({channel:'chrome'});
+ try{
+ const page=await browser.newPage({viewport:{width:375,height:780},locale:'uz-UZ'}),errors=[];
+ page.setDefaultTimeout(4200);page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async r=>{
+ const u=new URL(r.request().url());
+ if(u.hostname==='telegram.org')return r.fulfill({contentType:'application/javascript',body:'window.Telegram={WebApp:{initData:'+JSON.stringify(signed(3))+',colorScheme:"light",ready(){},expand(){},onEvent(){}}}'});
+ if(u.hostname.endsWith('supabase.co')){
+ const body=r.request().postDataJSON(),res=await call(body.initData,body);
+ return r.fulfill({status:res.status,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:await res.text()});
+ }
+ if(u.hostname!=='fixture.invalid')return r.abort();
+ return r.fulfill({path:'.'+u.pathname});
+ });
+ await page.goto('https://fixture.invalid/mini/index.html');
+ await page.waitForSelector('[data-role=teacher]');
+ for(const w of [320,390,768]){
+ await page.setViewportSize({width:w,height:810});
+ for(const language of ['UZ','EN','RU','中文']){
+ await page.selectOption('#lang',language);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),language+' overflow');
+ }}
+ await page.setViewportSize({width:390,height:790});await page.selectOption('#lang','UZ');
+ await page.screenshot({path:'../test/student.png'});
+ await page.click('nav [data-tab=book]');await page.getByText(/听力/).waitFor();
+ await page.click('nav [data-tab=news]');assert.equal(await page.locator('article img').count(),0);
+ await page.click('[data-role=teacher]');await page.waitForSelector('[data-op=ack]');
+ await page.screenshot({path:'../test/teacher.png'});
+ await page.click('[data-op=ack]');await page.waitForSelector('[data-op=ack]',{state:'detached'});
+ assert.equal(db['inbox/t/msg/state'],'ack');
+ assert.deepEqual(errors,[]);console.log('PASS dual-role browser UI, four languages, escaping, receipt sync');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
