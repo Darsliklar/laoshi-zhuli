@@ -28,6 +28,8 @@ const call=(initData,args={})=>handler({method:'POST',json:async()=>({action:'mi
  assert.equal((await call(signed(1),{role:'teacher'})).status,403);
  assert.equal((await call(signed(1),{op:'done',id:'msg'})).status,403);
  assert.deepEqual((await (await call(signed(4))).json()).roles,[]);
+ assert.equal((await (await call(signed(1),{prefer:'teacher'})).json()).role,'student');
+ assert.equal((await (await call(signed(3),{prefer:'teacher'})).json()).role,'teacher');
  const student=await (await call(signed(1))).json();assert.equal(student.role,'student');assert.deepEqual(student.tasks.map(x=>x.code),['now']);assert.equal(student.entries[0].status,'p');assert.ok(!JSON.stringify(student).includes('PRIVATE'));assert.ok(!student.groups[0].dates.includes(today));
  assert.equal((await (await call(signed(2))).json()).groups.length,1);
  db['teachers/t'].active=false;assert.equal((await call(signed(2),{role:'teacher'})).status,403);db['teachers/t'].active=true;

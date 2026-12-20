@@ -36,7 +36,7 @@ function message(key){
  app.innerHTML='<section class="hero"><small>ZHULI · 助理</small><h1>'+t('student')+'</h1></section><article><p>'+t(key)+'</p><div class="actions">'+(key==='error'?'<button data-retry>'+t('retry')+'</button>':'<a class="primary" href="https://t.me/rest_osbot">@rest_osbot ↗</a>')+'</div></article>';
 }
 async function request(payload){
- const response=await fetch(api,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mini',initData:mini.initData,...payload}),signal:AbortSignal.timeout(18000)});
+ const response=await fetch(api,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mini',initData:mini.initData,prefer:new URLSearchParams(location.search).get('view'),...payload}),signal:AbortSignal.timeout(18000)});
  if(!response.ok)throw Error(response.status===401?'expired':'error');
  return response.json();
 }

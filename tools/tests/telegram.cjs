@@ -84,6 +84,9 @@ const msg=(text,type='private')=>call({update:{message:{chat:{id:42,type},text}}
  await call({action:'panelAlert',path:'inbox/t/a'});assert.equal(messages.length,n);
  db['diary/g/s/2026-12-19'].at=Date.now();db['groups/g']={ownerUid:'t'};
  await call({idToken:'t',key:null,action:'panelAlert',path:'diary/g/s/2026-12-19'});assert.equal(messages.length,n+1);
+ await msg('/zhuli');assert.ok(messages.pop().reply_markup.inline_keyboard[0][0].web_app.url.endsWith('/mini/'));
+ await msg('/kundalik');assert.ok(messages.pop().reply_markup.inline_keyboard[0][0].web_app.url.endsWith('view=student'));
+ await msg('/elonlar');assert.ok(messages.pop().reply_markup.inline_keyboard[0][0].web_app.url.endsWith('view=teacher'));
  const end={action:'endSessions',uid:'t',idToken:'admin'};
  assert.equal((await request({...end,idToken:'t'})).status,403);
  assert.equal((await request({...end,uid:'admin'})).status,403);

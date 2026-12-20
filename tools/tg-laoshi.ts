@@ -708,8 +708,9 @@ async function show(e: Ed, text: string, kb: unknown[][]) {
 async function groupsMenu(e: Ed) {
   const { data: t } = await sb.rpc('_tg_teacher', { p_chat: e.chat });
   if (!t) return show(e, "⛔ Siz botga laoshi sifatida ulanmagansiz.\nHSK Xotira → 👩‍🏫 O'qituvchi paneli → «Telegramni ulash».", []);
-  if (!t.groups.length) return show(e, '👩‍🏫 ' + h(t.name) + "\n\nSizga biriktirilgan guruh yo'q.", []);
+  if (!t.groups.length) return show(e, '👩‍🏫 ' + h(t.name) + "\n\nSizga biriktirilgan guruh yo'q.", [[miniButton("teacher")]]);
   const kb = t.groups.map((g: any) => [{ text: '👥 ' + String(g.name).slice(0, 60), callback_data: 'lj:g:' + g.code }]);
+  kb.unshift([miniButton('teacher')]);
   const qn = (await openQs(e.chat)).length;
   if (qn) kb.unshift([{ text: `📬 Javobsiz savollar (${qn})`, callback_data: 'lj:q' }]);
   await show(e, `👩‍🏫 <b>${h(t.name)}</b>${t.admin ? ' · admin' : ''}\n\nGuruhni tanlang — o'quvchilar ro'yxati va kodlari:`, kb);
@@ -885,6 +886,7 @@ async function noticePage(chat:number,d='menu',mid=0){
  const active=personal.filter(x=>x.state!=='done'),done=personal.filter(x=>x.state==='done');
  if(op==='menu'){
   const rows:any[][]=[[nk('📥 Shaxsiy · '+active.length,'mine:0'),nk('🏫 Institut','general:0')]];
+  rows.unshift([miniButton('teacher')]);
   if(who.admin)rows.push([nk('👥 Guruhlar','groups:0'),nk('📚 Dars xulosalari','lessons:0')]);
   rows.push([nk('📦 Bajarilgan · '+done.length,'archive:0'),nk('🔍 Qidirish','find')]);
   for(const x of active.slice(0,3))rows.push([nk((x.state?'👁 ':'🔴 ')+String(x.text).slice(0,38),'open:'+x.id)]);
@@ -1083,6 +1085,7 @@ async function handle(u: any) {
     return;
   }
   if (m.chat.type !== 'private') return;
+  if(/^\/zhuli(?:@\w+)?$/.test(txt))return tg('sendMessage',{chat_id:chat,text:'Zhuli · 助理',reply_markup:{inline_keyboard:[[miniButton()]]}});
   // V2: only resolve identities from existing private Telegram bindings.
   if (/^\/kundalik(?:@\w+)?$/.test(txt)) {
     const {data:s}=await sb.rpc('_tg_me',{p_chat:chat});
@@ -1096,7 +1099,7 @@ async function handle(u: any) {
       const status:Record<string,string>={p:'Keldi',l:'Kechikdi',a:'Kelmadi',e:'Sababli'};
       return '📖 '+date+' · '+(status[a?.st]||'—')+' · '+(v.grade||'—')+'\nVazifa: '+v.work+'\nIzoh: '+v.note;
     }));
-    return tg('sendMessage',{chat_id:chat,text:parts.join('\n\n').slice(0,4000)||'Kundalik bo‘sh.'});
+    return tg('sendMessage',{chat_id:chat,text:parts.join('\n\n').slice(0,4000)||'Kundalik bo‘sh.',reply_markup:{inline_keyboard:[[miniButton('student')]]}});
   }
   if (/^\/(elonlar|tanishdim|bajardim)(?:@\w+)?(?: [\w-]+)?$/.test(txt)) {
     const [cmd,id]=txt.split(' ');
@@ -1224,7 +1227,7 @@ async function miniApp(body:any){
    if(member?.name&&!member.frozen&&group?.name&&!group.archived)student=s;
  }
  const roles=[...(student?['student']:[]),...(teacher?['teacher']:[])];
- const role=body.role||roles[0],today=todayKey();
+ const role=body.role||(roles.includes(body.prefer)?body.prefer:roles[0]),today=todayKey();
  if(body.op){
    if(role!=='teacher'||!teacher||!validKey(body.id)||!['ack','done','reply'].includes(body.op))return json({ok:false},403);
    const x=await noticeReceipt(teacher.uid,body.id,body.op,String(body.text||''));
@@ -1259,18 +1262,10 @@ async function miniApp(body:any){
  });
  return json({ok:true,roles,role,today,name:s.name,groups,entries,posts,tasks});
 }
-async function miniMenu(activate:boolean){
- const read=()=>tg('getChatMenuButton',{});
- const before=await read();
- if(!before.ok)return json({ok:false},502);
- const old=before.result;
- if(activate&&['default','commands'].includes(old.type)){
-   const r=await tg('setChatMenuButton',{menu_button:{type:'web_app',text:'Zhuli',web_app:{url:miniUrl}}});
-   if(!r.ok)return json({ok:false},502);
- }
- const current=activate?await read():before;
- return json({ok:current.ok,type:current.result?.type,linked:current.result?.web_app?.url===miniUrl});
-}
+const miniButton=(role='')=>({
+ text:role==='teacher'?'🏫 Laoshi paneli':role==='student'?'📚 Mening kabinetim':'🏮 Zhuli',
+ web_app:{url:miniUrl+(role?'?view='+role:'')}
+});
 
 export default async function handler(req: Request): Promise<Response> {
   try {
@@ -1375,7 +1370,11 @@ export default async function handler(req: Request): Promise<Response> {
       if(staff?.role!=='admin'||staff.active===false)return json({ok:false},403);
       return json({ok:true,rows:await noticeHistory()});
     }
-    if(body.action==='miniMenu'&&!author)return await miniMenu(body.activate===true);
+    if(body.action==='miniMenu'&&!author){
+      const menu=await tg('getChatMenuButton',{});
+      const target=menu.result?.web_app?.url;
+      return json({ok:menu.ok,type:menu.result?.type,title:menu.result?.text,host:target?new URL(target).hostname:null});
+    }
     if(body.action==='panelCheck'){
       const [bot,hook,menu,fb,rel]=await Promise.all([tg('getMe',{}),tg('getWebhookInfo',{}),tg('getMyCommands',{scope:{type:'all_private_chats'}}),fbGet('system/bootstrapped'),sb.from('teachers').select('id',{head:true,count:'exact'})]);
       const target=new URL('/functions/v1/tg-notify',Deno.env.get('SUPABASE_URL')!);
