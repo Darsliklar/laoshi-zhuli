@@ -74,13 +74,14 @@ body{background:#f6f5f1;color:#212a33;font-family:var(--sans,system-ui);--line:#
 #app .roles-help ul{margin:6px 0 10px;padding-left:20px;line-height:1.8}
 #app .roles-help summary{cursor:pointer;font-weight:600;color:#00744a;padding:6px 0}
 #app .roles-help .line button{min-width:120px}
-#app .staff-card{display:grid;gap:10px}
+#app .staff-card{display:block}
+#app .staff-card form.staff-form{margin-bottom:12px}
 #app form.staff-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
 #app .staff-form .staff-name{grid-column:1/-1;font:700 18px var(--serif,Georgia);color:#00744a}
 #app .staff-form label{font-size:13px;color:#555c66}
 #app .staff-form select{padding:8px 10px}
 #app .staff-form>button{background:#00744a;color:#fff;border-color:#00744a;font-weight:600}
-#app .staff-card>button{font-size:13px;padding:7px 11px;margin:0 6px 6px 0}
+#app .staff-card>button{display:inline-block;width:auto!important;font-size:13px;padding:7px 11px;margin:0 6px 6px 0}
 #app .staff-card details summary{cursor:pointer;color:#555c66;font-size:14px}
 body.dark #app .staff-form label{color:#c8c4ba}
 /* --- kirish oynasi --- */
