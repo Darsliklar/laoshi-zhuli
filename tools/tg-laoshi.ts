@@ -1549,6 +1549,7 @@ export default async function handler(req: Request): Promise<Response> {
     if (body.action === 'cmds') {
       const groupCommands=await tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
         { command: 'zuoye', description: '📝 Uyga vazifa yuborish (adminlar)' },
+        { command: 'test', description: '🧪 Dars testini yuborish (admin/laoshi)' },
         { command: 'sorov', description: "🗳 So'rovnoma: /sorov Savol | A | B (adminlar)" },
         { command: 'ulanish', description: '🤖 Kim botga ulangan (adminlar)' },
         { command: 'lianjie', description: '🤖 Botga ulanish tugmasi (hamma uchun)' },

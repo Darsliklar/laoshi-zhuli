@@ -2,6 +2,7 @@
 // 1) pg_cron har 10 daqiqada {key, action:'run'} bilan chaqiradi -> navbatdagi xabarlarni yuboradi.
 // 2) Telegram webhook: /start KOD -> o'qituvchi, /start s_KOD -> o'quvchi, /start p_TOKEN -> ota-ona chatini ulaydi.
 //    Guruh chatida (faqat guruh adminlari): /ulash KOD -> guruhning Telegram chati, /uzish -> uzish,
+//    /test  -> daraja → dars testi → havola guruhga (menyu yopilmaydi; admin yoki laoshi)
 //    /zuoye -> daraja va dars tugmalari, tanlangan dars uyga vazifasi guruhga (_zy_start, _zy_cb),
 //    /ulanish -> kim botga ulangan/ulanmagan + «Botga ulanish» tugmasi.
 // 10) tg-notify bajarmaydigan barcha buyruqlar (/laoshi, /natija, /lianjie…), yangi a'zolar, lj:* tugmalari va laoshi kutayotgan javoblar -> tg-laoshi.
@@ -60,7 +61,8 @@ async function isGroupAdmin(m: any) {
 }
 async function handleGroup(m: any) {
   const chat = m.chat.id, txt = String(m.text || '').trim();
-  if (!/^\/(ulash|uzish|zuoye|ulanish)(?:@\w+)?(\s|$)/.test(txt)) return;
+  if (!/^\/(ulash|uzish|zuoye|ulanish|test)(?:@\w+)?(\s|$)/.test(txt)) return;
+  if (/^\/test(?:@\w+)?$/.test(txt)) { await ztStart(m); return; }
   if (!(await isGroupAdmin(m))) { await tg('sendMessage', { chat_id: chat, reply_to_message_id: m.message_id, text: "⛔ Bu buyruq faqat guruh egasi yoki adminlari uchun." }); return; }
   if (/^\/ulanish(?:@\w+)?$/.test(txt)) {
     await tg('deleteMessage', { chat_id: chat, message_id: m.message_id });
@@ -85,7 +87,7 @@ async function handleGroup(m: any) {
   if (lm) {
     const code = lm[1].toUpperCase();
     const { data: l } = await sb.from('group_chats').select('group_code, link_at').eq('link_code', code).maybeSingle();
-    if (!l || Date.now() - new Date(l.link_at).getTime() > 24 * 3600e3) { await tg('sendMessage', { chat_id: chat, text: "❌ Kod topilmadi yoki eskirgan. Davomat → dars xulosasi oynasida «Telegram chatni ulash» tugmasini qayta bosing." }); return; }
+    if (!l || Date.now() - new Date(l.link_at).getTime() > 24 * 3600e3) { await tg('sendMessage', { chat_id: chat, text: "❌ Kod topilmadi yoki eskirgan. Laoshi Zhuli → Guruhlar → ⚙ Guruh sozlamalari → 📲 Telegram → «🔗 Ulash» ni qayta bosing." }); return; }
     // bitta chat — bitta guruh: shu chat boshqa guruhga ulangan bo'lsa, o'sha bog'lanish olib tashlanadi
     await sb.from('group_chats').update({ chat_id: null }).eq('chat_id', chat);
     await sb.from('group_chats').update({ chat_id: chat, title: String(m.chat.title || '').slice(0, 120), link_code: null, linked_at: new Date().toISOString() }).eq('group_code', l.group_code);
@@ -121,6 +123,58 @@ async function handleLs(cq: any) {
   if (r.extra) await sb.rpc('_kick_notify');
 }
 
+// /test — guruhda: daraja (HSK 1–6) → dars testlari ro'yxati → bosilgan test havolasi guruhga yuboriladi.
+// Menyu yopilmaydi: ketma-ket bir nechta test yuborish mumkin. Faqat guruh admini yoki shu guruh laoshisi (Telegrami botga ulangan).
+async function ztAllowed(chat: number, from: any) {
+  if (await isGroupAdmin({ chat: { id: chat }, from })) return true;
+  const { data } = await sb.rpc('_zt_teacher', { p_chat: chat, p_from: from?.id ?? 0 });
+  return !!data;
+}
+const ztLevelsKb = async () => {
+  const { data } = await sb.from('zl_tests').select('level');
+  const n: Record<number, number> = {}; (data || []).forEach((x: any) => n[x.level] = (n[x.level] || 0) + 1);
+  const b = [1, 2, 3, 4, 5, 6].map(l => ({ text: `HSK ${l}${n[l] ? ' · ' + n[l] : ''}`, callback_data: `zt:L:${l}` }));
+  return { inline_keyboard: [b.slice(0, 3), b.slice(3), [{ text: '✖ Yopish', callback_data: 'zt:x' }]] };
+};
+async function ztStart(m: any) {
+  const chat = m.chat.id;
+  await tg('deleteMessage', { chat_id: chat, message_id: m.message_id });
+  if (!(await ztAllowed(chat, m.from ?? (m.sender_chat ? { id: 0 } : null)) && !(m.sender_chat && m.sender_chat.id === chat))) {
+    await tg('sendMessage', { chat_id: chat, text: '⛔ /test — faqat guruh admini yoki shu guruh laoshisi uchun.' }); return;
+  }
+  await tg('sendMessage', { chat_id: chat, text: '🧪 <b>Test yuborish · 测试</b>\nQaysi daraja?', parse_mode: 'HTML', reply_markup: await ztLevelsKb() });
+}
+async function handleZt(cq: any) {
+  const d = String(cq.data || ''), msg = cq.message; if (!msg) return;
+  const chat = msg.chat.id;
+  if (!(await ztAllowed(chat, cq.from))) { await tg('answerCallbackQuery', { callback_query_id: cq.id, text: '⛔ Faqat guruh admini yoki laoshi', show_alert: true }); return; }
+  if (d === 'zt:x') { await tg('answerCallbackQuery', { callback_query_id: cq.id }); await tg('deleteMessage', { chat_id: chat, message_id: msg.message_id }); return; }
+  let mt = d.match(/^zt:L:(\d)$/);
+  if (mt) {
+    const lv = +mt[1];
+    await tg('answerCallbackQuery', { callback_query_id: cq.id });
+    if (!lv) { await tg('editMessageText', { chat_id: chat, message_id: msg.message_id, text: '🧪 <b>Test yuborish · 测试</b>\nQaysi daraja?', parse_mode: 'HTML', reply_markup: await ztLevelsKb() }); return; }
+    const { data } = await sb.from('zl_tests').select('id, lesson, title').eq('level', lv).order('lesson');
+    const L = data || [], rows: any[] = [];
+    for (let i = 0; i < L.length; i += 3) rows.push(L.slice(i, i + 3).map((x: any) => ({ text: `${x.lesson}-dars`, callback_data: `zt:t:${x.id}` })));
+    rows.push([{ text: '⬅️ Darajalar', callback_data: 'zt:L:0' }, { text: '✖ Yopish', callback_data: 'zt:x' }]);
+    await tg('editMessageText', { chat_id: chat, message_id: msg.message_id, parse_mode: 'HTML', reply_markup: { inline_keyboard: rows },
+      text: `🧪 <b>HSK ${lv} — testlar</b>\n` + (L.length ? 'Testni bosing — havolasi guruhga yuboriladi. Menyu yopilmaydi, yana yuborish mumkin.' : 'Bu darajada hali test yo\'q.') });
+    return;
+  }
+  mt = d.match(/^zt:t:([A-Za-z0-9_-]{1,40})$/);
+  if (mt) {
+    const { data: x } = await sb.from('zl_tests').select('level, lesson, title').eq('id', mt[1]).maybeSingle();
+    if (!x) { await tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Test topilmadi', show_alert: true }); return; }
+    const title = String(x.title || `HSK ${x.level} / ${x.lesson}-dars`).replace(/[<>&]/g, '');
+    await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `📝 <b>${title}</b> — test\n\n👇 Tugmani bosing va HSK Xotira'da yeching. Natija ustozga boradi.`,
+      reply_markup: { inline_keyboard: [[{ text: '▶ Testni boshlash', url: `${APP}#ztr/${x.level}-${x.lesson}` }]] } });
+    await tg('answerCallbackQuery', { callback_query_id: cq.id, text: '✅ Yuborildi: ' + title });
+    return;
+  }
+  await tg('answerCallbackQuery', { callback_query_id: cq.id });
+}
+
 // /zuoye tugmalari (zy:<id>:L<daraja> | n<dars> | b | x)
 async function handleZy(cq: any) {
   const mt = String(cq.data || '').match(/^zy:(\d+):(\w+)$/);
@@ -133,7 +187,7 @@ async function handleZy(cq: any) {
   await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: r.edit, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: r.kb });
   if (r.notify) await sb.rpc('_kick_notify');
 }
-const CMDS_V = '6';
+const CMDS_V = '7';
 // Buyruqlar menyusi tg-laoshi'da saqlanadi (yangi buyruq qo'shilganda faqat o'sha funksiya yangilanadi)
 async function setCommands() {
   const r = await fetch(SB_URL + '/functions/v1/tg-laoshi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: await getSecret('cron_key'), action: 'cmds' }) });
@@ -144,8 +198,8 @@ async function setCommands() {
 async function delegate(u: any) {
   const d = String(u.callback_query?.data || ''), m = u.message, txt = String(m?.text || '').trim();
   // tg-notify o'zi bajaradigan buyruqlardan boshqasi (va yangi a'zolar, lj: tugmalari) — tg-laoshi'ga
-  const OWN = /^\/(start|stop|ulash|uzish|zuoye|ulanish)(?:@\w+)?(\s|$)/;
-  let go = (!!d && !/^(zy|ls|ap):/.test(d)) || !!m?.new_chat_members || (txt.startsWith('/') && !OWN.test(txt)) || (m?.chat?.type === 'private' && !!m?.reply_to_message);
+  const OWN = /^\/(start|stop|ulash|uzish|zuoye|ulanish|test)(?:@\w+)?(\s|$)/;
+  let go = (!!d && !/^(zy|zt|ls|ap):/.test(d)) || !!m?.new_chat_members || (txt.startsWith('/') && !OWN.test(txt)) || (m?.chat?.type === 'private' && !!m?.reply_to_message);
   if (!go && m?.chat?.type === 'private' && !/^\/start/.test(txt)) {   // matn ham, fayl/rasm/ovoz ham (savol holatida)
     const { data: s } = await sb.from('tg_state').select('expires_at').eq('k', 'st:' + m.chat.id).maybeSingle();
     go = !!s && new Date(s.expires_at).getTime() > Date.now();
@@ -158,6 +212,7 @@ async function delegate(u: any) {
 async function handleUpdate(u: any) {
   if (await delegate(u)) return;
   if (u.callback_query && /^zy:/.test(String(u.callback_query.data || ''))) return await handleZy(u.callback_query);
+  if (u.callback_query && /^zt:/.test(String(u.callback_query.data || ''))) return await handleZt(u.callback_query);
   if (u.callback_query && /^ls:/.test(String(u.callback_query.data || ''))) return await handleLs(u.callback_query);
   if (u.callback_query) return await handleCb(u.callback_query);
   const m = u.message; if (!m || !m.text) return;
