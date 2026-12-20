@@ -57,3 +57,24 @@ body.at-entry{background:#f8f7f0;color:#163f37}
 @media(min-width:761px){#app .jump.default{display:none}}
 @media(max-width:760px){.entry-art{background-size:100% 100%;height:23%}}
 #app .tiles a:focus-visible{outline:2px solid #058767;outline-offset:2px}
+
+/* ---- telefon: ixcham sarlavha, pastki menyu, takrorlarsiz ---- */
+#app label:has(>input[type=checkbox]){display:flex!important;align-items:center;gap:8px;grid-template-columns:none}
+#app label:has(>input[type=checkbox]) input{width:auto;margin:0}
+@media(max-width:760px){
+ #app header{gap:6px;flex-wrap:wrap}
+ #app header .brand-m{order:0;margin-right:auto}
+ #app header #bell{order:1}#app header [data-action=theme]{order:2}#app header .ci-lang{order:3}#app header [data-action=exit]{order:4}
+ #app header #find{order:9;flex:1 0 100%;width:100%}
+ #app header>button,#app header .ci-lang button{padding:7px 9px;font-size:13px;min-height:36px}
+ #app header .ci-lang button{padding:5px 7px;font-size:12px}
+ #app .hero2{padding:10px 0 4px}#app .hero2 h1{font-size:24px;margin:2px 0}#app .hero2 small{font-size:12px}
+ #app .jump.default{display:none}
+ #app aside{box-shadow:0 -6px 18px #212a331a;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ #app aside::-webkit-scrollbar{display:none}
+ #app aside a{flex:0 0 auto;padding:10px 12px;border-radius:12px;font-size:14px;scroll-snap-align:start}
+ #app aside a.on{background:#e3f3eb;color:#00744a;font-weight:700}
+ main{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:420px){#app header .brand-m b{display:none}#app header [data-action=theme]{display:none}}
+#app .hero2 h1,#app h1{font-family:Georgia,"Times New Roman","Noto Serif SC",serif}

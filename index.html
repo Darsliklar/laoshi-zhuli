@@ -46,7 +46,7 @@ function render(){
   const t = CI.t, esc = CI.esc;
   document.title = t('app.name') + ' · ' + t('inst.name');
   CI.$('#app').innerHTML = `
-    <div class="ptop"><a class="btn btn-brand" href="panel/">老师助理 · ${({uz:"Kabinet",ru:"Кабинет",en:"Workspace",zh:"工作台"})[CI.lang]} →</a>${CI.langSwitcher()}</div>
+    <div class="ptop"><a class="btn btn-brand" href="kabinet/#login">老师助理 · ${({uz:"Kabinet",ru:"Кабинет",en:"Workspace",zh:"工作台"})[CI.lang]} →</a>${CI.langSwitcher()}</div>
     <section class="hero">
       <img src="shared/logo.svg" alt="${esc(t('inst.name'))}">
       <h1>Laoshi Zhuli · <span>老师助理</span></h1>

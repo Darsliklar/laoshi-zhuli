@@ -44,7 +44,7 @@ document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); }
   if(g && tm){ H.tab = 'res'; H.gid = g; H.sec = 'ALL'; H.openTm = tm; history.replaceState(null, '', location.pathname); }
   else if(q.get('tab') === 'apps'){ H.tab = 'apps'; if(['all','new'].includes(q.get('filter')))H.appF=q.get('filter'); if(/^\d+$/.test(q.get('app') || '')){ H.appFocus = +q.get('app'); H.appF = 'all'; } history.replaceState(null, '', location.pathname); }
   else if(['tg','bot','audit','month','risk','health','backup','limits','res','promo','pause','dups','lead'].includes(q.get('tab'))){ H.tab = q.get('tab'); history.replaceState(null, '', location.pathname); } })();
-H.go = tab => { if(tab === 'tg' || tab === 'bot'){ location.assign(CI.root + 'panel/#routes'+(tab==='bot'?'/auto':'')); return; } H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
+H.go = tab => { if(tab === 'tg' || tab === 'bot'){ location.assign(CI.root + 'kabinet/#routes'+(tab==='bot'?'/auto':'')); return; } H.tab = tab; CI.ls.set('hb.tab', tab); draw(); };
 /* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
 const SECTIONS = [
   { id: 'rep', tabs: ['res', 'month', 'lead', 'risk'] },
@@ -76,7 +76,7 @@ H.counts=async(force=false)=>{
 setInterval(()=>H.counts(),60000);
 document.addEventListener('visibilitychange',()=>H.counts());
 function draw(){
-  if(H.tab === 'tg' || H.tab === 'bot'){ CI.ls.set('hb.tab','res'); location.replace(CI.root + 'panel/#routes'+(H.tab==='bot'?'/auto':'')); return; }
+  if(H.tab === 'tg' || H.tab === 'bot'){ CI.ls.set('hb.tab','res'); location.replace(CI.root + 'kabinet/#routes'+(H.tab==='bot'?'/auto':'')); return; }
   const admin = CI.isAdmin();
   const secs = SECTIONS.filter(x => admin || !x.admin);
   if(!secs.some(x => x.tabs.includes(H.tab)) || (H.tab === 'lead' && !admin)) H.tab = 'res';

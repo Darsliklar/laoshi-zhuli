@@ -91,7 +91,7 @@ L.shell = inner => CI.topbar({ title: t('l.title'), right: CI.userMenu([{label: 
   <div id="l-body">${inner || ''}</div>`;
 function annBanner(){
   const items = Object.entries({...L.ann,...L.personal}).filter(([,a])=>a.state!=='done').sort((a,b) => (b[1].at||0) - (a[1].at||0)).filter(([id,a]) => !CI.ls.get('ann.hide.' + id)).slice(0, 2);
-  return items.map(([id,a]) => `<div class="note blue flex" style="justify-content:space-between"><div>📢 <a href="${CI.root}panel/#board">${esc(a.title||t('l.tab.announce'))}</a> ${esc(a.text||'')}
+  return items.map(([id,a]) => `<div class="note blue flex" style="justify-content:space-between"><div>📢 <a href="${CI.root}kabinet/#board">${esc(a.title||t('l.tab.announce'))}</a> ${esc(a.text||'')}
     <span class="muted"> · ${CI.fmtD(a.at)}</span></div><button class="btn-ghost btn-xs" onclick="CI.ls.set('ann.hide.${id}','1');L.redraw()">✕</button></div>`).join('');
 }
 L.redraw = () => draw();
@@ -99,7 +99,7 @@ function draw(){
   if(!CI.profile) return;
   if(['announce','teachers'].includes(L.view)){
     CI.ls.set('l.view','tests');
-    return location.replace(CI.root+({announce:'panel/#board',teachers:'panel/#roles'})[L.view]);
+    return location.replace(CI.root+({announce:'kabinet/#board',teachers:'kabinet/#roles'})[L.view]);
   }
   switch(L.view){
     case 'editor': return L.editor.render();

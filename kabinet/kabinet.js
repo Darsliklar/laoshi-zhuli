@@ -179,6 +179,7 @@ function render(){
  ${actual==='admin'&&role!==actual?`<div class="preview-bar">👁 ${e(t('previewNow').replace('{r}',t(role)))} ${button('backAdmin','↩ '+t('backAdmin'))}</div>`:''}
  <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
  window.dispatchEvent(new Event('ci:visit'));
+ { const on=app.querySelector('aside a.on'),as=app.querySelector('aside'); if(on&&as&&as.scrollWidth>as.clientWidth)as.scrollLeft=Math.max(0,on.offsetLeft-(as.clientWidth-on.offsetWidth)/2); }
  const box=$('#content');
  if(view==='home')box.innerHTML=home();
 
