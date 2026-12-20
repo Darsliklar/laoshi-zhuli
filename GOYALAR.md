@@ -71,6 +71,20 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - 📸 Dars fotosi → admin tasdig'i → kanal.
 - 🎯 /mashq — botda 5 savollik viktorina; 🎤 talaffuz vazifasi; 📅 每日一词; 🛡 guruhda anti-spam.
 
+### 11. Telegram guruhini ulash va bot diagnostikasi
+- [ ] Har bir guruhda bot a’zoligini, chiqarilganini, administrator maqomini va kerakli huquqlarini ko‘rsatish. Yetishmayotgan huquqlarni alohida sanash.
+- [ ] Botni laoshi qo‘shsa yoki admin qo‘shgan guruhda biriktirilgan laoshi bo‘lsa, guruhga ulash kodini o‘sha laoshiga shaxsiy xabarda yuborish.
+- [ ] Laoshi hali /start bosmagan bo‘lsa, guruhda unga botni ochish uchun bitta eslatma qoldirish. Kodni guruhga chiqarmaslik. /start dan keyin kodni shaxsiy chatga berish.
+- [ ] /ulash buyrug‘ini faqat shu guruhga biriktirilgan laoshining tasdiqlangan Telegram hisobidan qabul qilish. Botni qo‘shgan admin uchun ham istisno yo‘q. Guruh yoki laoshi noaniq bo‘lsa, avtomatik ulamaslik. Takroriy bildirishnomalarni cheklash.
+
+### 12. Xodimlar huquqlarini kengaytirish
+- [ ] Rol bo‘yicha standart huquqlar va har bir xodimga individual ruxsat yoki cheklov. Qamrovni o‘z guruhlari, tanlangan guruhlar yoki barcha guruhlar bo‘yicha ajratish.
+- [ ] Davomat, baho, test, vazifa, ariza, talaba, to‘lov, hisobot, bot, kanal, xodimlar va zaxira bo‘yicha alohida sozlash.
+- [ ] Ko‘rish, yaratish, tahrirlash, o‘chirish, tiklash, eksport, tasdiqlash va ommaviy yuborishni alohida boshqarish. Serverda tekshirish, o‘zgarishlar tarixini saqlash va xodim ko‘rinishini oldindan ko‘rish.
+
+### 13. HSK Xotira — Doggy
+- [ ] Doggy’ni telefon va kompyuterda kattaroq ko‘rsatish. Kiyimlari va aksessuarlari kesilmasin, boshqaruv tugmalarini to‘smasin.
+
 ## ❌ Allaqachon bor (takror taklif qilinmasin)
 - O'rinbosar laoshi — `jadval/` almashtirishlar + `/soatlar`.
 - Sinov darsi / sinov kirishi — botda `/sinov`, `/sinovlar`.
