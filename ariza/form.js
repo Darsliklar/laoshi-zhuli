@@ -203,10 +203,17 @@ function runTest(){
   }
   ask();
 }
+const LVT = {1:['1-2','HSK 1 → HSK 2'],2:['2-3','HSK 2 → HSK 3'],3:['3-4a','HSK 3 → HSK 4上'],4:['4a-4b','HSK 4上 → HSK 4下'],5:['4b-5a','HSK 4下 → HSK 5上']};
+const LVTX = { uz: ['📝 Yana bitta qadam: daraja o\'tish testi', 'Taxminiy darajangiz bo\'yicha {t} testi (taxminan 20–30 daqiqa). Natija arizangizga qo\'shiladi va sizni to\'g\'ri guruhga joylashga yordam beradi.', 'Testni boshlash'],
+  ru: ['📝 Ещё один шаг: тест уровня', 'Тест {t} по вашему примерному уровню (около 20–30 минут). Результат добавится к заявке.', 'Начать тест'],
+  en: ['📝 One more step: level test', 'The {t} test for your estimated level (about 20–30 min). The result is added to your application.', 'Start the test'],
+  zh: ['📝 下一步：升级测试', '根据您的大概水平进行{t}测试（约20–30分钟），成绩将加入您的报名。', '开始测试'] };
 function done(id){
   window.scrollTo(0, 0);
   app.innerHTML = `<div class="top-r">${CI.langSwitcher()}</div><div class="card ok-box mt2"><div class="big">🎉</div><h2 style="justify-content:center;font-size:22px">${t('f.ok')}</h2>
     <p class="muted">${t('f.okText', { id })}</p>${V._test ? `<p>🎓 ${t('t.lvl')}: <b>${V._test.level ? 'HSK ' + V._test.level : t('t.lvl0')}</b></p>` : ''}
+    ${V._test && LVT[V._test.level] ? (x => `<div class="note mt" style="text-align:left"><b>${x[0]}</b><br>${esc(x[1].replace('{t}', LVT[V._test.level][1]))}<br>
+      <a class="btn btn-red btn-block mt" href="../daraja-test/?t=${LVT[V._test.level][0]}&app=${id}&n=${encodeURIComponent(V._p.name)}">▶ ${x[2]}</a></div>`)(LVTX[CI.lang] || LVTX.uz) : ''}
     <a class="btn btn-brand mt" href="https://t.me/rest_osbot?start=ariza_${id}" target="_blank" rel="noopener">🤖 ${t('f.okBot')}</a>
     <p class="muted" style="font-size:13px">${t('f.okBotH')}</p>
     <a class="btn btn-ghost mt" href="https://t.me/xiaogou_hsk" target="_blank" rel="noopener">✈️ ${t('f.okTg')}</a>

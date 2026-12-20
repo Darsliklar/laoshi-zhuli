@@ -47,7 +47,7 @@ function draw(){
     <button class="btn-ghost btn-sm" id="link">🔗 O'quvchiga havola</button></div>
   <table><thead><tr><th>Sana</th><th>O'quvchi</th><th>Test</th><th>Avtomatik</th><th>Laoshi</th><th>Jami</th><th></th></tr></thead><tbody>
   ${L.map(r => { const s = st(r), tot = r.auto_max + r.manual_max, got = r.auto_pts + (r.manual_pts || 0);
-    return `<tr><td>${esc(new Date(r.created_at).toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short' }))}</td><td><b>${esc(r.name)}</b>${r.grp ? '<br><span class="muted">' + esc(r.grp) + '</span>' : ''}</td><td>${esc(TT[r.test] || r.test)}</td>
+    return `<tr><td>${esc(new Date(r.created_at).toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short' }))}</td><td><b>${esc(r.name)}</b>${r.app_id ? ' <span class="muted">· 📝 ariza #' + r.app_id + '</span>' : ''}${r.grp ? '<br><span class="muted">' + esc(r.grp) + '</span>' : ''}</td><td>${esc(TT[r.test] || r.test)}</td>
     <td>${r.auto_pts}/${r.auto_max}</td><td>${r.manual_max ? (r.manual_pts == null ? '— /' + r.manual_max : r.manual_pts + '/' + r.manual_max) : '—'}</td>
     <td>${Math.round(100 * got / tot)}% <span class="${s[0]}">${s[1]}</span></td><td><button class="btn-ghost btn-sm" data-open="${r.id}">${open === r.id ? '▲' : '▼'}</button></td></tr>
     ${open === r.id ? `<tr class="det"><td colspan="7">${detail(r)}</td></tr>` : ''}`; }).join('') || '<tr><td colspan="7" class="muted">Hali natija yo\'q</td></tr>'}

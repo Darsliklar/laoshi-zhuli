@@ -7,23 +7,24 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const LS = { get: k => { try { return JSON.parse(localStorage.getItem('lt.' + k) || 'null'); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('lt.' + k, JSON.stringify(v)); } catch (e) {} }, del: k => { try { localStorage.removeItem('lt.' + k); } catch (e) {} } };
 const L = ['A', 'B', 'C', 'D', 'E', 'F'];
 const qs = new URLSearchParams(location.search);
-const S = { test: T.find(t => t.id === qs.get('t')) || null, name: '', group: qs.get('g') || '', ans: {}, start: 0, timer: null };
+const APP = /^\d{1,12}$/.test(qs.get('app') || '') ? qs.get('app') : null;
+const S = { test: T.find(t => t.id === qs.get('t')) || null, name: (qs.get('n') || '').slice(0, 80), group: qs.get('g') || '', ans: {}, start: 0, timer: null };
 const items = t => t.sections.flatMap(s => s.items.map(i => Object.assign({ pts: s.pts }, i)));
 const hero = `<div class="hero"><img src="../shared/logo.svg" alt=""><h1>Daraja o'tish testi · 升级测试</h1><p>Samarqand davlat chet tillari instituti qoshidagi Konfutsiy instituti</p></div>`;
 
 function intro() {
   const me = LS.get('me') || {};
-  S.name = S.name || me.name || ''; S.group = S.group || me.group || '';
+  S.name = S.name || (APP ? '' : me.name) || ''; S.group = S.group || me.group || '';
   app.innerHTML = hero + `<div class="card"><h2>1. Testni tanlang</h2><div class="tests">${T.map(t => `<button data-t="${t.id}" class="${S.test && S.test.id === t.id ? 'on' : ''}"><b>${esc(t.title)}</b><small>${items(t).length} ta savol · ${t.mins} daqiqa</small></button>`).join('')}</div></div>
   <div class="card"><h2>2. Ma'lumotlaringiz</h2>
-    <label class="f">Ism va familiya *</label><input id="nm" maxlength="80" autocomplete="name" value="${esc(S.name)}">
-    <label class="f">Guruh (masalan: HSK 2, 10:30)</label><input id="gr" maxlength="60" value="${esc(S.group)}">
+    <label class="f">Ism va familiya *</label><input id="nm" maxlength="80" autocomplete="name" value="${esc(S.name)}" ${APP ? 'readonly' : ''}>
+    ${APP ? `<div class="note ok">📝 Ariza #${esc(APP)} — natija arizangizga qo'shiladi</div>` : `<label class="f">Guruh (masalan: HSK 2, 10:30)</label><input id="gr" maxlength="60" value="${esc(S.group)}">`}
     <div class="note ok">⏱ Vaqt chegaralangan. Bilmagan savolni bo'sh qoldiring — taxmin qilmang. 70% dan yuqori natija — keyingi darajaga o'tish uchun.</div>
     <div id="err"></div><button class="btn-g btn-block" id="go">▶ Testni boshlash</button></div>
   <p class="center small muted">Laoshilar uchun: <a href="natijalar.html">natijalar</a></p>`;
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { S.test = T.find(t => t.id === b.dataset.t); app.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); });
   document.getElementById('go').onclick = () => {
-    S.name = document.getElementById('nm').value.trim().replace(/\s+/g, ' '); S.group = document.getElementById('gr').value.trim();
+    S.name = document.getElementById('nm').value.trim().replace(/\s+/g, ' '); const gr = document.getElementById('gr'); S.group = gr ? gr.value.trim() : '';
     const err = m => document.getElementById('err').innerHTML = `<div class="note red">${m}</div>`;
     if (!S.test) return err('Testni tanlang');
     if (S.name.length < 3) return err('Ism va familiyani yozing');
@@ -121,7 +122,7 @@ async function submit(auto) {
   const answers = {}; all.forEach(i => { if (S.ans[i.id]) answers[i.id] = String(S.ans[i.id]).slice(0, 400); });
   try {
     const r = await fetch(SB + '/rest/v1/rpc/lt_submit', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SBK, Authorization: 'Bearer ' + SBK },
-      body: JSON.stringify({ p: { test: t.id, name: S.name, group: S.group, answers, secs: Math.round((Date.now() - S.start) / 1000) } }) });
+      body: JSON.stringify({ p: { test: t.id, name: S.name, group: S.group, app: APP, answers, secs: Math.round((Date.now() - S.start) / 1000) } }) });
     const d = await r.json().catch(() => null);
     if (!r.ok) throw new Error((d && d.message) || 'HTTP ' + r.status);
     clearInterval(S.timer); LS.del('draft.' + t.id); result(d);
