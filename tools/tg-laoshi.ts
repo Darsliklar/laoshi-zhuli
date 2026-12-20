@@ -1193,11 +1193,13 @@ export default async function handler(req: Request): Promise<Response> {
       return json({token});
     }
     let author='';
-    if(['panelAlert','noticeHistory','staffKey','botStatus','selfTest','noticeAction'].includes(body.action) && typeof body.idToken==='string'){
+    if(['panelAlert','noticeHistory','staffKey','endSessions','botStatus','selfTest','noticeAction'].includes(body.action) && typeof body.idToken==='string'){
       try{
         const {payload}=await jwtVerify(body.idToken,keys,{issuer:'https://securetoken.google.com/laoshi-zhuli',audience:'laoshi-zhuli',algorithms:['RS256']});
         if(!payload.sub||!payload.exp||!/^[A-Za-z0-9_-]+$/.test(payload.sub))return json({ok:false},401);
         author=payload.sub;
+        const cutoff=await fbGet('staffCutoff/'+author);
+        if(cutoff!==null && !(typeof cutoff==='number' && Number(payload.auth_time)*1000>cutoff))return json({ok:false},401);
       }catch{return json({ok:false},401)}
     }else{
       const { data: ck } = await sb.from('app_secrets').select('v').eq('k', 'cron_key').maybeSingle();
@@ -1213,7 +1215,12 @@ export default async function handler(req: Request): Promise<Response> {
         const route=h.result?.url?new URL(h.result.url):null;
         const expected=new URL('/functions/v1/tg-notify',Deno.env.get('SUPABASE_URL')!);
         const online=!!(me.ok&&h.ok&&route&&(route.href===expected.href||(route.hostname==='rest-osbot.narzullayevumidjon976.workers.dev'&&route.pathname==='/tg')));
-        return json({ok:true,online,bot:me.result?.username,pending:h.result?.pending_update_count});
+        const {data:records}=await sb.from('app_secrets').select('k,v').in('k',['backup_last','restore_last']);
+        const checks:Record<string,unknown>={};
+        for(const row of records||[]){
+          try{const v=JSON.parse(row.v);checks[row.k]={ok:v.ok===true,at:v.at}}catch{}
+        }
+        return json({ok:true,online,bot:me.result?.username,pending:h.result?.pending_update_count,checks});
       }
       const {data:teacher}=await sb.from('teachers').select('id').eq('fb_uid',author).maybeSingle();
       if(!teacher)return json({ok:false,unlinked:true});
@@ -1224,6 +1231,21 @@ export default async function handler(req: Request): Promise<Response> {
       if(chat.result?.type!=='private'||chat.result.id!==dest)return json({ok:false,unlinked:true});
       const sent=await tg('sendMessage',{chat_id:dest,text:'✅ Laoshi Zhuli · Telegram sinov xabari. Faqat sizga yuborildi.'});
       return json({ok:!!sent.ok});
+    }
+    if(body.action==='endSessions'){
+      const uid=String(body.uid||'');
+      const admin=author && await fbGet('teachers/'+author);
+      if(admin?.role!=='admin'||admin.active===false||!/^[-a-zA-Z0-9_]{1,128}$/.test(uid)||uid===author)return json({ok:false},403);
+      if((await fbGet('teachers/'+uid))?.role!=='teacher')return json({ok:false},403);
+      await fbPatch({['staffCutoff/'+uid]:{'.sv':'timestamp'},['staffOnline/'+uid]:null});
+      const staff=await sb.from('teachers').select('id').eq('fb_uid',uid);
+      if(staff.error)return json({ok:false,partial:true},503);
+      if(staff.data?.length){
+        const result=await sb.from('teacher_sessions').delete().in('teacher_id',staff.data.map(x=>x.id));
+        if(result.error)return json({ok:false,partial:true},503);
+      }
+      await fbLog('staff.signout',{byUid:author,note:uid});
+      return json({ok:true});
     }
     if(body.action==='staffKey'){
       const admin=author && await fbGet('teachers/'+author);

@@ -233,6 +233,21 @@ post=f"({ADM} || ({T} && ({perm('postNotice')} === 'allow' || ({perm('postNotice
 for node in [R['outbox']['$sender'],R['outbox']['$sender']['$id'],R['inbox']['$uid']['$id'],R['receipts']['$sender']]:
     for field in ['.read','.write']:
         if field in node: node[field]=node[field].replace(manager,post)
+# Session cutoffs are written only by the verified admin service.
+R['staffOnline']={'.read':ADM,'$uid':{'$tab':{
+ '.write':f"auth != null && auth.uid === $uid && (!newData.exists() || {T})",
+ '.validate':"newData.hasChildren(['at','page','device']) && newData.child('at').val() === now",
+ 'at':{'.validate':'newData.isNumber()'},
+ 'device':{'.validate':'newData.isString() && newData.val().length <= 50'},
+ 'page':{'.validate':'newData.isString() && newData.val().length <= 50'},
+ '$other':{'.validate':False}}}}
+def guard(tree):
+    for key, value in tree.items():
+        if isinstance(value,dict): guard(value)
+        elif key in ('.read','.write') and isinstance(value,str) and 'auth' in value:
+            tree[key]="(auth === null || !root.child('staffCutoff').child(auth.uid).exists() || auth.token.auth_time * 1000 > root.child('staffCutoff').child(auth.uid).val()) && ("+value+")"
+guard(R)
+R['staffCutoff']={'$uid':{'.read':'auth != null && auth.uid === $uid'}}
 out = os.path.join(os.path.dirname(__file__), '..', 'database.rules.json')
 with open(out, 'w', encoding='utf-8') as f:
     json.dump(rules, f, ensure_ascii=False, indent=2)

@@ -21,5 +21,9 @@ $('[name=grade]').value='5';$('#entry button').click();await wait();assert.equal
 $('[data-view=board]').click();await wait();$('[data-action=ack]').click();await wait();assert.ok($('[data-action=ack]').disabled);
 assert.equal($('[name=target]').value,'demo');$('[name=text]').value='<img src=x>'; $('[name=due]').value='2030-01-01';$('#notice button').click();await wait();assert.ok(!$('#inbox img'));assert.ok($('#inbox').textContent.includes('<img'));
 $('[data-view=roles]').click();await wait();assert.ok($('[data-role=teacher]'));
+assert.ok($('#presence')&&$('#visitUser')&&$('[data-action=endSessions]'));
+const select=$('[data-role=teacher] [name=diary]');select.value='deny';select.dispatchEvent(new w.Event('change',{bubbles:true}));
+assert.ok(!$('.staffPreview .line').textContent.includes('学习日志'));
+assert.ok($('.staffPreview').textContent.includes('⛔'));
 console.log('PASS: languages, live workspaces, favorites, diary roundtrip, receipts, notice escaping, roles');w.close()
 })().catch(err=>{console.error(err);process.exitCode=1})

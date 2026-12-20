@@ -11,7 +11,7 @@ const messages=[],db={
 db['inbox/t/a']=db['inbox/t'].a;
 db['diary/g/s/2026-12-19']=db['diary/g/s']['2026-12-19'];
 const sb={rpc:async name=>({data:({_tg_me:{gid:'g',zsid:'s'},_tg_teacher:{id:1},_tg_chat_map:{s:42}})[name]}),
- from(name){return {insert:async row=>{assert.equal(name,'notify_queue');messages.push(row);return {error:null}},select(){return this},eq(){return this},maybeSingle:async()=>({data:({app_secrets:{v:'local'},teachers:{fb_uid:'t',id:1},tg_links:{chat_id:42},groups:{code:'G'}})[name]})}}};
+ from(name){return {delete(){assert.equal(name,'teacher_sessions');return this},in(k,v){assert.equal(k,'teacher_id');assert.equal(v[0],1);db.ended=true;return {error:null}},data:[{id:1}],insert:async row=>{assert.equal(name,'notify_queue');messages.push(row);return {error:null}},select(){return this},eq(){return this},maybeSingle:async()=>({data:({app_secrets:{v:'local'},teachers:{fb_uid:'t',id:1},tg_links:{chat_id:42},groups:{code:'G'}})[name]})}}};
 async function fake(url,opts={}){
  const u=new URL(url);
  if(u.hostname==='api.telegram.org'){if(u.pathname.endsWith('/getChat'))return Response.json({ok:true,result:{type:'private',id:42}});messages.push(JSON.parse(opts.body));return Response.json({ok:true,result:{message_id:100}})}
@@ -84,5 +84,12 @@ const msg=(text,type='private')=>call({update:{message:{chat:{id:42,type},text}}
  await call({action:'panelAlert',path:'inbox/t/a'});assert.equal(messages.length,n);
  db['diary/g/s/2026-12-19'].at=Date.now();db['groups/g']={ownerUid:'t'};
  await call({idToken:'t',key:null,action:'panelAlert',path:'diary/g/s/2026-12-19'});assert.equal(messages.length,n+1);
+ const end={action:'endSessions',uid:'t',idToken:'admin'};
+ assert.equal((await request({...end,idToken:'t'})).status,403);
+ assert.equal((await request({...end,uid:'admin'})).status,403);
+ assert.equal((await request(end)).status,200);
+ assert.ok(db.ended&&db['staffCutoff/t']);
+ db['staffCutoff/t']=Date.now();
+ assert.equal((await request({...issue,idToken:'t'})).status,401);
  console.log('PASS Telegram simulator: diary, private access, announcements, receipts, alerts');
 })().catch(e=>{console.error(e);process.exitCode=1})

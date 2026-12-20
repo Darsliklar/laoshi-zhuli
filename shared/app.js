@@ -327,7 +327,35 @@ CI.requireTeacher = (el, ok, opts) => {
   opts = opts || {};
   if(!CI.fbReady){ el.innerHTML = CI.setupScreen(); return; }
   CI.initFirebase();
-  let started = false, profRef = null;
+  let started = false, profRef = null, stopTracking=()=>{};
+  function track(user){
+    const id=user.uid, cutoff=CI.db.ref('staffCutoff/'+id), conn=CI.db.ref('.info/connected');
+    const tab=CI.db.ref('staffOnline/'+id).push();
+    const ua=navigator.userAgent, platform=/Android|iPhone|iPad|Windows|Macintosh|Linux/.exec(ua)?.[0]||'Web';
+    const device=platform+' · '+(/Edg/.test(ua)?'Edge':/Chrome|CriOS/.test(ua)?'Chrome':/Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'Web');
+    let live=true, online=false, last='';
+    const visit=()=>{
+      if(!live||!online||!CI.profile||CI.profile.active===false)return;
+      const page=(location.pathname.split('/').filter(Boolean).filter(x=>x!=='index.html').pop()||'home').slice(0,30)+(location.hash.match(/^#[a-z]{1,18}$/)?.[0]||'');
+      tab.set({device,page,at:CI.serverNow()}).catch(()=>{});
+      if(page!==last){last=page;CI.db.ref('logs').push({at:CI.serverNow(),action:'page.view',byUid:id,note:page}).catch(()=>{})}
+    };
+    const connected=async snap=>{
+      online=false;if(!snap.val())return;
+      try{await tab.onDisconnect().remove();if(live){online=true;visit()}}catch{}
+    };
+    const check=async snap=>{
+      if(!snap.exists())return;
+      try{const token=await user.getIdTokenResult();
+        if(live&&Number(token.claims.auth_time)*1000<=snap.val())await CI.auth.signOut()
+      }catch{}
+    };
+    cutoff.on('value',check);conn.on('value',connected);
+    const timer=setInterval(visit,90000);
+    window.addEventListener('ci:visit',visit);window.addEventListener('hashchange',visit);
+    stopTracking=()=>{live=false;clearInterval(timer);cutoff.off('value',check);conn.off('value',connected);
+      window.removeEventListener('ci:visit',visit);window.removeEventListener('hashchange',visit);tab.remove().catch(()=>{})};
+  }
   const draw = (mode, msg) => {
     if(mode === 'boot'){
       el.innerHTML = `<div class="card narrow mt2"><h2>🛡 ${CI.t('auth.boot.title')}</h2><p class="muted">${CI.t('auth.boot.text')}</p>
@@ -387,9 +415,11 @@ CI.requireTeacher = (el, ok, opts) => {
     .then(s => draw(s.exists() ? 'login' : 'boot'), () => draw('login'));
   CI._redrawAuth = () => { if(!CI.user) showLogin(); };
   CI.auth.onAuthStateChanged(user => {
+    stopTracking();stopTracking=()=>{}; started=false;
     if(profRef){ profRef.off(); profRef = null; }
     CI.user = user; CI.profile = null;
     if(!user){ try{ localStorage.removeItem('ci.admin'); }catch(e){} started = false; el.innerHTML = `<p class="muted center mt2">${CI.t('c.loading')}</p>`; showLogin(); opts.onLogout && opts.onLogout(); return; }
+    track(user);
     profRef = CI.db.ref('teachers/' + user.uid);
     profRef.on('value', s => {
       const p = s.val();
@@ -397,7 +427,7 @@ CI.requireTeacher = (el, ok, opts) => {
       CI.profile = p;
       try{ localStorage.setItem('ci.admin', p.role === 'admin' && p.active !== false ? '1' : '0'); }catch(e){}   // portalda admin bo'limlarini ko'rsatish uchun
       if(p.active === false){ started = false; draw('restricted'); return; }
-      if(!started){ started = true; ok(user, p); setTimeout(() => CI.auditFlush(), 4000); } else if(opts.onProfile) opts.onProfile(p);
+      if(!started){ started = true; ok(user, p); window.dispatchEvent(new Event("ci:visit")); setTimeout(() => CI.auditFlush(), 4000); } else if(opts.onProfile) opts.onProfile(p);
     }, err => { el.innerHTML = `<div class="card narrow mt2"><div class="note red">${CI.errMsg(err)}</div><button class="btn-ghost" onclick="CI.logout()">${CI.t('auth.logout')}</button></div>`; });
   });
   document.addEventListener('ci:lang', () => { if(!CI.user && CI.$('#a-go')) showLogin(); });

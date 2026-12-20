@@ -1,6 +1,14 @@
 'use strict';
 (()=>{
 const D={
+previewStaff:'Panel ko‘rinishi|Вид панели|Panel preview|面板预览',
+visits:'Sahifa tashriflari · oxirgi 500 amal|Посещения · последние 500 действий|Visits · last 500 events|页面访问 · 最近500条记录',
+devices:'Faol ulanishlar|Активные подключения|Active connections|在线连接',
+endSessions:'Barcha qurilmalardan chiqarish|Завершить все сеансы|Sign out all devices|退出所有设备',
+partial:'Firebase sessiyalari yopildi. Supabase uchun qayta urining.|Firebase закрыт. Повторите для Supabase.|Firebase signed out. Retry Supabase.|Firebase 已退出，请重试 Supabase。',
+backup_last:'Haftalik zaxira|Еженедельная копия|Weekly backup|每周备份',
+restore_last:'Tiklash sinovi|Проверка восстановления|Restore test|还原测试',
+
 refresh:'Yangilash|Обновить|Refresh|刷新',online:'Bot ishlayapti|Бот работает|Bot online|机器人在线',unknown:'Ulanish tasdiqlanmadi|Нет подтверждения связи|Connection unconfirmed|未确认连接',
 selfTest:'Faqat o‘zimga sinov|Тест только себе|Test only to me|仅发给我测试',testOk:'Shaxsiy chatga yuborildi|Отправлено в личный чат|Sent to your private chat|已发到私聊',noChat:'Shaxsiy Telegram hisobingizni ulang|Подключите личный Telegram|Link your Telegram account|请绑定个人账号',
 running:'Yuborish faol|Отправка активна|Sending enabled|发送已开启',queue:'Telegram xabarlar navbati|Очередь Telegram|Telegram queue|消息队列',todaySent:'Bugun yuborilgan|Отправлено сегодня|Sent today|今日已发',waiting:'Kutilmoqda|Ожидают|Waiting|等待中',sending:'Yuborilmoqda|Отправляются|Sending|发送中',failed:'Yetkazilmagan|Не доставлены|Undelivered|未送达',planned:'Rejalashtirilgan vazifa xabarlari|Плановые задания|Scheduled task messages|定时作业消息',
@@ -72,6 +80,7 @@ function render(){
  <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${t(view)}</h1>
  ${actual==='admin'&&(view==='roles'||role!==actual)?`<label class="line">${t('workspace')} <select id="role">${options(roles.map(k=>[k,t(k)]),role)}</select></label>`:''}</section>
  <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
+ window.dispatchEvent(new Event('ci:visit'));
  const box=$('#content');
  if(view==='home'){box.innerHTML=home();return}
  box.textContent='…';
@@ -90,12 +99,20 @@ async function botConsole(box,tick){
   <button id="refreshBot">${t('refresh')}</button><button id="selfTest">${t('selfTest')}</button>
   <button id="pauseQueue" class="${data.paused?'btn-brand':'btn-red'}">${t(data.paused?'resume':'stop')}</button>
   <small id="deliveryMode">${data.paused?'⏸ '+t('held'):data.open?t('running'):'🌙 '+t('quiet')} · ${t('held')} ${data.held}</small></article>
-  <h2>${t('queue')}</h2><div class="bot-grid">${[['todaySent',data.sent],['waiting',data.waiting],['sending',data.sending],['failed',data.failed],['planned',total]].map(([k,v])=>`<article><small>${t(k)}</small><strong>${Number(v)||0}</strong></article>`).join('')}</div>
+  <article id="backupStatus" hidden></article><h2>${t('queue')}</h2><div class="bot-grid">${[['todaySent',data.sent],['waiting',data.waiting],['sending',data.sending],['failed',data.failed],['planned',total]].map(([k,v])=>`<article><small>${t(k)}</small><strong>${Number(v)||0}</strong></article>`).join('')}</div>
   <article><form id="night" class="line"><label><input type="checkbox" name="enabled" ${data.enabled?'checked':''}> ${t('quiet')}</label><label>${t('fromHour')}<input required type="time" name="start" value="${e(data.start)}"></label><label>${t('toHour')}<input required type="time" name="end" value="${e(data.end)}"></label><button>${t('save')}</button></form><small>${t('nightHint')}</small></article>
   <article><details><summary>${t('planned')} · ${total}</summary>${schedule.map(x=>`<p>${e(x.day)} · ${e(x.time)} · ${e(x.name)} · ${Number(x.count)}</p>`).join('')||t('empty')}</details></article>
   <h2>${t('routeInfo')}</h2>`+(data.groups||[]).map(g=>`<article><form class="line" data-route="${e(g.code)}"><b>${e(g.name)}</b> ${g.linked?'':'⚠ '+t('missing')}<select name="mode">${options(['group','private','both','none'].map(k=>[k,t(k)]),g.mode)}</select><button>${t('save')}</button></form></article>`).join('');
   const health=$('#botHealth');
-  call('botStatus').then(s=>{health.textContent=(s.online?'🟢 ':'⚠ ')+(s.bot?'@'+s.bot+' · ':'')+t(s.online?'online':'unknown')}).catch(()=>health.textContent=t('unknown'));
+  call('botStatus').then(s=>{
+    const backup=box.querySelector('#backupStatus');
+    if(backup&&s.checks&&tick===epoch){
+      backup.hidden=false;
+      backup.innerHTML=['backup_last','restore_last'].map(k=>{
+        const v=s.checks[k];return '<p>'+t(k)+' · '+(v?(v.ok?'✅ ':'⚠ ')+e(localTime(v.at)):t('unknown'))+'</p>'
+      }).join('');
+    }
+    health.textContent=(s.online?'🟢 ':'⚠ ')+(s.bot?'@'+s.bot+' · ':'')+t(s.online?'online':'unknown')}).catch(()=>health.textContent=t('unknown'));
   const change=async(el,fn)=>{el.disabled=true;try{await fn()}catch{error()}finally{el.disabled=false}};
   $('#refreshBot').onclick=ev=>change(ev.currentTarget,()=>refresh());
   $('#selfTest').onclick=ev=>change(ev.currentTarget,async()=>{
@@ -110,6 +127,47 @@ async function botConsole(box,tick){
  }
  await refresh();
 }
+const localTime=at=>new Date(at).toLocaleString('en-GB',{timeZone:'Asia/Tashkent'});
+function staffTools(box,staff,tick){
+ const names=entries(staff).map(([id,x])=>[id,x.name]);
+ box.insertAdjacentHTML('afterbegin',`<article><h2>${t('devices')}</h2><div id="presence">…</div>
+ <details><summary>${t('visits')}</summary><select id="visitUser">${options([['',t('all')],...names],'')}</select>
+ <div id="visits" style="max-height:22rem;overflow:auto"></div></details></article>`);
+ for(const form of box.querySelectorAll('[data-role]')){
+   const id=form.dataset.role,article=form.closest('article');
+   article.insertAdjacentHTML('beforeend',' '+button('endSessions',t('endSessions'),`data-id="${e(id)}"`)+
+     `<details><summary>${t('previewStaff')}</summary><div class="staffPreview"></div></details>`);
+   const preview=()=>{
+     const f=new FormData(form),r=f.get('role');
+     const allowed=(k,def)=>f.get(k)==='allow'||(f.get(k)!=='deny'&&def);
+     const screens=['home',...(allowed('diary',true)?['diary']:[]),'board',...(r==='teacher'?[]:['stats'])];
+     const caps={editDiary:allowed('diary',true)&&allowed('editDiary',true),postNotice:allowed('postNotice',r!=='teacher')};
+     for(const field of article.querySelectorAll('[data-caps] input'))caps[field.name]=field.checked;
+     article.querySelector('.staffPreview').innerHTML=`<h3>${e(staff[id].name)} · ${t(r)}</h3><div class="line">${screens.map(k=>'<b>'+t(k)+'</b>').join(' · ')}</div>
+     <p>${entries(caps).map(([k,v])=>(v?'✅ ':'⛔ ')+t(k)).join(' · ')}</p><small>${t('limitHint')}</small>`;
+   };
+   article.addEventListener('change',preview);article.querySelector('details').addEventListener('toggle',preview);preview();
+ }
+ const online=CI.db.ref('staffOnline'),log=CI.db.ref('logs').limitToLast(500);
+ let sessions={},events={};
+ const show=()=>{
+   if(tick!==epoch)return;
+   const rows=entries(sessions).flatMap(([id,x])=>entries(x).filter(([,v])=>v.at>Date.now()-240000).map(([,v])=>
+    `<p>🟢 ${e(staff[id]?.name)} · ${e(v.device)} · ${e(v.page)} · ${e(localTime(v.at))}</p>`));
+   $('#presence').innerHTML=rows.join('')||t('empty');
+ };
+ const history=()=>{
+   if(tick!==epoch)return;
+   const id=$('#visitUser').value;
+   $('#visits').innerHTML=Object.values(events).filter(x=>x.action==='page.view'&&(!id||id===x.byUid)).sort((a,b)=>b.at-a.at)
+     .map(x=>`<p>${e(localTime(x.at))} · ${e(staff[x.byUid]?.name)} · ${e(x.note)}</p>`).join('')||t('empty');
+ };
+ $('#visitUser').onchange=history;
+ const update=s=>{sessions=s.val()||{};show()},refresh=s=>{events=s.val()||{};history()};
+ online.on('value',update,error);log.on('value',refresh,error);
+ const timer=setInterval(show,60000);
+ unwatch=()=>{online.off('value',update);log.off('value',refresh);clearInterval(timer)};
+}
 async function load(box,tick){
  if(view==='board')return board(box,tick);
  if(view==='routes')return botConsole(box,tick);
@@ -117,6 +175,7 @@ async function load(box,tick){
   const [staff,rights,access]=await Promise.all([read('teachers'),read('panelRoles'),read('panelAccess')]);
   if(tick!==epoch)return;
   box.innerHTML=entries(staff).filter(([,s])=>s.role!=='admin'&&s.active!==false).map(([id,s])=>`<article><form class="line" data-role="${e(id)}"><b>${e(s.name)}</b><select name="role">${options(roles.slice(0,3).map(k=>[k,t(k)]),rights?.[id]||'teacher')}</select>${['diary','editDiary','postNotice'].map(k=>`<label>${t(k)}<select name="${k}">${options(['defaults','allow','deny'].map(v=>[v,t(v)]),access?.[id]?.[k]||'defaults')}</select></label>`).join('')}<button>${t('save')}</button></form><div data-caps="${e(id)}"></div>${['makeKey','dropKey'].map(k=>button(k,t(k),`data-id="${e(id)}"`)).join(' ')}</article>`).join('')||t('empty');
+  staffTools(box,staff,tick);
   if(CI.sbRpc&&!CI.cfg?.emulator){
    const limits=await CI.sbRpc('t_zl_limits',{}).catch(()=>null);
    if(tick!==epoch)return;
@@ -315,13 +374,13 @@ app.addEventListener('click',async ev=>{
  const el=ev.target.closest('[data-view],[data-link],[data-action]');if(!el)return;
  const {action,id,link}=el.dataset;
  if(link)set('recent',[link,...get('recent').filter(x=>x!==link)].slice(0,4));
- if(['makeKey','dropKey'].includes(action)&&role==='admin'&&CI.isAdmin()){
+ if(['makeKey','dropKey','endSessions'].includes(action)&&role==='admin'&&CI.isAdmin()){
   if(!confirm(el.closest('article').querySelector('b').textContent+' · '+t(action)+'?'))return;
   el.disabled=true;
   try{
    if(CI.cfg?.emulator)throw Error();
-   const res=await fetch('https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/tg-laoshi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'staffKey',idToken:await CI.user.getIdToken(),uid:id,revoke:action==='dropKey'})});
-   const data=await res.json();if(!data.ok)throw Error();
+   const res=await fetch('https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/tg-laoshi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:action==='endSessions'?action:'staffKey',idToken:await CI.user.getIdToken(),uid:id,revoke:action==='dropKey'})});
+   const data=await res.json();if(data.partial){alert(t('partial'));return}if(!data.ok)throw Error();
    alert(data.code?'Laoshi ID · '+data.code+'\nPIN · '+data.pin:t('saved'));
   }catch{error()}finally{el.disabled=false}
   return;

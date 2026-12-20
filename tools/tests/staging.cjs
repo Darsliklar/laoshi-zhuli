@@ -25,6 +25,12 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
  await page.locator('#a-name').fill('Demo');
  await page.fill('#a-email','test@example.invalid');await page.fill('#a-pass','Demo123456!');
  await page.click('#a-go');await page.waitForSelector('[data-view=roles]');
+ await page.click('[data-view=roles]');
+ await page.waitForSelector('#presence:has-text("Demo")');
+ await page.click('details:has(#visitUser) summary');
+ await page.waitForSelector('#visits:has-text("panel#roles")');
+ await page.click('[data-view=home]');
+ console.log('PASS presence, logged visits');
  console.log('PASS classic homepage + admin login');
  await page.click('[data-link=groups]');await page.waitForSelector('#g-name');
  await page.fill('#g-name','HSK 1');
