@@ -18,7 +18,8 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Tadbirdan keyin ishtirokchilarga sertifikat; **imzo bor-yo'qligi har bir tadbirda tanlanadi**.
 
 ### 3. 🗂 Laoshi oylik ish hisoboti
-- Oy oxirida har bir laoshiga: o'tilgan darslar soati, guruhlar davomati, o'tkazilgan tadbirlar; Excel yuklab olish.
+- ⚠️ Asosiy qismi **allaqachon bor**: botda `/soatlar` (har ustozning oylik dars soni, o'rinbosarlik bilan, Excel, har oyning 1-sanasida).
+- Qo'shilishi mumkin bo'lgan qism: madaniy tadbirlar soati (2-g'oya qilingandan keyin) va guruhlar davomati.
 
 ### 4. 🧠 Xato daftari (bot orqali)
 - HSK Xotira'da o'yin xatolari va takrorlash qutilari (`mistakes`, `box`, `due`) **allaqachon bor**.
@@ -32,6 +33,13 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - 🏆 Guruhlararo oylik kubok.
 - 📸 Dars fotosi → admin tasdig'i → kanal.
 - 🎯 /mashq — botda 5 savollik viktorina; 🎤 talaffuz vazifasi; 📅 每日一词; 🛡 guruhda anti-spam.
+
+## ❌ Allaqachon bor (takror taklif qilinmasin)
+- O'rinbosar laoshi — `jadval/` almashtirishlar + `/soatlar`.
+- Sinov darsi / sinov kirishi — botda `/sinov`, `/sinovlar`.
+- Ketib qolayotgan o'quvchilar — `/hisobot`; «Davom etasizmi?» xabari.
+- Saytdan arizalar — `/arizalar`; e'lonlar — `/elon`; dars rejasi va test yaratish — `/reja`.
+- HSK Xotira: haftalik top-3 XP sovg'alari, talaffuz chempionati, sinf viktorinasi, «eng ko'p xato qilingan so'zlar bilan o'yin», ota-onaga yakshanba hisoboti.
 
 ## ✅ Qilingan (qisqacha)
 - Bot: /savol (fayl, rasm, ovoz bilan), /eslatma, /ota, /sorov, /sababli, /tolov, /join, /natija, /laoshi, /zuoye, /lianjie.
