@@ -28,7 +28,7 @@ uz:{ 'ba.k.star':'🏆 Haftaning yulduzi', 'ba.d.star':"Shanba 18:00 da Telegram
   'ba.k.weekly':'📊 Haftalik (yakshanba)', 'ba.d.weekly':"Ota-onalarga hisobot, a'lochilar, guruh jangi",
   'ba.k.bday':'🎂 Tug\'ilgan kun tabrigi', 'ba.d.bday':"O'quvchi va ota-onasiga ertalab",
   'ba.groups':'Guruhlar', 'ba.group':'Guruh', 'ba.sched':'Jadval', 'ba.teacher':'Laoshi', 'ba.students':"O'quvchilar botda", 'ba.chat':'Telegram guruh chati',
-  'ba.noSched':"jadval tasdiqlanmagan", 'ba.auto':'taxminiy', 'ba.schedHint':"Guruh bo'yicha kalitlar faqat jadvali tasdiqlangan guruhlarda ishlaydi. Jadval: ✅ Davomat → guruh → 📨 Dars xulosasi → 🗓 Dars jadvali → Saqlash.",
+  'ba.noSched':"jadval tasdiqlanmagan", 'ba.auto':'taxminiy', 'ba.schedHint':"Har guruhning jadvali, Telegram chati va eslatmalari — «⚙» tugmasi (Guruh sozlamalari) orqali. Bu jadval faqat umumiy ko'rinish.",
   'ba.tOk':'✅ botda', 'ba.tNo':'❌ botga ulanmagan', 'ba.chatOn':'✅ ulangan', 'ba.chatNo':'— ulanmagan', 'ba.link':'🔗 Ulash', 'ba.unlink':'Uzish', 'ba.unlinkQ':"«{g}» guruhining Telegram chati botdan uzilsinmi?",
   'ba.howT':'📲 Botni Telegram guruhiga qo\'shish',
   'ba.how':"1) Telegramda o'quvchilar guruhini oching → guruh nomi → «Qo'shish» (Add members) → <b>@{bot}</b> ni qidirib qo'shing.\n2) Shu guruhga quyidagi buyruqni yozing (24 soat amal qiladi):",
@@ -50,7 +50,7 @@ ru:{ 'ba.k.star':'🏆 Звезда недели', 'ba.d.star':'В суббот�
   'ba.k.weekly':'📊 Еженедельно (вс)', 'ba.d.weekly':'Отчёты родителям, отличники, битва групп',
   'ba.k.bday':'🎂 Поздравление с ДР', 'ba.d.bday':'Ученику и родителям утром',
   'ba.groups':'Группы', 'ba.group':'Группа', 'ba.sched':'Расписание', 'ba.teacher':'Лаоши', 'ba.students':'Ученики в боте', 'ba.chat':'Чат группы в Telegram',
-  'ba.noSched':'расписание не подтверждено', 'ba.auto':'примерно', 'ba.schedHint':'Переключатели группы работают только при подтверждённом расписании: ✅ Посещаемость → группа → 📨 Итоги урока → 🗓 Расписание → Сохранить.',
+  'ba.noSched':'расписание не подтверждено', 'ba.auto':'примерно', 'ba.schedHint':'Расписание, чат и напоминания каждой группы — кнопка «⚙» (Настройки группы). Здесь только обзор.',
   'ba.tOk':'✅ в боте', 'ba.tNo':'❌ не подключён', 'ba.chatOn':'✅ подключён', 'ba.chatNo':'— нет', 'ba.link':'🔗 Подключить', 'ba.unlink':'Отключить', 'ba.unlinkQ':'Отключить чат группы «{g}» от бота?',
   'ba.howT':'📲 Добавить бота в группу Telegram',
   'ba.how':'1) Откройте группу учеников в Telegram → название → «Добавить участников» → найдите <b>@{bot}</b>.\n2) Напишите в группе команду (действует 24 часа):',
@@ -67,7 +67,7 @@ en:{ 'ba.k.star':'🏆 Star of the week', 'ba.d.star':'Saturday 18:00 — top 3 
   'ba.k.dc':'🏆 Daily challenge', 'ba.d.dc':'Channel posts', 'ba.k.listen':'🎧 Daily listening', 'ba.d.listen':'Audio question in channel',
   'ba.k.weekly':'📊 Weekly (Sunday)', 'ba.d.weekly':'Parent reports, honour roll, group battle', 'ba.k.bday':'🎂 Birthday greeting', 'ba.d.bday':'Student and parents, morning',
   'ba.groups':'Groups', 'ba.group':'Group', 'ba.sched':'Schedule', 'ba.teacher':'Teacher', 'ba.students':'Students in bot', 'ba.chat':'Telegram group chat',
-  'ba.noSched':'schedule not confirmed', 'ba.auto':'guessed', 'ba.schedHint':'Group switches work only with a confirmed schedule: ✅ Attendance → group → 📨 Lesson summary → 🗓 Schedule → Save.',
+  'ba.noSched':'schedule not confirmed', 'ba.auto':'guessed', 'ba.schedHint':'Each group\'s schedule, chat and reminders — the «⚙» button (Group settings). This table is an overview.',
   'ba.tOk':'✅ in bot', 'ba.tNo':'❌ not linked', 'ba.chatOn':'✅ linked', 'ba.chatNo':'— none', 'ba.link':'🔗 Link', 'ba.unlink':'Unlink', 'ba.unlinkQ':'Unlink the Telegram chat of «{g}»?',
   'ba.howT':'📲 Add the bot to a Telegram group', 'ba.how':'1) Open the students\' Telegram group → its name → «Add members» → find <b>@{bot}</b>.\n2) Send this command in the group (valid 24 h):',
   'ba.how2':'The bot replies «✅ This chat is linked…». Lesson summaries will then go to the chat too. Unlink: /uzish in the group or the button here.',
@@ -81,7 +81,7 @@ zh:{ 'ba.k.star':'🏆 本周之星', 'ba.d.star':'周六18:00在Telegram群公�
   'ba.k.pause':'⏸ “还继续吗？”', 'ba.d.pause':'连续缺课的学生', 'ba.k.report':'🗒 管理员晚报', 'ba.d.report':'暂停学生、出勤下降',
   'ba.k.dc':'🏆 每日挑战', 'ba.d.dc':'频道早晚帖子', 'ba.k.listen':'🎧 每日听力', 'ba.d.listen':'频道音频题', 'ba.k.weekly':'📊 每周（周日）', 'ba.d.weekly':'家长报告、光荣榜、班级对战', 'ba.k.bday':'🎂 生日祝福', 'ba.d.bday':'早上发给学生和家长',
   'ba.groups':'班级', 'ba.group':'班级', 'ba.sched':'课表', 'ba.teacher':'老师', 'ba.students':'已绑定学生', 'ba.chat':'Telegram 群',
-  'ba.noSched':'课表未确认', 'ba.auto':'估计', 'ba.schedHint':'班级开关仅在课表已确认时生效：✅ 考勤 → 班级 → 📨 课堂总结 → 🗓 课表 → 保存。',
+  'ba.noSched':'课表未确认', 'ba.auto':'估计', 'ba.schedHint':'各班课表、群和提醒——点「⚙」（班级设置）。此表仅为概览。',
   'ba.tOk':'✅ 已绑定', 'ba.tNo':'❌ 未绑定', 'ba.chatOn':'✅ 已绑定', 'ba.chatNo':'— 无', 'ba.link':'🔗 绑定', 'ba.unlink':'解绑', 'ba.unlinkQ':'解绑「{g}」的 Telegram 群？',
   'ba.howT':'📲 把机器人加入 Telegram 群', 'ba.how':'1) 打开学生的 Telegram 群 → 群名称 → “添加成员” → 搜索 <b>@{bot}</b>。\n2) 在群里发送以下命令（24小时有效）：',
   'ba.how2':'机器人回复“✅ 本群已绑定……”后，课堂总结也会发到群里。解绑：群里发 /uzish 或点这里的按钮。',
@@ -131,17 +131,18 @@ function draw(){
     <p class="muted" style="font-size:13px">${T('schedHint')}</p>
     ${noT.length ? `<p style="font-size:13px;color:var(--red)">⚠️ ${T('teachersNo', { list: noT.map(esc).join(', ') })}<br><span class="muted">${T('tHow')}</span></p>` : ''}
     <div class="tbl"><table><thead><tr><th>${T('group')}</th><th>${T('chat')}</th><th>${T('teacher')}</th><th>${T('students')}</th>
-      ${GKINDS.map(k => `<th style="font-size:12px;text-align:center" title="${esc(T('d.' + k))}">${T('k.' + k).split(' ')[0]}</th>`).join('')}</tr></thead><tbody>
+      ${GKINDS.map(k => `<th style="font-size:12px;text-align:center" title="${esc(T('d.' + k))}">${T('k.' + k).split(' ')[0]}</th>`).join('')}<th></th></tr></thead><tbody>
     ${gs.map(g => {
       const s = g.sched || {}, ok = !!(s.time && !s.auto && (s.days || []).length);
       const sc = s.time ? `${(s.days || []).map(d => DAYS[d - 1]).join(',')} ${esc(s.time)}${s.room ? ' · 🚪' + esc(s.room) : ''}${s.auto ? ` <span class="muted">(${T('auto')})</span>` : ''}` : '';
       return `<tr><td><b>${esc(g.name)}</b>${g.lang === 'uz' ? ' <span class="muted">🇺🇿</span>' : ''}<br><span style="font-size:12px" class="muted">🗓 </span><span style="font-size:12px">${sc || `<span class="muted">${T('noSched')}</span>`}${s.time && !ok ? `<br><span class="muted" style="font-size:11.5px">${T('noSched')}</span>` : ''}</span></td>
-        <td style="font-size:13px">${g.chat && g.chat.on ? `${T('chatOn')}${g.chat.title ? '<br><span class="muted">' + esc(g.chat.title) + '</span>' : ''}<br><button class="btn-ghost btn-xs" type="button" data-group-action="unlink" data-gid="${esc(g.zhuli_gid)}" data-name="${esc(g.name)}">${T('unlink')}</button>`
-          : g.zhuli_gid ? `<span class="muted">${T('chatNo')}</span><br><button class="btn-p btn-sm" style="margin-top:4px" type="button" data-group-action="link" data-gid="${esc(g.zhuli_gid)}" data-name="${esc(g.name)}">${T('link')}</button>` : '—'}</td>
+        <td style="font-size:13px">${g.chat && g.chat.on ? `${T('chatOn')}${g.chat.title ? '<br><span class="muted">' + esc(g.chat.title) + '</span>' : ''}`
+          : g.zhuli_gid ? `<span class="muted">${T('chatNo')}</span>` : '—'}</td>
         <td style="font-size:13px">${esc(g.tname || '—')}<br><span style="font-size:12px">${g.tname ? (g.t_tg ? T('tOk') : T('tNo')) : ''}</span></td>
         <td class="nowrap">${g.n_tg}/${g.n}</td>
         ${GKINDS.map(k => { const need = (k === 'prep' || k === 'prompt') ? ok : !!s.time;   // xulosa so'rovi va 5 daq eslatma — faqat tasdiqlangan jadvalda
-          return `<td style="text-align:center">${sw(need && s[k] !== false, `onchange="HB.botG('${g.code}','${k}',this.checked)"`, !need || !all || !on(k))}</td>`; }).join('')}
+          return `<td style="text-align:center" title="${esc(T('d.' + k))}">${need && s[k] !== false && all && on(k) ? '✅' : '<span class="muted">—</span>'}</td>`; }).join('')}
+        <td>${g.zhuli_gid && CI.groupSettings ? `<button class="btn-ghost btn-sm" type="button" onclick="CI.groupSettings('${esc(g.zhuli_gid)}','tg')">⚙</button>` : ''}</td>
       </tr>`; }).join('')}
     </tbody></table></div>
   </div>`;
@@ -172,16 +173,17 @@ H.drawTg = async body => {
     <p class="muted" style="font-size:13px">${T('schedHint')}</p>
     ${all ? '' : `<p style="font-size:13px;color:var(--red)">⏸ ${T('allOff')}</p>`}
     ${gs.length ? `<div class="tbl"><table><thead><tr><th>${T('group')}</th><th>${T('chat')}</th><th>${T('students')}</th>
-      ${GKINDS.map(k => `<th style="font-size:12px;text-align:center" title="${esc(T('d.' + k))}">${T('k.' + k).split(' ')[0]}</th>`).join('')}</tr></thead><tbody>
+      ${GKINDS.map(k => `<th style="font-size:12px;text-align:center" title="${esc(T('d.' + k))}">${T('k.' + k).split(' ')[0]}</th>`).join('')}<th></th></tr></thead><tbody>
     ${gs.map(g => {
       const s = g.sched || {}, ok = !!(s.time && !s.auto && (s.days || []).length);
       const sc = s.time ? `${(s.days || []).map(d => DAYS[d - 1]).join(',')} ${esc(s.time)}${s.room ? ' · 🚪' + esc(s.room) : ''}${s.auto ? ` <span class="muted">(${T('auto')})</span>` : ''}` : '';
       return `<tr><td><b>${esc(g.name)}</b><br><span style="font-size:12px" class="muted">🗓 </span><span style="font-size:12px">${sc || `<span class="muted">${T('noSched')}</span>`}</span></td>
-        <td style="font-size:13px">${g.chat && g.chat.on ? `${T('chatOn')}${g.chat.title ? '<br><span class="muted">' + esc(g.chat.title) + '</span>' : ''}<br><button class="btn-ghost btn-xs" type="button" data-group-action="unlink" data-gid="${esc(g.zhuli_gid)}" data-name="${esc(g.name)}">${T('unlink')}</button>`
-          : g.zhuli_gid ? `<span class="muted">${T('chatNo')}</span><br><button class="btn-p btn-sm" style="margin-top:4px" type="button" data-group-action="link" data-gid="${esc(g.zhuli_gid)}" data-name="${esc(g.name)}">${T('link')}</button>` : '—'}</td>
+        <td style="font-size:13px">${g.chat && g.chat.on ? `${T('chatOn')}${g.chat.title ? '<br><span class="muted">' + esc(g.chat.title) + '</span>' : ''}`
+          : g.zhuli_gid ? `<span class="muted">${T('chatNo')}</span>` : '—'}</td>
         <td class="nowrap">${g.n_tg}/${g.n}</td>
         ${GKINDS.map(k => { const need = (k === 'prep' || k === 'prompt') ? ok : !!s.time;
-          return `<td style="text-align:center">${sw(need && s[k] !== false, `onchange="HB.botG('${g.code}','${k}',this.checked)"`, !need || !all || !on(k))}</td>`; }).join('')}
+          return `<td style="text-align:center" title="${esc(T('d.' + k))}">${need && s[k] !== false && all && on(k) ? '✅' : '<span class="muted">—</span>'}</td>`; }).join('')}
+        <td>${g.zhuli_gid && CI.groupSettings ? `<button class="btn-ghost btn-sm" type="button" onclick="CI.groupSettings('${esc(g.zhuli_gid)}','tg')">⚙</button>` : ''}</td>
       </tr>`; }).join('')}
     </tbody></table></div>` : `<p class="muted">${T('noMine')}</p>`}
   </div>`;

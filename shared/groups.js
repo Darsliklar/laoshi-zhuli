@@ -297,6 +297,7 @@ function groupCard(gid, g){
         ${g.note?`<div class="lrow-sub">${esc(g.note)}</div>`:''}
       </div>
       <div class="lrow-act">
+        ${CI.groupSettings && !g.archived ? CI.groupSettingsBtn(gid) : ''}
         <button class="btn-ghost btn-sm" onclick="CI.G.printCodes('${gid}')">🖨 ${t('g.print')}</button>
         ${CI.menuHtml('gm-'+gid, [
           {label:'⬇ '+t('g.csv'), fn:`CI.G.exportCodes('${gid}')`},

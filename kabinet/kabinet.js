@@ -289,7 +289,7 @@ async function telegram(box,tick){
  if(!CI.G)CI.G={groups:{}};
  CI.G.groups=groups&&Object.keys(groups).length?groups:(await read('groups')||{});
  if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=4';l.dataset.hb=1;document.head.appendChild(l)}
- await loadJs('../hisobot/bot.js?v=q2');
+ await loadJs('../hisobot/bot.js?v=gs1');
  if(tick!==epoch)return;
  const tabs=role==='admin'?['mine','auto','queue']:['mine'];if(!tabs.includes(tgTab))tgTab='mine';
  box.innerHTML='<div class="hub-links"><span id="hubPaused" hidden>⏸ '+t('pausedHub')+'</span><a href="#board">'+t('board')+badge('board')+'</a><a href="../laoshi/#groups">'+t('groups')+'</a>'+(role==='admin'?'<a href="../kanal/">'+CI.t('mod.kanal.t')+'</a>':'')+'</div>'+(tabs.length>1?`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-tg="${k}" class="${k===tgTab?'selected':''}">${t({mine:'tgMine',auto:'tgAuto',queue:'tgQueue'}[k])}${k==='queue'?badge('routes'):''}</button>`).join('')}</div>`:'')+'<div id="hb-body"></div>';

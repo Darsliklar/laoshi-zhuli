@@ -67,6 +67,7 @@ function lessonPicker(){
     <div><label>${t('a.date')}</label><input type="date" id="a-d" value="${A.date}" onchange="ATT.setD(this.value)"></div>
     <div style="flex:0 0 120px"><label>${t('a.lesson')}</label><select onchange="ATT.setL(+this.value)">
       ${[1,2,3,4].map(n => `<option value="${n}" ${n===A.lesson?'selected':''}>${t('a.lessonN',{n})}</option>`).join('')}</select></div>
+    ${A.gid && CI.groupSettings ? `<div style="flex:0 0 auto"><label>&nbsp;</label>${CI.groupSettingsBtn(A.gid, 'btn-ghost')}</div>` : ''}
   </div></div>`;
 }
 A.setG = v => { A.gid = v; CI.ls.set('att.gid', v); attachLesson(); };
