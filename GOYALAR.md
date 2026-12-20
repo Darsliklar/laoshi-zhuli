@@ -53,6 +53,12 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Kimdir qisqa vaqtda ko'p o'quvchini o'chirsa, to'lovni o'zgartirsa yoki ko'p kodni yangilasa — adminga **darhol** xabar.
 - (Hozirgi kunlik jurnal faqat kechqurun keladi.)
 
+### 8c. ✂️ Darsni qismlarga bo'lish (1–4 qism)
+- Ba'zi laoshilar bitta darsni 1–4 darsda o'tadi → guruh sozlamasida «har dars N qism».
+- So'zlar darslikdagi tartibda N qismga bo'linadi (laoshi chegarani surib o'zgartira oladi); matnlar (课文) ham qismlarga.
+- Hammasi qism bo'yicha ishlaydi: `lesson_log` ga `part`, `_next_lesson` qism-qism siljiydi; dars oldidan isinish, /zuoye, kartochka/yozish/diktant varag'i, dars xulosasi, dialog audiosi, /reja test yaratish.
+- ⚠️ Topilgan muammo: `ppt/dialogs/hsk2.json`, `hsk3.json` dagi matnlar `tools/lesson-words.json` dagi HSK 2–3 so'zlariga mos kelmaydi (boshqa darslik bo'lishi mumkin; HSK 1 da 90% mos, HSK 2 da 17%, HSK 3 da 12%). Qismlarga bo'lishdan oldin aniqlashtirish kerak.
+
 ### 9. Oxirgi ro'yxatdan (20-dekabr) yozib qo'yilganlar
 - 📖 Darajalangan o'qish (分级阅读): matnlar, pinyin yoqish/o'chirish, so'z bosilsa tarjima, audio.
 - 🗣 HSKK tayyorlovi: og'zaki imtihon formatida ovozli javob, laoshi baholaydi.
