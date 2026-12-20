@@ -1,6 +1,10 @@
 'use strict';
 (()=>{
 const D={
+qManage:'Xabarlar navbati|Очередь сообщений|Message queue|消息队列',qAll:'Barchasi|Все|All|全部',duplicate:'Takroriy|Повторные|Duplicates|重复',history:'Bekor qilinganlar|Отменённые|Cancelled|已取消',
+qArchive:'Bekor qilgan admin va vaqt|Кто и когда отменил|Cancelled by and time|取消人和时间',qHint:'Takroriy belgi bir kun ichida bir manzilga bir xil xabarni bildiradi. Asl nusxa alohida qoladi.|Повторы определяются по совпадению получателя и содержимого за день.|Duplicates match the same recipient and content on the same day. The first copy stays separate.|同一天内收件人和内容相同的消息标记为重复。',
+qCancel:'Tanlanganlarni bekor qilish|Отменить выбранные|Cancel selected|取消所选',qConfirm:'Tanlangan xabarlar navbatdan olinib, tarixda saqlansinmi?|Убрать выбранные из очереди и сохранить в истории?|Remove selected messages from the queue and keep them in history?|从队列移除所选消息并保留历史记录？',qChanged:'Navbat o‘zgardi. Tanlovni tekshiring.|Очередь изменилась. Проверьте выбор.|Queue changed. Check your selection.|队列已更新，请重新选择。',
+q_private:'Shaxsiy|Личные|Private|私聊',q_channel:'Kanal|Канал|Channel|频道',q_group:'Guruh|Группа|Group|群组',
 auditHub:'Audit|Аудит|Audit|审计',limitsHub:'Limitlar|Лимиты|Limits|限额',promoHub:'Promokodlar|Промокоды|Promo codes|优惠码',duplicatesHub:'Takrorlangan talabalar|Дубликаты учеников|Duplicate students|重复学生',pausedStudents:'Pauzadagi talabalar|Приостановленные ученики|Paused students|暂停学员',localCopy:'Mahalliy nusxa|Локальная копия|Local backup|本地备份',
 hub:'Bo‘limlar|Разделы|Sections|模块',alerts:'Bildirishnomalar|Уведомления|Notifications|通知',urgent:'Shoshilinch|Срочно|Urgent|紧急',normal:'Yangi|Новое|New|新',emptyAlerts:'Yangi ogohlantirish yo‘q|Нет уведомлений|No new alerts|暂无通知',
 training:'Dars va topshiriqlar|Занятия и задания|Lessons and tasks|教学与任务',resources:'Dars materiallari|Материалы|Resources|教学资源',office:'Boshqaruv va hisobotlar|Управление и отчёты|Management and reports|管理与报告',system:'Tizim va arxiv|Система и архив|System and archive|系统与档案',
@@ -181,6 +185,47 @@ function render(){
  box.textContent='…';
  load(box,tick).catch(()=>{if(tick===epoch){box.innerHTML=button('retry',t('retry'));error()}});
 }
+function manageQueue(root,tick,refresh){
+ let filter='all',pages=[null],token=0;
+ const valid=()=>root.isConnected&&tick===epoch&&role==='admin'&&CI.isAdmin();
+ async function draw(){
+  const seq=++token;
+  root.innerHTML='<p role="status">…</p>';
+  try{
+   const rows=await CI.sbRpc('t_zl_queue',{p_filter:filter,p_before:pages.at(-1)});
+   if(!valid()||seq!==token)return;
+   const history=filter==='history',page=rows.slice(0,50);
+   root.innerHTML=`<div class="line"><h3>${t('qManage')}</h3><select aria-label="${t('qManage')}">${options(['all','failed','waiting','duplicate','history'].map(k=>[k,t(k==='all'?'qAll':k)]),filter)}</select></div>
+   <p>${t(history?'qArchive':'qHint')}</p>
+   <div class="q-scroll">${page.map(x=>`<label class="q-item">${history?'':`<input type="checkbox" value="${e(x.id)}">`}
+   <span><b>#${e(x.id)} · ${history?e(x.actor_name):e(x.recipient||'')+' '+e(t('q_'+x.destination))}</b>
+   <small>${e(localTime(x.created_at))} · ${history?'↪ '+e(localTime(x.cancelled_at)):t(x.state)}</small>
+   ${x.duplicate_of?`<strong>${t('duplicate')} · #${e(x.duplicate_of)}</strong>`:''}
+   <span>${e(x.preview||'—')}</span></span></label>`).join('')||e(t('empty'))}</div>
+   <div class="line">${pages.length>1?'<button data-prev>‹</button>':''}${rows.length>50?'<button data-next>›</button>':''}
+   ${history?'':'<button class="btn-red" id="qCancel" disabled></button>'}</div>`;
+   root.querySelector('select').onchange=ev=>{filter=ev.target.value;pages=[null];draw()};
+   const next=root.querySelector('[data-next]'),prev=root.querySelector('[data-prev]');
+   if(next)next.onclick=()=>{pages.push(page.at(-1).id);draw()};
+   if(prev)prev.onclick=()=>{pages.pop();draw()};
+   if(history)return;
+   const cancel=root.querySelector('#qCancel'),selected=()=>Array.from(root.querySelectorAll('input:checked'),x=>x.value);
+   function update(){const n=selected().length;cancel.disabled=!n;cancel.textContent=t('qCancel')+' · '+n}
+   root.querySelectorAll('input').forEach(el=>el.onchange=update);update();
+   cancel.onclick=async()=>{
+    const ids=selected();
+    if(!valid()||!ids.length||!confirm(t('qConfirm')+' · '+ids.length+'\n#'+ids.join(', #')))return;
+    root.querySelectorAll('input,button,select').forEach(x=>x.disabled=true);
+    try{
+     await CI.sbRpc('t_zl_cancel',{p_ids:ids});
+     if(!valid())return;
+     CI.toast(t('saved'),'ok');await refresh();refreshCounters(true);
+    }catch(err){if(valid()){CI.toast(err.message==='queue_changed'?t('qChanged'):t('error'),'err');draw()}}
+   };
+  }catch{if(valid()&&seq===token){root.innerHTML='<button>'+t('retry')+'</button>';root.querySelector('button').onclick=draw}}
+ }
+ draw();
+}
 async function botConsole(box,tick){
  const call=async action=>{
   const r=await fetch('https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/tg-laoshi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,idToken:await CI.user.getIdToken()}),signal:AbortSignal.timeout(12000)});
@@ -196,9 +241,11 @@ async function botConsole(box,tick){
   <button id="pauseQueue" class="${data.paused?'btn-brand':'btn-red'}">${t(data.paused?'resume':'stop')}</button>
   <small id="deliveryMode">${data.paused?'⏸ '+t('held'):data.open?t('running'):'🌙 '+t('quiet')} · ${t('held')} ${data.held}</small></article>
   <article id="backupStatus" hidden></article><h2>${t('queue')}</h2><div class="bot-grid">${[['todaySent',data.sent],['waiting',data.waiting],['sending',data.sending],['failed',data.failed],['planned',total]].map(([k,v])=>`<article><small>${t(k)}</small><strong>${Number(v)||0}</strong></article>`).join('')}</div>
+  <article id="queueManager"></article>
   <article><form id="night" class="line"><label><input type="checkbox" name="enabled" ${data.enabled?'checked':''}> ${t('quiet')}</label><label>${t('fromHour')}<input required type="time" name="start" value="${e(data.start)}"></label><label>${t('toHour')}<input required type="time" name="end" value="${e(data.end)}"></label><button>${t('save')}</button></form><small>${t('nightHint')}</small></article>
   <article><details><summary>${t('planned')} · ${total}</summary>${schedule.map(x=>`<p>${e(x.day)} · ${e(x.time)} · ${e(x.name)} · ${Number(x.count)}</p>`).join('')||t('empty')}</details></article>
   <h2>${t('routeInfo')}</h2>`+(data.groups||[]).map(g=>`<article><form class="line" data-route="${e(g.code)}"><b>${e(g.name)}</b> ${g.linked?'':'⚠ '+t('missing')}<select name="mode">${options(['group','private','both','none'].map(k=>[k,t(k)]),g.mode)}</select><button>${t('save')}</button></form></article>`).join('');
+  manageQueue(box.querySelector('#queueManager'),tick,refresh);
   const health=$('#botHealth');
   call('botStatus').then(s=>{
     const backup=box.querySelector('#backupStatus');
@@ -224,13 +271,21 @@ async function botConsole(box,tick){
  await refresh();
 }
 let tgTab='mine';
-function loadJs(src){return new Promise((ok,no)=>{if(document.querySelector('script[data-src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.dataset.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+let botScript;
+function loadJs(src){
+ if(!botScript)botScript=new Promise((ok,no)=>{
+  const s=document.createElement('script');s.src=src;s.onload=ok;
+  s.onerror=()=>{s.remove();botScript=null;no(Error('load'))};
+  document.head.appendChild(s);
+ });
+ return botScript;
+}
 async function telegram(box,tick){
  if(!window.HB)window.HB={rpc:(fn,a)=>CI.sbRpc(fn,a)};
  if(!CI.G)CI.G={groups:{}};
  CI.G.groups=groups&&Object.keys(groups).length?groups:(await read('groups')||{});
  if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=4';l.dataset.hb=1;document.head.appendChild(l)}
- await loadJs('../hisobot/bot.js?v=7');
+ await loadJs('../hisobot/bot.js?v=q2');
  if(tick!==epoch)return;
  const tabs=role==='admin'?['mine','auto','queue']:['mine'];if(!tabs.includes(tgTab))tgTab='mine';
  box.innerHTML='<div class="hub-links"><span id="hubPaused" hidden>⏸ '+t('pausedHub')+'</span><a href="#board">'+t('board')+badge('board')+'</a><a href="../laoshi/#groups">'+t('groups')+'</a>'+(role==='admin'?'<a href="../kanal/">'+CI.t('mod.kanal.t')+'</a>':'')+'</div>'+(tabs.length>1?`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-tg="${k}" class="${k===tgTab?'selected':''}">${t({mine:'tgMine',auto:'tgAuto',queue:'tgQueue'}[k])}${k==='queue'?badge('routes'):''}</button>`).join('')}</div>`:'')+'<div id="hb-body"></div>';

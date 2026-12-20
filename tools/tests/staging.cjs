@@ -80,6 +80,14 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
  await page.evaluate(()=>{
   const data={enabled:false,open:true,start:'22:00',end:'08:00',held:0,waiting:3,sent:25,failed:1,sending:0,paused:false,schedule:[{name:'HSK',day:'2030-01-02',time:'09:00',count:2}],groups:[{name:'HSK',code:'g',linked:true,mode:'group'}]};
   CI.sbRpc=async(name,args)=>{
+   if(name==='t_panel_badges')return {failed:1,paused:data.paused};
+   if(name==='t_tg_status')return {linked:false,bot:'rest_osbot'};
+   if(name==='t_tg_link')return {bot:'rest_osbot',code:'TESTONLY'};
+   if(name==='t_group_chat_code'){assertGroup(args);return {code:'LOCAL000',bot:'rest_osbot'}}
+   function assertGroup(x){if(x.p_gid!=='gid')throw Error('gid')}
+   if(name==='t_bot_mine'||name==='t_bot_auto')return {groups:[{zhuli_gid:'gid',name:"O'zbek tili 中文",code:'abc',n:3,n_tg:0}]};
+   if(name==='t_zl_queue')return window.cancelled?[]:[{id:'77',state:'waiting',destination:'private',created_at:new Date().toISOString(),duplicate_of:'76',preview:'Test only'}];
+   if(name==='t_zl_cancel'){window.cancelled=args.p_ids;return 1}
    if(name==='t_zl_control'){data.held=args.p_pause?7:0;data.paused=args.p_pause}
    else if(name!=='t_zl_panel')throw Error(name);
    if(args.p_enabled!=null)Object.assign(data,{enabled:args.p_enabled,start:args.p_from,end:args.p_to});
@@ -91,7 +99,27 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
    return Response.json({ok:true,bot:'local',online:true});
   };
  });
- await page.click('[data-view=routes]');await page.click('[data-tg=queue]');await page.waitForSelector('#botHealth:has-text("local")');
+ await page.click('[data-view=routes]');
+ await page.click('#ba-account');
+ await page.evaluate(()=>window.open=()=>null);
+ await page.click('#tg-l');await page.waitForSelector('#tg-b a[href*="TESTONLY"]');
+ await page.click('.modal .m-act button');
+ for(const mode of ['mine','auto']){
+   if(mode==='auto')await page.click('[data-tg=auto]');
+   await page.click('[data-group-action=link]');
+   await page.waitForSelector('.modal code:has-text("LOCAL000")');
+   assert.ok((await page.innerText('.modal h2')).includes("O'zbek"));
+   await page.click('.modal .m-act button');
+ }
+ console.log('PASS personal Telegram, popup fallback, quoted group names on both tabs');
+ await page.click('[data-tg=queue]');await page.waitForSelector('#botHealth:has-text("local")');
+ await page.selectOption('#queueManager select','duplicate');
+ await page.check('#queueManager input');page.once('dialog',d=>d.dismiss());await page.click('#qCancel');
+ assert.ok(!await page.evaluate(()=>window.cancelled));
+ page.once('dialog',d=>d.accept());await page.click('#qCancel');
+ await page.waitForSelector('#queueManager input',{state:'detached'});
+ assert.deepEqual(await page.evaluate(()=>window.cancelled),['77']);
+ console.log('PASS duplicate list, cancellation confirmation and selected IDs');
  await page.click('#selfTest');await page.waitForSelector('#status:not(:empty)');
  await page.check('#night [name=enabled]');await page.fill('#night [name=start]','23:15');await page.click('#night button');
  assert.equal(await page.inputValue('#night [name=start]'),'23:15');

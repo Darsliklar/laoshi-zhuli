@@ -150,3 +150,14 @@ body.dark #app .staff-form label{color:#c8c4ba}
 #app .desk-card b{overflow-wrap:anywhere}
 #app aside a{white-space:normal}
 @media(max-width:760px){#app aside a{white-space:nowrap;flex-shrink:0}#app aside{overflow-x:auto}#app .hub-links a{flex:1;text-align:center}#app .tg-tabs button{flex:1 1 145px}}
+
+#queueManager{min-width:0}
+#queueManager .q-scroll{max-height:52vh;overflow:auto;margin:12px 0}
+#queueManager .q-item{display:flex;align-items:flex-start;gap:12px;padding:12px;border-top:1px solid var(--line);font-weight:400;cursor:pointer}
+#queueManager .q-item:has(input:checked){background:#e6f4ee;color:#134b38}
+#queueManager .q-item span,#queueManager .q-item small{display:block;min-width:0;overflow-wrap:anywhere}
+#queueManager .q-item strong{color:#ae421d}
+#queueManager .q-item input{width:20px;height:20px;flex:none}
+#app #qCancel{background:#aa2735;color:white}
+#app #qCancel:disabled{opacity:.5;cursor:default}
+#hb-body .tbl{overflow-x:auto}

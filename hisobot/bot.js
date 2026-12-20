@@ -99,7 +99,7 @@ const sw = (on, attr, dis) => `<label class="ba-sw" style="display:inline-flex;a
 H.drawBot = async body => {
   BODY = body; MODE = 'bot';
   body.innerHTML = `<div class="card muted">${CI.t('c.loading')}</div>`;
-  try{ D = await H.rpc('t_bot_auto', {}); }catch(e){ body.innerHTML = `<div class="card err">${esc(CI.errMsg(e))}</div>`; return; }
+  try{ const data = await H.rpc('t_bot_auto', {}); if(BODY!==body||!body.isConnected)return; D=data; }catch(e){ body.innerHTML = `<div class="card err">${esc(CI.errMsg(e))}</div>`; return; }
   D.groups = noArch(D.groups);
   draw();
 };
@@ -136,8 +136,8 @@ function draw(){
       const s = g.sched || {}, ok = !!(s.time && !s.auto && (s.days || []).length);
       const sc = s.time ? `${(s.days || []).map(d => DAYS[d - 1]).join(',')} ${esc(s.time)}${s.room ? ' · 🚪' + esc(s.room) : ''}${s.auto ? ` <span class="muted">(${T('auto')})</span>` : ''}` : '';
       return `<tr><td><b>${esc(g.name)}</b>${g.lang === 'uz' ? ' <span class="muted">🇺🇿</span>' : ''}<br><span style="font-size:12px" class="muted">🗓 </span><span style="font-size:12px">${sc || `<span class="muted">${T('noSched')}</span>`}${s.time && !ok ? `<br><span class="muted" style="font-size:11.5px">${T('noSched')}</span>` : ''}</span></td>
-        <td style="font-size:13px">${g.chat && g.chat.on ? `${T('chatOn')}${g.chat.title ? '<br><span class="muted">' + esc(g.chat.title) + '</span>' : ''}<br><button class="btn-ghost btn-xs" onclick="HB.botUnlink('${g.zhuli_gid}','${esc(g.name).replace(/'/g, '')}')">${T('unlink')}</button>`
-          : g.zhuli_gid ? `<span class="muted">${T('chatNo')}</span><br><button class="btn-p btn-sm" style="margin-top:4px" onclick="HB.botLink('${g.zhuli_gid}','${esc(g.name).replace(/'/g, '')}')">${T('link')}</button>` : '—'}</td>
+        <td style="font-size:13px">${g.chat && g.chat.on ? `${T('chatOn')}${g.chat.title ? '<br><span class="muted">' + esc(g.chat.title) + '</span>' : ''}<br><button class="btn-ghost btn-xs" type="button" data-group-action="unlink" data-gid="${esc(g.zhuli_gid)}" data-name="${esc(g.name)}">${T('unlink')}</button>`
+          : g.zhuli_gid ? `<span class="muted">${T('chatNo')}</span><br><button class="btn-p btn-sm" style="margin-top:4px" type="button" data-group-action="link" data-gid="${esc(g.zhuli_gid)}" data-name="${esc(g.name)}">${T('link')}</button>` : '—'}</td>
         <td style="font-size:13px">${esc(g.tname || '—')}<br><span style="font-size:12px">${g.tname ? (g.t_tg ? T('tOk') : T('tNo')) : ''}</span></td>
         <td class="nowrap">${g.n_tg}/${g.n}</td>
         ${GKINDS.map(k => { const need = (k === 'prep' || k === 'prompt') ? ok : !!s.time;   // xulosa so'rovi va 5 daq eslatma — faqat tasdiqlangan jadvalda
@@ -151,14 +151,14 @@ H.drawTg = async body => {
   BODY = body; MODE = 'tg';
   body.innerHTML = `<div class="card muted">${CI.t('c.loading')}</div>`;
   let st;
-  try{ [D, st] = await Promise.all([H.rpc('t_bot_mine', {}), H.rpc('t_tg_status', {})]); }catch(e){ body.innerHTML = `<div class="card err">${esc(CI.errMsg(e))}</div>`; return; }
+  try{ const result=await Promise.all([H.rpc('t_bot_mine', {}), H.rpc('t_tg_status', {})]); if(BODY!==body||!body.isConnected)return; [D,st]=result; }catch(e){ body.innerHTML = `<div class="card err">${esc(CI.errMsg(e))}</div>`; return; }
   D.groups = noArch(D.groups);
   const c = D.cfg || {}, on = k => OFF_DEF.includes(k) ? c[k] === true : c[k] !== false, all = on('all');
   const gs = D.groups || [];
   body.innerHTML = `
   <div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:${st.linked ? '#ECFDF5' : '#FEF2F2'}">
     <b style="font-size:17px">${st.linked ? T('meOn') : T('meOff')}</b>
-    <button class="${st.linked ? 'btn-ghost' : 'btn-p'}" onclick="CI.tgModal(() => HB.drawTg(document.getElementById('hb-body')))">${st.linked ? T('meSet') : T('meLink')}</button>
+    <button class="${st.linked ? 'btn-ghost' : 'btn-p'}" type="button" id="ba-account" >${st.linked ? T('meSet') : T('meLink')}</button>
     <span class="muted" style="font-size:13px;flex-basis:100%">${T('meWhy')}</span>
   </div>
   <div class="card">
@@ -177,14 +177,15 @@ H.drawTg = async body => {
       const s = g.sched || {}, ok = !!(s.time && !s.auto && (s.days || []).length);
       const sc = s.time ? `${(s.days || []).map(d => DAYS[d - 1]).join(',')} ${esc(s.time)}${s.room ? ' · 🚪' + esc(s.room) : ''}${s.auto ? ` <span class="muted">(${T('auto')})</span>` : ''}` : '';
       return `<tr><td><b>${esc(g.name)}</b><br><span style="font-size:12px" class="muted">🗓 </span><span style="font-size:12px">${sc || `<span class="muted">${T('noSched')}</span>`}</span></td>
-        <td style="font-size:13px">${g.chat && g.chat.on ? `${T('chatOn')}${g.chat.title ? '<br><span class="muted">' + esc(g.chat.title) + '</span>' : ''}<br><button class="btn-ghost btn-xs" onclick="HB.botUnlink('${g.zhuli_gid}','${esc(g.name).replace(/'/g, '')}')">${T('unlink')}</button>`
-          : g.zhuli_gid ? `<span class="muted">${T('chatNo')}</span><br><button class="btn-p btn-sm" style="margin-top:4px" onclick="HB.botLink('${g.zhuli_gid}','${esc(g.name).replace(/'/g, '')}')">${T('link')}</button>` : '—'}</td>
+        <td style="font-size:13px">${g.chat && g.chat.on ? `${T('chatOn')}${g.chat.title ? '<br><span class="muted">' + esc(g.chat.title) + '</span>' : ''}<br><button class="btn-ghost btn-xs" type="button" data-group-action="unlink" data-gid="${esc(g.zhuli_gid)}" data-name="${esc(g.name)}">${T('unlink')}</button>`
+          : g.zhuli_gid ? `<span class="muted">${T('chatNo')}</span><br><button class="btn-p btn-sm" style="margin-top:4px" type="button" data-group-action="link" data-gid="${esc(g.zhuli_gid)}" data-name="${esc(g.name)}">${T('link')}</button>` : '—'}</td>
         <td class="nowrap">${g.n_tg}/${g.n}</td>
         ${GKINDS.map(k => { const need = (k === 'prep' || k === 'prompt') ? ok : !!s.time;
           return `<td style="text-align:center">${sw(need && s[k] !== false, `onchange="HB.botG('${g.code}','${k}',this.checked)"`, !need || !all || !on(k))}</td>`; }).join('')}
       </tr>`; }).join('')}
     </tbody></table></div>` : `<p class="muted">${T('noMine')}</p>`}
   </div>`;
+  body.querySelector('#ba-account').onclick=()=>CI.tgModal(()=>{if(body.isConnected&&MODE==='tg')H.drawTg(body)});
 };
 const save = async cfg => { try{ D.cfg = await H.rpc('t_bot_auto_set', { p_cfg: cfg }); CI.toast(T('saved'), 'ok'); draw(); }catch(e){ CI.toast(CI.errMsg(e), 'err'); } };
 H.botAll = async on => { if(!on && !await CI.confirm(T('stopQ'), { danger: true })) return; save({ all: on }); };
@@ -193,14 +194,25 @@ H.botG = async (code, k, on) => {
   try{ const s = await H.rpc('t_group_auto', { p_code: code, p_key: k, p_on: on }); const g = D.groups.find(x => x.code === code); if(g) g.sched = s; CI.toast(T('saved'), 'ok'); }
   catch(e){ CI.toast(CI.errMsg(e), 'err'); redraw(); }
 };
+document.addEventListener('click',async event=>{
+  const b=event.target.closest('button[data-group-action]');
+  if(!b||b.disabled||!BODY?.contains(b))return;
+  const {gid,name,groupAction}=b.dataset;
+  const caption=b.textContent;
+  b.disabled=true;b.textContent=CI.t('c.loading');
+  try{await (groupAction==='link'?H.botLink:H.botUnlink)(gid,name)}
+  finally{b.disabled=false;b.textContent=caption}
+});
 H.botLink = async (gid, name) => {
   let r; try{ r = await H.rpc('t_group_chat_code', { p_gid: gid }); }catch(e){ return CI.toast(CI.errMsg(e), 'err'); }
+  if(!r?.code)return CI.toast(CI.t('c.error'),'err');
   const cmd = '/ulash ' + r.code;
-  CI.modal({ title: '📲 ' + esc(name), html: `<p style="white-space:pre-line">${T('how', { bot: esc(r.bot || D.bot || 'rest_osbot') })}</p>
+  const modal=CI.modal({ title: '📲 ' + esc(name), html: `<p style="white-space:pre-line">${T('how', { bot: esc(r.bot || D.bot || 'rest_osbot') })}</p>
     <div style="display:flex;gap:8px;align-items:center;margin:10px 0"><code style="font-size:22px;padding:8px 14px;background:#F3F4F6;border-radius:10px;user-select:all">${esc(cmd)}</code>
     <button class="btn-ghost btn-sm" id="ba-cp">${T('copy')}</button></div><p class="muted" style="font-size:13px">${T('how2')}</p>`,
     actions: [{ label: 'OK', cls: 'btn-p', fn: () => redraw() }] });
-  setTimeout(() => { const b = $('#ba-cp'); if(b) b.onclick = () => navigator.clipboard.writeText(cmd).then(() => CI.toast(T('copied'), 'ok')); }, 30);
+  const copy=modal.el.querySelector('#ba-cp');
+  copy.onclick=()=>CI.copy(cmd,copy);
 };
 H.botUnlink = async (gid, name) => {
   if(!await CI.confirm(T('unlinkQ', { g: esc(name) }), { danger: true })) return;

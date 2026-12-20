@@ -460,10 +460,12 @@ CI.tgModal = async done => {
     if(!s.linked){
       box.innerHTML = (again ? '<div class="note red">' + T('notYet') + '</div>' : '') + '<p>' + T('off') + '</p><button class="btn-p" id="tg-l">' + T('link') + '</button>' + grp;
       q('#tg-l').onclick = async () => {
-        const w = window.open('', '_blank');
-        let r; try{ r = await CI.sbRpc('t_tg_link', {}); }catch(e){ if(w) w.close(); return CI.toast(CI.errMsg(e), 'err'); }
-        const url = 'https://t.me/' + (r.bot || s.bot) + '?start=' + r.code;
-        if(w) w.location = url;
+        const button=q('#tg-l');
+        button.disabled=true;button.textContent=CI.t('c.loading');
+        let w;try{w=window.open('', '_blank')}catch{}
+        let r; try{ r = await CI.sbRpc('t_tg_link', {}); }catch(e){ if(w) w.close(); button.disabled=false;button.textContent=T('link');return CI.toast(CI.errMsg(e), 'err'); }
+        const url = 'https://t.me/' + String(r.bot||s.bot||'rest_osbot').replace(/^@/,'') + '?start=' + encodeURIComponent(r.code);
+        try{if(w&&!w.closed) w.location = url;}catch{}
         box.innerHTML = '<p>' + T('wait') + '<br><a href="' + E(url) + '" target="_blank" rel="noopener">' + E(url) + '</a></p><button class="btn-p" id="tg-c">' + T('check') + '</button>';
         q('#tg-c').onclick = () => draw(true);
       };
