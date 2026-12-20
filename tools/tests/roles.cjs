@@ -38,6 +38,18 @@ const {ref,set,update,get,serverTimestamp}=require('firebase/database');
  await assertFails(get(ref(t,'staffKeys')));
  await assertFails(get(ref(m,'payments')));
  await assertFails(get(ref(d,'logs')));
+ const presence={at:serverTimestamp(),device:'Mac',page:'panel'};
+ await assertSucceeds(set(ref(t,'staffOnline/t/one'),presence));
+ await assertFails(set(ref(m,'staffOnline/t/two'),presence));
+ await assertFails(get(ref(t,'staffOnline')));
+ await assertSucceeds(get(ref(a,'staffOnline')));
+ await assertFails(set(ref(t,'staffCutoff/m'),1));
+ await env.withSecurityRulesDisabled(ctx=>set(ref(ctx.database(),'staffCutoff/t'),Date.now()));
+ const stale=env.authenticatedContext('t',{auth_time:1}).database();
+ await assertFails(get(ref(stale,'teachers/t')));
+ await assertSucceeds(get(ref(t,'staffCutoff/t')));
+ const fresh=env.authenticatedContext('t',{auth_time:Math.ceil(Date.now()/1000)+2}).database();
+ await assertSucceeds(get(ref(fresh,'teachers/t')));
  console.log('PASS Firebase emulator: roles, diary, notices, receipts, payments, logs');
  }finally{await env.cleanup()}
 })().catch(e=>{console.error(e.message);process.exitCode=1})
