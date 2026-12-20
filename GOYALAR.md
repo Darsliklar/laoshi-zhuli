@@ -35,7 +35,30 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Laoshiga fikr boradi; yil oxirida attestatsiya uchun tarix.
 - **Natijalar va tarix faqat adminga ko'rinadi.**
 
-### 7. Boshqa kutayotgan g'oyalar
+### 7. 📂 Testlar papkalari — umumiy va o'zimniki
+- HSK 1, HSK 2, HSK 3 va O'zbek tili testlari alohida papkalarga ajratiladi va **hamma laoshiga ochiq** bo'ladi.
+- Laoshi kirganda: **«🌐 Umumiy»** va **«👤 O'zimniki»** bo'limlari.
+- Admin kirganda: **«👤 O'zimniki»** va **«🗂 Hammasi»**.
+- Hozir qisman bor: `laoshi/core.js` — admin testni «🌐 umumiy» (shared) qila oladi, laoshi kutubxonadan nusxa oladi; admin uchun `showAll`. Yetishmaydi: papkalar (daraja bo'yicha), bo'lim nomlari, HSK 1–3 va O'zbek testlarini birdaniga umumiy qilish.
+
+### 8. 📢 Kanal menejeriga tugmalar va so'rovnomalar
+- Postlar ostiga tugmalar (havola tugmalari), Telegram so'rovnomasi (oddiy / **anonim** / viktorina), va hokazo.
+- Qaysi panel: Laoshi Zhuli'dagi `kanal/` (institut kanali) yoki alohida `umidjon-userbot/chinese-content-manager` (@xiaogou_hsk) — boshlashda aniqlashtirish.
+
+### 9. Oxirgi ro'yxatdan (20-dekabr) yozib qo'yilganlar
+- 📖 Darajalangan o'qish (分级阅读): matnlar, pinyin yoqish/o'chirish, so'z bosilsa tarjima, audio.
+- 🗣 HSKK tayyorlovi: og'zaki imtihon formatida ovozli javob, laoshi baholaydi.
+- 🃏 Anki / Quizlet eksport.
+- 🎬 Xitoy film klubi: oldindan so'zlar, keyin muhokama va test.
+- 🧭 O'quv yo'l xaritasi (HSK 1 → 6).
+- ✅ «Men ... qila olaman» o'z-o'zini baholash.
+- 🎟 Qo'shimcha dars (otrabotka) — yozilish, eslatma.
+- 🔁 Ketganlarni qaytarish (1–2 oydan keyin taklif).
+- 📚 Laoshilar bilim bazasi (ishlanmalar almashish).
+- 📦 Darslik buyurtmasi (kim to'ladi, kim oldi).
+- Undan oldingi ro'yxatdan: ✍️ onlayn rozilik (qoidalar + to'lov sharti), 🪪 o'quvchi ID kartasi, 🤖 bot FAQ avto-javob, 📅 /bugun, 💵 ish haqi hisobi, 🗓 navbatchilik (值班), 📋 kurs yakunida anonim so'rovnoma, 📈 kanal o'sishi statistikasi.
+
+### 10. Boshqa kutayotgan g'oyalar
 - 🔁 Darsdagi so'zlarni 1-3-7 kun keyin botda qaytarish (interval takrorlash).
 - 🎯 HSK imtihoniga sanoq va kunlik reja.
 - 🤝 «Do'stingni olib kel» taklif havolasi.
