@@ -211,6 +211,25 @@ async function frameAdmin(el){
    try{let b64=null;if(ck.checked){const c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1280/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);b64=c.toDataURL('image/jpeg',.86).split(',')[1]}
     await CI.sbRpc('t_channel_post',{p_text:t0,p_img:b64,p_btn_text:'🖼 Ramkani ochish',p_btn_url:FR_URL,p_preview:true});CI.toast('📣 Navbatga qo\'yildi','ok');close()}catch(x){CI.toast(x.message,'err')}}};
 }
+/* 🔑 Bitta GitHub kaliti: Kabinetda bir marta saqlanadi va Content Manager Kabinet ichida ochilganda unga beriladi.
+   Javob faqat umidjon-userbot.github.io dagi Content Manager sahifasiga, faqat shu iframe'ga yuboriladi. */
+const GH_K='zhuli.gh.v1',CCM_ORIGIN='https://umidjon-userbot.github.io';
+const ghKey=()=>{try{return localStorage.getItem(GH_K)||''}catch(x){return ''}};
+function ghKeyBar(){const k=ghKey();return '<div class="card gh-key" style="padding:8px 12px;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>🔑 GitHub kaliti: '+(k?'<b>✅ saqlangan</b> <span class="muted">('+e(k.slice(0,11))+'••••)</span>':'<b>kiritilmagan</b>')+'</span>'+
+ (k?'<button class="btn sm" id="ghChg">Almashtirish</button><button class="btn sm ghost" id="ghDel">O\'chirish</button>':'<input type="password" id="ghIn" placeholder="github_pat_… yoki ghp_…" autocomplete="off" style="flex:1;min-width:200px"><button class="btn sm primary" id="ghSave">Saqlash</button>')+
+ '<span class="muted small" style="flex-basis:100%">Bitta kalit: Darsliklar akkauntining <b>classic token</b>i (repo + workflow) — laoshi-zhuli va chinese-content-manager ikkalasiga ishlaydi. Content Manager bu yerda parolsiz ochiladi.</span></div>'}
+function ghKeyWire(box){
+ const re=()=>render();
+ const sv=box.querySelector('#ghSave');if(sv)sv.onclick=()=>{const v=(box.querySelector('#ghIn').value||'').trim();if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v))return CI.toast&&CI.toast("Kalit formati noto'g'ri",'err');try{localStorage.setItem(GH_K,v)}catch(x){}re()};
+ const ch=box.querySelector('#ghChg');if(ch)ch.onclick=()=>{try{localStorage.removeItem(GH_K)}catch(x){}re()};
+ const dl=box.querySelector('#ghDel');if(dl)dl.onclick=()=>{if(confirm('GitHub kalitini shu brauzerdan o\'chiramizmi?')){try{localStorage.removeItem(GH_K)}catch(x){}re()}};
+}
+window.addEventListener('message',ev=>{
+ if(ev.origin!==CCM_ORIGIN||!ev.data||ev.data.type!=='ccm:hello')return;
+ const fr=document.getElementById('kbFrame');if(!fr||ev.source!==fr.contentWindow)return;
+ if(!(window.CI&&CI.role&&CI.role()==='admin')&&!document.getElementById('botSw'))return;
+ fr.contentWindow.postMessage({type:'ccm:auth',ok:true,gh:ghKey()},CCM_ORIGIN);
+});
 async function botSwitch(){
  const b=document.getElementById('botSw');if(!b)return;
  const paint=d=>{b.dataset.p=d.paused?'1':'0';b.classList.toggle('off',!!d.paused);b.textContent=d.paused?'⏸ Bot pauzada'+(d.held?' · '+d.held:''):'🤖 Bot yoqiq';
@@ -478,7 +497,8 @@ async function load(box,tick){
  if(view==='kanal'){const KS=[['mgr','📢 Kanal menejeri','../kanal/'],['ccm','🤖 Content Manager','https://umidjon-userbot.github.io/chinese-content-manager/'],['frame','🖼 Rasm ramkasi','../ramka/']];let ks='mgr';try{ks=sessionStorage.getItem('kb.kanalTab')||'mgr'}catch(e){}if(!KS.some(k=>k[0]===ks))ks='mgr';const cur=KS.find(k=>k[0]===ks);
  if(ks==='frame'){box.innerHTML='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+KS.map(k=>'<button class="btn sm'+(k[0]===ks?' primary':'')+'" data-kt="'+k[0]+'">'+k[1]+'</button>').join('')+'</div><div id="frBox"></div>';
   box.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('kb.kanalTab',b.dataset.kt)}catch(e){}render()});frameAdmin($('#frBox'));return}
- box.innerHTML='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+KS.map(k=>'<button class="btn sm'+(k[0]===ks?' primary':'')+'" data-kt="'+k[0]+'">'+k[1]+'</button>').join('')+'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+cur[2]+'" style="margin-left:auto">↗ Alohida oynada</a></div><iframe title="'+cur[1]+'" src="'+cur[2]+'" style="width:100%;height:calc(100vh - 240px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';
+ box.innerHTML='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+KS.map(k=>'<button class="btn sm'+(k[0]===ks?' primary':'')+'" data-kt="'+k[0]+'">'+k[1]+'</button>').join('')+'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+cur[2]+'" style="margin-left:auto">↗ Alohida oynada</a></div>'+(ks==='ccm'?ghKeyBar():'')+'<iframe id="kbFrame" title="'+cur[1]+'" src="'+cur[2]+'" style="width:100%;height:calc(100vh - 240px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';
+ if(ks==='ccm')ghKeyWire(box);
  box.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('kb.kanalTab',b.dataset.kt)}catch(e){}render()});return}
  if(view==='roles'){
   const [staff,rights,access]=await Promise.all([read('teachers'),read('panelRoles'),read('panelAccess')]);
