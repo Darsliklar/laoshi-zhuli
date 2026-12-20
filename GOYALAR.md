@@ -49,10 +49,8 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Kimdir qisqa vaqtda ko'p o'quvchini o'chirsa, to'lovni o'zgartirsa yoki ko'p kodni yangilasa — adminga **darhol** xabar.
 - (Hozirgi kunlik jurnal faqat kechqurun keladi.)
 
-### 8c. ✂️ Qismlar — qolgan ishlar
-- HSK 4: darslik matnlaridan qismlar tayyor (`tools/hsk4-textbook-parts.json`, 20 dars × 4 matn, 684 so'z), lekin **ulanmagan** — tizimdagi HSK 4 «darslari» alifbo bo'yicha 50 talik to'plamlar, darslik darslari emas. Avval HSK 4 ni darslik darslariga o'tkazish kerakmi — foydalanuvchi qaror qiladi.
-- Laoshi qism chegarasini surib o'zgartira oladigan oyna (ba'zi qismlarda so'z juda kam: HSK 2 8-dars 3-qism, 12-dars 4-qism).
-- `ppt/dialogs/hsk2.json`, `hsk3.json` dagi dialoglar haqiqiy darslik matnlari emas — almashtirish (mualliflik huquqiga ehtiyot bo'lib).
+### 8c. ✂️ Qismlar — qolgan ish
+- Laoshi qism chegarasini surib o'zgartira oladigan oyna (ba'zi qismlarda so'z juda kam: HSK 2 8-dars 3-qism, 12-dars 4-qism). Dialoglarni almashtirish shart emas (foydalanuvchi qarori).
 
 ### 9. Oxirgi ro'yxatdan (20-dekabr) yozib qo'yilganlar
 - 📖 Darajalangan o'qish (分级阅读): matnlar, pinyin yoqish/o'chirish, so'z bosilsa tarjima, audio.
@@ -89,5 +87,7 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Haftaning yulduzi + sertifikat (`sertifikat/yulduz.html`); javobsiz savollar paneli va 24 soatlik eslatma.
 - 🏛 Rahbariyat hisoboti — Hisobotlar → «🏛 Rahbariyat hisoboti» (`hisobot/rahbar.js`, qo'lda qism: Supabase `lead_report`).
 - 📢 Kanal menejeri (`kanal/`): so'rovnoma / viktorina / anonim, yonma-yon tugmalar (3 tagacha qatorda).
+- 🧪 Daraja o'tish testi (`daraja-test/`): HSK 1→2, 2→3, 3→4上, 4上→4下, 4下→5上; kalitlar serverda (`lt_keys`), natijalar `daraja-test/natijalar.html`.
+- HSK 4 → 新HSK教程 4 darsliklari bo'yicha 20 dars, har darsda 4 qism.
 - ✂️ Darslarni matnlar bo'yicha qismlab o'tish (HSK 1–3): guruh jadvalida yoqiladi; xulosa, bot so'rovi, /zuoye, PDF varaqlar, kartochka, HSK Xotira qism bo'yicha.
 - Dars yo'q kunlar; bir xil testlar ogohlantirishi; bir xil ismli o'quvchilar; kartochka / 田字格 / diktant varaqlari.
