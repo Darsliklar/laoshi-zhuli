@@ -1774,7 +1774,8 @@
     if (!t) return 'hech qachon';
     const s = (Date.now() - new Date(t).getTime()) / 1000;
     if (s < 90) return 'hozirgina'; if (s < 3600) return Math.round(s / 60) + ' daq. oldin'; if (s < 86400) return Math.round(s / 3600) + ' soat oldin';
-    const d = Math.round(s / 86400); return d === 1 ? 'kecha' : d + ' kun oldin';
+    const a0 = new Date(t), b0 = new Date(); a0.setHours(0, 0, 0, 0); b0.setHours(0, 0, 0, 0);
+    const d = Math.round((b0 - a0) / 86400000); return d <= 0 ? Math.round(s / 3600) + ' soat oldin' : d === 1 ? 'kecha' : d + ' kun oldin';
   }
   async function copyText(t) { try { await navigator.clipboard.writeText(t); toast('Nusxa olindi', 'ok'); } catch (e) { prompt('Nusxa oling:', t); } }
   async function shareLink(title, url) { if (navigator.share) { try { await navigator.share({ title, text: title + '\n' + url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } } copyText(url); }
@@ -2678,6 +2679,19 @@
     DI('set_heromask', 'Qahramon niqobi', 0, 'eyes', '<g stroke="#1c1a33" stroke-width="2"><path d="M34 54q4-8 14-6q6 1 12 4q6-3 12-4q10-2 14 6q-2 8-12 8q-8 0-14-5q-6 5-14 5q-10 0-12-8z" fill="#d62828"/><ellipse cx="48" cy="55" rx="4" ry="2.6" fill="#fff"/><ellipse cx="72" cy="55" rx="4" ry="2.6" fill="#fff"/></g>', { set: 1 }),
     DI('set_peacock', 'Tovus dumi', 0, 'back', '<g stroke="#1c1a33" stroke-width="1.4"><g transform="rotate(-80 22.6 96.8)"><ellipse cx="22.6" cy="96.8" rx="6" ry="13" fill="#2a9d8f"/><circle cx="22.6" cy="91.8" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(-60 27.1 87.0)"><ellipse cx="27.1" cy="87.0" rx="6" ry="13" fill="#2a9d8f"/><circle cx="27.1" cy="82.0" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(-40 35.6 79.0)"><ellipse cx="35.6" cy="79.0" rx="6" ry="13" fill="#2a9d8f"/><circle cx="35.6" cy="74.0" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(-20 47.0 73.8)"><ellipse cx="47.0" cy="73.8" rx="6" ry="13" fill="#2a9d8f"/><circle cx="47.0" cy="68.8" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(0 60.0 72.0)"><ellipse cx="60.0" cy="72.0" rx="6" ry="13" fill="#2a9d8f"/><circle cx="60.0" cy="67.0" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(20 73.0 73.8)"><ellipse cx="73.0" cy="73.8" rx="6" ry="13" fill="#2a9d8f"/><circle cx="73.0" cy="68.8" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(40 84.4 79.0)"><ellipse cx="84.4" cy="79.0" rx="6" ry="13" fill="#2a9d8f"/><circle cx="84.4" cy="74.0" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(60 92.9 87.0)"><ellipse cx="92.9" cy="87.0" rx="6" ry="13" fill="#2a9d8f"/><circle cx="92.9" cy="82.0" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g><g transform="rotate(80 97.4 96.8)"><ellipse cx="97.4" cy="96.8" rx="6" ry="13" fill="#2a9d8f"/><circle cx="97.4" cy="91.8" r="3.4" fill="#1d3557" stroke="#f5b301" stroke-width="1.4"/></g></g>', { set: 1 }),
     DI('set_globe', 'Globus 地球仪', 0, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M16 106v6M9 114h14" fill="none" stroke="#8d5a3b" stroke-width="2.4"/><circle cx="16" cy="96" r="10" fill="#5aa9e6"/><path d="M10 90q4 2 3 6q-3 2-1 5M19 88q-2 4 2 6q4 0 4 4M14 104q3-2 6 0" fill="none" stroke="#90be6d" stroke-width="2"/><path d="M4 92q2 14 14 15" fill="none" stroke="#f5b301" stroke-width="1.6"/></g>', { set: 1 }),
+    DI('tiger_hat', 'Yo\'lbars qalpoq 虎头帽', 75, 'hat', '<g stroke="#1c1a33" stroke-width="2"><circle cx="38" cy="16" r="6" fill="#f4a261"/><circle cx="82" cy="16" r="6" fill="#f4a261"/><path d="M34 36q0-26 26-26t26 26q-26-6-52 0z" fill="#f4a261"/><path d="M44 18l4 6M76 18l-4 6" stroke-width="2.4"/><text x="60" y="31" text-anchor="middle" font-size="10" font-weight="900" fill="#1c1a33" stroke="none">王</text></g>'),
+    DI('headphones', 'Quloqchinlar 耳机', 60, 'hat', '<g stroke="#1c1a33" stroke-width="2"><path d="M30 50Q30 14 60 14Q90 14 90 50" fill="none" stroke="#5b4ff0" stroke-width="4"/><rect x="24" y="44" width="11" height="18" rx="5" fill="#5b4ff0"/><rect x="85" y="44" width="11" height="18" rx="5" fill="#5b4ff0"/></g>'),
+    DI('vr', 'VR ko\'zoynak', 90, 'eyes', '<g stroke="#1c1a33" stroke-width="2"><path d="M36 54h-6M84 54h6" stroke-width="3"/><rect x="36" y="46" width="48" height="18" rx="7" fill="#2b2d42"/><rect x="40" y="50" width="40" height="10" rx="4" fill="#5aa9e6" opacity=".85"/></g>'),
+    DI('mahjong', 'Mahjong toshi 麻将', 45, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><rect x="5" y="90" width="18" height="24" rx="3" fill="#fffdf5"/><rect x="5.5" y="109" width="17" height="4.5" fill="#2a9d8f" stroke="none"/><text x="14" y="105" text-anchor="middle" font-size="12" font-weight="900" fill="#d62828" stroke="none">中</text></g>'),
+    DI('noodles', 'Lag\'mon kosasi 面条', 40, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M4 102l26-22M9 103l24-20" stroke="#8d5a3b" stroke-width="2"/><path d="M2 100h28q0 14-14 14T2 100z" fill="#fff"/><path d="M6 100q2-4 4 0q2-4 4 0q2-4 4 0q2-4 4 0q2-4 4 0" fill="none" stroke="#f5b301" stroke-width="1.6"/><path d="M8 106h16" stroke="#2f7cf6" stroke-width="1.4"/></g>'),
+    DI('guitar', 'Gitara', 60, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M24 76l-7 18" stroke="#8d5a3b" stroke-width="3"/><circle cx="12" cy="104" r="8.5" fill="#f4a261"/><circle cx="16" cy="95" r="6" fill="#f4a261"/><circle cx="12.5" cy="102" r="2.2" fill="#1c1a33"/></g>'),
+    DI('scroll', 'Xattotlik 书法', 55, 'toy', '<g stroke="#1c1a33" stroke-width="1.6"><rect x="6" y="80" width="18" height="34" fill="#fffdf5"/><rect x="4" y="77" width="22" height="4" rx="2" fill="#8d5a3b"/><rect x="4" y="113" width="22" height="4" rx="2" fill="#8d5a3b"/><g font-size="10" font-weight="900" fill="#1c1a33" stroke="none" text-anchor="middle"><text x="15" y="94">学</text><text x="15" y="107">习</text></g><circle cx="20" cy="110" r="1.6" fill="#d62828" stroke="none"/></g>'),
+    DI('jetpack', 'Reaktiv ranets', 120, 'back', '<g stroke="#1c1a33" stroke-width="2"><path d="M30 108q5 10 5 12q0-2 5-12M80 108q5 10 5 12q0-2 5-12" fill="#f77f00"/><rect x="28" y="82" width="14" height="26" rx="6" fill="#adb5bd"/><rect x="78" y="82" width="14" height="26" rx="6" fill="#adb5bd"/></g>'),
+    DI('bg_tea', 'Choy dalalari 茶园', 70, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#eaf7e1"/><path d="M0 50q30-14 60 0t60 0V102Q120 120 102 120H18Q0 120 0 102Z" fill="#95d5b2"/><g fill="none" stroke-width="5"><path d="M0 70q30-14 60 0t60 0" stroke="#52b788"/><path d="M0 88q30-14 60 0t60 0" stroke="#40916c"/><path d="M4 106q28-14 56 0t56 0" stroke="#2d6a4f"/></g></g>'),
+    DI('bg_huangshan', 'Xuanshan tog\'lari 黄山', 90, 'bg', '<g stroke="none"><rect width="120" height="120" rx="18" fill="#eef2f7"/><path d="M0 80L14 40l10 18 12-34 14 30 10-16 14 26 12-30 14 34 20-8v40H0z" fill="#8d99ae"/><path d="M0 92q30-8 60 0t60 0V102Q120 120 102 120H18Q0 120 0 102Z" fill="#dfe7ef"/><path d="M104 36v16M98 42h12M100 47h8" stroke="#2d6a4f" stroke-width="2.4"/></g>'),
+    DI('fur_mocha', 'Mokko rang', 65, 'fur', '', { fur: '#e6ccb2' }),
+    DI('set_wok', 'Oshpaz qozoni 锅', 0, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M10 96q2-6 0-10M16 96q2-6 0-10M22 96q2-6 0-10" fill="none" stroke="#adb5bd" stroke-width="1.4"/><path d="M30 101l8-3" stroke="#8d5a3b" stroke-width="3"/><path d="M2 100h28q-2 14-14 14T2 100z" fill="#495057"/></g>', { set: 1 }),
+    DI('set_mic', 'Mikrofon 麦克风', 0, 'toy', '<g stroke="#1c1a33" stroke-width="1.8"><path d="M16 96v18M10 114h12" stroke="#495057" stroke-width="2.4" fill="none"/><rect x="10" y="80" width="12" height="18" rx="6" fill="#adb5bd"/><path d="M10 88h12M10 92h12" stroke="#6c757d" stroke-width="1"/></g>', { set: 1 }),
     DI('fur_rainbow', 'Kamalak mo\'yna', 0, 'fur', '', { fur: 'url(#dgRb)', set: 1 }),
   ];
   /* Har bo'limdan (shlyapa, yuz, bo'yin, ...) bittadan buyum kiyiladi — ustma-ust tushmasin */
@@ -2753,6 +2767,8 @@
     { id: 'hero', name: '🦸 Qahramon to\'plami', items: ['cape_hero', 'sun', 'sneakers', 'headband', 'medal'], reward: 'set_heromask', bones: 60, trick: 'kungfu' },
     { id: 'garden', name: '🌸 Bog\' to\'plami', items: ['flower', 'bg_sakura', 'bg_bamboo', 'butterfly', 'bg_westlake'], reward: 'set_peacock', bones: 60, trick: 'fly' },
     { id: 'colors', name: '🎨 Ranglar to\'plami', items: ['fur_cream', 'fur_gray', 'fur_brown', 'fur_blue', 'fur_pink', 'fur_mint', 'fur_lemon'], reward: 'fur_rainbow', bones: 80, trick: 'spinbow' },
+    { id: 'kitchen', name: '🍜 Oshxona to\'plami', items: ['chef', 'noodles', 'teapot', 'icecream', 'bone'], reward: 'set_wok', bones: 50, trick: 'eat' },
+    { id: 'music', name: '🎵 Musiqa to\'plami', items: ['headphones', 'guitar', 'drum', 'bell'], reward: 'set_mic', bones: 50, trick: 'sing' },
     { id: 'travel', name: '🗺 Sayohatchi to\'plami', items: ['bg_forbidden', 'bg_shanghai', 'bg_guilin', 'terracotta', 'pandacub', 'dimsum'], reward: 'set_globe', bones: 80, trick: 'bow' }
   ];
   /* 🐾 Hiylalar: bosilganda Doggy harakat qiladi va xitoycha so'zni aytadi */
@@ -2768,6 +2784,8 @@
     { id: 'kungfu', ic: '🥋', zh: '功夫', py: 'gōngfu', uz: 'kung-fu', set: 'hero', add: 'headband' },
     { id: 'fly', ic: '🦋', zh: '飞', py: 'fēi', uz: 'uchmoq', set: 'garden', add: 'butterfly' },
     { id: 'spinbow', ic: '🌈', zh: '彩虹', py: 'cǎihóng', uz: 'kamalak', set: 'colors', add: 'fur_rainbow' },
+    { id: 'eat', ic: '🍜', zh: '吃饭', py: 'chīfàn', uz: 'ovqatlanmoq', set: 'kitchen', add: 'noodles' },
+    { id: 'sing', ic: '🎤', zh: '唱歌', py: 'chànggē', uz: 'qo\'shiq aytmoq', set: 'music', add: 'set_mic', mood: 'wow' },
     { id: 'bow', ic: '🙇', zh: '谢谢', py: 'xièxie', uz: 'rahmat (ta\'zim)', set: 'travel' }
   ];
   const trickOpen = (t, d, st) => (t.set ? !!(d.sets || {})[t.set] : !t.days || st.days >= t.days);
@@ -4082,6 +4100,12 @@
   /* ---- 🐶 Guruhdoshlar Doggy'lari ---- */
   function dogPublic() { const d = dogState(); return { wear: d.wear.slice(0, 12), name: (d.name || '').slice(0, 16), st: dogStage().i, room: houseState(d).on, love: dogLove(d) }; }
   let dogSyncT = null;
+  /* «Oxirgi kirgan» vaqti — ilova ochilganda/qaytilganda (10 daqiqada bir marta), o'yin o'ynalmasa ham */
+  function seenPing() {
+    const p = me(); if (!p || !p.group || navigator.onLine === false) return;
+    const k = 'hskm_seen_' + sidOf(p); if (Date.now() - (+LS.get(k, 0) || 0) < 600000) return;
+    LS.set(k, Date.now()); sbRpc('seen_ping', { p_sid: sidOf(p) }).catch(() => { LS.set(k, 0); });
+  }
   function syncDog() {
     const p = me(); if (!p || !p.group || navigator.onLine === false) return;
     clearTimeout(dogSyncT);
@@ -6328,8 +6352,8 @@
     }
     render();
     syncReminder(); scheduleReminder();
-    setTimeout(flushOut, 1500); applyFreeze(); setTimeout(() => { zRecheck(); checkGifts(true); notifReward(false); syncDog(); lobbyJoin(); fetchAccess(true); }, 2500);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkGifts(false); zRecheck(); notifReward(false); applyFreeze(); lobbyJoin(); } });
+    setTimeout(flushOut, 1500); applyFreeze(); setTimeout(() => { zRecheck(); checkGifts(true); notifReward(false); syncDog(); seenPing(); lobbyJoin(); fetchAccess(true); }, 2500);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkGifts(false); zRecheck(); seenPing(); notifReward(false); applyFreeze(); lobbyJoin(); } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleReminder(); });
   }
   window.HSKApp = { doggy, DOG_ITEMS, ensureDaily, dailyEvent, dogState, chItems, familyItems, chengyuItems, backupNow, b64e, duelClick, report, flushOut, sbRpc, dueIds, segSent, chainItems, drillItems, joinGroup, get ST() { return ST; }, get ON() { return ON; }, onlineJoin, hostStart, quizSend, get words() { return words; }, get G() { return G; }, get D() { return D; }, startDrill, toneSyllables, decomp, drillNext, startGame, selectPool, parseTXT, parseJSON, applyImport, flip };

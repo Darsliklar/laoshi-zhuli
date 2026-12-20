@@ -1204,3 +1204,5 @@ html.embed body{padding-bottom:0!important}
 .set-it.on{opacity:1;filter:none;background:#e7f8ee}
 .set-rw{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .set-rw .small{flex:1;min-width:0}
+.dog-big.tk-eat svg{animation:deat .7s ease 3}
+.dog-big.tk-sing svg{animation:tkwave .6s ease 4}

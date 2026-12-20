@@ -292,21 +292,57 @@ H.promoEdit = code => {
     const body = { code: $('#pe-code', el).value.trim().toUpperCase(), tags: all, kind: $('#pe-kind', el).value, amount: +$('#pe-am', el).value || 0, item: $('#pe-it', el).value,
       badge: $('#pe-badge', el).value.trim(), msg: $('#pe-msg', el).value.trim(), max_uses: +$('#pe-max', el).value || 0, ends_at: end ? new Date(end).toISOString() : '', active: $('#pe-act', el).checked };
     if(!/^[A-Z0-9_-]{3,24}$/.test(body.code)) return CI.toast(T('pBadCode'), 'err');
-    try{ await H.rpc('t_promo_save', { p: body }); H.promos = await H.rpc('t_promos', {}); drawPromos(); close(); CI.toast(CI.t('hb.saved'), 'ok'); }catch(e){ CI.toast(e.message, 'err'); }
+    try{ await H.rpc('t_promo_save', { p: body }); H.promos = await H.rpc('t_promos', {}); drawPromos(); close(); CI.toast(CI.t('hb.saved'), 'ok');
+      // Yangi promokod: kanalga e'lon oynasi darrov ochiladi (rasm + matn, ko'rinishi bilan)
+      if(!code && body.active && H.promos.some(z => z.code === body.code)) setTimeout(() => H.promoPost(body.code), 250); }catch(e){ CI.toast(e.message, 'err'); }
   }
 };
 H.promoDel = async code => {
   if(!(await CI.confirm(T('pDelQ', { code: esc(code) }), { danger: true }))) return;
   try{ await H.rpc('t_promo_delete', { p_code: code }); H.promos = H.promos.filter(p => p.code !== code); drawPromos(); }catch(e){ CI.toast(e.message, 'err'); }
 };
+/* 📣 Promokodni kanalga: rasm + matn bitta postda. Ko'rinish (preview) doim yoqiq — matnni o'zgartirsangiz rasm ham yangilanadi */
+function promoCard(p, cv){
+  const W = 1200, Hh = 675, c = cv.getContext('2d'); cv.width = W; cv.height = Hh;
+  const g = c.createLinearGradient(0, 0, W, Hh); g.addColorStop(0, '#c8102e'); g.addColorStop(1, '#7a0a1c'); c.fillStyle = g; c.fillRect(0, 0, W, Hh);
+  c.globalAlpha = .08; c.fillStyle = '#fff'; c.font = '900 420px serif'; c.textAlign = 'right'; c.fillText('礼', W - 20, Hh - 40); c.globalAlpha = 1;
+  c.fillStyle = '#ffd166'; c.textAlign = 'left'; c.font = '800 44px system-ui,sans-serif'; c.fillText("🎁 Sovg'a kodi · 礼物码", 70, 110);
+  const code = p.code; let fs = 150; c.font = '900 ' + fs + 'px ui-monospace,Menlo,monospace'; while (c.measureText(code).width > W - 220 && fs > 60){ fs -= 8; c.font = '900 ' + fs + 'px ui-monospace,Menlo,monospace'; }
+  const cw = c.measureText(code).width, bx = 70, by = 160, bh = fs + 70;
+  c.fillStyle = 'rgba(255,255,255,.96)'; c.beginPath(); c.roundRect ? c.roundRect(bx, by, cw + 90, bh, 28) : c.rect(bx, by, cw + 90, bh); c.fill();
+  c.setLineDash([14, 10]); c.strokeStyle = '#c8102e'; c.lineWidth = 5; c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#c8102e'; c.fillText(code, bx + 45, by + bh / 2 + fs * .36);
+  c.fillStyle = '#fff'; c.font = '700 46px system-ui,sans-serif'; c.fillText(kindUz(p) + (p.badge ? ' + ' + p.badge : ''), 70, by + bh + 80);
+  c.font = '500 34px system-ui,sans-serif'; c.fillStyle = '#ffe9ec';
+  const sub = [p.max_uses ? 'Faqat birinchi ' + p.max_uses + ' kishi uchun!' : '', p.ends_at ? (d => '⏰ ' + [d.getDate(), d.getMonth() + 1].map(x => String(x).padStart(2, '0')).join('.') + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' gacha')(new Date(p.ends_at)) : ''].filter(Boolean).join('   ·   ');
+  if (sub) c.fillText(sub, 70, by + bh + 135);
+  c.font = '600 30px system-ui,sans-serif'; c.fillStyle = '#ffd166'; c.fillText("HSK Xotira → 🎁 Sovg'alarim → Promokod", 70, Hh - 50);
+  c.textAlign = 'right'; c.fillStyle = '#fff'; c.fillText('@xiaogou_hsk', W - 60, Hh - 50);
+}
 H.promoPost = code => {
-  const p = H.promos.find(z => z.code === code); if(!p) return;
+  const p = (H.promos || []).find(z => z.code === code); if(!p) return;
   // Kanal o'zbek tilida — e'lon matni o'zbekcha (tahrirlash mumkin)
-  const def = `🎁 Sovg'a kodi!\n\nHSK Xotira'ni oching → 🎁 Sovg'alarim → «Promokod» ga yozing:\n\n👉 ${p.code} 👈\n\nSovg'a: ${kindUz(p)}${p.badge ? ' + ' + p.badge : ''}${p.max_uses ? '\nFaqat birinchi ' + p.max_uses + ' kishi uchun!' : ''}${p.ends_at ? '\n⏰ ' + new Date(p.ends_at).toLocaleString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' gacha' : ''}\n\n${(p.tags || []).map(x => '#' + x).join(' ')}`;
-  CI.modal({ title: '📣 ' + T('pPost'), html: `<p class="muted">${T('pPostHint')}</p><textarea id="pp-tx" rows="11" style="width:100%">${esc(def)}</textarea>`,
-    actions: [{ label: CI.t('c.cancel'), cls: 'btn-ghost' }, { label: '📣 ' + T('send'), cls: 'btn-brand', fn: () => {
-      const tx = $('#pp-tx').value.trim();
-      H.rpc('t_promo_post', { p_code: code, p_text: tx }).then(() => CI.toast('📣 ' + T('queued'), 'ok'), e => CI.toast(e.message, 'err')); } }] });
+  const def = `🎁 Sovg'a kodi!\n\nHSK Xotira'ni oching → 🎁 Sovg'alarim → «Promokod» ga yozing:\n\n👉 ${p.code} 👈\n\nSovg'a: ${kindUz(p)}${p.badge ? ' + ' + p.badge : ''}${p.max_uses ? '\nFaqat birinchi ' + p.max_uses + ' kishi uchun!' : ''}${p.ends_at ? '\n⏰ ' + new Date(p.ends_at).toLocaleString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' gacha' : ''}${p.msg ? '\n\n' + p.msg : ''}`;
+  const m = CI.modal({ title: '📣 ' + T('pPost'), html: `<p class="muted">${T('pPostHint')}</p>
+    <div class="pp-wrap"><div class="pp-ed"><label class="chk"><input type="checkbox" id="pp-img" checked> 🖼 Rasm bilan yuborish</label>
+      <textarea id="pp-tx" rows="11" style="width:100%">${esc(def)}</textarea><div class="muted" id="pp-n" style="font-size:12px;text-align:right"></div></div>
+    <div class="pp-pv"><div class="muted" style="font-size:12px;margin-bottom:4px">👁 Kanalda shunday ko'rinadi</div><div class="tgpost"><canvas id="pp-cv"></canvas><div class="tgtx" id="pp-pvtx"></div><div class="tgbtn">🎁 Kodni kiritish</div></div></div></div>`,
+    actions: [{ label: CI.t('c.cancel'), cls: 'btn-ghost' }, { label: '📣 ' + T('send'), cls: 'btn-brand', keep: true, fn: (close) => { send(close); return false; } }] });
+  const el = m.el, cv = $('#pp-cv', el), tx = $('#pp-tx', el), img = $('#pp-img', el);
+  promoCard(p, cv);
+  const upd = () => { const n = tx.value.trim().length, lim = img.checked ? 1024 : 3500; $('#pp-pvtx', el).textContent = tx.value; cv.style.display = img.checked ? '' : 'none';
+    const nb = $('#pp-n', el); nb.textContent = n + ' / ' + lim; nb.style.color = n > lim ? '#c8102e' : ''; };
+  tx.oninput = upd; img.onchange = upd; upd();
+  let busy = false;
+  async function send(close){
+    if (busy) return; const t = tx.value.trim(), lim = img.checked ? 1024 : 3500;
+    if (t.length < 5) return CI.toast(T('pPostHint'), 'err');
+    if (t.length > lim) return CI.toast('Matn juda uzun: ' + t.length + ' / ' + lim + (img.checked ? ' (rasm izohi uchun Telegram cheklovi)' : ''), 'err');
+    busy = true;
+    try { const b64 = img.checked ? cv.toDataURL('image/jpeg', .88).split(',')[1] : null;
+      await H.rpc('t_promo_post', { p_code: code, p_text: t, p_img: b64, p_preview: true }); CI.toast('📣 ' + T('queued'), 'ok'); close(); }
+    catch (e) { CI.toast(e.message, 'err'); } finally { busy = false; }
+  }
 };
 
 /* ================================================================ ZAXIRA NUSXA */

@@ -370,11 +370,12 @@ async function sendVoice(chat: number, vid: number, caption: string) {
 }
 // Doska rasmi: bitta rasm ko'p odamga — birinchi yuborishdan keyin Telegram file_id qayta ishlatiladi
 const photoIds: Record<number, string> = {};
-async function sendPhoto(chat: number | string, pid: number, caption: string) {
-  if (photoIds[pid]) return await tg('sendPhoto', { chat_id: chat, photo: photoIds[pid], caption, parse_mode: 'HTML' });
+async function sendPhoto(chat: number | string, pid: number, caption: string, markup?: any) {
+  const rm = markup ? { reply_markup: markup } : {};
+  if (photoIds[pid]) return await tg('sendPhoto', { chat_id: chat, photo: photoIds[pid], caption, parse_mode: 'HTML', ...rm });
   const { data: p } = await sb.from('lesson_photos').select('data, mime').eq('id', pid).maybeSingle();
   if (!p) return { ok: true, skipped: true };
-  const r = await tgFile('sendPhoto', 'photo', { chat_id: String(chat), caption, parse_mode: 'HTML' }, b64bytes(p.data), 'doska.jpg', p.mime || 'image/jpeg');
+  const r = await tgFile('sendPhoto', 'photo', { chat_id: String(chat), caption, parse_mode: 'HTML', ...(markup ? { reply_markup: JSON.stringify(markup) } : {}) }, b64bytes(p.data), 'doska.jpg', p.mime || 'image/jpeg');
   if (r.ok && r.result?.photo?.length) photoIds[pid] = r.result.photo[r.result.photo.length - 1].file_id;
   return r;
 }
@@ -385,7 +386,7 @@ async function run() {
   await sb.rpc('_notify_collect');
   const gate=await sb.rpc('zl_auto_open');
   if(gate.error||gate.data!==true)return {ok:!gate.error,paused:true};
-  const { data: q } = await sb.from('notify_queue').select('id, teacher_id, chat_id, voice_id, photo_id, text, tries, to_channel, btn_text, btn_url, kb').is('sent_at', null).lt('tries', 5).order('id').limit(80);
+  const { data: q } = await sb.from('notify_queue').select('id, teacher_id, chat_id, voice_id, photo_id, text, tries, to_channel, btn_text, btn_url, kb, preview').is('sent_at', null).lt('tries', 5).order('id').limit(80);
   let sent = 0; const okChats = new Set<number>();
   for (const it of q ?? []) {
     // Claim each item immediately before delivery. Paused or already claimed rows cannot be sent twice.
@@ -397,8 +398,8 @@ async function run() {
     if (!chat) { await sb.from('notify_queue').update({ sent_at: new Date().toISOString(), tries: 99 }).eq('id', it.id); continue; }
     const r = it.kb?.zlNotice ? await fetch(SB_URL+'/functions/v1/tg-laoshi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:await getSecret('cron_key'),action:'deliverNotice',card:it.kb.zlNotice,chat})}).then(r=>r.json()).catch(()=>({ok:false}))
       : it.voice_id ? await sendVoice(chat as number, it.voice_id, it.text)
-      : it.photo_id ? await sendPhoto(chat, it.photo_id, it.text)
-      : await tg('sendMessage', { chat_id: chat, text: it.text, parse_mode: 'HTML', disable_web_page_preview: true, ...(it.kb ? { reply_markup: it.kb } : it.btn_url ? { reply_markup: { inline_keyboard: [[{ text: it.btn_text || 'Ochish', url: it.btn_url }]] } } : {}) });
+      : it.photo_id ? await sendPhoto(chat, it.photo_id, it.text, it.kb || (it.btn_url ? { inline_keyboard: [[{ text: it.btn_text || 'Ochish', url: it.btn_url }]] } : undefined))
+      : await tg('sendMessage', { chat_id: chat, text: it.text, parse_mode: 'HTML', disable_web_page_preview: !it.preview, ...(it.kb ? { reply_markup: it.kb } : it.btn_url ? { reply_markup: { inline_keyboard: [[{ text: it.btn_text || 'Ochish', url: it.btn_url }]] } } : {}) });
     if(r.skipped){await sb.from('notify_queue').update({sent_at:new Date().toISOString(),tries:99}).eq('id',it.id);continue}
     if (r.ok) { sent++; if (it.chat_id) okChats.add(it.chat_id); await sb.from('notify_queue').update({ sent_at: new Date().toISOString(), tries:it.tries }).eq('id', it.id); }
     else {

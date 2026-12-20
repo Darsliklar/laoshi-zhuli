@@ -297,7 +297,7 @@ async function hbReady(){
  if(!window.HB)window.HB={rpc:(fn,a)=>CI.sbRpc(fn,a)};
  window.HB.draw=window.HB.draw||(()=>render());window.HB.counts=window.HB.counts||(()=>refreshCounters&&refreshCounters(true));
  if(!CI.G)CI.G={groups:{}};
- if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=4';l.dataset.hb=1;document.head.appendChild(l)}
+ if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=5';l.dataset.hb=1;document.head.appendChild(l)}
  await loadOnce('../hisobot/i18n.js?v=gs1');
 }
 let tGid='';
@@ -356,7 +356,7 @@ async function settingsView(box,tick){
  await hbReady();
  if(tick!==epoch)return;
  if(sTab==='pause'){await loadOnce('../hisobot/pause.js?v=gs1');body.innerHTML='<div id="hb-body"></div>';return HB.drawPause($('#hb-body'))}
- await loadOnce('../hisobot/admin.js?v=gs1');
+ await loadOnce('../hisobot/admin.js?v=pp1');
  if(tick!==epoch)return;
  const sys=['health','limits','backup','audit'];
  body.innerHTML=`<div class="line tg-tabs">${sys.map(k=>`<button type="button" data-sy="${k}" class="${k===sysTab?'selected':''}">${t({health:'sHealth',limits:'sLimits',backup:'sBackup',audit:'sAudit'}[k])}${k==='health'?badge('health'):''}</button>`).join('')}</div><div id="hb-body"></div>`;
@@ -377,7 +377,7 @@ async function telegram(box,tick,adminOnly){
  if(!window.HB)window.HB={rpc:(fn,a)=>CI.sbRpc(fn,a)};
  if(!CI.G)CI.G={groups:{}};
  CI.G.groups=groups&&Object.keys(groups).length?groups:(await read('groups')||{});
- if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=4';l.dataset.hb=1;document.head.appendChild(l)}
+ if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=5';l.dataset.hb=1;document.head.appendChild(l)}
  await loadJs('../hisobot/bot.js?v=gs1');
  if(tick!==epoch)return;
  const tabs=adminOnly?['auto','queue']:role==='admin'?['mine','auto','queue']:['mine'];if(!tabs.includes(tgTab))tgTab=tabs[0];
@@ -434,7 +434,9 @@ async function load(box,tick){
  if(view==='routes')return telegram(box,tick);
  if(view==='settings')return settingsView(box,tick);
  if(view==='tasks')return tasksView(box,tick);
- if(view==='kanal'){box.innerHTML='<iframe title="Kanal menejeri" src="../kanal/" style="width:100%;height:calc(100vh - 200px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';return}
+ if(view==='kanal'){const KS=[['mgr','📢 Kanal menejeri','../kanal/'],['ccm','🤖 Content Manager','https://umidjon-userbot.github.io/chinese-content-manager/']];let ks='mgr';try{ks=sessionStorage.getItem('kb.kanalTab')||'mgr'}catch(e){}if(!KS.some(k=>k[0]===ks))ks='mgr';const cur=KS.find(k=>k[0]===ks);
+ box.innerHTML='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+KS.map(k=>'<button class="btn sm'+(k[0]===ks?' primary':'')+'" data-kt="'+k[0]+'">'+k[1]+'</button>').join('')+'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+cur[2]+'" style="margin-left:auto">↗ Alohida oynada</a></div><iframe title="'+cur[1]+'" src="'+cur[2]+'" style="width:100%;height:calc(100vh - 240px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';
+ box.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('kb.kanalTab',b.dataset.kt)}catch(e){}render()});return}
  if(view==='roles'){
   const [staff,rights,access]=await Promise.all([read('teachers'),read('panelRoles'),read('panelAccess')]);
   if(tick!==epoch)return;
