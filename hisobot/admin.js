@@ -14,8 +14,8 @@ const FORM = () => CI.siteRoot() + 'ariza/';
 const STS = [['new', '🆕', 'p-red'], ['called', '📞', 'p-blue'], ['waiting', '⏳', 'p-yellow'], ['enrolled', '✅', 'p-green'], ['declined', '✗', 'p-gray']];
 const stName = k => { const s = STS.find(x => x[0] === k) || STS[0]; return s[1] + ' ' + T('st.' + s[0]); };
 const stCls = k => (STS.find(x => x[0] === k) || STS[0])[2];
-const LK = ['phone', 'tg', 'age', 'course', 'target', 'studied', 'duration', 'level', 'hsk_cert', 'goal', 'time_pref', 'days', 'source', 'note', 'lang'];
-const lbl = k => (k === 'phone' ? '📞 ' : k === 'tg' ? '✈️ ' : '') + T('l.' + k);
+const LK = ['phone', 'email', 'tg', 'age', 'course', 'target', 'studied', 'duration', 'level', 'hsk_cert', 'goal', 'time_pref', 'days', 'source', 'note', 'lang'];
+const lbl = k => k==='email'?'✉️ '+editText('email'):(k === 'phone' ? '📞 ' : k === 'tg' ? '✈️ ' : '') + T('l.' + k);
 const LOC = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-GB', zh: 'zh-CN' };
 const fmt = s => { try{ return new Date(s).toLocaleString(LOC[CI.lang] || 'uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }catch(e){ return s; } };
 /* Forma javoblari o'zbekcha saqlanadi — panel tiliga o'giriladi (ariza/options.js) */
@@ -76,11 +76,72 @@ async function tstPaint(set){
 }
 H.tstSet = on => tstPaint(!!on);
 const tLevel = a => a.test_level == null ? '' : (a.test_level === 0 ? T('tst0') : 'HSK ' + a.test_level) + (a.test && a.test.n ? ` · ${a.test.ok}/${a.test.n}` : '') + (a.test && a.test.secs ? ` · ${Math.round(a.test.secs / 60)} min` : '');
+const editText = key => ({
+  edit:['Tahrirlash','Изменить','Edit','编辑'],
+  name:['Ism va familiya','Имя и фамилия','Full name','姓名'],
+  email:['Elektron pochta','Электронная почта','Email','电子邮箱'],
+  phone:['Raqam o‘zgarsa, eski Telegram ulanishi uziladi. Arizachi yangi raqamni botda tasdiqlashi kerak. Davom etasizmi?',
+    'Старый чат будет отвязан. Заявителю нужно подтвердить новый номер в боте. Продолжить?',
+    'The old Telegram chat will be disconnected. The applicant must verify the new number in the bot. Continue?',
+    '旧的 Telegram 绑定将解除，申请人需在机器人中验证新号码。继续吗？'],
+  stale:['Ariza yangilangan. Ro‘yxatni yangilab, qayta oching.','Заявка изменилась. Обновите список.','The application changed. Refresh the list.','申请已更新，请刷新列表。'],
+  bad:['Ma’lumotlarni tekshiring','Проверьте данные','Check the details','请检查信息'],
+  relink:['Saqlandi. Botga qayta ulanish kerak.','Сохранено. Подключите бот заново.','Saved. Reconnect Telegram.','已保存，请重新绑定机器人。']
+})[key][(LI[CI.lang]||1)-1];
+
+H.appEdit = id => {
+  if(!CI.isAdmin()) return;
+  const a=H.apps?.find(x=>x.id===id);
+  if(!a)return;
+  const fields=['name',...LK];
+  const field=k=>{
+    const v=String(a[k]??''), label=k==='name'?editText('name'):lbl(k);
+    const options=k==='lang'?['uz','ru','en','zh']:window.ARIZA_OPT?.[k]?.map(row=>row[0]);
+    const text=x=>esc(k==='lang'?x.toUpperCase():ansTr(k,x));
+    let input;
+    if(k==='goal'&&options){
+      const chosen=v?v.split(', '):[];
+      return `<fieldset style="grid-column:1/-1;border:0;padding:0;min-width:0"><legend>${label}</legend><div class="flex" style="flex-wrap:wrap;gap:12px">${[...new Set([...options,...chosen])].map(x=>`<label><input style="width:auto" type="checkbox" name="goal" value="${esc(x)}" ${chosen.includes(x)?'checked':''}> ${text(x)}</label>`).join('')}</div></fieldset>`;
+    }
+    if(options){
+      const values=[...new Set(['',...options,v])];
+      input=`<select name="${k}" ${k==='lang'&&v?'required':''}>${values.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${x?text(x):'—'}</option>`).join('')}</select>`;
+    }else if(k==='note')input=`<textarea rows="3" name="note" maxlength="1000">${esc(v)}</textarea>`;
+    else input=`<input type="${k==='phone'?'tel':k==='email'?'email':'text'}" name="${k}" value="${esc(v)}" maxlength="${({name:80,tg:40,phone:24})[k]||254}" ${k==='name'?'required minlength="2"':k==='phone'?'required placeholder="+998 90 123 45 67"':k==='tg'?'placeholder="@username"':''}>`;
+    return `<label style="min-width:0;${k==='note'?'grid-column:1/-1':''}">${label}${input}</label>`;
+  };
+  const phoneKey=s=>{const digits=String(s).replace(/\D/g,'');return digits.length===9?'998'+digits:digits};
+  let busy=false;
+  const modal=CI.modal({title:'✏️ '+editText('edit')+' · #'+id,wide:true,sticky:true,
+    html:`<form autocomplete="off" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px">${fields.map(field).join('')}</form>`,
+    actions:[{label:CI.t('c.cancel'),cls:'btn-ghost'},{label:CI.t('c.save'),cls:'btn-brand',keep:true,fn:()=>form.requestSubmit()}]});
+  const form=modal.el.querySelector('form'),save=modal.el.querySelector('.m-act .btn-brand');
+  const read=()=>{const d=new FormData(form);return Object.fromEntries(fields.map(k=>[k,d.getAll(k).join(', ').trim()]))};
+  const initial=read();
+  form.onsubmit=async ev=>{
+    ev.preventDefault();
+    if(busy)return;
+    const values=read(),changes=Object.fromEntries(Object.entries(values).filter(([k,v])=>v!==initial[k]));
+    if(!Object.keys(changes).length){modal.close();return}
+    if(phoneKey(values.phone)!==phoneKey(a.phone)&&!window.confirm(editText('phone')))return;
+    busy=save.disabled=true;
+    try{
+      const res=await H.rpc('t_app_edit',{p_id:id,p_seen:a.handled_at||null,p_changes:changes});
+      modal.close();H.appFocus=id;H.appsReload();
+      CI.toast(res.detached?editText('relink'):CI.t('c.saved'),'ok');
+    }catch(e){
+      const key=/bad_(email|phone|name|tg|lang)/.exec(e.message)?.[1];
+      if(key)form.elements.namedItem(key)?.focus();
+      CI.toast(/stale/.test(e.message)?editText('stale'):key?editText('bad')+' · '+(key==='name'?editText('name'):lbl(key)):e.message,'err');
+    }finally{busy=save.disabled=false}
+  };
+};
+
 function appCard(a){
   const rows = LK.filter(k => a[k]).map(k => `<dt>${lbl(k)}</dt><dd>${k === 'phone' ? `<a href="tel:${esc(a.phone)}">${esc(a.phone)}</a>` : k === 'tg' ? `<a href="https://t.me/${esc(String(a.tg).replace(/^@/, ''))}" target="_blank">${esc(a.tg)}</a>` : k === 'lang' ? esc(String(a.lang).toUpperCase()) : esc(ansTr(k, a[k]))}</dd>`).join('');
   return `<div class="app-card" id="ap-${a.id}"><h3>#${a.id} ${esc(a.name)} ${CI.pill(stCls(a.status), esc(stName(a.status)))}</h3><div class="muted" style="font-size:12.5px">${fmt(a.created_at)}${a.handled_by ? ' · ' + esc(a.handled_by) + ' — ' + fmt(a.handled_at) : ''}</div>
     <dl>${a.test_level != null ? `<dt>🧪 ${T('tstRes')}</dt><dd><b>${esc(tLevel(a))}</b></dd>` : ''}${a.lt ? `<dt>📝 ${({uz:"Daraja o'tish testi",ru:'Тест уровня',en:'Level-up test',zh:'升级测试'})[CI.lang] || 'Daraja testi'}</dt><dd><b>${esc(a.lt.test)} · ${a.lt.auto}/${a.lt.auto_max}${a.lt.manual_max ? ' (+' + a.lt.manual_max + ' laoshi)' : ''} · ${a.lt.pct}%</b> <a href="../daraja-test/natijalar.html" target="_blank">↗</a></dd>` : ''}${rows}${a.admin_note ? `<dt>📌 ${T('adminNote')}</dt><dd>${esc(a.admin_note)}</dd>` : ''}</dl>
-    <div class="act no-print">${a.status !== 'enrolled' ? `<button class="btn-brand btn-sm" onclick="HB.appEnroll(${a.id})">➕ ${T('enroll')}</button>` : ''}
+    <div class="act no-print">${CI.isAdmin()?`<button class="btn-ghost btn-sm" onclick="HB.appEdit(${a.id})">✏️ ${editText('edit')}</button>`:''}${a.status !== 'enrolled' ? `<button class="btn-brand btn-sm" onclick="HB.appEnroll(${a.id})">➕ ${T('enroll')}</button>` : ''}
       <select id="ap-s-${a.id}">${STS.map(x => `<option value="${x[0]}" ${x[0] === a.status ? 'selected' : ''}>${esc(stName(x[0]))}</option>`).join('')}</select>
       <input id="ap-n-${a.id}" placeholder="${esc(T('notePh'))}" value="${esc(a.admin_note || '')}" style="flex:1;min-width:180px">
       <button class="btn-p btn-sm" onclick="HB.appSave(${a.id})">${CI.t('c.save')}</button><button class="btn-ghost btn-sm" title="${esc(CI.t('c.delete'))}" onclick="HB.appDel(${a.id})">🗑</button></div></div>`;
@@ -143,9 +204,9 @@ function showMsg(a, st, gid){
 
 H.appsXl = () => {
   const keys = LK.filter(k => k !== 'lang');
-  const rows = [['#', T('date'), CI.t('hb.student'), T('status'), T('tstRes')].concat(keys.map(k => T('l.' + k)), [T('adminNote')])];
+  const rows = [['#', T('date'), CI.t('hb.student'), T('status'), T('tstRes')].concat(keys.map(k => k==='email'?editText('email'):T('l.' + k)), [T('adminNote')])];
   (H.apps || []).forEach(a => rows.push([a.id, fmt(a.created_at), a.name, T('st.' + a.status), tLevel(a)].concat(keys.map(k => ansTr(k, a[k]) || ''), [a.admin_note || ''])));
-  CI.downloadXlsx(CI.safeName(T('sheet')) + '_' + CI.dayKey() + '.xlsx', [{ name: T('sheet'), rows, cols: [5, 16, 24, 14, 16, 16, 8, 14, 12, 14, 14, 14, 12, 22, 14, 14, 14, 30, 30] }]);
+  CI.downloadXlsx(CI.safeName(T('sheet')) + '_' + CI.dayKey() + '.xlsx', [{ name: T('sheet'), rows, cols: [5, 16, 24, 14, 16, 16, 28, 8, 14, 12, 14, 14, 14, 12, 22, 14, 14, 14, 30, 30] }]);
 };
 const FL = k => FORM() + (k === 't' ? '?test=1' : k === '0' ? '?test=0' : '');
 H.qrDl = async k => { const png = await CI.qrPng(FL(k), 1024); const a = document.createElement('a'); a.href = png; a.download = 'ariza-QR' + (k === 't' ? '-test' : k === '0' ? '-testsiz' : '') + '.png'; a.click(); };
