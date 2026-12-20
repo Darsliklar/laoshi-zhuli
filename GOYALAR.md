@@ -53,11 +53,10 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Kimdir qisqa vaqtda ko'p o'quvchini o'chirsa, to'lovni o'zgartirsa yoki ko'p kodni yangilasa — adminga **darhol** xabar.
 - (Hozirgi kunlik jurnal faqat kechqurun keladi.)
 
-### 8c. ✂️ Darsni qismlarga bo'lish (1–4 qism)
-- Ba'zi laoshilar bitta darsni 1–4 darsda o'tadi → guruh sozlamasida «har dars N qism».
-- So'zlar darslikdagi tartibda N qismga bo'linadi (laoshi chegarani surib o'zgartira oladi); matnlar (课文) ham qismlarga.
-- Hammasi qism bo'yicha ishlaydi: `lesson_log` ga `part`, `_next_lesson` qism-qism siljiydi; dars oldidan isinish, /zuoye, kartochka/yozish/diktant varag'i, dars xulosasi, dialog audiosi, /reja test yaratish.
-- ⚠️ Topilgan muammo: `ppt/dialogs/hsk2.json`, `hsk3.json` dagi matnlar `tools/lesson-words.json` dagi HSK 2–3 so'zlariga mos kelmaydi (boshqa darslik bo'lishi mumkin; HSK 1 da 90% mos, HSK 2 da 17%, HSK 3 da 12%). Qismlarga bo'lishdan oldin aniqlashtirish kerak.
+### 8c. ✂️ Qismlar — qolgan ishlar
+- HSK 4: darslik matnlaridan qismlar tayyor (`tools/hsk4-textbook-parts.json`, 20 dars × 4 matn, 684 so'z), lekin **ulanmagan** — tizimdagi HSK 4 «darslari» alifbo bo'yicha 50 talik to'plamlar, darslik darslari emas. Avval HSK 4 ni darslik darslariga o'tkazish kerakmi — foydalanuvchi qaror qiladi.
+- Laoshi qism chegarasini surib o'zgartira oladigan oyna (ba'zi qismlarda so'z juda kam: HSK 2 8-dars 3-qism, 12-dars 4-qism).
+- `ppt/dialogs/hsk2.json`, `hsk3.json` dagi dialoglar haqiqiy darslik matnlari emas — almashtirish (mualliflik huquqiga ehtiyot bo'lib).
 
 ### 9. Oxirgi ro'yxatdan (20-dekabr) yozib qo'yilganlar
 - 📖 Darajalangan o'qish (分级阅读): matnlar, pinyin yoqish/o'chirish, so'z bosilsa tarjima, audio.
@@ -93,4 +92,5 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Ota-onaga oylik hisobot va 2 dars ketma-ket kelmaslik xabari; adminga kunlik jurnal.
 - Haftaning yulduzi + sertifikat (`sertifikat/yulduz.html`); javobsiz savollar paneli va 24 soatlik eslatma.
 - 🏛 Rahbariyat hisoboti — Hisobotlar → «🏛 Rahbariyat hisoboti» (`hisobot/rahbar.js`, qo'lda qism: Supabase `lead_report`).
+- ✂️ Darslarni matnlar bo'yicha qismlab o'tish (HSK 1–3): guruh jadvalida yoqiladi; xulosa, bot so'rovi, /zuoye, PDF varaqlar, kartochka, HSK Xotira qism bo'yicha.
 - Dars yo'q kunlar; bir xil testlar ogohlantirishi; bir xil ismli o'quvchilar; kartochka / 田字格 / diktant varaqlari.
