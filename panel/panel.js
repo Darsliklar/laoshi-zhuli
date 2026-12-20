@@ -1,6 +1,15 @@
 'use strict';
 (()=>{
 const D={
+seeAs:'👁 Boshqa xodim ko‘zi bilan ko‘rish|👁 Посмотреть глазами сотрудника|👁 See it as staff|👁 以员工视角查看',
+seeAsHint:'Admin sifatida sizga hamma narsa ochiq — rol tanlash shart emas. Bu tugmalar faqat sinov uchun: laoshi, moderator yoki direktor panelda nimani ko‘rishini tekshirasiz. Hech narsa o‘zgarmaydi.|Админу открыто всё — выбирать роль не нужно. Эти кнопки только для проверки: увидите, что видит учитель, модератор или директор. Ничего не меняется.|As admin you see everything — no role needed. These buttons only preview what a teacher, moderator or director sees. Nothing changes.|管理员可以看到一切，无需选择角色。这些按钮仅用于预览教师、协调员或校长看到的内容，不会更改任何设置。',
+previewNow:'Sinov ko‘rinishi: siz hozir panelni «{r}» ko‘zi bilan ko‘ryapsiz|Режим просмотра: панель глазами «{r}»|Preview: you see the panel as «{r}»|预览：您正以「{r}」视角查看',
+backAdmin:'Admin ko‘rinishiga qaytish|Вернуться к админу|Back to admin|返回管理员',
+rolesHelp:'Rollar nima qiladi|Что дают роли|What roles do|角色说明',
+rTeacher:'o‘z guruhlari, kundalik, e’lonlarni o‘qiydi|свои группы, дневник, читает объявления|own groups, diary, reads notices|自己的班级、日志、阅读通知',
+rModerator:'+ «Nazorat» bo‘limi, xodimlarga e’lon yubora oladi|+ раздел «Обзор», может отправлять объявления|+ Overview, can post notices|+ 概览，可发布通知',
+rDirector:'+ moderator imkoniyatlari va oylik hisobot|+ права модератора и месячный отчёт|+ moderator rights and monthly report|+ 协调员权限和月度报告',
+staffRole:'Rol|Роль|Role|角色',
 previewStaff:'Panel ko‘rinishi|Вид панели|Panel preview|面板预览',
 visits:'Sahifa tashriflari · oxirgi 500 amal|Посещения · последние 500 действий|Visits · last 500 events|页面访问 · 最近500条记录',
 devices:'Faol ulanishlar|Активные подключения|Active connections|在线连接',
@@ -76,9 +85,10 @@ function render(){
  if(!nav.includes(view))view='home';
  if(location.hash!=='#'+view)history.replaceState(null,'','#'+view);
  app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${t(k)}</a>`).join('')}<a href="../">↗ ${t('modules')}</a></aside>
- <main><header><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}">${button('board','♢ '+(count()),'id="bell"')}${button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
+ <main><header><a class="brand-m" href="../" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}">${button('board','♢ '+(count()),'id="bell"')}${button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
  <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${t(view)}</h1>
- ${actual==='admin'&&(view==='roles'||role!==actual)?`<label class="line">${t('workspace')} <select id="role">${options(roles.map(k=>[k,t(k)]),role)}</select></label>`:''}</section>
+</section>
+ ${actual==='admin'&&role!==actual?`<div class="preview-bar">👁 ${e(t('previewNow').replace('{r}',t(role)))} ${button('backAdmin','↩ '+t('backAdmin'))}</div>`:''}
  <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
  window.dispatchEvent(new Event('ci:visit'));
  const box=$('#content');
@@ -174,7 +184,8 @@ async function load(box,tick){
  if(view==='roles'){
   const [staff,rights,access]=await Promise.all([read('teachers'),read('panelRoles'),read('panelAccess')]);
   if(tick!==epoch)return;
-  box.innerHTML=entries(staff).filter(([,s])=>s.role!=='admin'&&s.active!==false).map(([id,s])=>`<article><form class="line" data-role="${e(id)}"><b>${e(s.name)}</b><select name="role">${options(roles.slice(0,3).map(k=>[k,t(k)]),rights?.[id]||'teacher')}</select>${['diary','editDiary','postNotice'].map(k=>`<label>${t(k)}<select name="${k}">${options(['defaults','allow','deny'].map(v=>[v,t(v)]),access?.[id]?.[k]||'defaults')}</select></label>`).join('')}<button>${t('save')}</button></form><div data-caps="${e(id)}"></div>${['makeKey','dropKey'].map(k=>button(k,t(k),`data-id="${e(id)}"`)).join(' ')}</article>`).join('')||t('empty');
+  box.innerHTML=`<article class="roles-help"><h2>${t('rolesHelp')}</h2><ul><li><b>${t('teacher')}</b> — ${t('rTeacher')}</li><li><b>${t('moderator')}</b> — ${t('rModerator')}</li><li><b>${t('director')}</b> — ${t('rDirector')}</li></ul>
+   <details><summary>${t('seeAs')}</summary><p class="muted">${t('seeAsHint')}</p><div class="line">${roles.slice(0,3).map(k=>button('preview',t(k),`data-id="${k}"`)).join('')}</div></details></article>`+entries(staff).filter(([,s])=>s.role!=='admin'&&s.active!==false).map(([id,s])=>`<article class="staff-card"><form class="staff-form" data-role="${e(id)}"><b class="staff-name">${e(s.name)}</b><label>${t('staffRole')}<select name="role">${options(roles.slice(0,3).map(k=>[k,t(k)]),rights?.[id]||'teacher')}</select></label>${['diary','editDiary','postNotice'].map(k=>`<label>${t(k)}<select name="${k}">${options(['defaults','allow','deny'].map(v=>[v,t(v)]),access?.[id]?.[k]||'defaults')}</select></label>`).join('')}<button>${t('save')}</button></form><div data-caps="${e(id)}"></div>${['makeKey','dropKey'].map(k=>button(k,t(k),`data-id="${e(id)}"`)).join(' ')}</article>`).join('')||t('empty');
   staffTools(box,staff,tick);
   if(CI.sbRpc&&!CI.cfg?.emulator){
    const limits=await CI.sbRpc('t_zl_limits',{}).catch(()=>null);
@@ -394,6 +405,8 @@ app.addEventListener('click',async ev=>{
  }
  if(el.dataset.view||action==='board'){ev.preventDefault();view=el.dataset.view||'board';render();return}
  if(action==='exit')return CI.logout();
+ if(action==='preview'&&actual==='admin'&&roles.includes(id)){role=id;view='home';gid=student='';historyRows=[];render();scrollTo(0,0);return}
+ if(action==='backAdmin'&&actual==='admin'){role=actual;view='roles';gid=student='';historyRows=[];render();return}
  if(action==='theme'){CI.ls.set('darkPanel',document.body.classList.toggle('dark'));return}
  if(action==='retry')render();
  if(action==='fav'){const ids=get('fav');set('fav',ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]);render()}
@@ -426,5 +439,5 @@ function start(){
  a.on('value',s=>{legacy=s.val()||{};inbox()},error);
  off=()=>{perms.off();r.off();n.off();a.off()};
 }
-CI.requireTeacher(app,start,{onProfile:start,onLogout:reset});
+CI.requireTeacher(app,start,{onProfile:start,onLogout:reset,brand:`<div class="login-brand"><img src="../shared/logo.svg" alt=""><b>老师助理 · Laoshi Zhuli</b><small>Samarqand Konfutsiy instituti · xodimlar kabineti</small></div>`});
 })();

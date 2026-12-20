@@ -62,3 +62,39 @@ body{background:#f6f5f1;color:#212a33;font-family:var(--sans,system-ui);--line:#
 .noticeCard section{border-top:1px solid #8884;padding:12px 0}
 .noticeCard summary{cursor:pointer;font-weight:600;padding-block:8px}
 #notice input[type=checkbox]{width:auto;accent-color:#00744a}
+
+/* --- yuqoridagi logo (telefonda yon menyu pastga tushadi) --- */
+#app .brand-m{display:none;align-items:center;gap:8px;font-weight:700;color:#00744a;flex:0 0 auto}
+#app .brand-m img{width:34px;height:34px}
+@media(max-width:760px){#app .brand-m{display:flex}#app header input{order:9;flex:1 0 100%}}
+/* --- sinov ko'rinishi --- */
+#app .preview-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:#fff6d6;border:1px solid #f0d77a;color:#6b5200;border-radius:14px;padding:10px 14px;margin:-8px 0 16px;font-weight:600}
+#app .preview-bar button{background:#00744a;color:#fff;border-color:#00744a}
+/* --- xodimlar va ruxsatlar --- */
+#app .roles-help ul{margin:6px 0 10px;padding-left:20px;line-height:1.8}
+#app .roles-help summary{cursor:pointer;font-weight:600;color:#00744a;padding:6px 0}
+#app .roles-help .line button{min-width:120px}
+#app .staff-card{display:grid;gap:10px}
+#app form.staff-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+#app .staff-form .staff-name{grid-column:1/-1;font:700 18px var(--serif,Georgia);color:#00744a}
+#app .staff-form label{font-size:13px;color:#555c66}
+#app .staff-form select{padding:8px 10px}
+#app .staff-form>button{background:#00744a;color:#fff;border-color:#00744a;font-weight:600}
+#app .staff-card>button{font-size:13px;padding:7px 11px;margin:0 6px 6px 0}
+#app .staff-card details summary{cursor:pointer;color:#555c66;font-size:14px}
+body.dark #app .staff-form label{color:#c8c4ba}
+/* --- kirish oynasi --- */
+#app:has(.login-card){min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:radial-gradient(circle at 15% 10%,#e3f3eb 0,transparent 45%),radial-gradient(circle at 90% 90%,#f3eadb 0,transparent 40%)}
+#app .login-card{width:100%;max-width:400px!important;padding:30px 28px 24px;border-radius:22px;box-shadow:0 20px 50px #212a331f;border:1px solid #e3e1da;margin:0}
+#app .login-brand{text-align:center;margin-bottom:14px}
+#app .login-brand img{width:84px;height:84px;display:block;margin:0 auto 10px}
+#app .login-brand b{display:block;font:700 22px var(--serif,Georgia);color:#00744a}
+#app .login-brand small{display:block;color:#6b7280;font-size:13px;margin-top:4px}
+#app .login-card h2{font-size:17px;text-align:center;justify-content:center;margin:8px 0 14px;color:#212a33}
+#app .login-card label{font-size:13px;font-weight:600;color:#555c66;margin-top:10px;display:block}
+#app .login-card input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;margin-top:4px}
+#app .login-card input:focus{outline:2px solid #00865a55;border-color:#00865a}
+#app .login-card #a-go{width:100%;background:#00744a;color:#fff;border-color:#00744a;font-weight:700;padding:13px;border-radius:12px;margin-top:16px}
+#app .login-card #a-go:hover{background:#005f3c}
+#app .login-card .muted{font-size:13px;text-align:center}
+#app .login-card .flex{justify-content:center!important}

@@ -370,7 +370,7 @@ CI.requireTeacher = (el, ok, opts) => {
     } else if(mode === 'noprofile'){
       el.innerHTML = `<div class="card narrow mt2 center"><p>${CI.t('auth.noProfile')}</p><button class="btn-ghost mt" onclick="CI.logout()">${CI.t('auth.logout')}</button></div>`;
     } else {
-      el.innerHTML = `<div class="card narrow mt2" style="max-width:420px"><h2>🔐 ${opts.title || CI.t('auth.title')}</h2>
+      el.innerHTML = `<div class="card narrow mt2${opts.brand ? ' login-card' : ''}" style="max-width:420px">${opts.brand || ''}<h2>🔐 ${opts.title || CI.t('auth.title')}</h2>
         <label>${CI.t('auth.email')} / Laoshi ID</label><input id="a-email" type="text" autocomplete="username">
         <label>${CI.t('auth.pass')} / PIN</label><input id="a-pass" type="password" autocomplete="current-password">
         <div id="a-msg"></div><button class="btn-p btn-block mt2" id="a-go">${CI.t('auth.login')}</button>
