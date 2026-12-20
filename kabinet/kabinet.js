@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
 const D={
+kanal:'📢 Kanal|📢 Канал|📢 Channel|📢 频道',
 tasks:'Vazifalar|Задания|Assignments|作业',tGroup:'Guruh|Группа|Group|班级',tGive:'＋ Vazifa berish|＋ Задать|＋ Assign|＋ 布置',
 tWords:'📝 Dars so‘zlari vazifasi + PDF varaqlar (guruh chatiga)|📝 Задание по словам урока + PDF (в чат группы)|📝 Lesson words task + PDF sheets (to group chat)|📝 课文生词作业 + PDF（发到班级群）',
 tTest:'🧪 Dars testi havolasi (guruh chatiga)|🧪 Ссылка на тест урока (в чат)|🧪 Lesson test link (to group chat)|🧪 课文测验链接（发到班级群）',
@@ -156,7 +157,7 @@ function parseView(){
  return name||'home';
 }
 function links(){
- const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.path,m.icon]);
+ const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.id==='kanal'?'kabinet/#kanal':m.path,m.icon]);
  return [...all,['library',t('libraryHub'),'laoshi/#library','典'],['month',t('monthHub'),'hisobot/?tab=month','月'],['risk',t('riskHub'),'hisobot/?tab=risk','!'],
  ...(role==='admin'?[['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
 }
@@ -182,7 +183,7 @@ function error(){record('operation');if($('#status'))$('#status').textContent=t(
 function render(){
  unwatch();unwatch=()=>{};
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
- const tick=++epoch,nav=['home','alerts',...(can('diary',true)?['diary']:[]),'board','tasks',...(role==='teacher'?[]:['stats']),...(role==='admin'?['settings']:[])];
+ const tick=++epoch,nav=['home','alerts',...(can('diary',true)?['diary']:[]),'board','tasks',...(role==='teacher'?[]:['stats']),...(role==='admin'?['kanal','settings']:[])];
  if(view==='roles'){view='settings';sTab='staff'} if(view==='routes'){if(role==='admin'){view='settings';sTab='bot'}else{view='home';setTimeout(()=>CI.mySettings&&CI.mySettings(),50)}}
  if(view==='login'||view==='welcome'||view==='hub'||!nav.includes(view))view='home';
  if(role!=='admin')tgTab='mine';
@@ -380,7 +381,7 @@ async function telegram(box,tick,adminOnly){
  await loadJs('../hisobot/bot.js?v=gs1');
  if(tick!==epoch)return;
  const tabs=adminOnly?['auto','queue']:role==='admin'?['mine','auto','queue']:['mine'];if(!tabs.includes(tgTab))tgTab=tabs[0];
- box.innerHTML='<div class="hub-links"><span id="hubPaused" hidden>⏸ '+t('pausedHub')+'</span><a href="#board">'+t('board')+badge('board')+'</a><a href="../laoshi/#groups">'+t('groups')+'</a>'+(role==='admin'?'<a href="../kanal/">'+CI.t('mod.kanal.t')+'</a>':'')+'</div>'+(tabs.length>1?`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-tg="${k}" class="${k===tgTab?'selected':''}">${t({mine:'tgMine',auto:'tgAuto',queue:'tgQueue'}[k])}${k==='queue'?badge('routes'):''}</button>`).join('')}</div>`:'')+'<div id="hb-body"></div>';
+ box.innerHTML='<div class="hub-links"><span id="hubPaused" hidden>⏸ '+t('pausedHub')+'</span><a href="#board">'+t('board')+badge('board')+'</a><a href="../laoshi/#groups">'+t('groups')+'</a>'+(role==='admin'?'<a href="#kanal">'+CI.t('mod.kanal.t')+'</a>':'')+'</div>'+(tabs.length>1?`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-tg="${k}" class="${k===tgTab?'selected':''}">${t({mine:'tgMine',auto:'tgAuto',queue:'tgQueue'}[k])}${k==='queue'?badge('routes'):''}</button>`).join('')}</div>`:'')+'<div id="hb-body"></div>';
  box.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{if(adminOnly){tgTab=b.dataset.tg;location.hash='settings/bot'+(tgTab==='queue'?'/queue':'')}else location.hash='routes/'+b.dataset.tg});
  paintCounters();
  const body=$('#hb-body');
@@ -433,6 +434,7 @@ async function load(box,tick){
  if(view==='routes')return telegram(box,tick);
  if(view==='settings')return settingsView(box,tick);
  if(view==='tasks')return tasksView(box,tick);
+ if(view==='kanal'){box.innerHTML='<iframe title="Kanal menejeri" src="../kanal/" style="width:100%;height:calc(100vh - 200px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';return}
  if(view==='roles'){
   const [staff,rights,access]=await Promise.all([read('teachers'),read('panelRoles'),read('panelAccess')]);
   if(tick!==epoch)return;

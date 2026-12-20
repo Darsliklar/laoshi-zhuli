@@ -116,7 +116,7 @@ async function natija(chat: number) {
 // ---------- 💳 to'lov eslatmasi (oyda bir marta)
 async function payRemind() {
   const month = monthKey(), MN = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][+month.slice(5) - 1];
-  const { data: groups } = await sb.from('groups').select('code, name, zhuli_gid, teacher_id').not('zhuli_gid', 'is', null);
+  const { data: groups } = await sb.from('groups').select('code, name, zhuli_gid, teacher_id').not('zhuli_gid', 'is', null).is('frozen_at', null);
   const [P, C] = await Promise.all([fbGet('payments/' + month), fbGet('payCfg')]);
   const report: string[] = []; let sent = 0;
   for (const g of groups ?? []) {
@@ -507,7 +507,7 @@ const SITE = 'https://darsliklar.github.io/laoshi-zhuli';
 async function weekStars(dry = false) {
   const preview: unknown[] = [];
   const end = todayKey(), start = new Date(new Date(end + 'T00:00:00Z').getTime() - 6 * 864e5).toISOString().slice(0, 10);
-  const { data: gs } = await sb.from('groups').select('code, name, zhuli_gid').not('zhuli_gid', 'is', null);
+  const { data: gs } = await sb.from('groups').select('code, name, zhuli_gid').not('zhuli_gid', 'is', null).is('frozen_at', null);
   const { data: gcs } = await sb.from('group_chats').select('group_code, chat_id').not('chat_id', 'is', null);
   const GC = Object.fromEntries((gcs || []).map((x: any) => [x.group_code, x.chat_id]));
   let posted = 0;

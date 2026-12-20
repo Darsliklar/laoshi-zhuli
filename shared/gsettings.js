@@ -33,6 +33,12 @@ const L = {
   gameGo: ['🎮 HSK Xotira sozlamalarini ochish ↗', '🎮 Открыть настройки HSK Xotira ↗', '🎮 Open HSK Xotira settings ↗', '🎮 打开HSK Xotira设置 ↗'],
   pay: ["Oylik to'lov har oy uchun alohida saqlanadi (o'tgan oylar narxi o'zgarmaydi), shuning uchun u Davomat → To'lovlar'da belgilanadi.", 'Ежемесячная плата задаётся в Посещаемость → Оплата.', 'The monthly fee is set in Attendance → Payments.', '月学费在 考勤 → 学费 中设置。'],
   payGo: ["💵 To'lovlarni ochish ↗", '💵 Открыть оплату ↗', '💵 Open payments ↗', '💵 打开学费 ↗'],
+  tFreeze: ['❄️ Muzlatish', '❄️ Заморозка', '❄️ Freeze', '❄️ 冻结'],
+  frozenNow: ['❄️ Guruh muzlatilgan', '❄️ Группа заморожена', '❄️ Group is frozen', '❄️ 班级已冻结'],
+  freezeHint: ["Guruh amalda to'xtagan yoki keyinroq qayta ochilsa — muzlating. Avtomatik eslatmalar (dars oldidan isinish, 5 daqiqa eslatma, xulosa so'rovi, davomat eslatmasi) va «Telegram chatini ulang» eslatmalari to'xtaydi. O'quvchilar, kodlar va natijalar saqlanadi. Admin va laoshiga xabar boradi.", 'Если группа временно не занимается — заморозьте: автонапоминания остановятся, данные сохранятся.', 'If the group has paused — freeze it: automatic reminders stop, all data is kept.', '班级暂停时可冻结：自动提醒停止，数据保留。'],
+  until: ['Qachongacha (ixtiyoriy — shu kuni o\'zi ochiladi)', 'До какого числа (необязательно)', 'Until (optional — reopens automatically)', '截止日期（选填，到期自动恢复）'],
+  note: ['Sabab (ixtiyoriy)', 'Причина (необязательно)', 'Reason (optional)', '原因（选填）'],
+  freeze: ['❄️ Muzlatish', '❄️ Заморозить', '❄️ Freeze', '❄️ 冻结'], unfreeze: ['▶ Qayta ochish', '▶ Разморозить', '▶ Reopen', '▶ 恢复'],
   noSb: ["Bu guruh hali serverga ulanmagan (o'quvchi qo'shilgach o'zi ulanadi).", 'Группа ещё не подключена к серверу.', 'This group is not on the server yet.', '该班级尚未同步到服务器。'],
 };
 const T = k => { const v = L[k]; return v ? (v[['uz', 'ru', 'en', 'zh'].indexOf(CI.lang)] || v[0]) : k; };
@@ -47,26 +53,29 @@ CI.groupSettings = async (gid, tab) => {
   if(!info || !info.code){ body.innerHTML = `<div class="note">${T('noSb')}</div>`; return; }
   let S = Object.assign({ days: [], time: '' }, info.sched || {});
   tab = tab || tabMem;
-  const tabs = ['sched', 'tg', 'game'].concat(CI.isAdmin() ? ['pay'] : []);
+  const tabs = ['sched', 'tg', 'game', 'freeze'].concat(CI.isAdmin() ? ['pay'] : []);
   const draw = () => {
     tabMem = tab;
     const dn = T('dn').split(',');
-    const head = `<div class="flex" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">${tabs.map(k => `<button class="${k === tab ? 'btn-p' : 'btn-ghost'} btn-sm" data-gt="${k}">${T({ sched: 'tSched', tg: 'tTg', game: 'tGame', pay: 'tPay' }[k])}</button>`).join('')}</div>`;
-    let h = '';
-    if(tab === 'sched'){
-      h = `<label>${T('days')}</label><div class="flex" style="gap:6px;flex-wrap:wrap">${dn.map((d, i) => `<label class="chk" style="margin:0;padding:5px 11px;border:1px solid var(--line);border-radius:99px"><input type="checkbox" data-day="${i + 1}" ${(S.days || []).includes(i + 1) ? 'checked' : ''}> ${esc(d)}</label>`).join('')}</div>
+    const head = `<div class="flex" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">${tabs.map(k => `<button class="${k === tab ? 'btn-p' : 'btn-ghost'} btn-sm" data-gt="${k}">${T({ sched: 'tSched', tg: 'tTg', game: 'tGame', pay: 'tPay', freeze: 'tFreeze' }[k])}</button>`).join('')}</div>`;
+    let h = info.frozen ? `<div class="note" style="background:#e8f3ff;border-color:#b9d8f7;margin-bottom:10px">${T('frozenNow')}${info.frozen.until ? ' · 📅 ' + esc(String(info.frozen.until).split('-').reverse().join('.')) : ''}${info.frozen.note ? ' · 💬 ' + esc(info.frozen.note) : ''}${info.frozen.by ? ' · 👤 ' + esc(info.frozen.by) : ''}</div>` : '';
+    if(tab === 'freeze'){
+      h += `<p class="muted">${T('freezeHint')}</p>` + (info.frozen ? `<button class="btn-p" id="gs-unf">${T('unfreeze')}</button>` :
+        `<div class="row"><div><label>${T('until')}</label><input type="date" id="gs-until"></div><div><label>${T('note')}</label><input id="gs-note" maxlength="200"></div></div><button class="btn-p mt" id="gs-frz">${T('freeze')}</button>`);
+    } else if(tab === 'sched'){
+      h += `<label>${T('days')}</label><div class="flex" style="gap:6px;flex-wrap:wrap">${dn.map((d, i) => `<label class="chk" style="margin:0;padding:5px 11px;border:1px solid var(--line);border-radius:99px"><input type="checkbox" data-day="${i + 1}" ${(S.days || []).includes(i + 1) ? 'checked' : ''}> ${esc(d)}</label>`).join('')}</div>
         <div class="row mt"><div><label>${T('time')}</label><input type="time" id="gs-tm" value="${esc(S.time || '')}"></div><div><label>${T('room')}</label><input id="gs-room" maxlength="40" placeholder="${esc(T('roomPh'))}" value="${esc(S.room || '')}"></div></div>
         <label class="chk mt"><input type="checkbox" id="gs-parts" ${S.parts ? 'checked' : ''}> ${T('parts')}</label>
         <div class="flex mt" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><a href="${CI.root}davomat/?tab=off" class="muted">${T('offdays')}</a><button class="btn-p" id="gs-save">${T('save')}</button></div>`;
     } else if(tab === 'tg'){
       const chatOn = info.chat && info.chat.on;
-      h = `<div class="card" style="margin:0 0 12px"><b>${T('chat')}</b> — ${chatOn ? `${T('chatOn')}${info.chat.title ? ' · ' + esc(info.chat.title) : ''}` : `<span class="muted">${T('chatOff')}</span>`}
+      h += `<div class="card" style="margin:0 0 12px"><b>${T('chat')}</b> — ${chatOn ? `${T('chatOn')}${info.chat.title ? ' · ' + esc(info.chat.title) : ''}` : `<span class="muted">${T('chatOff')}</span>`}
           <div class="mt"><button class="btn-ghost btn-sm" id="gs-chat">${chatOn ? T('unlink') : T('link')}</button></div><div id="gs-how"></div></div>
         <b>${T('auto')}</b>${S.time ? ['warm', 'prep', 'prompt', 'attcheck'].map(k => `<label class="chk"><input type="checkbox" data-auto="${k}" ${S[k] !== false ? 'checked' : ''}> ${T('k_' + k)}</label>`).join('') : `<div class="note mt">${T('needSched')}</div>`}`;
     } else if(tab === 'game'){
-      h = `<p class="muted">${T('game')}</p><a class="btn btn-p" target="_blank" rel="noopener" href="${CI.root}hsk-xotira/#teacher/${encodeURIComponent(info.code)}">${T('gameGo')}</a>`;
+      h += `<p class="muted">${T('game')}</p><a class="btn btn-p" target="_blank" rel="noopener" href="${CI.root}hsk-xotira/#teacher/${encodeURIComponent(info.code)}">${T('gameGo')}</a>`;
     } else {
-      h = `<p class="muted">${T('pay')}</p><a class="btn btn-p" href="${CI.root}davomat/?tab=pay">${T('payGo')}</a>`;
+      h += `<p class="muted">${T('pay')}</p><a class="btn btn-p" href="${CI.root}davomat/?tab=pay">${T('payGo')}</a>`;
     }
     body.innerHTML = head + h;
     body.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { tab = b.dataset.gt; draw(); });
@@ -85,6 +94,14 @@ CI.groupSettings = async (gid, tab) => {
       catch(e){ c.checked = !c.checked; CI.toast(CI.errMsg ? CI.errMsg(e) : e.message, 'err'); }
       c.disabled = false;
     });
+    const fz = body.querySelector('#gs-frz'), uf = body.querySelector('#gs-unf');
+    const doFreeze = async (on, b) => { b.disabled = true;
+      try{ const r = await CI.sbRpc('t_group_freeze', { p_gid: gid, p_on: on, p_note: on ? body.querySelector('#gs-note').value.trim() : null, p_until: on ? (body.querySelector('#gs-until').value || null) : null });
+        info.frozen = r.frozen_at ? { at: r.frozen_at, until: r.frozen_until, note: r.frozen_note, by: CI.myName() } : null; CI.toast(T('saved'), 'ok');
+        document.dispatchEvent(new CustomEvent('ci:groupSettings', { detail: { gid, sched: S, frozen: info.frozen } })); draw(); }
+      catch(e){ b.disabled = false; CI.toast(CI.errMsg ? CI.errMsg(e) : e.message, 'err'); } };
+    if(fz) fz.onclick = () => doFreeze(true, fz);
+    if(uf) uf.onclick = () => doFreeze(false, uf);
     const ch = body.querySelector('#gs-chat');
     if(ch) ch.onclick = async () => {
       try{
