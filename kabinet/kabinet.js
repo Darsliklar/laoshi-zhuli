@@ -26,7 +26,7 @@ auditHub:'Audit|Аудит|Audit|审计',limitsHub:'Limitlar|Лимиты|Limits
 hub:'Bo‘limlar|Разделы|Sections|模块',alerts:'Bildirishnomalar|Уведомления|Notifications|通知',urgent:'Shoshilinch|Срочно|Urgent|紧急',normal:'Yangi|Новое|New|新',emptyAlerts:'Yangi ogohlantirish yo‘q|Нет уведомлений|No new alerts|暂无通知',
 training:'Dars va topshiriqlar|Занятия и задания|Lessons and tasks|教学与任务',resources:'Dars materiallari|Материалы|Resources|教学资源',office:'Boshqaruv va hisobotlar|Управление и отчёты|Management and reports|管理与报告',system:'Tizim va arxiv|Система и архив|System and archive|系统与档案',
 apps:'Arizalar|Заявки|Applications|申请',health:'Tizim holati|Состояние системы|System health|系统状态',archiveHub:'Tarix va korzinka|История и корзина|History and trash|历史与回收站',
-botHub:'Bot boshqaruvi|Управление ботом|Bot management|机器人管理',paymentHub:'To‘lovlar|Платежи|Payments|付款',libraryHub:'Institut kutubxonasi|Библиотека|Library|学院资源库',monthHub:'Oylik hisobot|Месячный отчёт|Monthly report|月报',backupHub:'Zaxira nusxalari|Резервные копии|Backups|备份',riskHub:'Xavf guruhidagi talabalar|Студенты группы риска|Students at risk|风险学生',
+botHub:'Bot boshqaruvi|Управление ботом|Bot management|机器人管理',paymentHub:'To‘lovlar|Платежи|Payments|付款',libraryHub:'Institut kutubxonasi|Библиотека|Library|学院资源库',qgenHub:'Takrorlash savollarini tuzish|Составить вопросы для повторения|Make review questions|生成复习题',monthHub:'Oylik hisobot|Месячный отчёт|Monthly report|月报',backupHub:'Zaxira nusxalari|Резервные копии|Backups|备份',riskHub:'Xavf guruhidagi talabalar|Студенты группы риска|Students at risk|风险学生',
 unavailable:'Hisoblagichlar yangilanmadi|Не удалось обновить счётчики|Counts unavailable|计数更新失败',pausedHub:'Yuborish pauzada|Отправка приостановлена|Delivery paused|发送已暂停',
 deskCards:'Bugun|Сегодня|Today|今天',unread:'o‘qilmagan|непрочитано|unread|未读',myTg:'Telegram|Telegram|Telegram|Telegram',favHint:'yulduzcha (☆) bosib tez havolalarga qo‘shing|нажмите ☆, чтобы добавить в быстрые ссылки|tap ☆ to pin|点 ☆ 加入快捷方式',
 allSections:'Barcha bo‘limlar|Все разделы|All sections|全部板块',tgMine:'Mening ulanishim va guruhlarim|Мой Telegram и группы|My link and groups|我的绑定与班级',tgAuto:'Avtomatik xabarlar|Автосообщения|Automatic messages|自动消息',tgQueue:'Navbat va yo‘nalishlar|Очередь и маршруты|Queue and routes|队列与路由',
@@ -100,7 +100,7 @@ const options=(rows,v)=>rows.map(([k,n])=>`<option value="${e(k)}" ${k===v?'sele
 const button=(k,title,attr='')=>`<button type="button" data-action="${k}" ${attr}>${e(title)}</button>`;
 const entries=x=>Object.entries(x||{}), active=()=>entries(groups).filter(([,g])=>!g.archived);
 const bucketIds={
- training:['laoshi','groups','davomat','break','library','daraja'],
+ training:['laoshi','qgen','groups','davomat','break','library','daraja'],
  resources:['doska','jadval','ppt','hsk','tools','cards'],
  office:['apps','hisobot','month','risk','pay','pause','dups','promo','kanal'],
  system:['health','backup','copy','limits','audit','archive','cert']
@@ -160,7 +160,7 @@ function parseView(){
 }
 function links(){
  const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.id==='kanal'?'kabinet/#kanal':m.path,m.icon]);
- return [...all,['library',t('libraryHub'),'laoshi/#library','典'],['month',t('monthHub'),'hisobot/?tab=month','月'],['risk',t('riskHub'),'hisobot/?tab=risk','!'],
+ return [...all,['qgen',t('qgenHub'),'laoshi/#qgen','复'],['library',t('libraryHub'),'laoshi/#library','典'],['month',t('monthHub'),'hisobot/?tab=month','月'],['risk',t('riskHub'),'hisobot/?tab=risk','!'],
  ...(role==='admin'?[['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
 }
 function tiles(items){
@@ -250,7 +250,7 @@ function render(){
  if(role!=='admin')tgTab='mine';
  const hash='#'+view+(view==='settings'?'/'+sTab+(sTab==='bot'&&tgTab==='queue'?'/queue':sTab==='sys'?'/'+sysTab:''):'');
  if(location.hash!==hash)history.replaceState(null,'',hash);
- app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='settings'?'⚙ '+t('sysSettings'):t(k)}${badge(k==='settings'?'routes':k)}</a>`).join('')}${role==='admin'?'<a href="../hisobot/?tab=apps&filter=all">'+t('apps')+badge('apps')+'</a>':''}</aside>
+ app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='settings'?'⚙ '+t('sysSettings'):t(k)}${badge(k==='settings'?'routes':k)}</a>`).join('')}${role==='admin'?'<a href="../hisobot/?tab=apps&filter=all">'+t('apps')+badge('apps')+'</a>':''}<a href="../laoshi/#qgen">🎲 ${t('qgenHub')}</a></aside>
  <main><header><a class="brand-m" href="#home" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}"><button data-view="alerts" id="bell" aria-label="${t('alerts')}">🔔${badge('alerts')}</button>${role==='admin'?'<button type="button" id="botSw" class="bot-sw" title="Avtomatik bot xabarlari">🤖 …</button>':''}${CI.mySettings?`<button type="button" onclick="CI.mySettings()" title="${e(t('mySettings'))}" aria-label="${e(t('mySettings'))}">⚙</button>`:button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
  <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${view==='settings'?'⚙ '+t('sysSettings'):t(view)}</h1><small id="badgeError" hidden>${t('unavailable')}</small>
 </section>

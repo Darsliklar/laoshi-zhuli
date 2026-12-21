@@ -42,13 +42,22 @@ function start(){
   L.started = true;
   L.view = location.hash.replace('#','') || CI.ls.get('l.view') || 'tests';
   if(/^live\/./.test(L.view)){ L.liveId = L.view.slice(5); L.view = 'live'; }   // hisobot sahifasidan: #live/<testId>
+  qgenRoute();
   attach();
   CI.G.listen(() => { if(['tests','editor','live'].includes(L.view)) draw(); });
   recordLogin();
   draw();
   if(CI.isAdmin() && L.admin) L.admin.purgeOldTrash();
 }
-window.addEventListener('hashchange', () => { if(!L.started) return; const v = location.hash.replace('#',''); if(v && v !== L.view){ L.view = v; draw(); } });
+window.addEventListener('hashchange', () => { if(!L.started) return; const v = location.hash.replace('#',''); if(v && v !== L.view){ L.view = v; qgenRoute(); draw(); } });
+/* Kabinet → «Takrorlash savollari»: #qgen — yangi test ochiladi va 🎲 Bazadan savollar oynasi chiqadi */
+function qgenRoute(){
+  if(L.view !== 'qgen') return;
+  L.view = 'editor'; L.editId = null; L.editSrc = null; if(L.editor && L.editor.reset) L.editor.reset();
+  history.replaceState(null, '', '#editor');
+  const tryOpen = (n) => { if(L.qgen && L.editor.state && L.editor.state()) L.qgen.open(); else if(n) setTimeout(() => tryOpen(n - 1), 300); };
+  setTimeout(() => tryOpen(20), 300);
+}
 
 function attach(){
   L.refs.forEach(r => r.off()); L.refs = []; L.shelf.start();
