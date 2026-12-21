@@ -1206,3 +1206,17 @@ html.embed body{padding-bottom:0!important}
 .set-rw .small{flex:1;min-width:0}
 .dog-big.tk-eat svg{animation:deat .7s ease 3}
 .dog-big.tk-sing svg{animation:tkwave .6s ease 4}
+/* ▶ Yakun hikoyasi */
+.modal.wstory-modal{background:linear-gradient(160deg,#C62828,#8E0E0E 60%,#4A0606);color:#fff;max-width:420px;padding:0;overflow:hidden}
+.wstory{min-height:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 22px 18px;cursor:pointer;user-select:none}
+.ws-bars{position:absolute;top:10px;left:14px;right:14px;display:flex;gap:4px}
+.ws-bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3)}
+.ws-bars i.done,.ws-bars i.on{background:#FFD54F}
+.wstory{position:relative}
+.ws-dog{animation:dhop .6s ease}
+.ws-ic{font-size:44px;margin-top:6px}
+.ws-big{font-size:38px;font-weight:900;line-height:1.1;margin:8px 0;color:#FFE08A;animation:wsIn .45s ease}
+.ws-sub{font-size:16px;opacity:.92;max-width:320px;animation:wsIn .6s ease}
+.ws-nav{margin-top:auto;padding-top:18px;display:flex;gap:12px;align-items:center}
+.ws-nav .btn:not(.primary){background:rgba(255,255,255,.15);color:#fff;border-color:transparent}
+@keyframes wsIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

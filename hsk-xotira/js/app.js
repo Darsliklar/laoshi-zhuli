@@ -5810,44 +5810,72 @@
   function wrapBannerHTML() {
     const d = new Date(), m = d.getMonth(), day = d.getDate(), last = new Date(d.getFullYear(), m + 1, 0).getDate();
     if (!ST.xp) return '';
-    const yr = (m === 11 && day >= 15) || (m === 0 && day <= 15), mo = day >= last - 2;
-    if (!yr && !mo) return '';
-    const per = yr ? 'year' : 'month', key = 'wrapSeen_' + per + '_' + (yr ? (m === 0 ? d.getFullYear() - 1 : d.getFullYear()) : d.getFullYear() + '-' + m);
+    // Yil yakuni: 20-dekabr – 15-yanvar. Oy yakuni: oy tugagach, keyingi oyning 1–5 kunlari (o'tgan oy) yoki oxirgi 2 kun (shu oy)
+    const yr = (m === 11 && day >= 20) || (m === 0 && day <= 15), prevMo = day <= 5, mo = day >= last - 1;
+    if (!yr && !mo && !prevMo) return '';
+    const pm = (m + 11) % 12, py = m === 0 ? d.getFullYear() - 1 : d.getFullYear();
+    const per = yr ? 'year' : prevMo ? 'prev' : 'month';
+    const key = 'wrapSeen_' + per + '_' + (yr ? (m === 0 ? d.getFullYear() - 1 : d.getFullYear()) : prevMo ? py + '-' + pm : d.getFullYear() + '-' + m);
     if (LS.get(key, 0)) return '';
-    return '<div class="install wrap-ban" data-wrap="' + per + '" data-k="' + key + '"><div class="ic">🎉</div><div><b>' + (yr ? (m === 0 ? d.getFullYear() - 1 : d.getFullYear()) + '-yil yakuni tayyor!' : UZM[m][0].toUpperCase() + UZM[m].slice(1) + ' oyi yakuni tayyor!') + '</b><div class="small muted">Qancha so\'z, XP va kun — chiroyli kartada. Do\'stlarga ulashing!</div></div><button class="btn sm primary">Ko\'rish</button></div>';
+    const cap = (x) => x[0].toUpperCase() + x.slice(1);
+    return '<div class="install wrap-ban" data-wrap="' + per + '" data-k="' + key + '"><div class="ic">🎉</div><div><b>' + (yr ? (m === 0 ? d.getFullYear() - 1 : d.getFullYear()) + '-yil yakuni tayyor!' : prevMo ? cap(UZM[pm]) + ' oyi yakuni tayyor!' : cap(UZM[m]) + ' oyi yakuni tayyor!') + '</b><div class="small muted">Qancha so\'z, XP va kun — chiroyli kartada. Do\'stlarga ulashing!</div></div><button class="btn sm primary">Ko\'rish</button></div>';
   }
   function wrapRange(per) {
     const now = new Date(), to = dayKey(now);
-    if (per === 'month') return { from: dayKey(new Date(now.getFullYear(), now.getMonth(), 1)), to, label: UZM[now.getMonth()][0].toUpperCase() + UZM[now.getMonth()].slice(1) + ' ' + now.getFullYear(), zh: now.getMonth() + 1 + '月' };
-    if (per === 'year') { const y = now.getMonth() === 0 && now.getDate() <= 15 ? now.getFullYear() - 1 : now.getFullYear(); return { from: y + '-01-01', to: y === now.getFullYear() ? to : y + '-12-31', label: y + '-yil', zh: y + '年' }; }
+    if (per === 'month') return { from: dayKey(new Date(now.getFullYear(), now.getMonth(), 1)), to, label: UZM[now.getMonth()][0].toUpperCase() + UZM[now.getMonth()].slice(1) + ' ' + now.getFullYear(), zh: now.getMonth() + 1 + '月', kind: 'oy' };
+    if (per === 'prev') { const a = new Date(now.getFullYear(), now.getMonth() - 1, 1), b = new Date(now.getFullYear(), now.getMonth(), 0); return { from: dayKey(a), to: dayKey(b), label: UZM[a.getMonth()][0].toUpperCase() + UZM[a.getMonth()].slice(1) + ' ' + a.getFullYear(), zh: a.getMonth() + 1 + '月', kind: 'oy' }; }
+    if (per === 'year') { const y = now.getMonth() === 0 && now.getDate() <= 15 ? now.getFullYear() - 1 : now.getFullYear(); return { from: y + '-01-01', to: y === now.getFullYear() ? to : y + '-12-31', label: y + '-yil', zh: y + '年', kind: 'yil' }; }
     const p = me(), keys = Object.keys(ST.days).filter((k) => (ST.days[k].pairs || ST.days[k].xp)).sort();
     let from = keys[0] || to; if (p && p.created > 1.6e12) { const c = dayKey(new Date(p.created)); if (c < from) from = c; }
-    return { from, to, label: 'Boshlaganimdan beri', zh: '我的汉语之路', all: true };
+    return { from, to, label: 'Boshlaganimdan beri', zh: '我的汉语之路', all: true, kind: 'yo\'l' };
   }
   function wrapStats(per) {
     const R = wrapRange(per), inR = (k) => k && k >= R.from && k <= R.to;
     const dk = Object.keys(ST.days).filter(inR).sort();
     let act = 0, xp = 0, secs = 0, games = 0, pairs = 0, best = 0, run = 0, prev = null;
     dk.forEach((k) => { const d = ST.days[k] || {}; xp += d.xp || 0; secs += d.secs || 0; games += d.games || 0; pairs += d.pairs || 0;
-      if ((d.pairs || 0) > 0) { act++; const t = new Date(k + 'T12:00:00').getTime(); run = prev && t - prev < 1.5 * 864e5 ? run + 1 : 1; prev = t; best = Math.max(best, run); } });
+      if ((d.pairs || 0) > 0 || (d.xp || 0) > 0 || (d.games || 0) > 0) { act++; const t = new Date(k + 'T12:00:00').getTime(); run = prev && t - prev < 1.5 * 864e5 ? run + 1 : 1; prev = t; best = Math.max(best, run); } });
     const words = R.all ? learnedCount() : Object.values(ST.lrnAt || {}).filter((d) => d && inR(d)).length;
     let test = 0;
     if (R.all) Object.values(ST.ztBest || {}).forEach((a) => { test = Math.max(test, a || 0); });
     (ST.ztLog || []).forEach((z) => { if (inR(z.d)) test = Math.max(test, z.a || 0); });
     const badges = (ST.badges || []).filter((b) => R.all || inR(String(b.at || '').slice(0, 10))).length;
     const lessons = (ST.ztLog || []).filter((z) => R.all || inR(z.d)).reduce((m, z) => (m.add(z.k), m), new Set()).size || (R.all ? Object.keys(ST.ztBest || {}).length : 0);
-    return { R, act, xp: R.all ? Math.max(ST.xp || 0, xp) : xp, mins: Math.round(secs / 60), games: R.all ? Math.max(ST.games || 0, games) : games, pairs, words, best: R.all ? Math.max(ST.bestStreak || 0, best) : best, test: Math.round(test), badges, lessons };
+    // Vaqt yozilmagan o'yinlar uchun taxmin: o'yin ≈ 1,5 daq, mashq qilingan so'z ≈ 5 soniya
+    const est = Math.max(secs, games * 90 + pairs * 5);
+    return { R, act, xp: R.all ? Math.max(ST.xp || 0, xp) : xp, mins: Math.round(est / 60), games: R.all ? Math.max(ST.games || 0, games) : games, pairs, words, best: R.all ? Math.max(ST.bestStreak || 0, best) : best, test: Math.round(test), badges, lessons,
+      lvMin: 0, lvMax: Math.max(0, ...Object.keys(ST.lvPlayed || {}).map(Number).filter((x) => x > 0 && x < 10)), write: 0, listenMin: 0, rank: 0, of: 0, srv: false };
+  }
+  /* Serverdagi natijalar (barcha qurilmalar) bilan birlashtirish — kattasi olinadi */
+  const WRAP_SRV = {};
+  async function wrapServer(W) {
+    const p = me(); if (!p || !p.group || navigator.onLine === false) return W;
+    const k = W.R.from + '_' + W.R.to; let d = WRAP_SRV[k];
+    if (!d) { try { d = await sbRpc('my_wrap', { p_sid: sidOf(p), p_from: W.R.all ? null : W.R.from, p_to: W.R.all ? null : W.R.to }); WRAP_SRV[k] = d; } catch (e) { return W; } }
+    if (!d) return W;
+    W.srv = true;
+    W.act = Math.max(W.act, d.days || 0); W.best = Math.max(W.best, d.best || 0); W.games = Math.max(W.games, d.games || 0);
+    W.xp = Math.max(W.xp, d.xp || 0); W.pairs = Math.max(W.pairs, d.pairs || 0);
+    W.mins = Math.max(W.mins, Math.round((d.secs || 0) / 60));
+    W.write = d.write || 0; W.listenMin = Math.round((d.listen_secs || 0) / 60); W.rank = d.rank || 0; W.of = d.of || 0;
+    W.lvMin = d.lv_min || 0; W.lvMax = Math.max(W.lvMax, d.lv_max || 0); W.acc = d.acc || 0; W.hw = d.hw || 0; W.fav = d.fav || ''; W.wday = d.wday || 0; W.hour = d.hour;
+    return W;
   }
   const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   const fmtDay = (k) => { const d = new Date(k + 'T12:00:00'); return d.getDate() + '-' + UZM[d.getMonth()] + ' ' + d.getFullYear(); };
+  const fmtMin = (m) => (m >= 60 ? (Math.round(m / 6) / 10 + ' soat').replace('.', ',') : m + ' daq');
+  /* Kartadagi 6 ta plitka: eng "zo'r" ko'rsatkichlar tanlanadi */
   function wrapTiles(W) {
     const t = [];
-    t.push(W.words ? ['📚', fmtN(W.words), W.R.all ? 'so\'z o\'rgandim' : 'yangi so\'z'] : ['🧠', fmtN(W.pairs), 'so\'z mashqi']);
-    t.push(['⭐', fmtN(W.xp), 'XP to\'pladim']);
-    t.push(['📅', W.act, 'kun mashq qildim']);
-    t.push(W.mins >= 60 ? ['⏱', Math.round(W.mins / 6) / 10 + ' soat', 'o\'qishga vaqt'] : ['⏱', W.mins + ' daq', 'o\'qishga vaqt']);
-    t.push(W.test ? ['🏆', W.test + '%', 'eng yaxshi dars testim'] : ['🎮', fmtN(W.games), 'o\'yin o\'ynadim']);
-    t.push(['🔥', W.best, 'kun ketma-ket (rekord)']);
+    t.push(W.words ? ['📚', fmtN(W.words), W.R.all ? 'so\'z o\'rgandim' : 'yangi so\'z o\'rgandim'] : ['🧠', fmtN(W.pairs), 'marta so\'z mashq qildim']);
+    t.push(['⏱', fmtMin(W.mins), 'xitoy tiliga vaqt']);
+    if (W.lvMin && W.lvMax > W.lvMin) t.push(['🏆', 'HSK ' + W.lvMin + ' → ' + W.lvMax, 'darajam o\'sdi']);
+    else if (W.rank && W.of > 2 && W.rank <= 3) t.push(['🥇', W.rank + '-o\'rin', 'guruhimda (' + W.of + ' kishi)']);
+    else if (W.test) t.push(['🏆', W.test + '%', 'eng yaxshi dars testim']);
+    else t.push(['⭐', fmtN(W.xp), 'XP to\'pladim']);
+    t.push(W.write >= 10 ? ['✍️', fmtN(W.write), 'ieroglif yozdim'] : ['📅', W.act, 'kun mashq qildim']);
+    t.push(W.listenMin >= 5 ? ['🎧', fmtMin(W.listenMin), 'tinglash va talaffuz'] : ['🎮', fmtN(W.games), 'o\'yin o\'ynadim']);
+    t.push(['🔥', W.best, 'kunlik seriya (rekord)']);
     return t;
   }
   async function drawWrap(cv, W, showName) {
@@ -5856,6 +5884,7 @@
     X.globalAlpha = .08; X.strokeStyle = '#FFD54F'; X.lineWidth = 3; for (let i = 0; i < 7; i++) { X.beginPath(); X.arc(w + 40, -40, 160 + i * 90, 0, 7); X.stroke(); X.beginPath(); X.arc(-60, h + 60, 140 + i * 80, 0, 7); X.stroke(); } X.globalAlpha = 1;
     X.fillStyle = '#FFD54F'; X.font = '900 58px "Noto Serif SC","Songti SC",serif'; X.textAlign = 'left'; X.fillText(W.R.zh, 70, 120);
     X.fillStyle = '#fff'; X.font = '800 64px system-ui,-apple-system,"Segoe UI",sans-serif'; X.fillText(W.R.label, 70, 205);
+    X.fillStyle = '#FFE08A'; X.font = '700 30px system-ui,sans-serif'; X.fillText(W.R.kind === 'yil' ? '🐶 Xiaogou bilan bir yilim' : W.R.kind === 'oy' ? '🐶 Xiaogou bilan bir oyim' : '🐶 Xiaogou bilan yo\'lim', 380, 120);
     X.fillStyle = 'rgba(255,255,255,.75)'; X.font = '500 32px system-ui,sans-serif'; X.fillText(W.R.all ? fmtDay(W.R.from) + ' dan bugungacha' : 'HSK Xotira · xitoy tili', 70, 255);
     // Doggy (kanal maskoti — o'quvchining o'z kiyimlari bilan)
     const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -5883,6 +5912,7 @@
       const n = q.getModuleCount(), sz = 135, c = sz / (n + 2), qx = 95, qy = by + 15; X.fillStyle = '#fff'; X.fillRect(qx, qy, sz, sz); X.fillStyle = '#111';
       for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) X.fillRect(qx + (k + 1) * c, qy + (r + 1) * c, Math.ceil(c), Math.ceil(c));
     } catch (e) {}
+    X.textAlign = 'center'; X.fillStyle = '#fff'; X.font = '700 34px system-ui,sans-serif'; X.fillText('❤️ Xiaogou men bilan faxrlanadi!', w / 2, by - 26);
     X.textAlign = 'left'; X.fillStyle = '#FFD54F'; X.font = '800 40px system-ui,sans-serif'; X.fillText('加油！ Sen ham qo\'shil!', 255, by + 64);
     X.fillStyle = '#fff'; X.font = '600 26px system-ui,sans-serif'; X.fillText('HSK Xotira — so\'zlarni o\'yin bilan o\'rgan', 255, by + 104);
     X.fillStyle = 'rgba(255,255,255,.8)'; X.font = '500 23px system-ui,sans-serif'; X.fillText('Samarqand Konfutsiy instituti · @xiaogou_hsk', 255, by + 140);
@@ -5890,25 +5920,62 @@
     X.fillStyle = '#fff'; X.beginPath(); X.arc(w - 150, by + 82, 64, 0, 7); X.fill();
     const ci = await img('icons/ci-logo.svg'); if (ci) X.drawImage(ci, w - 204, by + 28, 108, 108);
   }
+  /* ▶ Hikoya: Spotify Wrapped uslubida — bir nechta katta slayd, bosib o'tiladi */
+  const WDAY = ['', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba', 'yakshanba'];
+  const KINDN = { memory: 'Xotira kartalari', due: 'Takrorlash', write: 'Ieroglif yozish', tone: 'Ohanglar', speed: 'Tezlik', build: 'Gap tuzish', ztest: 'Dars testi', order: 'So\'z tartibi', speak: 'Talaffuz', fill: 'Bo\'sh joy', dict: 'Diktant', ch: 'Ieroglif', chain: 'Zanjir', family: 'So\'z oilasi', chengyu: 'Chengyu' };
+  function wrapStory(W) {
+    const name = (me() && me().name) || '';
+    const S0 = [
+      ['🐶', W.R.kind === 'yil' ? 'Sening Xiaogou bilan bir yiling' : W.R.kind === 'oy' ? 'Sening Xiaogou bilan bir oying' : 'Sening Xiaogou bilan yo\'ling', W.R.label + (name ? ' · ' + name : ''), 'cheer'],
+      W.words ? ['📚', fmtN(W.words) + ' ta so\'z', 'o\'rganding. Har biri — yangi eshik!', 'happy'] : ['🧠', fmtN(W.pairs) + ' marta', 'so\'zlarni mashq qilding', 'happy'],
+      ['⏱', fmtMin(W.mins), 'xitoy tiliga vaqt ajratding' + (W.listenMin >= 5 ? ' — shundan 🎧 ' + fmtMin(W.listenMin) + ' tinglash' : ''), 'wow'],
+      W.write >= 10 ? ['✍️', fmtN(W.write) + ' ta ieroglif', 'o\'z qo\'ling bilan yozding', 'happy'] : null,
+      ['🔥', W.best + ' kun', 'ketma-ket mashq — rekording! Jami ' + W.act + ' kun', 'cheer'],
+      W.lvMin && W.lvMax > W.lvMin ? ['🏆', 'HSK ' + W.lvMin + ' → HSK ' + W.lvMax, 'darajang o\'sdi!', 'cheer'] : null,
+      W.rank && W.of > 2 ? ['🥇', W.rank + '-o\'rin', 'guruhingdagi ' + W.of + ' kishi ichida (XP bo\'yicha)', W.rank <= 3 ? 'cheer' : 'happy'] : null,
+      W.fav && KINDN[W.fav] ? ['🎮', KINDN[W.fav], 'eng sevimli mashqing' + (W.wday ? ' · eng faol kuning — ' + WDAY[W.wday] : '') + (W.hour != null ? ', soat ' + W.hour + ':00 atrofida' : ''), 'wave'] : null,
+      ['❤️', 'Xiaogou sen bilan faxrlanadi!', '加油！ Davom etamiz 🐾', 'cheer']
+    ].filter(Boolean);
+    let i = 0;
+    const m = modal('<div class="wstory" id="wsBox"></div>', { sticky: false });
+    const box = m.el.querySelector('#wsBox'); m.el.classList.add('wstory-modal');
+    const draw = () => {
+      const s = S0[i];
+      box.innerHTML = '<div class="ws-bars">' + S0.map((_, k) => '<i class="' + (k < i ? 'done' : k === i ? 'on' : '') + '"></i>').join('') + '</div>' +
+        '<div class="ws-dog">' + doggy(s[3], 150, (dogState().wear || [])) + '</div><div class="ws-ic">' + s[0] + '</div><div class="ws-big">' + esc(s[1]) + '</div><div class="ws-sub">' + esc(s[2]) + '</div>' +
+        '<div class="ws-nav"><button class="btn sm" data-ws="prev"' + (i ? '' : ' disabled') + '>‹</button><span class="small">' + (i + 1) + ' / ' + S0.length + '</span>' + (i < S0.length - 1 ? '<button class="btn sm primary" data-ws="next">Keyingi ›</button>' : '<button class="btn sm primary" data-ws="end">📤 Kartaga</button>') + '</div>';
+      if (i === S0.length - 1) burst(m.el, ['❤️', '🐾', '🎉']);
+    };
+    box.onclick = (e) => {
+      const b = e.target.closest('[data-ws]');
+      if (b) { if (b.dataset.ws === 'end') return m.close(); i = Math.max(0, Math.min(S0.length - 1, i + (b.dataset.ws === 'next' ? 1 : -1))); return draw(); }
+      if (i < S0.length - 1) { i++; draw(); }
+    };
+    draw();
+  }
   let WRAP = { per: 'all', name: true };
   function vWrap(v, arg) {
     const p = me(); if (!p) { go('home'); return; }
-    if (arg && /^(all|month|year)$/.test(arg)) WRAP.per = arg;
+    if (arg && /^(all|month|prev|year)$/.test(arg)) WRAP.per = arg;
+    if (arg === 'prev') WRAP.per = 'prev';
     const W = wrapStats(WRAP.per);
     v.innerHTML = '<div class="game-head"><button class="icon-btn" id="wBack">' + IC.back + '</button><div class="title"><b>🎉 Yakun kartam</b><span>ulashish uchun rasm</span></div><span></span></div>' +
-      '<div class="seg wrap-seg">' + [['all', 'Boshlaganimdan beri'], ['month', 'Shu oy'], ['year', 'Shu yil']].map(([k, t]) => '<button class="' + (WRAP.per === k ? 'on' : '') + '" data-per="' + k + '">' + t + '</button>').join('') + '</div>' +
+      '<div class="seg wrap-seg">' + [['all', 'Boshlagandan beri'], ['month', 'Shu oy'], ['prev', 'O\'tgan oy'], ['year', 'Shu yil']].map(([k, t]) => '<button class="' + (WRAP.per === k ? 'on' : '') + '" data-per="' + k + '">' + t + '</button>').join('') + '</div>' +
       '<div class="wrap-prev"><canvas id="wCv"></canvas></div>' +
       '<label class="small" style="display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0"><input type="checkbox" id="wName"' + (WRAP.name ? ' checked' : '') + '> Kartada ismim ko\'rinsin</label>' +
-      '<div class="row" style="justify-content:center;gap:10px"><button class="btn primary lg" id="wShare">📤 Ulashish</button><button class="btn lg" id="wDl">⬇ Yuklab olish</button></div>' +
+      '<div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn lg" id="wStory">▶ Hikoya</button><button class="btn primary lg" id="wShare">📤 Ulashish</button><button class="btn lg" id="wDl">⬇ Yuklab olish</button></div>' +
       '<p class="small muted center" style="margin-top:12px">' + (WRAP.per === 'all' ? 'Boshlagan kuningiz: ' + fmtDay(W.R.from) + '. ' : '') +
       (!W.R.all && !W.words ? 'Yangi so\'zlar soni shu oydan boshlab hisoblanadi — hozircha so\'z mashqlari ko\'rsatilgan. ' : '') + 'Rasm Instagram/Telegram storis o\'lchamida (1080×1350).</p>';
     const cv = $('#wCv', v);
     drawWrap(cv, W, WRAP.name);
+    const per0 = WRAP.per;
+    wrapServer(W).then((W2) => { if (W2.srv && WRAP.per === per0 && $('#wCv') === cv) drawWrap(cv, W2, WRAP.name); });
+    $('#wStory', v).onclick = () => wrapStory(W, () => {});
     $('#wBack', v).onclick = () => history.length > 1 ? history.back() : go('profile');
     $$('[data-per]', v).forEach((b) => (b.onclick = () => { WRAP.per = b.dataset.per; vWrap(v); }));
     $('#wName', v).onchange = (e) => { WRAP.name = e.target.checked; drawWrap(cv, W, WRAP.name); };
     const blob = () => new Promise((res) => cv.toBlob(res, 'image/png'));
-    const fname = () => 'hsk-xotira-' + (WRAP.per === 'all' ? 'yolim' : WRAP.per === 'month' ? 'oy' : 'yil') + '-' + dayKey() + '.png';
+    const fname = () => 'hsk-xotira-' + (WRAP.per === 'all' ? 'yolim' : WRAP.per === 'year' ? 'yil' : 'oy') + '-' + dayKey() + '.png';
     $('#wDl', v).onclick = async () => { const b = await blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
     $('#wShare', v).onclick = async () => {
       const b = await blob(), f = new File([b], fname(), { type: 'image/png' });
