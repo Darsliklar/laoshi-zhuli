@@ -1403,7 +1403,28 @@ async function studentPhone(b:any){
 export default async function handler(req: Request): Promise<Response> {
   try {
     if(req.method==='OPTIONS')return new Response(null,{headers:cors});
-    const body = await req.json().catch(() => ({}));
+    let body:any;
+    if(req.headers?.get('content-type')?.startsWith('multipart/form-data')){
+      if(Number(req.headers.get('content-length'))>16*1024*1024)return json({ok:false,reason:'size'},413);
+      const form=await req.formData();
+      body=JSON.parse(String(form.get('meta')));
+      if(body?.action!=='boardFile'||body.op!=='fileSend')return json({ok:false},400);
+      body.upload=form.get('document');
+    }else body=await req.json().catch(()=>({}));
+    if(body.action==='boardFile'){
+      if(!['list','fileReview','fileSend'].includes(body.op))return json({ok:false},400);
+      if(body.initData){
+        const chat=await miniIdentity(body.initData).catch(()=>0);
+        const staff=chat?await staffOf(chat):null;
+        if(!staff?.uid)return json({ok:false,reason:'denied'},403);
+        if(body.op!=='list'){
+          if(!validKey(body.code))return json({ok:false,reason:'invalid'},400);
+          const check=await sb.rpc('_tg_can',{p_chat:chat,p_code:body.code});
+          if(!check.data?.ok)return json({ok:false,reason:'denied'},403);
+        }
+        return await groupPost(staff.uid,body);
+      }
+    }
     if(body.action==='mini'||body.action==='studentPhone'){
       try{
         const result=body.action==='studentPhone'?await studentPhone(body):await miniApp(body);
@@ -1427,7 +1448,7 @@ export default async function handler(req: Request): Promise<Response> {
       return json({token});
     }
     let author='';
-    if(['adminStudent','groupPost','panelAlert','noticeHistory','staffKey','endSessions','botStatus','selfTest','noticeAction'].includes(body.action) && typeof body.idToken==='string'){
+    if(['adminStudent','boardFile','groupPost','panelAlert','noticeHistory','staffKey','endSessions','botStatus','selfTest','noticeAction'].includes(body.action) && typeof body.idToken==='string'){
       try{
         const {payload}=await jwtVerify(body.idToken,keys,{issuer:'https://securetoken.google.com/laoshi-zhuli',audience:'laoshi-zhuli',algorithms:['RS256']});
         if(!payload.sub||!payload.exp||!/^[A-Za-z0-9_-]+$/.test(payload.sub))return json({ok:false},401);
@@ -1441,7 +1462,7 @@ export default async function handler(req: Request): Promise<Response> {
     }
     if(body.action==='deliverNotice'&&!author)return await deliverNotice(body);
     if(body.action==='adminStudent')return await adminStudent(author,body);
-    if(body.action==='groupPost')return await groupPost(author,body);
+    if(body.action==='groupPost'||body.action==='boardFile')return await groupPost(author,body);
     if(body.action==='noticeAction')return await noticeAction(author,body);
     if(body.action==='botStatus'||body.action==='selfTest'){
       const user=author && await fbGet('teachers/'+author);
@@ -1622,6 +1643,40 @@ export default async function handler(req: Request): Promise<Response> {
 }
 
 // Group announcements. Resolve every destination from the session and linked group.
+async function boardFile(author:string,b:any,code:string,dest:number,target:string){
+ const fail=(reason:string,status=400)=>json({ok:false,reason},status);
+ const {name,size,digest,caption,op}=b;
+ if(typeof name!=='string'||name.length>160||/[\x00-\x1f/\\\u202a-\u202e\u2066-\u2069]/.test(name)||
+   !/\.(pdf|pptx?|docx?|xlsx?|png|jpe?g|webp|mp3|mp4)$/i.test(name)||
+   !Number.isSafeInteger(size)||size<1||size>15*1024*1024||typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest)||
+   typeof caption!=='string'||!caption.trim()||caption.length>800)return fail('invalid');
+ const now=Date.now(),expires=op==='fileReview'?now+120000:b.expires;
+ if(!Number.isSafeInteger(expires)||expires<now||expires>now+120000)return fail('changed',409);
+ const token=await sha(JSON.stringify([TOKEN,'board-file',author,code,dest,target,name,size,digest,caption,expires]));
+ if(op==='fileReview')return json({ok:true,target,expires,token});
+ if(b.confirm!==true||token!==b.token)return fail('changed',409);
+ if(!(b.upload instanceof Blob)||b.upload.size!==size)return fail('invalid');
+ const bytes=await b.upload.arrayBuffer();
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(n=>n.toString(16).padStart(2,'0')).join('');
+ if(hash!==digest)return fail('changed',409);
+ const sig=String.fromCharCode(...new Uint8Array(bytes,0,Math.min(8,size)));
+ if(/\.pdf$/i.test(name)&&!sig.startsWith('%PDF-')||/\.(pptx|docx|xlsx)$/i.test(name)&&!sig.startsWith('PK\x03\x04')||
+   /\.(ppt|doc|xls)$/i.test(name)&&!sig.startsWith('\xd0\xcf\x11\xe0'))return fail('invalid');
+ const guard=await classRead('tgBoardGuardV1/'+dest),past=guard.current||{};
+ if(now-(past.at||0)<15000||now-(past.recent?.[digest]||0)<600000)return fail('duplicate',409);
+ const fresh=Object.fromEntries(Object.entries(past.recent||{}).filter(([,at])=>now-Number(at)<600000));
+ if(!await guard.commit({at:now,recent:{...fresh,[digest]:now}}))return fail('duplicate',409);
+ const form=new FormData();
+ form.set('chat_id',String(dest));form.set('caption',caption);form.set('document',b.upload,name);
+ try{
+   const r=await fetch('https://api.telegram.org/bot'+TOKEN+'/sendDocument',{method:'POST',body:form});
+   const x=await r.json();
+   if(!x.ok)return fail('failed',502);
+   if(!x.result?.message_id||Number(x.result?.chat?.id)!==dest)return fail('unknown',502);
+   return json({ok:true});
+ }catch{return fail('unknown',502)}
+}
+
 async function groupPost(author:string,b:any){
  const fail=(reason:string,status=400)=>json({ok:false,reason},status);
  if(!validKey(author))return fail('denied',403);
@@ -1630,8 +1685,10 @@ async function groupPost(author:string,b:any){
  const admin=me.role==='admin';
  if(!admin){
    const limits=await miniRows(sb.from('zl_staff_limits').select('blocked').eq('uid',author));
+   if(b.action==='boardFile'&&limits[0]?.blocked?.includes('homework'))return fail('denied',403);
    if(limits[0]?.blocked?.includes('announce')||await miniRead('panelAccess/'+author+'/postNotice')==='deny')return fail('denied',403);
  }
+ const ownOnly=b.action==='boardFile';
  const languages=['uz','ru','en','zh'];
  const {op,code}=b;
  if(op==='list'){
@@ -1641,19 +1698,27 @@ async function groupPost(author:string,b:any){
    for(const item of all)item.lang=policies.find(x=>x.code===item.code)?.lang||item.lang||'uz';
    return json({ok:true,groups:all.filter(g=>{
      const x=groups?.[g.zhuli_gid];
-     return validKey(g.code)&&x&&!x.archived&&!g.frozen_at&&(admin||x.ownerUid===author||x.members?.[author]===true);
+     return validKey(g.code)&&x&&!x.archived&&!g.frozen_at&&((admin&&!ownOnly)||x.ownerUid===author||x.members?.[author]===true);
    }).map(g=>({code:g.code,name:g.name,lang:g.lang}))});
  }
  if(!validKey(code))return fail('invalid');
  const [g]=await miniRows(sb.from('groups').select('code,name,lang,zhuli_gid,frozen_at,teacher_id').eq('code',code));
  if(!g||!validKey(g.zhuli_gid)||g.frozen_at)return fail('denied',403);
  const group=await miniRead('groups/'+g.zhuli_gid);
- if(!group||group.archived||(!admin&&group.ownerUid!==author&&group.members?.[author]!==true))return fail('denied',403);
+ if(!group||group.archived||((!admin||ownOnly)&&group.ownerUid!==author&&group.members?.[author]!==true))return fail('denied',403);
  const root='tgBoardV1/'+code;
  const links=await miniRows(sb.from('group_chats').select('chat_id,title').eq('group_code',code).lt('chat_id',0));
  const dest=Number(links[0]?.chat_id);
  const linked=links.length===1&&Number.isSafeInteger(dest)&&dest<0;
  const target=String(links[0]?.title||g.name);
+ if(b.action==='boardFile'){
+   if(!linked)return fail('unlinked');
+   const [route]=await miniRows(sb.from('zl_routes').select('mode').eq('code',code));
+   if(!['group','both'].includes(route?.mode||'group'))return fail('denied',403);
+   if((await sb.rpc('zl_auto_open')).data!==true||
+      (await sb.rpc('_zl_chat_open',{p_code:code,p_kind:'post'})).data!==true)return fail('paused',409);
+   return boardFile(author,b,code,dest,target);
+ }
  if(op==='history'){
    const rows=Object.values(await miniRead(root+'/recent')||{}).filter((x:any)=>admin||x.author===author);
    return json({ok:true,linked,target,rows:rows.sort((a:any,b:any)=>b.at-a.at)});
