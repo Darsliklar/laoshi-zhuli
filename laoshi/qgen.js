@@ -2,7 +2,7 @@
    LAOSHI — 🎲 Bazadan savollar: HSK so'zlari, misol gaplar, darslik dialoglari va o'qish matnlaridan
    avtomatik test savollari yasaydi (bir javobli). Ma'lumot: ../hsk-xotira/js/{data,examples,reading}.js
    va laoshi/bank-dialogs.js — faqat kerak bo'lganda yuklanadi.
-   Tinglash savollari: q.say — o'qiladigan matn (kodlangan), o'quvchi 🔊 tugmasini bosadi.
+   Tinglash savollari: q.say — o'qiladigan matn (kodlangan), o'quvchi 🔊 bosadi: Google TTS (zh-CN) → Youdao → brauzer.
    ============================================================================ */
 (function(){
 'use strict';
@@ -152,7 +152,7 @@ function draw(){
     <div class="grid2">${groups.map(g => `<div><b class="muted" style="font-size:12.5px">${g}</b>${TYPES.filter(x => x[1] === g).map(([k, , nm, ex]) => `
       <div class="flex" style="padding:3px 0"><input type="number" min="0" max="50" value="${S.counts[k] || 0}" style="width:64px;padding:4px 6px" onchange="L.qgen.cnt('${k}',this.value)">
         <span><b>${nm}</b> <span class="muted" style="font-size:12px">${esc(ex)}</span></span></div>`).join('')}</div>`).join('')}</div>
-    <p class="muted" style="font-size:12.5px">Dialoglar — 新HSK教程 1–3 darslik matnlari, o'qish matnlari — HSK 1–3. Tinglash savollarida o'quvchi 🔊 tugmasini bosadi (brauzer ovozi).</p>
+    <p class="muted" style="font-size:12.5px">Dialoglar — 新HSK教程 1–3 darslik matnlari, o'qish matnlari — HSK 1–3. Tinglash savollarida o'quvchi 🔊 tugmasini bosadi — Google putonghua ovozi (internet kerak).</p>
     <div id="qg-res">${resHtml()}</div>`;
 }
 function resHtml(){
@@ -161,7 +161,7 @@ function resHtml(){
   return `<div class="note ${r.list.length < total ? 'amber' : 'green'} mt">${r.list.length} ta savol tayyor${r.list.length < total ? ` (so'ralgan: ${total} — tanlangan dars/darajada material kam)` : ''} · so'zlar: ${r.pool}, dialoglar: ${r.dlg}, matnlar: ${r.rd}</div>
     <ol style="max-height:300px;overflow:auto;padding-left:22px">${r.list.map(x => `<li style="margin:6px 0">${esc(x.q.text).replace(/\n/g, '<br>')}
       <div class="muted" style="font-size:12.5px">${x.q.options.map((o, j) => j === x.key.c ? `<b style="color:var(--green,#2a7)">✓ ${esc(o)}</b>` : esc(o)).join(' · ')}
-      ${x.q.say ? ` <button class="btn-ghost btn-xs" onclick="L.hz.speak(L.qgen.dec('${esc(x.q.say)}'))">▶</button>` : ''}</div></li>`).join('')}</ol>`;
+      ${x.q.say ? ` <button class="btn-ghost btn-xs" onclick="L.qgen.play('${esc(x.q.say)}')">▶</button>` : ''}</div></li>`).join('')}</ol>`;
 }
 function gen(){
   if(!S.levels.length){ CI.toast('Darajani tanlang', 'warn'); return; }
@@ -172,7 +172,28 @@ QG.lv = l => { S.levels = S.levels.includes(l) ? S.levels.filter(x => x !== l) :
 QG.les = v => { S.lessons = v; S.res = null; };
 QG.cnt = (k, v) => { S.counts[k] = Math.max(0, Math.min(50, +v || 0)); };
 
+/* 🔊 Ovoz: Google (onlayn, putonghua) → Youdao → brauzer ovozi */
+const VOICE = [t => 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=0.8&q=' + encodeURIComponent(t),
+  t => 'https://dict.youdao.com/dictvoice?le=zh&audio=' + encodeURIComponent(t)];
+let cur = null;
+function playUrl(url){
+  return new Promise((ok, bad) => {
+    const a = new Audio(); a.preload = 'auto'; a.referrerPolicy = 'no-referrer';
+    let done = false; const fin = (y, e) => { if(done) return; done = true; clearTimeout(tm); y ? ok() : bad(e || new Error('audio')); };
+    const tm = setTimeout(() => fin(false, new Error('timeout')), 6000);
+    a.addEventListener('playing', () => fin(true)); a.addEventListener('error', () => fin(false));
+    a.src = url; cur = a; const p = a.play(); if(p && p.catch) p.catch(e => fin(false, e));
+  });
+}
+QG.play = async enc => {
+  const text = QG.dec(enc).slice(0, 190); if(!text) return;
+  try { if(cur){ cur.pause(); cur = null; } } catch {}
+  try { if('speechSynthesis' in window) speechSynthesis.cancel(); } catch {}
+  for(const u of VOICE){ try { await playUrl(u(text)); return; } catch { /* keyingisi */ } }
+  if(!(L.hz && L.hz.speak(text, 0.75))) CI.toast('Ovozni ijro etib bo\'lmadi — internetni tekshiring', 'warn');
+};
+
 /* o'quvchi va muharrir uchun: 🔊 tugmasi */
 QG.sayBtn = (q, big) => q && q.say ? `<button type="button" class="${big ? 'btn-p' : 'btn-ghost btn-xs'}" style="${big ? 'font-size:18px;padding:10px 18px;margin:6px 0 10px' : ''}"
-  onclick="if(!L.hz.speak(L.qgen.dec('${esc(q.say)}'),0.75))CI.toast('Brauzerda xitoycha ovoz yo\\'q','warn')">🔊 Tinglash</button>` : '';
+  onclick="L.qgen.play('${esc(q.say)}')">🔊 Tinglash</button>` : '';
 })();
