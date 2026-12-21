@@ -1370,13 +1370,42 @@ const miniButton=(role='')=>({
  web_app:{url:miniUrl+(role?'?view='+role:'')}
 });
 
+async function studentPhone(b:any){
+ const deny=()=>json({ok:false},403);
+ let {gid,sid,op,version}=b;
+ if(b.initData){
+   const chat=await miniIdentity(b.initData).catch(()=>0);
+   if(!chat)return deny();
+   const {data:s}=await sb.rpc('_tg_me',{p_chat:chat});
+   gid=s?.gid;sid=s?.zsid;
+ }else{
+   if(!validKey(gid)||!validKey(sid)||typeof b.code!=='string'||!/^[A-Z0-9]{4,8}$/.test(b.code))return deny();
+   const r=await miniRead('roster/'+gid+'/'+await sha(gid+':'+b.code));
+   if(r?.s!==sid)return deny();
+ }
+ if(!validKey(gid)||!validKey(sid))return deny();
+ const [s,g]=await Promise.all([miniRead('groupStudents/'+gid+'/'+sid),miniRead('groups/'+gid)]);
+ if(!s?.name||s.frozen||!g?.name||g.archived||(!b.initData&&s.code!==b.code))return deny();
+ if(!['read','remove','save'].includes(op)||op!=='read'&&!Number.isSafeInteger(version))return json({ok:false},400);
+ let phone=null;
+ if(op==='save'){
+   phone=typeof b.phone==='string'?b.phone.replace(/[\s()-]/g,''):'';
+   if(/^\d{9}$/.test(phone))phone='+998'+phone;
+   if(/^998\d{9}$/.test(phone))phone='+'+phone;
+   if(b.consent!==true||!/^\+[1-9]\d{7,14}$/.test(phone)||phone.startsWith('+998')&&!/^\+998[1-9]\d{8}$/.test(phone))return json({ok:false},400);
+ }
+ const {data,error}=await sb.rpc('_zl_student_phone',{p_gid:gid,p_sid:sid,p_op:op,p_phone:phone,p_version:version??0});
+ if(error)throw Error('phone');
+ return json(data,data?.ok?200:409);
+}
+
 export default async function handler(req: Request): Promise<Response> {
   try {
     if(req.method==='OPTIONS')return new Response(null,{headers:cors});
     const body = await req.json().catch(() => ({}));
-    if(body.action==='mini'){
+    if(body.action==='mini'||body.action==='studentPhone'){
       try{
-        const result=await miniApp(body);
+        const result=body.action==='studentPhone'?await studentPhone(body):await miniApp(body);
         result.headers.set('Cache-Control','no-store');
         return result;
       }catch{return json({ok:false},503)}
@@ -1766,6 +1795,8 @@ async function adminStudent(author:string,b:any){
      const matches=group?await miniRows(sb.from('students').select('id,bday,created_at,last_seen,frozen_at').eq('zhuli_sid',sid).eq('group_code',group.code)):[];
      if(matches.length===1){
        const st=matches[0];
+       const [shared]=await miniRows(sb.from('zl_student_phone').select('phone').eq('zhuli_sid',sid));
+       out.studentPhone=shared?.phone||'';
        Object.assign(out,{studentId:st.id,level:group.level,lang:group.lang,seen:st.last_seen,bday:s.bday||st.bday,created:st.created_at});
        const [link]=await miniRows(sb.from('student_tg').select('chat_id,linked_at,blocked_at,last_ok,remind,remind_at').eq('student_id',st.id));
        const chat=Number(link?.chat_id);

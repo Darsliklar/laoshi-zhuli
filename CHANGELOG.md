@@ -4,6 +4,7 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
+| Codex | Talaba portali va Mini App’da ixtiyoriy telefon, admin kartasi va bir martalik 50 🦴 | Ruxsatlar, tahrir, o‘chirish va takroriy saqlash |
 | Codex | Faqat admin uchun o‘quvchi kartasi va kontaktlar | Ruxsat, moslik, parallel tahrir va telefon sinovlari |
 | Codex · 379115c | Yuborish vaqtini ko‘chirish, guruh sozlamalari, chiqish signali va chat migratsiyasi | PostgreSQL, PGlite, Chrome va Firebase emulyatori |
 | Codex · bf398c1 | Laoshi kodi, Start va eski bog‘lanishni himoyalash | SQL va Telegram simulyatori |

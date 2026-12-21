@@ -90,6 +90,11 @@ function render(){
  else if(view==='book')html+=cards('book',entries.map(x=>row(esc(x.date.replace('_',' · №')),t('grade')+' '+esc(x.grade||'—'))+'<small>'+(['p','a','l','e'].includes(x.status)?t(x.status):'—')+'</small><p>'+t('work')+' · '+esc(x.work||'—')+'</p><p class="muted">'+esc(x.note)+'</p>'));
  else if(view==='tasks')html+=cards('tasks',tasks.map(x=>'<h3>'+esc(x.title)+'</h3><small>'+t('due')+' · '+esc(x.due)+'</small><div class="actions"><a class="primary" href="../hsk-xotira/#hw/'+encodeURIComponent(x.code)+'">'+t('start')+' ↗</a></div>'));
  app.innerHTML=html;
+ if(!teacher&&view==='home'){
+   const host=document.createElement('article');
+   app.querySelector('.stats').after(host);
+   window.mountStudentPhone?.(host,{initData:mini.initData},document.documentElement.lang);
+ }
  nav.innerHTML=tabs.map(k=>'<button data-tab="'+k+'" aria-current="'+(k===view?'page':'false')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'+t(k)+'</button>').join('');
  if(view==='home')mini?.BackButton?.hide();else mini?.BackButton?.show();
 }

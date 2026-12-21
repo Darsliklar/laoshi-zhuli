@@ -445,6 +445,10 @@ S.portal = async gid => {
             <div class="lrow-sub">${L.qOrder(o.x).length} ${t('st.r.questions')}${o.res ? ` · <span class="pc ${pcCls(pctOf(o))}">${pctOf(o)}%</span> <b>${o.res.score}/${o.res.maxScore}</b>${o.res.grade != null ? ' · ' + esc(o.res.grade) : ''}` : st === 'done' ? ` · <span class="muted">🔒 ${t('pt.later')}</span>` : ''}
             ${o.x.endAt ? ' · ⏰ ' + CI.fmtDT(o.x.endAt) : ''}</div></div><div class="lrow-act">${btn}</div></div>`; }).join('')}</div>
         <p class="center muted"><a href="#" onclick="CI.ls.del('${codeKey(g)}');CI.ls.del('ci.lastCode');location.reload();return false">${t('pt.logout')}</a></p>`;
+      const host=document.createElement('div');
+      host.className='card';
+      $('#p-list').prepend(host);
+      window.mountStudentPhone?.(host,{gid:g,sid:r.s,code},CI.lang);
       // Shu qurilmada test davom ettirilganda to'g'ri sessiya topilishi uchun
       rows.forEach(o => { if(o.last && o.last.status !== 'done') CI.ls.set('l.sid.' + o.tid, r.s + '-' + o.n); });
       offline();
