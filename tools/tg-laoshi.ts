@@ -1387,6 +1387,7 @@ async function studentPhone(b:any){
  const [s,g]=await Promise.all([miniRead('groupStudents/'+gid+'/'+sid),miniRead('groups/'+gid)]);
  if(!s?.name||s.frozen||!g?.name||g.archived||(!b.initData&&s.code!==b.code))return deny();
  if(!['read','remove','save'].includes(op)||op!=='read'&&!Number.isSafeInteger(version))return json({ok:false},400);
+ if(op!=='read'&&b.historyNotice!==1)return json({ok:false},409);
  let phone=null;
  if(op==='save'){
    phone=typeof b.phone==='string'?b.phone.replace(/[\s()-]/g,''):'';
@@ -1797,6 +1798,7 @@ async function adminStudent(author:string,b:any){
        const st=matches[0];
        const [shared]=await miniRows(sb.from('zl_student_phone').select('phone').eq('zhuli_sid',sid));
        out.studentPhone=shared?.phone||'';
+       out.phoneHistory=await miniRows(sb.from('zl_phone_history').select('phone,removed,changed_at').eq('zhuli_sid',sid).order('version',{ascending:false}));
        Object.assign(out,{studentId:st.id,level:group.level,lang:group.lang,seen:st.last_seen,bday:s.bday||st.bday,created:st.created_at});
        const [link]=await miniRows(sb.from('student_tg').select('chat_id,linked_at,blocked_at,last_ok,remind,remind_at').eq('student_id',st.id));
        const chat=Number(link?.chat_id);

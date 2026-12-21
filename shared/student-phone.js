@@ -9,9 +9,9 @@ window.mountStudentPhone=(host,auth,lang)=>{
  box.ontoggle=()=>{if(box.open)run('read')};
  async function run(op,version){
    if(busy)return;
-   if(op==='remove'&&!confirm(tr('Kiritgan raqamingiz o‘chirilsinmi?|Удалить ваш номер?|Remove your number?|删除您填写的号码？')))return;
+   if(op==='remove'&&!confirm(tr('Raqam profildan olinsinmi? U admin tarixida qoladi.|Убрать номер из профиля? Он останется в истории администратора.|Remove from profile? The number stays in admin history.|从个人资料移除？管理员仍可查看历史号码。')))return;
    busy=true;
-   const data={action:'studentPhone',...auth,op,version};
+   const data={action:'studentPhone',...auth,op,version,historyNotice:1};
    if(op==='save'){
      data.phone=area.querySelector('input').value;
      data.consent=area.querySelector('[type=checkbox]').checked;
@@ -32,9 +32,10 @@ window.mountStudentPhone=(host,auth,lang)=>{
      const last=String(x.last||'').replace(/\D/g,'');
      area.innerHTML='<p>🎁 '+bonus+'</p>'+(last?'<p>✓ ••• '+last+'</p>':'')+
        '<form style="display:grid;gap:10px"><input type="tel" autocomplete="tel" aria-label="'+title+'" placeholder="+998 90 123 45 67" maxlength="28" required style="width:100%;box-sizing:border-box;font-size:16px;padding:10px">'+
+       '<p>'+tr('Raqamni almashtirsangiz yoki profildan olib tashlasangiz ham, oldingi raqamlar faqat admin ko‘radigan tarixda saqlanadi.|После замены или удаления из профиля старые номера остаются в истории, доступной только администратору.|After editing or removing a number from your profile, previous numbers remain in admin-only history.|更改或移除号码后，旧号码仍保存在仅管理员可见的历史记录中。')+'</p>'+
        '<label><input type="checkbox" required style="width:auto"> '+tr('Institut admini men bilan bog‘lanishi uchun raqamimni ulashishga roziman.|Согласен предоставить номер администратору института для связи со мной.|I agree to share my number with the institute admin to contact me.|我同意向学院管理员提供号码以便联系我。')+'</label>'+
        '<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn">'+tr('Saqlash|Сохранить|Save|保存')+'</button>'+
-       (last?'<button class="btn btn-ghost" type="button" data-remove>'+tr('Raqamni o‘chirish|Удалить номер|Remove number|删除号码')+'</button>':'')+
+       (last?'<button class="btn btn-ghost" type="button" data-remove>'+tr('Profildan olish|Убрать из профиля|Remove from profile|从资料移除')+'</button>':'')+
        '<button class="btn btn-ghost" type="button" data-close>'+tr('Yopish|Закрыть|Close|关闭')+'</button></div><output></output></form>';
      area.querySelector('form').onsubmit=e=>{e.preventDefault();run('save',x.version)};
      area.querySelector('[data-close]').onclick=()=>box.open=false;

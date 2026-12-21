@@ -33,6 +33,11 @@
      body.innerHTML='<div style="padding:14px;border-radius:14px;background:#08755612;overflow-wrap:anywhere"><strong style="font-size:20px">'+e(x.name)+'</strong><br>'+e(x.group)+' · '+(x.frozen?tr('Muzlatilgan|Заморожен|Frozen|已冻结'):tr('Faol|Активен|Active|活跃'))+'</div>'+
        (x.partial||x.unmapped?'<p role="status">⚠ '+tr('Ayrim ma’lumotlar topilmadi yoki yuklanmadi.|Часть данных недоступна.|Some records are missing or unavailable.|部分资料不可用。')+'</p>':'')+
        (x.studentPhone?row('Talaba kiritgan raqam|Номер от ученика|Student-provided phone|学生填写的电话',x.studentPhone,'tel:'+x.studentPhone,true):'')+
+       (x.phoneHistory?.length?part(tr('Raqamlar tarixi|История номеров|Phone history|号码历史')+' ('+x.phoneHistory.length+')',
+         x.phoneHistory.map(h=>{
+           const status=h.removed?tr('Profildan olingan|Убран из профиля|Removed from profile|已移除'):tr('Almashtirilgan|Заменён|Replaced|已更换');
+           return row(status+' · '+e(new Date(h.changed_at).toLocaleString(CI.lang)),h.phone,'',true);
+         }).join('')):'')+
        row(tel,phone,phone?'tel:'+String(phone).replace(/[^+0-9]/g,''):'',true)+row(mail,email,email?'mailto:'+encodeURIComponent(email).replace('%40','@'):'',true)+
        row('Telegram',tg?'@'+String(tg).replace(/^@/,''):'',/^@?\w{5,32}$/.test(tg||'')?'https://t.me/'+tg.replace(/^@/,''):'',true)+row('Telegram ID',x.chatId,'',true)+
        row('Telegram · Ism|Telegram · Имя|Telegram · Name|Telegram · 姓名',x.telegramName)+(x.username&&x.tg&&x.username!==x.tg?row('Telegram · Admin',x.tg):'')+row('Bot',x.chatId?tr('Ulangan|Подключён|Linked|已绑定'):x.link?.blocked?tr('Bloklangan|Заблокирован|Blocked|已屏蔽'):x.partial||x.unmapped?'—':tr('Ulanmagan|Не подключён|Not linked|未绑定'))+
