@@ -84,6 +84,7 @@ function draw(){
         <b class="muted" style="font-size:12.5px">${t('e.addQ')}:</b>
         ${['single','multi','tf','text'].map(ty => `<button class="btn-ghost btn-sm" onclick="L.editor.addQ('${ty}')">${L.typeLabel(ty)}</button>`).join('')}
         <button class="btn-ghost btn-sm" onclick="L.hz.pickWords()">汉字 ${t('e.fromWords')}</button>
+        <button class="btn-ghost btn-sm" onclick="L.qgen.open()">🎲 Bazadan savollar</button>
         <button class="btn-ghost btn-sm" onclick="L.editor.importDlg()">📥 ${t('e.import')}</button>
       </div>
     </div>
@@ -139,7 +140,7 @@ function qCard(qid, i){
     <input placeholder="https://…/rasm.png" value="${esc(q.img||'')}" oninput="L.editor.qf('${qid}','img',this.value.trim()||null)"></details>`;
   if(q.type === 'single' || q.type === 'multi'){
     const correct = q.type === 'single' ? [k.c] : (k.c || []);
-    body = textArea() + `<div>${(q.options||[]).map((o,j) => `<div class="opt-row"><span class="lt">${L.LETTERS[j]}</span>
+    body = textArea() + (L.qgen ? L.qgen.sayBtn(q) : '') + `<div>${(q.options||[]).map((o,j) => `<div class="opt-row"><span class="lt">${L.LETTERS[j]}</span>
       <input type="${q.type==='single'?'radio':'checkbox'}" name="c-${qid}" ${correct.includes(j)?'checked':''} title="${esc(t('e.correct'))}" onchange="L.editor.setC('${qid}',${j},this.checked)">
       <input type="text" value="${esc(o)}" oninput="L.editor.opt('${qid}',${j},this.value)" placeholder="${esc(t('e.option'))} ${L.LETTERS[j]}">
       <button class="btn-ghost btn-xs" onclick="L.editor.delOpt('${qid}',${j})">✕</button></div>`).join('')}

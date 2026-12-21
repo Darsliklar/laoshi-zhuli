@@ -198,7 +198,7 @@ function qHtml(id, i){
   const q = R.test.questions[id], a = R.answers[id] || {};
   const head = `<div class="q-text"><span class="q-num">${i+1}.</span> ${q.text ? esc(q.text).replace(/\n/g,'<br>') : `<span class="muted">${t('qt.' + q.type + '.help')}</span>`}
     ${q.points != null && q.points !== 1 ? `<span class="pill p-gray">${t('st.pts', {n: q.points})}</span>` : ''}</div>
-    ${q.img ? `<img src="${esc(q.img)}" alt="" style="max-width:100%;max-height:320px;border-radius:10px;margin-bottom:10px" referrerpolicy="no-referrer">` : ''}`;
+    ${q.img ? `<img src="${esc(q.img)}" alt="" style="max-width:100%;max-height:320px;border-radius:10px;margin-bottom:10px" referrerpolicy="no-referrer">` : ''}${L.qgen ? L.qgen.sayBtn(q, true) : ''}`;
   let body = '';
   if(q.type === 'single' || q.type === 'multi'){
     const ord = R.optOrder[id] || (q.options||[]).map((_, j) => j);
