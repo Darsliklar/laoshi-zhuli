@@ -4,6 +4,7 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
+| Codex | TeachBoard va Air Gesture fayllari ajratildi. MediaPipe faqat yoqilganda yuklanadi va qurilmada versiyasi bilan saqlanadi. | Sovuq start, qayta ochish, model yangilanishi va PDF |
 | Codex | TeachBoard → Bugungi vazifa. Asl fayl yoki yozuvli PDF sahifalarini tanlangan Telegram guruhiga yuborish | Ruxsat, tasdiqlash, fayl tarkibi va takroriy yuborish |
 | Codex | Mini App ichida sayt bo‘limlari, HSK Xotira, guruh va talaba vazifalari | 20 yo‘nalish, rol ajratish, mobil oynalar |
 | Codex | Mini App umumiy kirishida laoshi ustuvor. Ichki va guruh e’lonlari alohida nomlandi. | Ikki rol, talaba havolasi, xabarlar ajratilishi |
