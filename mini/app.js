@@ -29,8 +29,81 @@ const d=v=>{
 };
 function theme(){document.documentElement.classList.toggle('dark',mini?.colorScheme==='dark'||(!mini&&matchMedia('(prefers-color-scheme: dark)').matches))}
 theme();mini?.onEvent('themeChanged',theme);mini?.ready();mini?.expand();
+// Trusted local routes only. Each application still checks its own session and permissions.
+Object.assign(labels,{
+ modules:'Bo‘limlar|Разделы|Modules|模块',hsk:'HSK Xotira|HSK Xotira|HSK Xotira|HSK Xotira',
+ teaching:'Dars va topshiriqlar|Занятия и задания|Classes and assignments|课程与作业',
+ resources:'Dars vositalari|Материалы|Teaching tools|教学工具',
+ office:'Nazorat va boshqaruv|Управление|Reports and management|教学管理',
+ browser:'Brauzerda ochish|Открыть в браузере|Open in browser|在浏览器中打开',
+ back:'Orqaga|Назад|Back|返回',
+ signHint:'Sayt sessiyasi tugagan bo‘lsa, qayta kiring.|Если сеанс истёк, войдите снова.|Sign in again if your website session has expired.|网站登录已过期时请重新登录。'
+});
+icons.modules='M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z';
+const catalog={
+ teaching:[
+ ['考','laoshi/#tests','Topshiriqlar|Задания|Assignments|作业'],
+ ['典','laoshi/#library','Kutubxona|Библиотека|Library|题库'],
+ ['✓','davomat/','Davomat va jurnal|Посещаемость и журнал|Attendance and register|考勤与记录'],
+ ['册','kabinet/#diary','Kundalik|Дневник|Diary|学习日志'],
+ ['升','daraja-test/natijalar.html','Daraja testi|Тест уровня|Level test|分级考试'],
+ ['班','laoshi/#groups','Guruhlarni boshqarish|Управление группами|Manage groups|班级管理'],
+ ['休','davomat/?tab=off','Dars yo‘q kunlar|Выходные|Days off|停课'],
+ ['课','kabinet/#tasks','Vazifalar markazi|Центр заданий|Homework centre|作业中心']
+ ],
+ resources:[
+ ['词','laoshi/#words','So‘zlar|Слова|Vocabulary|词汇'],
+ ['卡','kartochka/','Kartochkalar|Карточки|Flashcards|记忆卡'],
+ ['板','doska/','Doska|Доска|Whiteboard|白板'],
+ ['表','jadval/','Jadval|Расписание|Timetable|课程表'],
+ ['演','ppt/','Make Easy PPT'],
+ ['具','asboblar/','Dars vositalari|Инструменты|Class tools|教学工具']
+ ],
+ office:[
+ ['报','hisobot/','Hisobotlar|Отчёты|Reports|报告'],
+ ['绩','laoshi/#live','Natijalar|Результаты|Results|成绩'],
+ ['月','hisobot/?tab=month','Oylik hisobot|Отчёт за месяц|Monthly report|月报'],
+ ['!','hisobot/?tab=risk','E’tibor kerak|Требуют внимания|Needs attention|需要关注'],
+ ['↺','laoshi/#trash','Qaydlar va korzinka|История и корзина|History and trash|历史与回收站'],
+ ['助','kabinet/#home','To‘liq kabinet|Весь кабинет|Full workspace|完整工作台']
+ ]
+};
+const moduleName=s=>s.split('|')[lang.selectedIndex]||s.split('|')[0];
+const directory=()=>Object.entries(catalog).map(([section,items])=>
+ '<h2>'+t(section)+'</h2><div class="directory">'+items.map(([icon,path,name])=>
+ '<button data-module="'+path+'"><span>'+icon+'</span>'+moduleName(name)+'</button>').join('')+'</div>').join('')+'<p class="muted">'+t('signHint')+'</p>';
+const shortcuts=teacher=>'<div class="shortcuts">'+
+ '<button data-hsk=""><span>记</span> HSK Xotira</button>'+
+ (teacher?'<button data-tab="modules"><span>学</span> '+t('modules')+'</button>':'')+'</div>';
+const viewer=document.createElement('dialog');
+viewer.id='viewer';document.body.append(viewer);
+function openModule(path,name){
+ if(viewer.open||!data)return;
+ const url=new URL('../'+path,location.href);
+ if(url.origin!==location.origin)return;
+ viewer.innerHTML='<div class="row"><button id="return">← '+t('back')+'</button><b>'+esc(name)+'</b><button id="outside" aria-label="'+t('browser')+'" title="'+t('browser')+'">↗</button></div>';
+ const frame=document.createElement('iframe');
+ frame.title=name;frame.referrerPolicy='no-referrer';frame.src=url.href;
+ if(path==='doska/'){
+   const board=document.createElement('div');
+   board.className='board-scroll';board.append(frame);viewer.append(board);
+ }else viewer.append(frame);
+ viewer.querySelector('#return').onclick=()=>viewer.close();
+ viewer.querySelector('#outside').onclick=()=>mini.openLink(url.href);
+ viewer.showModal();mini.BackButton?.show();
+}
+viewer.onclose=()=>{
+ viewer.replaceChildren();
+ if(view==='home')mini.BackButton?.hide();
+};
+function openMemory(code){
+ if(data?.role==='student')return openModule('hsk-xotira/#home','HSK Xotira');
+ if(data?.role!=='teacher'||code&&!data.groups.some(g=>g.code===code))return;
+ openModule('hsk-xotira/?embed=1#teacher'+(code?'/'+encodeURIComponent(code):''),'HSK Xotira');
+}
+
 function go(key){view=key;render();window.scrollTo(0,0)}
-mini?.BackButton?.onClick(()=>room?leave():go('home'));
+mini?.BackButton?.onClick(()=>viewer.open?viewer.close():room?leave():go('home'));
 function message(key){
  data=null;view='home';nav.innerHTML='';mini?.BackButton?.hide();
  app.innerHTML='<section class="hero"><small>ZHULI · 助理</small><h1>'+t('student')+'</h1></section><article><p>'+t(key)+'</p><div class="actions">'+(key==='error'?'<button data-retry>'+t('retry')+'</button>':'<a class="primary" href="https://t.me/rest_osbot">@rest_osbot ↗</a>')+'</div></article>';
@@ -64,7 +137,7 @@ function render(){
  if(!data)return;
  const {role,roles,groups,today,name,entries=[],tasks=[],posts=[],notices=[]}=data,teacher=role==='teacher';
  const newsTitle=teacher?'staffNews':'groupNews';
- const tabs=teacher?['home','list','news']:['home','book','tasks','news','calendar'];
+ const tabs=teacher?['home','list','modules','news']:['home','book','tasks','news','calendar'];
  const dates=groups.flatMap(g=>g.dates.map(date=>({...g,date}))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
  const now=dates.filter(x=>x.date===today);
  const stat=(key,n)=>'<button data-tab="'+key+'"><strong>'+n+'</strong><span>'+t(key==='news'?newsTitle:key)+'</span></button>';
@@ -83,9 +156,11 @@ function render(){
  if(view==='home'){
   html+='<section class="hero"><small>'+t(role)+'</small><h1>'+esc(name)+'</h1><div class="sub">'+(teacher?d(today):esc(groups[0]?.name))+'</div></section>';
   html+='<div class="stats">'+(teacher?stat('list',groups.length)+stat('news',notices.length):stat('tasks',tasks.length)+stat('news',posts.length))+'</div>';
+  html+=shortcuts(teacher);
   html+=cards(now.length?'today':'upcoming',dateRows(now.length?now:dates.slice(0,3)))+'<small>'+t('time')+'</small>';
   if((teacher?notices:posts).length)html+=cards('news',news().slice(0,1));
- }else if(view==='list'||view==='calendar'){
+ }else if(view==='modules'&&teacher)html+=shortcuts(false)+directory();
+ else if(view==='list'||view==='calendar'){
   html+=cards(view,groups.map(g=>row(esc(g.name),esc(g.time||'—'))+'<p class="muted">'+(g.dates.map(d).join(' · ')||t('noDates'))+'</p>'+(teacher?classButton(g):'')))+'<small>'+t('time')+'</small>';
  }else if(view==='news')html+=cards('news',news());
  else if(view==='book')html+=cards('book',entries.map(x=>row(esc(x.date.replace('_',' · №')),t('grade')+' '+esc(x.grade||'—'))+'<small>'+(['p','a','l','e'].includes(x.status)?t(x.status):'—')+'</small><p>'+t('work')+' · '+esc(x.work||'—')+'</p><p class="muted">'+esc(x.note)+'</p>'));
@@ -101,8 +176,19 @@ function render(){
 }
 document.addEventListener('click',e=>{
  const link=e.target.closest('a.primary');
- if(link&&mini?.initData&&link.href.includes('/hsk-xotira/')){e.preventDefault();mini.openLink(link.href);return}
+ if(link&&data?.role==='student'&&link.hash.startsWith('#hw/')){
+   e.preventDefault();
+   if(data.tasks.some(x=>'#hw/'+encodeURIComponent(x.code)===link.hash))openModule('hsk-xotira/'+link.hash,'HSK Xotira');
+   return;
+ }
  const b=e.target.closest('button');if(!b||busy)return;
+ if(viewer.contains(b)||b.id==='return'||b.id==='outside')return;
+ if(b.hasAttribute('data-hsk'))return openMemory(b.dataset.hsk);
+ if(b.dataset.module&&data?.role==='teacher'){
+   const item=Object.values(catalog).flat().find(x=>x[1]===b.dataset.module);
+   if(item)openModule(item[1],moduleName(item[2]));
+   return;
+ }
  const {tab,role,op}=b.dataset;
  if(b.dataset.class)return openClass(b.dataset.class);
  if(tab)return go(tab);
@@ -141,7 +227,7 @@ Object.assign(labels,{
 const sheet=document.createElement('dialog');
 sheet.id='classroom';document.body.append(sheet);
 const find=selector=>sheet.querySelector(selector);
-const classButton=g=>'<button class="primary manage" data-class="'+esc(g.code)+'">'+t('openClass')+' →</button>';
+const classButton=g=>'<button class="primary manage" data-class="'+esc(g.code)+'">'+t('openClass')+' →</button><button class="manage" data-hsk="'+esc(g.code)+'">记 · HSK Xotira →</button>';
 let room=null;
 function leave(){
  if(room?.waiting||room?.dirty&&!confirm(t('discard')))return false;

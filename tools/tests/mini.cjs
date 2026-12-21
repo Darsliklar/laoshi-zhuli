@@ -66,6 +66,10 @@ const call=(initData,args={})=>handler({method:'POST',json:async()=>({action:'mi
  return r.fulfill({status:res.status,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:await res.text()});
  }
  if(u.hostname!=='fixture.invalid')return r.abort();
+ if(r.request().resourceType()==='document'&&!u.pathname.startsWith('/mini/')){
+   assert.ok(fs.existsSync('.'+u.pathname+(u.pathname.endsWith('/')?'index.html':'')),u.pathname);
+   return r.fulfill({contentType:'text/html',body:'<main>Local fixture</main>'});
+ }
  return r.fulfill({path:'.'+u.pathname});
  });
  await page.goto('https://fixture.invalid/mini/index.html');
@@ -73,11 +77,37 @@ const call=(initData,args={})=>handler({method:'POST',json:async()=>({action:'mi
  await page.selectOption('#lang','UZ');
  await page.getByRole('heading',{name:'Ichki e’lonlar'}).waitFor();
  assert.equal(await page.getByText(/Bugungi dars — HSK 2/).count(),0);
+ const checkFrame=async(selector,suffix)=>{
+   await page.click(selector);
+   const frame=page.locator('#viewer iframe');
+   await frame.waitFor();
+   assert.ok((await frame.getAttribute('src')).endsWith(suffix),suffix);
+   await page.frameLocator('#viewer iframe').locator('main').waitFor();
+   await page.click('#return');await frame.waitFor({state:'detached'});
+ };
+ await checkFrame('[data-hsk=""]','/hsk-xotira/?embed=1#teacher');
+ await page.click('nav [data-tab=modules]');
+ await page.setViewportSize({width:320,height:740});
+ for(const l of ['UZ','RU','EN','中文']){
+   await page.selectOption('#lang',l);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ }
+ const paths=await page.locator('[data-module]').evaluateAll(a=>a.map(b=>b.dataset.module));
+ assert.equal(paths.length,20);
+ for(const path of paths)await checkFrame('[data-module="'+path+'"]','/'+path);
+ await page.click('nav [data-tab=list]');
+ await checkFrame('[data-hsk="G"]','/hsk-xotira/?embed=1#teacher/G');
+ await page.selectOption('#lang','UZ');
  await page.click('[data-role=student]');
  await page.waitForSelector('[data-role=student][aria-pressed=true]');
  await page.getByRole('heading',{name:'Guruh e’lonlari'}).waitFor();
  await page.getByText(/Bugungi dars — HSK 2/).waitFor();
  assert.equal(await page.locator('[data-op=ack]').count(),0);
+ assert.equal(await page.locator('[data-tab=modules]').count(),0);
+ await checkFrame('[data-hsk=""]','/hsk-xotira/#home');
+ await page.click('nav [data-tab=tasks]');
+ await checkFrame('a.primary','/hsk-xotira/#hw/now');
+ console.log('PASS 20 modules, teacher/group/student HSK, student homework and role separation');
  await page.goto('https://fixture.invalid/mini/index.html?view=student');
  await page.waitForSelector('[data-role=student][aria-pressed=true]');
  for(const w of [320,390,768]){

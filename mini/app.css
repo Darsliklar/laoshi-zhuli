@@ -41,3 +41,19 @@ body:has(dialog[open]){overflow:hidden}
 #classroom [role=status]:not(.hot){color:var(--accent)}
 #classroom[aria-busy=true] fieldset{opacity:.65}
 #classroom[aria-busy=true] [role=status]:after{content:'…'}
+
+.shortcuts,.directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.shortcuts button,.directory button{display:flex;gap:9px;align-items:center;text-align:left;line-height:1.25;padding:12px 10px;font-size:14px;overflow-wrap:anywhere;border:1px solid var(--rule)}
+.shortcuts button{color:var(--accent);background:var(--soft)}
+.shortcuts button:only-child{grid-column:1/-1}
+.shortcuts button:first-child{background:#42367c;color:white}
+.shortcuts span,.directory span{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:10px;background:var(--soft);color:var(--accent);font:700 19px Georgia,serif}
+.shortcuts span{color:inherit;background:#ffffff25}
+#viewer{inset:0;margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;border:0;background:var(--paper);color:var(--ink)}
+#viewer[open]{display:flex;flex-direction:column}
+#viewer .row{justify-content:space-between;padding:5px 9px;border-bottom:1px solid var(--rule);font-size:14px}
+#viewer button{background:var(--soft);color:var(--accent);flex-shrink:0}
+#viewer iframe{width:100%;flex:1;min-height:0;border:none;background:white}
+
+#viewer .board-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+#viewer .board-scroll iframe{display:block;min-width:1024px;height:100%}
