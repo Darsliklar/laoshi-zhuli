@@ -1220,3 +1220,6 @@ html.embed body{padding-bottom:0!important}
 .ws-nav{margin-top:auto;padding-top:18px;display:flex;gap:12px;align-items:center}
 .ws-nav .btn:not(.primary){background:rgba(255,255,255,.15);color:#fff;border-color:transparent}
 @keyframes wsIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ws-hz{font-size:84px!important;color:#fff!important;font-family:"Noto Serif SC","Songti SC",serif}
+.ws-goals{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.ws-goals .btn:not(.primary){background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)}

@@ -232,6 +232,44 @@ window.addEventListener('message',ev=>{
  if(!(window.CI&&CI.role&&CI.role()==='admin')&&!document.getElementById('botSw'))return;
  fr.contentWindow.postMessage({type:'ccm:auth',ok:true,gh:ghKey()},CCM_ORIGIN);
 });
+/* 🎉 Guruh yakuni kartasi (oy / yil): jami ko'rsatkichlar va eng faol 3 o'quvchi — yuklab olish yoki kanalga e'lon */
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#tk-wrap');if(b&&b.dataset.code)groupWrap(b.dataset.code)});
+async function groupWrap(code){
+ const now=new Date(),Y=now.getMonth()===0&&now.getDate()<=15?now.getFullYear()-1:now.getFullYear(),UZ=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const P={year:[Y+'-01-01',Y+'-12-31',Y+'-yil yakuni',Y+'年'],month:[iso(new Date(now.getFullYear(),now.getMonth(),1)),iso(now),UZ[now.getMonth()]+' '+now.getFullYear(),now.getMonth()+1+'月'],prev:[iso(new Date(now.getFullYear(),now.getMonth()-1,1)),iso(new Date(now.getFullYear(),now.getMonth(),0)),UZ[(now.getMonth()+11)%12]+' '+(now.getMonth()?now.getFullYear():now.getFullYear()-1),((now.getMonth()+11)%12+1)+'月']};
+ let per='year',names=true,D=null;
+ const m=CI.modal({title:'🎉 Guruh yakuni',html:'<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm" data-gp="year">Yil</button><button class="btn sm" data-gp="month">Shu oy</button><button class="btn sm" data-gp="prev">O\'tgan oy</button><label class="chk" style="margin-left:auto"><input type="checkbox" id="gwN" checked> Ismlar ko\'rinsin</label></div><canvas id="gwC" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:12px"></canvas>',
+  actions:[{label:'⬇ Yuklab olish',cls:'btn-ghost',keep:true,fn:()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='guruh-yakuni-'+code+'.png';a.click();return false}},
+   ...(document.getElementById('botSw')?[{label:'📣 Kanalga',cls:'btn-brand',keep:true,fn:close=>{post(close);return false}}]:[])]});
+ const el=m.el,cv=el.querySelector('#gwC');
+ async function load(){el.querySelectorAll('[data-gp]').forEach(b=>b.classList.toggle('primary',b.dataset.gp===per));
+  try{D=await CI.sbRpc('t_group_wrap',{p_code:code,p_from:P[per][0],p_to:P[per][1]})}catch(x){CI.toast(x.message,'err');return}draw()}
+ function draw(){if(!D)return;const X=cv.getContext('2d'),w=1080,h=1350;cv.width=w;cv.height=h;
+  const g=X.createLinearGradient(0,0,w,h);g.addColorStop(0,'#C62828');g.addColorStop(.55,'#8E0E0E');g.addColorStop(1,'#4A0606');X.fillStyle=g;X.fillRect(0,0,w,h);
+  X.fillStyle='#FFD54F';X.font='900 58px "Noto Serif SC","Songti SC",serif';X.textAlign='left';X.fillText(P[per][3],70,120);
+  X.fillStyle='#fff';X.font='800 60px system-ui,sans-serif';const nm=String(D.name||'');X.fillText(nm.length>24?nm.slice(0,23)+'…':nm,70,200);
+  X.fillStyle='rgba(255,255,255,.8)';X.font='600 34px system-ui,sans-serif';X.fillText(P[per][2][0].toUpperCase()+P[per][2].slice(1)+' · HSK Xotira',70,252);
+  const fN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '),hrs=Math.round(D.secs/360)/10;
+  const T=[['👥',D.students+' / '+D.total,'faol o\'quvchi'],['🧠',fN(D.pairs),'marta so\'z mashqi'],['⏱',String(hrs).replace('.',',')+' soat','birga o\'qidik'],D.write>=10?['✍️',fN(D.write),'ieroglif yozildi']:['🎮',fN(D.games),'mashq bajarildi'],['📅',D.days,'faol kun'],['📝',D.hw,'uy vazifasi']];
+  T.forEach((tl,i)=>{const x=70+(i%2)*485,y=300+Math.floor(i/2)*190;X.fillStyle='#FFFDF7';X.beginPath();X.roundRect?X.roundRect(x,y,455,170,28):X.rect(x,y,455,170);X.fill();
+   X.fillStyle='#000';X.font='44px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';X.fillText(tl[0],x+26,y+58);
+   X.fillStyle='#B71C1C';let fs=70;X.font='900 '+fs+'px system-ui,sans-serif';while(X.measureText(String(tl[1])).width>400&&fs>36){fs-=6;X.font='900 '+fs+'px system-ui,sans-serif'}X.fillText(String(tl[1]),x+26,y+128);
+   X.fillStyle='#5b5f66';X.font='600 28px system-ui,sans-serif';X.fillText(tl[2],x+26,y+158)});
+  const ty=880;X.fillStyle='#FFD54F';X.font='800 40px system-ui,sans-serif';X.fillText('🏆 Eng faol o\'quvchilar',70,ty);
+  (D.top||[]).forEach((s,i)=>{const y=ty+40+i*95;X.fillStyle='rgba(255,255,255,'+(i?'.12':'.22')+')';X.beginPath();X.roundRect?X.roundRect(70,y,w-140,80,22):X.rect(70,y,w-140,80);X.fill();
+   X.fillStyle='#fff';X.font='800 40px system-ui,sans-serif';X.fillText(['🥇','🥈','🥉'][i]+'  '+(names?String(s.name||'').split(' ').slice(0,2).join(' ').slice(0,26):(s.avatar||'🐼')+' O\'quvchi '+(i+1)),96,y+54);
+   X.textAlign='right';X.font='700 32px system-ui,sans-serif';X.fillText(fN(s.xp||0)+' XP · '+s.days+' kun',w-96,y+52);X.textAlign='left'});
+  X.textAlign='center';X.fillStyle='#fff';X.font='700 32px system-ui,sans-serif';X.fillText('❤️ Xiaogou guruhimiz bilan faxrlanadi! 加油！',w/2,h-120);
+  X.fillStyle='rgba(255,255,255,.75)';X.font='500 26px system-ui,sans-serif';X.fillText('Samarqand Konfutsiy instituti · @xiaogou_hsk',w/2,h-70);X.textAlign='left'}
+ el.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{per=b.dataset.gp;load()});
+ el.querySelector('#gwN').onchange=ev=>{names=ev.target.checked;draw()};
+ async function post(close){if(!D)return;const tx='🎉 '+D.name+' — '+P[per][2]+'!\n\n👥 '+D.students+' faol o\'quvchi · 🧠 '+D.pairs+' marta so\'z mashqi · ⏱ '+String(Math.round(D.secs/360)/10).replace('.',',')+' soat\n'+(D.top&&D.top[0]&&names?'🥇 '+D.top.map(s=>String(s.name).split(' ')[0]).join(', ')+'\n':'')+'\n❤️ Xiaogou guruhimiz bilan faxrlanadi! 加油！';
+  if(!confirm('Kanalga yuboramizmi?\n\n'+tx))return;
+  const c2=document.createElement('canvas');c2.width=864;c2.height=1080;c2.getContext('2d').drawImage(cv,0,0,864,1080);
+  try{await CI.sbRpc('t_channel_post',{p_text:tx,p_img:c2.toDataURL('image/jpeg',.86).split(',')[1],p_btn_text:'🎮 HSK Xotira',p_btn_url:'https://darsliklar.github.io/laoshi-zhuli/hsk-xotira/',p_preview:true});CI.toast('📣 Navbatga qo\'yildi','ok');close()}catch(x){CI.toast(x.message,'err')}}
+ load();
+}
 async function botSwitch(){
  const b=document.getElementById('botSw');if(!b)return;
  const paint=d=>{b.dataset.p=d.paused?'1':'0';b.classList.toggle('off',!!d.paused);b.textContent=d.paused?'⏸ Bot pauzada'+(d.held?' · '+d.held:''):'🤖 Bot yoqiq';
@@ -391,7 +429,7 @@ async function tasksView(box,tick){
  if(!info?.code){body.innerHTML=`<article>${t('empty')}</article>`;return}
  const chat=!!(info.chat&&info.chat.on),hw=(st&&st.homework)||[],n=(st&&(st.students||[]).length)||0;
  const due=d=>d?new Date(d).toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit'}):'';
- body.innerHTML=`<h2>${t('tGive')}</h2>
+ body.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${t('tGive')}</h2><button class="btn sm" id="tk-wrap" data-code="${e(info.code)}">🎉 Guruh yakuni kartasi</button></div>
  ${chat?'':`<p class="muted">⚠ ${t('tNoChat')}</p>`}
  <div class="tk-give">
   <details class="tk-card" ${chat?'':'disabled'}><summary>${t('tWords')}</summary><div class="line" style="gap:8px;align-items:end;margin-top:8px">

@@ -531,6 +531,7 @@
       '<div class="card-ui prof-head"><div class="avatar xl">' + esc(p.avatar) + '</div><div style="flex:1;min-width:0"><h2>' + esc(p.name) + '</h2>' + (p.cn ? '<div class="cn-tag" data-q="cnname">🏮 <b data-noi18n>' + esc(p.cn.s + p.cn.g) + '</b> ' + esc(p.cn.sp + ' ' + p.cn.gp) + '</div>' : '') + '<div class="muted small">HSK ' + p.target + ' o\'quvchisi · kunlik maqsad ' + p.goal + ' juft · ' + new Date(p.created || Date.now()).toLocaleDateString() + ' dan beri</div>' +
       '<div class="xpbar" style="margin-top:10px"><div class="xpbar-t"><span><b>' + L.l + '-daraja</b> · ' + ST.xp + ' XP</span><span>' + L.cur + '/' + L.need + '</span></div><div class="xpbar-b"><i style="width:' + L.pct + '%"></i></div></div></div>' +
       '<button class="icon-btn" id="pEd" aria-label="Tahrirlash">' + IC.edit + '</button></div>' +
+      nyGoalHTML() +
       '<div class="tiles">' +
       '<div class="tile"><b>🔥 ' + st + '</b><span>kun ketma-ket</span></div><div class="tile"><b>🏅 ' + (ST.bestStreak || 0) + '</b><span>eng uzun seriya</span></div>' +
       '<div class="tile"><b>📚 ' + learnedCount() + '</b><span>o\'rganilgan so\'z</span></div><div class="tile"><b>🎮 ' + ST.games + '</b><span>o\'yin</span></div>' +
@@ -5858,7 +5859,7 @@
     W.xp = Math.max(W.xp, d.xp || 0); W.pairs = Math.max(W.pairs, d.pairs || 0);
     W.mins = Math.max(W.mins, Math.round((d.secs || 0) / 60));
     W.write = d.write || 0; W.listenMin = Math.round((d.listen_secs || 0) / 60); W.rank = d.rank || 0; W.of = d.of || 0;
-    W.lvMin = d.lv_min || 0; W.lvMax = Math.max(W.lvMax, d.lv_max || 0); W.acc = d.acc || 0; W.hw = d.hw || 0; W.fav = d.fav || ''; W.wday = d.wday || 0; W.hour = d.hour;
+    W.hard = Array.isArray(d.hard) ? d.hard : []; W.lvMin = d.lv_min || 0; W.lvMax = Math.max(W.lvMax, d.lv_max || 0); W.acc = d.acc || 0; W.hw = d.hw || 0; W.fav = d.fav || ''; W.wday = d.wday || 0; W.hour = d.hour;
     return W;
   }
   const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -5933,8 +5934,10 @@
       ['🔥', W.best + ' kun', 'ketma-ket mashq — rekording! Jami ' + W.act + ' kun', 'cheer'],
       W.lvMin && W.lvMax > W.lvMin ? ['🏆', 'HSK ' + W.lvMin + ' → HSK ' + W.lvMax, 'darajang o\'sdi!', 'cheer'] : null,
       W.rank && W.of > 2 ? ['🥇', W.rank + '-o\'rin', 'guruhingdagi ' + W.of + ' kishi ichida (XP bo\'yicha)', W.rank <= 3 ? 'cheer' : 'happy'] : null,
+      W.hard && W.hard[0] ? ['😤', W.hard[0].hz, 'sening eng qaysar so\'zing edi' + (W.hard[0].py ? ' (' + W.hard[0].py + (W.hard[0].uz ? ' — ' + W.hard[0].uz : '') + ')' : '') + ' — ' + W.hard[0].n + ' marta adashding. ' + (W.hard[0].ok ? 'Endi bilasan! 💪' : 'Keyingi safar albatta yengasan! 💪'), 'wow', 'hz'] : null,
       W.fav && KINDN[W.fav] ? ['🎮', KINDN[W.fav], 'eng sevimli mashqing' + (W.wday ? ' · eng faol kuning — ' + WDAY[W.wday] : '') + (W.hour != null ? ', soat ' + W.hour + ':00 atrofida' : ''), 'wave'] : null,
-      ['❤️', 'Xiaogou sen bilan faxrlanadi!', '加油！ Davom etamiz 🐾', 'cheer']
+      ['❤️', 'Xiaogou sen bilan faxrlanadi!', '加油！ Davom etamiz 🐾', 'cheer'],
+      W.R.kind === 'yil' || W.R.kind === 'oy' ? ['🎯', nyYear() + '-yil maqsading?', 'Tanlang — profilingizda ko\'rinadi, Xiaogou eslatib turadi', 'wave', 'goal'] : null
     ].filter(Boolean);
     let i = 0;
     const m = modal('<div class="wstory" id="wsBox"></div>', { sticky: false });
@@ -5942,16 +5945,41 @@
     const draw = () => {
       const s = S0[i];
       box.innerHTML = '<div class="ws-bars">' + S0.map((_, k) => '<i class="' + (k < i ? 'done' : k === i ? 'on' : '') + '"></i>').join('') + '</div>' +
-        '<div class="ws-dog">' + doggy(s[3], 150, (dogState().wear || [])) + '</div><div class="ws-ic">' + s[0] + '</div><div class="ws-big">' + esc(s[1]) + '</div><div class="ws-sub">' + esc(s[2]) + '</div>' +
+        '<div class="ws-dog">' + doggy(s[3], 150, (dogState().wear || [])) + '</div><div class="ws-ic">' + s[0] + '</div><div class="ws-big' + (s[4] === 'hz' ? ' han ws-hz' : '') + '">' + esc(s[1]) + '</div><div class="ws-sub">' + esc(s[2]) + '</div>' +
+        (s[4] === 'goal' ? '<div class="ws-goals">' + nyOptions(W).map((g) => '<button class="btn sm' + (ST.ny && ST.ny.y === nyYear() && ST.ny.t === g ? ' primary' : '') + '" data-goal="' + esc(g) + '">' + esc(g) + '</button>').join('') + '</div>' : '') +
         '<div class="ws-nav"><button class="btn sm" data-ws="prev"' + (i ? '' : ' disabled') + '>‹</button><span class="small">' + (i + 1) + ' / ' + S0.length + '</span>' + (i < S0.length - 1 ? '<button class="btn sm primary" data-ws="next">Keyingi ›</button>' : '<button class="btn sm primary" data-ws="end">📤 Kartaga</button>') + '</div>';
       if (i === S0.length - 1) burst(m.el, ['❤️', '🐾', '🎉']);
     };
     box.onclick = (e) => {
+      const gb = e.target.closest('[data-goal]');
+      if (gb) { ST.ny = { y: nyYear(), t: gb.dataset.goal, at: dayKey() }; saveST(); scheduleBackup(); toast('🎯 Maqsad saqlandi: ' + gb.dataset.goal, 'ok'); burst(m.el, ['🎯', '⭐']); return draw(); }
       const b = e.target.closest('[data-ws]');
       if (b) { if (b.dataset.ws === 'end') return m.close(); i = Math.max(0, Math.min(S0.length - 1, i + (b.dataset.ws === 'next' ? 1 : -1))); return draw(); }
       if (i < S0.length - 1) { i++; draw(); }
     };
     draw();
+  }
+  /* 🎯 Keyingi yil maqsadi */
+  function nyYear() { const d = new Date(); return d.getMonth() === 0 && d.getDate() <= 15 ? d.getFullYear() : d.getFullYear() + 1; }
+  function nyOptions(W) {
+    const lv = Math.max(1, W.lvMax || (me() && me().target) || 1);
+    return ['HSK ' + Math.min(6, lv + 1), 'HSK ' + Math.min(6, lv + 2), 'Har kuni 15 daqiqa', (Math.ceil(((W.words || 0) + 300) / 100) * 100) + ' ta so\'z', '100 kunlik seriya'].filter((x, i, a) => a.indexOf(x) === i);
+  }
+  function nyGoalHTML() {
+    const g = ST.ny; if (!g || !g.t) return '';
+    return '<div class="install ny-goal" style="margin-top:12px"><div class="ic">🎯</div><div><b>' + esc(g.y) + '-yil maqsadim: ' + esc(g.t) + '</b><div class="small muted">Xiaogou sen bilan! 加油！</div></div></div>';
+  }
+  /* 📨 Yil yakuni kartasi rasmini serverga yuklash (31-dekabr kuni bot shu rasmni yuboradi) */
+  async function wrapUpload(force) {
+    const p = me(), d = new Date();
+    if (!p || !p.group || navigator.onLine === false || d.getMonth() !== 11 || d.getDate() < 15) return;
+    const k = 'wrapUp_' + d.getFullYear() + '_' + dayKey(); if (!force && LS.get(k, 0)) return;
+    try {
+      const W = await wrapServer(wrapStats('year')); const cv = document.createElement('canvas'); await drawWrap(cv, W, true);
+      const c2 = document.createElement('canvas'); c2.width = 864; c2.height = 1080; c2.getContext('2d').drawImage(cv, 0, 0, 864, 1080);
+      await sbRpc('wrap_card_save', { p_sid: sidOf(p), p_period: String(d.getFullYear()), p_img: c2.toDataURL('image/jpeg', .82).split(',')[1] });
+      LS.set(k, 1);
+    } catch (e) {}
   }
   let WRAP = { per: 'all', name: true };
   function vWrap(v, arg) {
@@ -5970,6 +5998,7 @@
     drawWrap(cv, W, WRAP.name);
     const per0 = WRAP.per;
     wrapServer(W).then((W2) => { if (W2.srv && WRAP.per === per0 && $('#wCv') === cv) drawWrap(cv, W2, WRAP.name); });
+    if (WRAP.per === 'year') setTimeout(() => wrapUpload(false), 1500);
     $('#wStory', v).onclick = () => wrapStory(W, () => {});
     $('#wBack', v).onclick = () => history.length > 1 ? history.back() : go('profile');
     $$('[data-per]', v).forEach((b) => (b.onclick = () => { WRAP.per = b.dataset.per; vWrap(v); }));
@@ -6419,7 +6448,7 @@
     }
     render();
     syncReminder(); scheduleReminder();
-    setTimeout(flushOut, 1500); applyFreeze(); setTimeout(() => { zRecheck(); checkGifts(true); notifReward(false); syncDog(); seenPing(); lobbyJoin(); fetchAccess(true); }, 2500);
+    setTimeout(flushOut, 1500); applyFreeze(); setTimeout(() => { zRecheck(); checkGifts(true); notifReward(false); syncDog(); seenPing(); lobbyJoin(); fetchAccess(true); setTimeout(() => wrapUpload(false), 6000); }, 2500);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkGifts(false); zRecheck(); seenPing(); notifReward(false); applyFreeze(); lobbyJoin(); } });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleReminder(); });
   }
