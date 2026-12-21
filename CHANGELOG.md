@@ -4,6 +4,7 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
+| Claude | ⏰ Testni Telegram'ga rejalashtirish: guruh chatiga va/yoki laoshining o'ziga, ikkalasi ulanmagan bo'lsa ogohlantirish. Supabase: `zl_test_sends`, `t_ts_*`, `_ts_tick`, cron `test-send` (*/5) — `tools/test-send.sql`, faqat yangi obyektlar, rollback faylda | Jonli bazada tranzaksiya+rollback sinovi: guruh+menga → 2 navbat yozuvi, `_zl_ready` true; ulanmagan → `me_unlinked`. Headless Chrome oynasi |
 | Claude | Kabinet: «Takrorlash savollarini tuzish» (Dars va topshiriqlar + yon panel) → `laoshi/#qgen` yangi test va 🎲 oynasini ochadi | node --check; kabinet.cjs emulyatorsiz ishlamadi (muhit) |
 | Claude | Test muharririda «🎲 Bazadan savollar»: HSK 1–6 so'zlari, misol gaplar, 新HSK教程 1–3 dialoglari va o'qish matnlaridan 11 turdagi savol (tarjima, pinyin, gap to'ldirish, tinglash 🔊 — Google putonghua ovozi, zaxira Youdao va brauzer, dialog, matn). `laoshi/qgen.js`, `laoshi/bank-dialogs.js` (`tools/gen-dialog-bank.js`) | Node: HSK 1/2/4/6 generatsiya, headless Chrome oynasi. project.cjs — Node 22 va pglite yo'q (muhit) |
 | Codex | TeachBoard va Air Gesture fayllari ajratildi. MediaPipe faqat yoqilganda yuklanadi va qurilmada versiyasi bilan saqlanadi. | Sovuq start, qayta ochish, model yangilanishi va PDF |

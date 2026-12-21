@@ -144,6 +144,7 @@ function testRow(id, x, opts){
       ${CI.isAdmin() ? `<button class="btn-ghost btn-sm" onclick="L.setShared('${id}', false)">🚫 ${t('l.unshare')}</button>` : ''}` : `
       <button class="btn-p btn-sm" onclick="L.go('live','${id}')">📊 ${t('l.results')}</button>
       <button class="btn-ghost btn-sm" onclick="L.share('${id}')">🔗 ${t('l.linkQr')}</button>
+      <button class="btn-ghost btn-sm" onclick="L.tsend.open('${id}')" title="Telegram'ga rejalashtirish">⏰ Telegram</button>
       ${CI.menuHtml('tm-' + id, [
         {label:'✏️ ' + t('c.edit'), fn:`L.go('editor','${id}')`},
         {label:'👁 ' + t('l.preview'), fn:`L.preview('${id}')`},
@@ -210,7 +211,7 @@ L.share = id => {
     ${g ? `<p class="muted mt">💡 ${t('l.sharePortal')}</p><div class="linkbox"><input readonly value="${esc(CI.G.portalLink(x.groupId))}"></div>` : ''}
     ${x.status !== 'open' ? `<div class="note">${t('l.notOpenWarn')}</div>` : ''}`,
     actions: [ x.status !== 'open' ? {label: '▶ ' + t('l.open'), cls:'btn-brand', fn: () => L.setStatus(id, 'open')} : null,
-      {label: '⛶ ' + t('l.bigQr'), cls:'btn-ghost', fn: () => L.bigQr(link, x.title)}, {label: t('c.close'), cls:'btn-p'}].filter(Boolean) });
+      {label: '⛶ ' + t('l.bigQr'), cls:'btn-ghost', fn: () => L.bigQr(link, x.title)}, {label: '⏰ Telegram', cls:'btn-ghost', fn: () => L.tsend.open(id)}, {label: t('c.close'), cls:'btn-p'}].filter(Boolean) });
 };
 L.bigQr = (link, title) => {
   const el = document.createElement('div');
