@@ -4,6 +4,7 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
+| Claude | Yakun kartasi tuzatishlari: sarlavha ustma-ust tushmaydi, «Shu yil» so‘zlari boshlagan kun shu davrda bo‘lsa jami so‘zlar, daraja o‘sishi min/max emas — boshidagi va oxirgi 7 kundagi asosiy daraja (`my_wrap.lv_first/lv_last`, bot xabari ham) | Playwright 390px; jonli bazada 3 o‘quvchi tekshirildi |
 | Claude · c0dda5b | 🎉 Yil yakuni: 31-dekabr botda shaxsiy karta (`_wrap_year_send`, cron `wrap-year`, `wrap_cards`), 😤 eng qaysar so‘z (`my_wrap.hard`), 🎯 keyingi yil maqsadi, Kabinet → Vazifalar «Guruh yakuni kartasi» (`t_group_wrap`) | Jonli bazada rollback sinovi (13 xabar tayyorlandi, yuborilmadi). Guruh kartasi brauzerda ko‘rilmagan |
 | Claude · cc48107 | HSK Xotira yakun kartasi: server natijalari (`my_wrap`), faol kun, «O‘tgan oy», ▶ Hikoya | Playwright 390px |
 | Claude | ⏰ Testni Telegram'ga rejalashtirish: guruh chatiga va/yoki laoshining o'ziga, ikkalasi ulanmagan bo'lsa ogohlantirish. Supabase: `zl_test_sends`, `t_ts_*`, `_ts_tick`, cron `test-send` (*/5) — `tools/test-send.sql`, faqat yangi obyektlar, rollback faylda. «⚡ Hozir yuborish» (`t_ts_now`) | Jonli bazada tranzaksiya+rollback sinovi: guruh+menga → 2 navbat yozuvi, `_zl_ready` true; ulanmagan → `me_unlinked`. Headless Chrome oynasi |

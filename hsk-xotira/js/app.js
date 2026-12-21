@@ -5836,7 +5836,8 @@
     let act = 0, xp = 0, secs = 0, games = 0, pairs = 0, best = 0, run = 0, prev = null;
     dk.forEach((k) => { const d = ST.days[k] || {}; xp += d.xp || 0; secs += d.secs || 0; games += d.games || 0; pairs += d.pairs || 0;
       if ((d.pairs || 0) > 0 || (d.xp || 0) > 0 || (d.games || 0) > 0) { act++; const t = new Date(k + 'T12:00:00').getTime(); run = prev && t - prev < 1.5 * 864e5 ? run + 1 : 1; prev = t; best = Math.max(best, run); } });
-    const words = R.all ? learnedCount() : Object.values(ST.lrnAt || {}).filter((d) => d && inR(d)).length;
+    const first = wrapRange('all').from;
+    const words = R.all || R.from <= first ? learnedCount() : Object.values(ST.lrnAt || {}).filter((d) => d && inR(d)).length;
     let test = 0;
     if (R.all) Object.values(ST.ztBest || {}).forEach((a) => { test = Math.max(test, a || 0); });
     (ST.ztLog || []).forEach((z) => { if (inR(z.d)) test = Math.max(test, z.a || 0); });
@@ -5845,7 +5846,7 @@
     // Vaqt yozilmagan o'yinlar uchun taxmin: o'yin ≈ 1,5 daq, mashq qilingan so'z ≈ 5 soniya
     const est = Math.max(secs, games * 90 + pairs * 5);
     return { R, act, xp: R.all ? Math.max(ST.xp || 0, xp) : xp, mins: Math.round(est / 60), games: R.all ? Math.max(ST.games || 0, games) : games, pairs, words, best: R.all ? Math.max(ST.bestStreak || 0, best) : best, test: Math.round(test), badges, lessons,
-      lvMin: 0, lvMax: Math.max(0, ...Object.keys(ST.lvPlayed || {}).map(Number).filter((x) => x > 0 && x < 10)), write: 0, listenMin: 0, rank: 0, of: 0, srv: false };
+      lvMin: 0, lvMax: 0, write: 0, listenMin: 0, rank: 0, of: 0, srv: false };
   }
   /* Serverdagi natijalar (barcha qurilmalar) bilan birlashtirish — kattasi olinadi */
   const WRAP_SRV = {};
@@ -5859,7 +5860,7 @@
     W.xp = Math.max(W.xp, d.xp || 0); W.pairs = Math.max(W.pairs, d.pairs || 0);
     W.mins = Math.max(W.mins, Math.round((d.secs || 0) / 60));
     W.write = d.write || 0; W.listenMin = Math.round((d.listen_secs || 0) / 60); W.rank = d.rank || 0; W.of = d.of || 0;
-    W.hard = Array.isArray(d.hard) ? d.hard : []; W.lvMin = d.lv_min || 0; W.lvMax = Math.max(W.lvMax, d.lv_max || 0); W.acc = d.acc || 0; W.hw = d.hw || 0; W.fav = d.fav || ''; W.wday = d.wday || 0; W.hour = d.hour;
+    W.hard = Array.isArray(d.hard) ? d.hard : []; W.lvMin = d.lv_first || 0; W.lvMax = d.lv_last || 0; W.lvTop = d.lv_max || 0; W.acc = d.acc || 0; W.hw = d.hw || 0; W.fav = d.fav || ''; W.wday = d.wday || 0; W.hour = d.hour;
     return W;
   }
   const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -5885,7 +5886,8 @@
     X.globalAlpha = .08; X.strokeStyle = '#FFD54F'; X.lineWidth = 3; for (let i = 0; i < 7; i++) { X.beginPath(); X.arc(w + 40, -40, 160 + i * 90, 0, 7); X.stroke(); X.beginPath(); X.arc(-60, h + 60, 140 + i * 80, 0, 7); X.stroke(); } X.globalAlpha = 1;
     X.fillStyle = '#FFD54F'; X.font = '900 58px "Noto Serif SC","Songti SC",serif'; X.textAlign = 'left'; X.fillText(W.R.zh, 70, 120);
     X.fillStyle = '#fff'; X.font = '800 64px system-ui,-apple-system,"Segoe UI",sans-serif'; X.fillText(W.R.label, 70, 205);
-    X.fillStyle = '#FFE08A'; X.font = '700 30px system-ui,sans-serif'; X.fillText(W.R.kind === 'yil' ? '🐶 Xiaogou bilan bir yilim' : W.R.kind === 'oy' ? '🐶 Xiaogou bilan bir oyim' : '🐶 Xiaogou bilan yo\'lim', 380, 120);
+    X.font = '900 58px "Noto Serif SC","Songti SC",serif'; const zw = X.measureText(W.R.zh).width;
+    X.fillStyle = '#FFE08A'; X.font = '700 28px system-ui,sans-serif'; X.fillText(W.R.kind === 'yil' ? '🐶 Xiaogou bilan bir yilim' : W.R.kind === 'oy' ? '🐶 Xiaogou bilan bir oyim' : '🐶 Xiaogou bilan yo\'lim', 70 + zw + 22, 112);
     X.fillStyle = 'rgba(255,255,255,.75)'; X.font = '500 32px system-ui,sans-serif'; X.fillText(W.R.all ? fmtDay(W.R.from) + ' dan bugungacha' : 'HSK Xotira · xitoy tili', 70, 255);
     // Doggy (kanal maskoti — o'quvchining o'z kiyimlari bilan)
     const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -5962,7 +5964,7 @@
   /* 🎯 Keyingi yil maqsadi */
   function nyYear() { const d = new Date(); return d.getMonth() === 0 && d.getDate() <= 15 ? d.getFullYear() : d.getFullYear() + 1; }
   function nyOptions(W) {
-    const lv = Math.max(1, W.lvMax || (me() && me().target) || 1);
+    const lv = Math.max(1, W.lvTop || W.lvMax || (me() && me().target) || 1);
     return ['HSK ' + Math.min(6, lv + 1), 'HSK ' + Math.min(6, lv + 2), 'Har kuni 15 daqiqa', (Math.ceil(((W.words || 0) + 300) / 100) * 100) + ' ta so\'z', '100 kunlik seriya'].filter((x, i, a) => a.indexOf(x) === i);
   }
   function nyGoalHTML() {
