@@ -4,6 +4,7 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
+| Codex | Mini App umumiy kirishida laoshi ustuvor. Ichki va guruh e’lonlari alohida nomlandi. | Ikki rol, talaba havolasi, xabarlar ajratilishi |
 | Codex | Talaba almashtirgan va profildan olgan raqamlar admin tarixida saqlanadi. Talabaga oldindan izoh beriladi. | Tarix, ruxsat, takroriy saqlash va sovg‘a sinovlari |
 | Codex | Talaba portali va Mini App’da ixtiyoriy telefon, admin kartasi va bir martalik 50 🦴 | Ruxsatlar, tahrir, o‘chirish va takroriy saqlash |
 | Codex | Faqat admin uchun o‘quvchi kartasi va kontaktlar | Ruxsat, moslik, parallel tahrir va telefon sinovlari |

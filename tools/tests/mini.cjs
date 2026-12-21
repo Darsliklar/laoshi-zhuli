@@ -8,7 +8,7 @@ const db={'teachers/t':{role:'teacher',name:'Aziza'},groups:{g:group},'groups/g'
 const tables={groups:[{code:'G',name:'HSK 2',zhuli_gid:'g',sched},{code:'X',zhuli_gid:'foreign'}],
  no_lesson:[{group_code:'G',day:today},{hw_code:'later',day:'2099-12-01'}],
  homework:[{title:'HSK',code:'now',due:today},{code:'later'},{code:'foreign',students:['other']}],
- announcements:[{created_at:today,text:'<img onerror=alert(1)>'}]};
+ announcements:[{created_at:today,text:'Bugungi dars — HSK 2 <img onerror=alert(1)>'}]};
 const sent=[],assigned=[];
 tables.group_chats=[{chat_id:-555,title:'HSK 2'}];db['groupStudents/g']={s:{name:'Ali'},z:{name:'Frozen',frozen:true}};
 const sb={rpc:async(n,{p_chat:c,p_code:code,...args})=>({data:n==='_tg_can'?{ok:code==='G',gid:'g'}:n==='zl_mini_assign'?(assigned.push(args),{ok:true}):n==='_tg_teacher'?([2,3].includes(c)?{id:'t'}:null):([1,3].includes(c)?{sid:'S',gid:'g',zsid:'s',code:'G',gname:'HSK 2',name:'Ali',sched}:null)}),
@@ -69,7 +69,17 @@ const call=(initData,args={})=>handler({method:'POST',json:async()=>({action:'mi
  return r.fulfill({path:'.'+u.pathname});
  });
  await page.goto('https://fixture.invalid/mini/index.html');
- await page.waitForSelector('[data-role=teacher]');
+ await page.waitForSelector('[data-role=teacher][aria-pressed=true]');
+ await page.selectOption('#lang','UZ');
+ await page.getByRole('heading',{name:'Ichki e’lonlar'}).waitFor();
+ assert.equal(await page.getByText(/Bugungi dars — HSK 2/).count(),0);
+ await page.click('[data-role=student]');
+ await page.waitForSelector('[data-role=student][aria-pressed=true]');
+ await page.getByRole('heading',{name:'Guruh e’lonlari'}).waitFor();
+ await page.getByText(/Bugungi dars — HSK 2/).waitFor();
+ assert.equal(await page.locator('[data-op=ack]').count(),0);
+ await page.goto('https://fixture.invalid/mini/index.html?view=student');
+ await page.waitForSelector('[data-role=student][aria-pressed=true]');
  for(const w of [320,390,768]){
  await page.setViewportSize({width:w,height:810});
  for(const language of ['UZ','EN','RU','中文']){

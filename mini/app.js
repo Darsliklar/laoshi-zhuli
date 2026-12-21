@@ -4,7 +4,7 @@ const api='https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/tg-laoshi';
 const labels={
  student:'Mening kabinetim|Мой кабинет|My space|我的学习',teacher:'Laoshi paneli|Учитель|Teacher|教师工作台',
  home:'Asosiy|Главная|Home|首页',calendar:'Jadval|График|Schedule|课表',list:'Guruhlar|Группы|Groups|班级',book:'Kundalik|Дневник|Diary|学习日志',
- tasks:'Vazifalar|Задания|Tasks|作业',news:'E’lonlar|Новости|Notices|通知',today:'Bugungi darslar|Уроки сегодня|Today’s classes|今日课程',
+ tasks:'Vazifalar|Задания|Tasks|作业',news:'E’lonlar|Новости|Notices|通知',staffNews:'Ichki e’lonlar|Объявления для сотрудников|Staff notices|内部通知',groupNews:'Guruh e’lonlari|Объявления группы|Group notices|班级通知',today:'Bugungi darslar|Уроки сегодня|Today’s classes|今日课程',
  upcoming:'Yaqin darslar|Ближайшие уроки|Upcoming classes|近期课程',time:'Toshkent vaqti|Время Ташкента|Tashkent time|塔什干时间',
  noDates:'28 kun ichida dars belgilanmagan|Нет уроков на 28 дней|No classes in the next 28 days|未来28天内没有课程',
  empty:'Hozircha yozuv yo‘q|Пока записей нет|Nothing here yet|暂无记录',due:'Muddat|Срок|Due|截止日期',start:'Mashqni ochish|Открыть задание|Open exercise|打开练习',
@@ -36,7 +36,7 @@ function message(key){
  app.innerHTML='<section class="hero"><small>ZHULI · 助理</small><h1>'+t('student')+'</h1></section><article><p>'+t(key)+'</p><div class="actions">'+(key==='error'?'<button data-retry>'+t('retry')+'</button>':'<a class="primary" href="https://t.me/rest_osbot">@rest_osbot ↗</a>')+'</div></article>';
 }
 async function request(payload){
- const response=await fetch(api,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mini',initData:mini.initData,prefer:new URLSearchParams(location.search).get('view'),...payload}),signal:AbortSignal.timeout(18000)});
+ const response=await fetch(api,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mini',initData:mini.initData,prefer:new URLSearchParams(location.search).get('view')==='student'?'student':'teacher',...payload}),signal:AbortSignal.timeout(18000)});
  if(!response.ok)throw Error(response.status===401?'expired':(await response.json().catch(()=>({}))).reason||'error');
  return response.json();
 }
@@ -63,12 +63,13 @@ function render(){
  document.documentElement.lang=['uz','ru','en','zh'][lang.selectedIndex];
  if(!data)return;
  const {role,roles,groups,today,name,entries=[],tasks=[],posts=[],notices=[]}=data,teacher=role==='teacher';
+ const newsTitle=teacher?'staffNews':'groupNews';
  const tabs=teacher?['home','list','news']:['home','book','tasks','news','calendar'];
  const dates=groups.flatMap(g=>g.dates.map(date=>({...g,date}))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
  const now=dates.filter(x=>x.date===today);
- const stat=(key,n)=>'<button data-tab="'+key+'"><strong>'+n+'</strong><span>'+t(key)+'</span></button>';
+ const stat=(key,n)=>'<button data-tab="'+key+'"><strong>'+n+'</strong><span>'+t(key==='news'?newsTitle:key)+'</span></button>';
  const row=(a,b)=>'<div class="row"><b>'+a+'</b><span class="chip">'+b+'</span></div>';
- const cards=(title,rows)=>'<h2>'+t(title)+'</h2>'+(rows.length?rows.map(x=>'<article>'+x+'</article>').join(''):'<div class="empty">'+t('empty')+'</div>');
+ const cards=(title,rows)=>'<h2>'+t(title==='news'?newsTitle:title)+'</h2>'+(rows.length?rows.map(x=>'<article>'+x+'</article>').join(''):'<div class="empty">'+t('empty')+'</div>');
  const dateRows=rows=>rows.map(x=>row(esc(x.name),esc(x.time||'—'))+'<small>'+d(x.date)+'</small>'+(teacher?classButton(x):''));
  const news=()=>teacher?notices.map(x=>{
   const state=x.approved?'approved':x.state==='done'?'done':x.state==='ack'?'ack':'new';
