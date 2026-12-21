@@ -29,7 +29,8 @@ TS.open = async id => {
   const def = Date.now() + 3600e3; const start = Math.ceil(def / 300e3) * 300e3;
   S = { id, x, gid: x.groupId || (groups[0] && groups[0][0]) || '', at: toLocal(start), toGroup: true, toMe: false, tg: null, list: [], openAt: x.status !== 'open' };
   S.m = CI.modal({ title: '⏰ Telegram\'ga rejalashtirish', wide: true, html: '<div id="ts"></div>', sticky: true,
-    actions: [{ label: 'Yopish', cls: 'btn-ghost' }, { label: '⏰ Rejalashtirish', cls: 'btn-brand', keep: true, fn: () => { save(); return false; } }] });
+    actions: [{ label: 'Yopish', cls: 'btn-ghost' }, { label: '⚡ Hozir yuborish', cls: 'btn-ghost', keep: true, fn: () => { save(true); return false; } },
+      { label: '⏰ Rejalashtirish', cls: 'btn-brand', keep: true, fn: () => { save(); return false; } }] });
   S.groups = groups;
   draw(); await refresh();
 };
@@ -63,26 +64,29 @@ function draw(){
     ${S.list && S.list.length ? `<h3 class="mt">Rejalar</h3>${S.list.map(r => `<div class="flex" style="padding:5px 0;border-top:1px solid var(--line)">
       <span>${r.cancelled_at ? '🚫' : r.sent_at ? (/unlinked/.test(r.result || '') ? '⚠️' : '✅') : '⏳'} ${fmt(r.at)}</span>
       <span class="muted spacer">${[r.to_group ? '👥 ' + esc(r.gname || 'guruh') : '', r.to_me ? '👤 menga' : ''].filter(Boolean).join(' · ')}${r.sent_at ? ' · yuborildi ' + fmt(r.sent_at) : ''}${/unlinked/.test(r.result || '') ? ' · ulanmagan' : ''}</span>
-      ${!r.sent_at && !r.cancelled_at ? `<button class="btn-ghost btn-xs" onclick="L.tsend.cancel(${r.id})">Bekor qilish</button>` : ''}</div>`).join('')}` : ''}`;
+      ${!r.sent_at && !r.cancelled_at ? `<button class="btn-ghost btn-xs" onclick="L.tsend.now(${r.id})">⚡ Hozir</button> <button class="btn-ghost btn-xs" onclick="L.tsend.cancel(${r.id})">Bekor qilish</button>` : ''}</div>`).join('')}` : ''}`;
 }
 TS.g = v => { S.gid = v; refresh(); };
 TS.s = (k, v) => { S[k] = v; if(k !== 'at') draw(); };
 TS.refresh = () => S && refresh();
+TS.now = async id => { if(!await CI.confirm('Hozir yuborilsinmi?')) return; try { await rpc('t_ts_now', { p_id: id }); CI.toast('⚡ Yuborildi — 1 daqiqada Telegramda paydo bo\'ladi', 'ok'); refresh(); } catch(e){ CI.toast(msg(e), 'err'); } };
 TS.cancel = async id => { if(!await CI.confirm('Bu reja bekor qilinsinmi?')) return; try { await rpc('t_ts_cancel', { p_id: id }); CI.toast('Bekor qilindi', 'ok'); refresh(); } catch(e){ CI.toast(msg(e), 'err'); } };
-async function save(){
+async function save(now){
   const g = S.tg;
   if(!g || g.error) return CI.toast('Bot ulanishi tekshirilmadi', 'warn');
   if(!g.group_linked && !g.me_linked) return CI.toast("Bot ulanmagan — avval guruh chatini yoki o'z Telegramingizni ulang", 'err');
   if(!S.toGroup && !S.toMe) return CI.toast(ERR.no_target, 'warn');
-  const at = fromLocal(($('#ts-at') || {}).value || S.at);
+  const at = now ? Date.now() : fromLocal(($('#ts-at') || {}).value || S.at);
+  if(now && !await CI.confirm(`Hozir yuborilsinmi? ${[S.toGroup ? '👥 ' + (g.gname || 'guruh') : '', S.toMe ? '👤 menga' : ''].filter(Boolean).join(' · ')}`)) return;
   if(!(at > Date.now() - 60e3)) return CI.toast(ERR.invalid_time, 'warn');
   try {
     if(S.x.status !== 'open' && S.openAt){
       await CI.db.ref('tests/' + S.id).update({ status: 'open', startAt: at, updatedAt: Date.now() });
       CI.log('test.open', { targetName: S.x.title, testId: S.id });
     }
-    await rpc('t_ts_add', { p_test: S.id, p_title: S.x.title, p_zgid: S.gid || null, p_to_group: !!S.toGroup, p_to_me: !!S.toMe, p_at: new Date(at).toISOString() });
-    CI.toast(`⏰ Rejalashtirildi: ${toLocal(at).replace('T', ' ')}`, 'ok');
+    const id = await rpc('t_ts_add', { p_test: S.id, p_title: S.x.title, p_zgid: S.gid || null, p_to_group: !!S.toGroup, p_to_me: !!S.toMe, p_at: new Date(at).toISOString() });
+    if(now) await rpc('t_ts_now', { p_id: id });
+    CI.toast(now ? '⚡ Yuborildi — 1 daqiqada Telegramda paydo bo\'ladi' : `⏰ Rejalashtirildi: ${toLocal(at).replace('T', ' ')}`, 'ok');
     refresh();
   } catch(e){ CI.toast(msg(e), 'err'); }
 }

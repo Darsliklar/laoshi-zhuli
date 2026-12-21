@@ -121,7 +121,20 @@ grant execute on function public.t_ts_targets,public.t_ts_add,public.t_ts_list,p
 select cron.schedule('test-send','*/5 * * * *','select public._ts_tick()');
 commit;
 
+-- ⚡ Hozir yuborish (2-migratsiya)
+create function public.t_ts_now(p_pin text,p_id bigint)
+returns integer language plpgsql security definer set search_path=public as $$
+declare t uuid:=_teacher(p_pin);
+begin
+ update zl_test_sends set send_at=now() where id=p_id and sent_at is null and cancelled_at is null and (teacher_id=t or _is_admin(t));
+ if not found then raise exception 'queue_changed'; end if;
+ return _ts_tick();
+end $$;
+revoke all on function public.t_ts_now from public;
+grant execute on function public.t_ts_now to anon,authenticated,service_role;
+
 -- ROLLBACK:
+-- drop function public.t_ts_now(text,bigint);
 -- select cron.unschedule('test-send');
 -- drop function public._ts_tick(), public.t_ts_cancel(text,bigint), public.t_ts_list(text,text),
 --   public.t_ts_add(text,text,text,text,boolean,boolean,timestamptz), public.t_ts_targets(text,text), public._ts_group(uuid,text);
