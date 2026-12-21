@@ -51,6 +51,18 @@ const base='http://127.0.0.1:8139/',config={firebase:{projectId:'demo-zhuli',api
   await page.waitForSelector('#st-body .new-staff');
   await page.click('aside [data-view=home]');
   await page.waitForSelector('.directory [data-link=groups]');
+  await page.click('header button[onclick*="mySettings"]');
+  const toggle=page.locator('[data-ms=dark]');
+  await toggle.check();
+  await page.locator(".modal").evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
+  for(const selector of ['.modal','.modal .lrow','.modal .btn-ghost','.modal .ci-lang']){
+   const bg=await page.locator(selector).first().evaluate(el=>getComputedStyle(el).backgroundColor);
+   assert.notEqual(bg,'rgb(255, 255, 255)',selector);
+  }
+  await page.locator('.modal').screenshot({path:'../test/night-'+width+'.png'});
+  await toggle.uncheck();
+  assert.equal(await page.locator('.modal').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+  await page.keyboard.press('Escape');
   await page.screenshot({path:'../test/kb-'+width+'.png'});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'dashboard overflow');
  }

@@ -2,7 +2,7 @@
 body{margin:0;min-height:100svh}
 body.at-entry{background:#f8f7f0;color:#163f37}
 .loading{display:grid;place-items:center;min-height:90vh;font:30px Georgia;color:#087556}
-#entry{isolation:isolate;position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at center,#fffdf6,transparent 75%)}
+body > #entry{isolation:isolate;position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at center,#fffdf6,transparent 75%)}
 .entry-head{display:flex;align-items:center;gap:14px;padding:24px 5vw}
 .entry-head img{width:54px;height:54px}
 .entry-head b{max-width:265px;font-size:16px;line-height:1.3}
@@ -103,3 +103,31 @@ header .bot-sw.off{background:#fff3cd;color:#8a5a00;border-color:#f3d27a}
 .tgpost{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.15);overflow:hidden;color:#111;max-width:420px}
 .tgtx{white-space:pre-wrap;font-size:13.5px;line-height:1.4;padding:8px 10px;max-height:240px;overflow:auto}
 .tgbtn{margin:0 6px 6px;padding:8px;text-align:center;border-radius:8px;background:#eef3f8;color:#2a7bd0;font-weight:600;font-size:13px}
+
+/* Shared dialogs are mounted on body, outside the cabinet's #app. */
+body.dark{
+  --ink-soft:#c0cad6;
+  --focus:0 0 0 3px #6ee7bd80;
+}
+body.dark .modal{
+  --card:#2e3340;
+  --line:#606c7f;
+  --brand:#087551;
+  --brand-dark:#065c42;
+  background:var(--paper);
+  color:var(--ink);
+}
+body.dark .modal :is(.btn-ghost,.ci-lang,select,textarea,input:not([type=checkbox],[type=radio])){
+  background:#191e28;
+  color:var(--ink);
+}
+body.dark .modal :is(.btn-ghost:hover,.ci-lang button:not(.on):hover){
+  background:#414c5d;
+  color:white;
+}
+body.dark .modal .btn-p{background:var(--brand);color:white}
+body.dark .modal .btn-p:hover{background:var(--brand-dark)}
+body.dark .modal input[type=checkbox]{accent-color:#68e1b0}
+body.dark .modal .lrow:hover{border-color:#8ba29d}
+body.dark .modal a, body.dark #app :is(.hero2 h1,aside b,.brand-m){color:#73e2b7}
+body.dark #app input::placeholder{color:var(--ink-soft);opacity:1}
