@@ -3039,7 +3039,7 @@
   async function dogSelfie(d) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('Kamera mavjud emas', 'warn');
     let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1080 } }, audio: false }); } catch (e) { return toast('📷 Kameraga ruxsat berilmadi', 'warn'); }
-    const m = modal('<div class="selfie"><h2>📸 Doggy bilan selfi</h2><div class="sf-box"><video id="sfV" autoplay playsinline muted></video><div class="sf-dog" id="sfD">' + doggy('cheer', 150, d.wear) + '</div><canvas id="sfC" hidden></canvas></div>' +
+    const m = modal('<div class="selfie"><h2>📸 Doggy bilan selfi</h2><div class="sf-box"><video id="sfV" autoplay playsinline muted></video><div class="sf-dog" id="sfD">' + doggy('cheer', 150, d.wear.filter((w) => slotOf(w) !== 'bg')) + '</div><canvas id="sfC" hidden></canvas></div>' +
       '<div class="actions" id="sfA"><button class="btn" data-a="x">Yopish</button><button class="btn primary" data-a="shot">📸 Rasmga olish</button></div></div>');
     const vid = m.el.querySelector('#sfV'); vid.srcObject = stream;
     const stop = () => stream.getTracks().forEach((t) => t.stop());
@@ -3052,7 +3052,7 @@
         const cv = m.el.querySelector('#sfC'), W = 1080, H = 1350, X = cv.getContext('2d'); cv.width = W; cv.height = H;
         const vw = vid.videoWidth || 720, vh = vid.videoHeight || 960, k = Math.max(W / vw, H / vh);
         X.save(); X.translate(W, 0); X.scale(-1, 1); X.drawImage(vid, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k); X.restore();
-        const svg = new Blob(['<svg xmlns="http://www.w3.org/2000/svg" ' + doggy('cheer', 460, d.wear).replace(/^<svg/, '').replace(/^\s*/, '')], { type: 'image/svg+xml' });
+        const svg = new Blob(['<svg xmlns="http://www.w3.org/2000/svg" ' + doggy('cheer', 460, d.wear.filter((w) => slotOf(w) !== 'bg')).replace(/^<svg/, '').replace(/^\s*/, '')], { type: 'image/svg+xml' });
         const img = new Image(); img.src = URL.createObjectURL(svg); await new Promise((r) => { img.onload = r; img.onerror = r; });
         try { X.drawImage(img, W - 500, H - 520, 460, 460); } catch (err) {}
         X.fillStyle = 'rgba(198,40,40,.92)'; X.fillRect(0, H - 92, W, 92); X.fillStyle = '#fff'; X.font = '700 40px system-ui,sans-serif'; X.fillText('🐶 Men va ' + (d.name || 'Xiaogou') + ' · HSK Xotira', 36, H - 32);
