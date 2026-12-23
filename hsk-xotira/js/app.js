@@ -4457,7 +4457,7 @@
   function eventBannerHTML() {
     const ev = activeEvent();
     if (ev) { const E = (ST.ev = ST.ev || {}), k = eventYearKey(ev), st = E[k] || { days: {} }, got = st.days[dayKey()];
-      return '<div class="event-card ' + ev.cls + '"><div class="ev-ic">' + ev.ic + '</div><div style="flex:1;min-width:0"><b>' + esc(ev.name) + '</b><div class="ev-zh"><span class="han">' + ev.zh + '</span> ' + ev.py + '</div><div class="small">Bayram buyumlari do\'konda · ' + Object.keys(st.days).length + '/3 kun → bayram nishoni</div></div><button class="btn ' + (got ? '' : 'primary') + ' sm" id="evGo"' + (got ? ' disabled' : '') + '>' + (got ? '✅ Olindi' : '🧧 Sovg\'a') + '</button></div>'; }
+      return '<div class="event-card ' + ev.cls + '"><div class="ev-ic">' + ev.ic + '</div><div style="flex:1;min-width:0"><b>' + esc(ev.name) + '</b><div class="ev-zh"><span class="han">' + ev.zh + '</span> ' + ev.py + '</div><div class="small">Bayram buyumlari do\'konda · ' + (Object.keys(st.days).length >= 3 ? '🏅 bayram nishoni olindi · ' + Object.keys(st.days).length + ' kun sovg\'a' : Object.keys(st.days).length + '/3 kun → bayram nishoni') + '</div></div><button class="btn ' + (got ? '' : 'primary') + ' sm" id="evGo"' + (got ? ' disabled' : '') + '>' + (got ? '✅ Olindi' : '🧧 Sovg\'a') + '</button></div>'; }
     if (isWed()) return '<div class="event-card ev-wed"><div class="ev-ic">🎉</div><div style="flex:1"><b>Chorshanba bonusi!</b><div class="small">Bugun kunlik vazifalar uchun suyak <b>2 barobar</b> 🦴×2</div></div></div>';
     return '';
   }
