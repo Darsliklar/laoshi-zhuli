@@ -2769,7 +2769,16 @@
     return out;
   }
   function needSet(d, k, v) { const N = dogNeeds(d); d.need = d.need || {}; ['food', 'clean', 'energy'].forEach((x) => { d.need[x] = { v: N[x], t: Date.now() }; }); d.need[k] = { v: Math.max(0, Math.min(100, Math.round(v))), t: Date.now() }; }
+  /* 😷 Kasallik: to'qlik 0 ga tushganidan keyin 2 kun o'tsa (≈3 kun ovqat berilmasa) — shamollaydi */
+  function dogSickCheck(d) {
+    if (d.sick) return true;
+    const n = (d.need || {}).food; if (!n || !n.t) return false;
+    const zeroAt = n.t + Math.max(0, n.v) / 4 * 3600000;
+    if (Date.now() - zeroAt > 2 * 86400000) { d.sick = Date.now(); saveST(); syncDog(); return true; }
+    return false;
+  }
   function needMood(d) {
+    if (dogSickCheck(d)) return ['sad', '🤒 我生病了 (wǒ shēngbìng le) — kasal bo\'lib qoldim… Doktorga olib boring 🩺'];
     if (d.sleep) return ['sleep', '😴 Zzz… Uxlayapman. Bosing — uyg\'onaman.'];
     const N = dogNeeds(d);
     if (N.food < 25) return ['sad', '🍖 Qornim och… 我饿了 (wǒ è le). Ovqat berasizmi?'];
@@ -2876,9 +2885,20 @@
       document.addEventListener('pointermove', mv); document.addEventListener('pointerup', end);
     }));
     /* 🔘 Pastki tugmalar */
+    $$('[data-room]', v).forEach((b) => (b.onclick = () => {
+      const r = b.dataset.room;
+      if (TG_LOCK.includes(r) && !tgOK()) return tgUnlock();
+      if (r === 'selfie') return dogSelfie(d);
+      dogRoom = r; render();
+      if (r === 'bath') setTimeout(() => { const bb = $('[data-dk="bath"]'); if (bb && dogNeeds(d).clean < 95) bb.click(); }, 50);
+    }));
+    const ck = $('[data-cook]', v); if (ck) ck.onclick = () => (tgOK() ? cookGame(d) : tgUnlock());
+    const dc = $('[data-doctor]', v); if (dc) dc.onclick = () => doctorGame(d);
     $$('[data-dk]', v).forEach((b) => (b.onclick = async () => {
       const k = b.dataset.dk;
-      if (k === 'food') { const f = $('#dgFood', v); f.hidden = !f.hidden; return; }
+      if (b.dataset.goto) { dogRoom = b.dataset.goto; return render(); }
+      if ((k === 'talk' || k === 'ball') && !tgOK()) return tgUnlock();
+      if (d.sick && (k === 'talk' || k === 'ball')) return dgSay('🤒 Kasalman… avval doktorga 🩺');
       if (k === 'sleep') {
         const N2 = dogNeeds(d);
         if (d.sleep) { d.sleep = 0; needSet(d, 'energy', N2.energy); speak('我醒了', true); }
@@ -2935,6 +2955,121 @@
     };
     rec.start();
   }
+  /* 🏠 Xonalar (Talking Tom kabi): Xona · Oshxona · Hammom · Yotoqxona (+ Doktor, kasal bo'lsa) */
+  let dogRoom = 'home';
+  const ROOM_DECO = { home: '<span style="left:6%;top:8%">🪴</span><span style="right:7%;top:10%">🖼</span><span style="left:8%;bottom:8%">🧸</span>', kitchen: '<span style="left:6%;top:8%">🍳</span><span style="right:7%;top:8%">🥢</span><span style="right:8%;bottom:10%">🍚</span>', bath: '<span style="left:6%;top:10%">🚿</span><span style="right:8%;top:12%">🧴</span><span style="left:9%;bottom:10%">🦆</span>', bed: '<span style="left:6%;top:8%">🌙</span><span style="right:8%;top:10%">⭐</span><span style="right:8%;bottom:10%">🛏</span>', doctor: '<span style="left:6%;top:8%">🩺</span><span style="right:8%;top:10%">💊</span><span style="left:8%;bottom:10%">🌡</span>' };
+  const TG_LOCK = ['kitchen', 'selfie'];   // Telegram ulanmagan bo'lsa yopiq (talk, ball, cook, sirli quti ham)
+  function roomHTML(d) {
+    if (dogRoom === 'kitchen') return '<div class="room-panel"><button class="btn primary" data-cook="1">🍳 Ovqat pishirish (bepul, kuniga 3 marta' + (tgOK() ? '' : ' · 🔒') + ')</button>' +
+      '<div class="treats" id="dgFood"><p class="small muted" style="grid-column:1/-1;margin:0">Yoki tayyor ovqat: Doggy\'ga sudrab olib boring yoki bosing</p>' + TREATS.map((t) => '<button class="treat" data-feed="' + t[0] + '"' + ((d.bones || 0) < t[3] ? ' disabled' : '') + '><span>' + t[1] + '</span><b>' + esc(t[2]) + '</b><em>🦴 ' + t[3] + '</em></button>').join('') + '</div></div>';
+    if (dogRoom === 'bath') return '<div class="room-panel"><button class="dk wide" data-dk="bath"><span>🛁</span>Cho\'miltirish</button></div>';
+    if (dogRoom === 'bed') return '<div class="room-panel"><button class="dk wide" data-dk="sleep"><span>' + (d.sleep ? '☀️' : '💡') + '</span>' + (d.sleep ? 'Uyg\'otish' : 'Chiroqni o\'chirish — uxlatish') + '</button></div>';
+    if (dogRoom === 'doctor') return '<div class="room-panel"><p class="small" style="margin:0">🩺 Doktor: Doggy\'ni davolash uchun <b>5 ta so\'zni</b> to\'g\'ri toping — har biri bitta dori 💊</p><button class="btn primary" data-doctor="1">💊 Davolashni boshlash</button></div>';
+    return '<div class="room-panel"><div class="dock2"><button class="dk" data-dk="talk"><span>🎤</span>Gapir' + (tgOK() ? '' : ' 🔒') + '</button><button class="dk" data-dk="ball"><span>🎾</span>O\'yna' + (tgOK() ? '' : ' 🔒') + '</button><button class="dk" data-dk="food" data-goto="kitchen"><span>🍽</span>Ovqat</button></div></div>';
+  }
+  /* 🔒 Telegram bot ulanmagan bo'lsa ko'p funksiyalar yopiq (status kuniga bir marta tekshiriladi) */
+  const TGL_KEY = () => 'hskm_tgl_' + sidOf(me() || {});
+  function tgOK() { const p = me(); if (!p || !p.group) return true; const c = LS.get(TGL_KEY(), null); return !!(c && c.l); }
+  async function tgRefresh() {
+    const p = me(); if (!p || !p.group || navigator.onLine === false) return;
+    const c = LS.get(TGL_KEY(), null); if (c && c.d === dayKey()) return;
+    try { const r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); if (r) { const was = tgOK(); LS.set(TGL_KEY(), { l: !!r.linked, d: dayKey() }); if (was !== !!r.linked && location.hash.indexOf('dog') >= 0) render(); } } catch (e) {}
+  }
+  async function tgUnlock() {
+    const p = me(); if (!p) return;
+    let r; try { r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); } catch (e) { return toast('Internet yo\'q', 'warn'); }
+    if (r && r.linked) { LS.set(TGL_KEY(), { l: true, d: dayKey() }); render(); return; }
+    if (!r || !r.bot) return toast('Bot hozir mavjud emas', 'warn');
+    const m = modal('<div class="tg-modal"><img src="icons/kanal-logo.webp" alt="" class="tg-modal-img"><h2>🔒 Telegram botga ulaning</h2><p class="small">Doggy bilan <b>ovqat pishirish, gapirish, koptok o\'yini, selfi</b> va <b>sirli quti</b> faqat Telegram botga ulangan o\'quvchilar uchun ochiq. Bir bosish — Telegram ochiladi, «Start» ni bosasiz.</p><div class="actions"><button class="btn" data-a="no">Keyinroq</button><button class="btn primary" data-a="ok">📲 Ulash</button></div></div>');
+    m.el.querySelector('[data-a="no"]').onclick = () => m.close();
+    m.el.querySelector('[data-a="ok"]').onclick = () => { m.close(); window.open(tgLink(r), '_blank', 'noopener'); toast('Telegram\'da «Start» ni bosing 👆', 'ok'); tgWatch(p, () => { LS.set(TGL_KEY(), { l: true, d: dayKey() }); render(); }); };
+  }
+  /* 🍳 Pishirish: retseptdagi ingrediyentlarni xitoycha nomidan toping */
+  const ING = { flour: ['🌾', '面粉', 'miànfěn', 'un'], meat: ['🥩', '肉', 'ròu', 'go\'sht'], cabbage: ['🥬', '白菜', 'báicài', 'karam'], water: ['💧', '水', 'shuǐ', 'suv'], onion: ['🧅', '葱', 'cōng', 'piyoz'], egg: ['🥚', '鸡蛋', 'jīdàn', 'tuxum'], milk: ['🥛', '牛奶', 'niúnǎi', 'sut'], sugar: ['🍬', '糖', 'táng', 'shakar'], rice: ['🍚', '米', 'mǐ', 'guruch'], tomato: ['🍅', '西红柿', 'xīhóngshì', 'pomidor'], salt: ['🧂', '盐', 'yán', 'tuz'], fish: ['🐟', '鱼', 'yú', 'baliq'] };
+  const RECIPES = [['🥟', '饺子', 'jiǎozi', 'chuchvara', ['flour', 'meat', 'cabbage', 'water']], ['🥮', '包子', 'bāozi', 'baozi', ['flour', 'meat', 'onion']], ['🍜', '面条', 'miàntiáo', 'lag\'mon', ['flour', 'egg', 'water']], ['🎂', '蛋糕', 'dàngāo', 'tort', ['flour', 'egg', 'milk', 'sugar']], ['🍳', '西红柿炒鸡蛋', 'xīhóngshì chǎo jīdàn', 'pomidorli tuxum', ['tomato', 'egg', 'salt']], ['🍚', '米饭', 'mǐfàn', 'guruch', ['rice', 'water']]];
+  function cookGame(d) {
+    const day = dayKey(); if (d.cookDay !== day) { d.cookDay = day; d.cookN = 0; }
+    if (d.cookN >= 3) return toast('🍳 Bugun 3 marta pishirdingiz — ertaga yana!', 'warn');
+    if (dogNeeds(d).food >= 95) { speak('我很饱', true); return dgSay('🙅 我很饱 — qornim to\'q! Keyinroq pishiramiz.'); }
+    const rc = RECIPES[Math.floor(Math.random() * RECIPES.length)], need = rc[4].slice();
+    const extra = Object.keys(ING).filter((k) => !need.includes(k)).sort(() => Math.random() - .5).slice(0, 8 - need.length);
+    const tiles = need.concat(extra).sort(() => Math.random() - .5);
+    let got = [], miss = 0;
+    const m = modal('<div class="cook"><h2>' + rc[0] + ' <span class="han">' + rc[1] + '</span> <small>' + rc[2] + '</small></h2><p class="small muted">' + rc[3] + ' uchun kerakli <b>' + need.length + ' ta</b> ingrediyentni toping. Faqat xitoycha yozilgan!</p>' +
+      '<div class="pot" id="ckPot">🍲</div><div class="ck-tiles">' + tiles.map((k) => '<button class="ck" data-ing="' + k + '"><b class="han">' + ING[k][1] + '</b><span>' + ING[k][2] + '</span></button>').join('') + '</div><div class="actions"><button class="btn" data-a="x">Yopish</button></div></div>');
+    m.el.querySelector('[data-a="x"]').onclick = () => m.close();
+    m.el.querySelectorAll('[data-ing]').forEach((b) => (b.onclick = () => {
+      const k = b.dataset.ing; if (b.disabled) return; const I = ING[k]; speak(I[1], true);
+      if (need.includes(k) && !got.includes(k)) {
+        got.push(k); b.disabled = true; b.classList.add('ok'); b.innerHTML = '<span style="font-size:26px">' + I[0] + '</span><b class="han">' + I[1] + '</b><span>' + I[3] + '</span>';
+        const pot = m.el.querySelector('#ckPot'); pot.textContent = '🍲 ' + got.map((x) => ING[x][0]).join(''); pot.classList.remove('stir'); void pot.offsetWidth; pot.classList.add('stir');
+        if (got.length === need.length) {
+          setTimeout(() => {
+            d.cookN = (d.cookN || 0) + 1; needSet(d, 'food', dogNeeds(d).food + 60); d.love = Math.min(100, dogLove(d) + (miss ? 15 : 25)); d.loveAt = Date.now();
+            if (!miss) addBones(5, 'xatosiz pishirdingiz!'); saveST(); scheduleBackup(); speak(rc[1] + '，好吃', true);
+            m.el.querySelector('.cook').innerHTML = '<h2>' + rc[0] + ' Tayyor!</h2><div class="pot done">' + rc[0] + '</div><p><b class="han">' + rc[1] + '</b> ' + rc[2] + ' — ' + rc[3] + '</p><p class="small">' + rc[4].map((x) => ING[x][0] + ' <b class="han">' + ING[x][1] + '</b> ' + ING[x][2] + ' — ' + ING[x][3]).join('<br>') + '</p><div class="actions"><button class="btn primary" data-a="ok">🐶 Doggy\'ga berish</button></div>';
+            burst(m.el, [rc[0], '❤️', '⭐']);
+            m.el.querySelector('[data-a="ok"]').onclick = () => { m.close(); render(); const bg = $('#dgBig'); if (bg) bg.classList.add('eat'); dgSay(rc[0] + ' <span class="dog-word inl"><b class="han">好吃！</b> <span>hǎochī</span> — <em>mazali!</em></span>'); };
+          }, 500);
+        }
+      } else { miss++; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 500); toast(I[0] + ' ' + I[1] + ' — ' + I[3] + ': bu retseptda yo\'q', 'warn'); }
+    }));
+  }
+  /* 🩺 Doktor: 5 ta so'z — har to'g'ri javob bitta dori */
+  function doctorGame(d) {
+    const pool = (Object.keys(ST.learned || {}).length >= 8 ? Object.keys(ST.learned).map((id) => byId.get(+id)) : levelWords((me() || {}).target || 1)).filter((w) => w && w.type !== 'g' && MN(w));
+    if (pool.length < 4) { d.sick = 0; needSet(d, 'food', 50); saveST(); render(); return; }
+    let ok = 0, q;
+    const m = modal('<div class="doc"><h2>🩺 Doktor</h2><div class="pills" id="dcP"></div><div id="dcQ"></div></div>');
+    const draw = () => {
+      m.el.querySelector('#dcP').innerHTML = Array.from({ length: 5 }, (_, i) => '<span class="' + (i < ok ? 'on' : '') + '">💊</span>').join('');
+      const w = pool[Math.floor(Math.random() * pool.length)], opts = [w].concat(pool.filter((x) => x !== w && MN(x) !== MN(w)).sort(() => Math.random() - .5).slice(0, 3)).sort(() => Math.random() - .5); q = w;
+      m.el.querySelector('#dcQ').innerHTML = '<div class="doc-w han">' + esc(w.hanzi) + '</div><div class="small muted">' + esc(w.pinyin || '') + '</div><div class="doc-o">' + opts.map((o, i) => '<button class="btn" data-o="' + i + '">' + esc(MN(o)) + '</button>').join('') + '</div>';
+      speak(w, true);
+      m.el.querySelectorAll('[data-o]').forEach((b) => (b.onclick = () => {
+        const o = opts[+b.dataset.o];
+        if (o === q) { ok++; b.classList.add('primary'); if (ok >= 5) return cured(); setTimeout(draw, 400); }
+        else { b.classList.add('bad'); toast('Yo\'q: ' + q.hanzi + ' — ' + MN(q), 'warn'); setTimeout(draw, 900); }
+      }));
+    };
+    const cured = () => { d.sick = 0; needSet(d, 'food', 50); needSet(d, 'energy', 60); saveST(); scheduleBackup(); syncDog(); speak('我好了', true); m.el.querySelector('.doc').innerHTML = '<h2>💖 Tuzaldi!</h2><div class="pot done">🐶</div><p><b class="han">我好了！</b> wǒ hǎo le — sog\'aydim! Endi har kuni ovqat bering 🥟</p><div class="actions"><button class="btn primary" data-a="ok">Zo\'r!</button></div>'; burst(m.el, ['💖', '💊', '🎉']); m.el.querySelector('[data-a="ok"]').onclick = () => { m.close(); dogRoom = 'home'; render(); }; };
+    draw();
+  }
+  /* 📸 Selfi: old kamera + Doggy → o'quvchining o'z Telegramiga yuboriladi */
+  async function dogSelfie(d) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('Kamera mavjud emas', 'warn');
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1080 } }, audio: false }); } catch (e) { return toast('📷 Kameraga ruxsat berilmadi', 'warn'); }
+    const m = modal('<div class="selfie"><h2>📸 Doggy bilan selfi</h2><div class="sf-box"><video id="sfV" autoplay playsinline muted></video><div class="sf-dog" id="sfD">' + doggy('cheer', 150, d.wear) + '</div><canvas id="sfC" hidden></canvas></div>' +
+      '<div class="actions" id="sfA"><button class="btn" data-a="x">Yopish</button><button class="btn primary" data-a="shot">📸 Rasmga olish</button></div></div>');
+    const vid = m.el.querySelector('#sfV'); vid.srcObject = stream;
+    const stop = () => stream.getTracks().forEach((t) => t.stop());
+    const close = () => { stop(); m.close(); };
+    const A = m.el.querySelector('#sfA');
+    A.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+      if (a === 'x') return close();
+      if (a === 'shot') {
+        const cv = m.el.querySelector('#sfC'), W = 1080, H = 1350, X = cv.getContext('2d'); cv.width = W; cv.height = H;
+        const vw = vid.videoWidth || 720, vh = vid.videoHeight || 960, k = Math.max(W / vw, H / vh);
+        X.save(); X.translate(W, 0); X.scale(-1, 1); X.drawImage(vid, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k); X.restore();
+        const svg = new Blob(['<svg xmlns="http://www.w3.org/2000/svg" ' + doggy('cheer', 460, d.wear).replace(/^<svg/, '').replace(/^\s*/, '')], { type: 'image/svg+xml' });
+        const img = new Image(); img.src = URL.createObjectURL(svg); await new Promise((r) => { img.onload = r; img.onerror = r; });
+        try { X.drawImage(img, W - 500, H - 520, 460, 460); } catch (err) {}
+        X.fillStyle = 'rgba(198,40,40,.92)'; X.fillRect(0, H - 92, W, 92); X.fillStyle = '#fff'; X.font = '700 40px system-ui,sans-serif'; X.fillText('🐶 Men va ' + (d.name || 'Xiaogou') + ' · HSK Xotira', 36, H - 32);
+        stop(); vid.hidden = true; m.el.querySelector('#sfD').hidden = true; cv.hidden = false; cv.style.width = '100%';
+        A.innerHTML = '<button class="btn" data-a="x">Yopish</button><button class="btn" data-a="dl">⬇ Saqlash</button><button class="btn primary" data-a="tg">📲 Telegramimga</button>';
+        return;
+      }
+      const cv = m.el.querySelector('#sfC');
+      if (a === 'dl') { const l = document.createElement('a'); l.href = cv.toDataURL('image/jpeg', .9); l.download = 'doggy-selfi.jpg'; l.click(); return; }
+      if (a === 'tg') {
+        b.disabled = true; b.textContent = '⏳';
+        try { const r = await sbRpc('dog_selfie_send', { p_sid: sidOf(me()), p_img: cv.toDataURL('image/jpeg', .85).split(',')[1] });
+          if (r && r.ok) { toast('📲 Telegramingizga yuborildi!', 'ok'); close(); } else { toast(r && r.err === 'limit' ? 'Bugun 5 ta selfi yuborildi — ertaga!' : 'Telegram bot ulanmagan', 'warn'); b.disabled = false; b.textContent = '📲 Telegramimga'; } }
+        catch (err) { toast(err.message, 'err'); b.disabled = false; b.textContent = '📲 Telegramimga'; }
+      }
+    });
+  }
   const dogSize = (st) => Math.round(Math.min(360, Math.max(230, (window.innerWidth || 400) - 70)) * st.scale);
   function vDog(v) {
     if (!P.active) { go('home'); return; }
@@ -2948,11 +3083,11 @@
     const evNow = (activeEvent() || {}).id, list = DOG_ITEMS.filter((x) => x.cat === dogTab && (!(x.adv || x.set) || d.items[x.id]) && (!x.ev || d.items[x.id] || x.ev === evNow));
     const love = dogLove(d);
     v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>🐶 ' + esc(d.name || 'Doggy') + ' <button class="icon-btn ghost" id="dgName" title="Ism qo\'yish" style="vertical-align:middle">' + IC.edit + '</button></h2><span class="pill">🦴 ' + (d.bones || 0) + ' suyak</span></div>' +
-      '<div class="card-ui dog-hero' + (d.sleep ? ' night' : '') + '" id="dgHero"><div class="dog-big" id="dgBig" title="Bosing — so\'z o\'rgatadi · barmoq bilan siypalang — erkalaydi">' + doggy(tr ? 'wow' : mood, SZ, wearNow) + '</div><div class="dg-fx" id="dgFx"></div>' +
+      '<div class="card-ui dog-hero room-' + dogRoom + (d.sleep ? ' night' : '') + (d.sick ? ' is-sick' : '') + '" id="dgHero"><div class="room-deco">' + ROOM_DECO[dogRoom] + '</div><div class="dog-big" id="dgBig" title="Bosing — so\'z o\'rgatadi · barmoq bilan siypalang — erkalaydi">' + doggy(tr ? 'wow' : mood, SZ, wearNow) + '</div><div class="dg-fx" id="dgFx"></div>' +
       (tr ? '<div class="dog-say2">👀 Kiyib ko\'ryapmiz: <b>' + esc(tr.name) + '</b>' + (d.items[tr.id] ? '' : tr.gift ? ' — faqat ustoz sovg\'asi' : ' — 🦴 ' + tr.price) + ' <button class="btn sm ghost" id="dgTryX">✕</button></div>' : '<div class="dog-say2" id="dgSay">' + esc(nm0 ? nm0[1] : DOG_MOOD_TXT[mood]) + '<div class="small muted" style="margin-top:4px">👆 Meni bosing — yangi so\'z o\'rgataman</div></div>') +
       '<div class="needs">' + [['food', '🍖', 'To\'qlik', N.food], ['clean', '🛁', 'Tozalik', N.clean], ['energy', '⚡', 'Kuch', N.energy], ['love', '❤️', 'Mehr', love]].map((x) => '<div class="need n-' + x[0] + (x[3] < 25 ? ' low' : '') + '"><div class="nr" style="--p:' + x[3] + '"><span>' + x[1] + '</span></div><b>' + x[2] + '</b><em>' + x[3] + '%</em></div>').join('') + '</div>' +
-      '<div class="dock"><button class="dk" data-dk="food"><span>🍽</span>Ovqat</button><button class="dk" data-dk="bath"><span>🛁</span>Cho\'milish</button><button class="dk" data-dk="sleep"><span>' + (d.sleep ? '☀️' : '💡') + '</span>' + (d.sleep ? 'Uyg\'otish' : 'Uxlatish') + '</button><button class="dk" data-dk="talk"><span>🎤</span>Gapir</button><button class="dk" data-dk="ball"><span>🎾</span>O\'yna</button></div>' +
-      '<div class="treats" id="dgFood" hidden><p class="small muted" style="grid-column:1/-1;margin:0">Ovqatni Doggy\'ga sudrab olib boring yoki bosing — xitoychasini ham aytadi</p>' + TREATS.map((t) => '<button class="treat" data-feed="' + t[0] + '"' + ((d.bones || 0) < t[3] ? ' disabled' : '') + '><span>' + t[1] + '</span><b>' + esc(t[2]) + '</b><em>🦴 ' + t[3] + '</em></button>').join('') + '</div>' +
+      '<div class="dock rooms">' + [['home', '🛋', 'Xona'], ['kitchen', '🍳', 'Oshxona'], ['bath', '🛁', 'Hammom'], ['bed', '🛏', 'Yotoqxona']].concat(d.sick ? [['doctor', '🩺', 'Doktor']] : [['selfie', '📸', 'Selfi']]).map((r) => '<button class="dk' + (dogRoom === r[0] ? ' on' : '') + (r[0] === 'doctor' ? ' sick' : '') + '" data-room="' + r[0] + '"><span>' + r[1] + '</span>' + r[2] + (TG_LOCK.includes(r[0]) && !tgOK() ? ' 🔒' : '') + '</button>').join('') + '</div>' +
+      roomHTML(d) +
       tricksHTML(d, st) +
       '<div style="width:100%;max-width:420px"><div class="xpbar-t"><span><b>' + st.name + '</b> · ' + st.days + ' faol kun</span><span>' + (st.next ? st.nextName + ': ' + st.next + ' kun' : 'Eng yuqori bosqich!') + '</span></div><div class="xpbar-b"><i style="width:' + pct + '%"></i></div></div>' +
       '<p class="small muted" style="margin:8px 0 0;text-align:center">Har kuni mashq qilsangiz Doggy o\'sadi. Kelmasangiz — sog\'inadi.</p></div>' +
@@ -2977,7 +3112,7 @@
       m.el.querySelector('[data-a="ok"]').onclick = () => { d.name = $('#dnIn', m.el).value.trim().slice(0, 16) || ''; saveST(); scheduleBackup(); m.close(); render(); };
     };
     const big = $('#dgBig', v);
-    bindDogPlay(v, d, st, SZ);
+    bindDogPlay(v, d, st, SZ); tgRefresh();
     big.onclick = () => {
       if (big.dataset.moved === '1') { big.dataset.moved = ''; return; }
       if (d.sleep) { const N2 = dogNeeds(d); d.sleep = 0; needSet(d, 'energy', N2.energy); saveST(); scheduleBackup(); render(); speak('我醒了', true); dgSay('☀️ 我醒了！(wǒ xǐng le) — Uyg\'ondim!'); return; }
@@ -3032,6 +3167,7 @@
       m.el.querySelector('[data-a="ok"]').onclick = () => { m.close(); render(); };
     }));
     $('#dgBox', v).onclick = () => {
+      if (!tgOK()) return tgUnlock();
       if ((d.bones || 0) < 35) return;
       const pool = DOG_ITEMS.filter((x) => !x.gift && !x.notif && !x.ev && !x.adv && !x.set && !d.items[x.id]);
       if (!pool.length) return toast("Do'kondagi hamma buyum sizda bor! 🏆", 'ok');
@@ -4239,7 +4375,7 @@
   }
 
   /* ---- 🐶 Guruhdoshlar Doggy'lari ---- */
-  function dogPublic() { const d = dogState(); return { wear: d.wear.slice(0, 12), name: (d.name || '').slice(0, 16), st: dogStage().i, room: houseState(d).on, love: dogLove(d) }; }
+  function dogPublic() { const d = dogState(); return { wear: d.wear.slice(0, 12), name: (d.name || '').slice(0, 16), st: dogStage().i, room: houseState(d).on, love: dogLove(d), food: (d.need && d.need.food) || null, sick: !!d.sick }; }
   let dogSyncT = null;
   /* «Oxirgi kirgan» vaqti — ilova ochilganda/qaytilganda (10 daqiqada bir marta), o'yin o'ynalmasa ham */
   function seenPing() {
