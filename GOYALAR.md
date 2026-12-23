@@ -123,3 +123,17 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 10. 🧾 To'lov cheki PDF botda.
 11. 🎓 Bitiruvchilar ro'yxati + yangi guruhga taklif.
 12. 📈 Guruh to'lish prognozi.
+
+## 💡 2026-12-20 (2-ro'yxat) — hali qilinmagan
+1. 🎲 Dars asboblari: tasodifiy o'quvchi, jamoalarga bo'lish, taymer, ballar doskasi (Kabinet / Dars ekrani).
+2. 🎙 Talaffuz mashqi: brauzer nutqni tanish orqali so'zni aytish (HSK Xotira vazifa turi).
+3. ⚔️ Ikki o'quvchi jonli bellashuvi (Firebase).
+4. 📭 «Kelmadi» belgilangan o'quvchiga kechqurun o'sha dars so'zlari va o'yin havolasi.
+5. ❓ Guruh chatida kunlik bitta viktorina + haftalik reyting.
+6. 🏅 Nishonlar (7 kun, 100 so'z, 1-qism a'lo) — profil va guruh e'loni.
+7. 🎂 Tug'ilgan kun tabrigi (guruh chati + laoshiga eslatma).
+8. 🗳 Darsdan keyingi bir savollik anonim so'rovnoma (qisman bor: `_poll_open` — tekshirish kerak).
+9. 🛡 Onlayn testda oynadan chiqish / nusxa olishni qayd qilish.
+10. 🧮 Oylik ish yozuvi avtomatik (Kutishda 3-band bilan bir xil).
+11. 🏮 Xitoy madaniy kalendari (Kutishda 2-band bilan bog'liq).
+12. 🗂 Har dars uchun materiallar kartasi (PPT, PDF, daftar, testlar).
