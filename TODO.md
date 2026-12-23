@@ -32,7 +32,7 @@ TG-03 ta’til topshirig‘ining yuborish vaqtiga tegishli. TG-06 dagi til va pi
 
 ## HSK Xotira
 
-- [ ] DOG-01 [Doggy o‘lchami](GOYALAR.md) — 13-band. Avval mavjud uy, kiyim, to‘plam va hiylalarni tekshirish. Tayyor funksiyalarni takrorlamaslik.
+- [x] DOG-01 (Claude · 14f93b7) [Doggy o‘lchami](GOYALAR.md) — 13-band. Avval mavjud uy, kiyim, to‘plam va hiylalarni tekshirish. Tayyor funksiyalarni takrorlamaslik.
 
 ## Claude va Codex
 
