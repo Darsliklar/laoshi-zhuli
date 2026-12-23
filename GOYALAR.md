@@ -137,3 +137,18 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 10. 🧮 Oylik ish yozuvi avtomatik (Kutishda 3-band bilan bir xil).
 11. 🏮 Xitoy madaniy kalendari (Kutishda 2-band bilan bog'liq).
 12. 🗂 Har dars uchun materiallar kartasi (PPT, PDF, daftar, testlar).
+
+## 💡 2026-12-23 — hali qilinmagan (foydalanuvchi: «yozib tur, qilmay tur»)
+- 📖 **Darajaga mos hikoyalar** (HSK 1–3 so'zlaridan, ovoz, so'zga bosilsa tarjima, 3 savol, XP). Foydalanuvchi izohi: bunday tayyor bepul sayt/API'lar bor — o'zimiz yozmasdan, avval ularni ulashni ko'rib chiqish.
+- ⏳ HSK imtihoniga sanoq + kunlik reja.
+- 🎬 Har darsga video havola + kim ko'rganini kuzatish.
+- 📲 QR orqali davomat (30 soniyada yangilanadigan kod).
+- 🧑‍🎓 Guruh sardori (davomat va eslatma huquqi).
+- 🗳 Darsni ko'chirish ovozi.
+- 👫 «Do'stingni olib kel» taklif havolasi va bonus.
+- 🎁 Suyakni haqiqiy institut sovg'asiga almashtirish.
+- 🇨🇳 Xitoylik suhbatdosh (语伴) bilan juftlash.
+- 📕 Institut kitob kutubxonasi (band qilish, qaytarish eslatmasi).
+- 🏆 Haftaning eng faol guruhi — kanalga avtomatik post.
+- 📸 Tadbir albomi (oylik ish hisobotiga dalil).
+- 2026-12-23 (oldingi ro'yxat): ta'tildan oldin e'lon, ta'tildan keyingi «unutish testi», boshqa joylarda 🖥 Doska tugmasi, darsda «kim tezroq», zaif so'zlar tarixi, o'quvchiga shaxsiy zaif so'zlar.
