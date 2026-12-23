@@ -2748,7 +2748,7 @@
   function dailyCardHTML() {
     if (!P.active) return '';
     const D0 = ensureDaily(), n = D0.list.filter((t) => t.done).length, dg = dogState(), st = dogStage();
-    return '<div class="card-ui daily" id="dailyCard"><div class="daily-dog" data-go-dog="1">' + doggy(dogMoodNow(), Math.round(84 * st.scale)) + '<span class="bones">🦴 ' + (dg.bones || 0) + '</span></div><div style="flex:1;min-width:0"><b>🎯 Bugungi vazifalar · ' + n + '/3</b>' +
+    return '<div class="card-ui daily" id="dailyCard"><div class="daily-dog" data-go-dog="1">' + doggy((needMood(dg) || [dogMoodNow()])[0], Math.round(((window.innerWidth || 400) >= 700 ? 170 : 128) * st.scale)) + '<span class="bones">🦴 ' + (dg.bones || 0) + '</span>' + (() => { const nm = needMood(dg); return nm ? '<span class="dd-need">' + (dg.sick ? '🤒 Kasal' : dg.sleep ? '😴 Uxlayapti' : nm[1].slice(0, 2) + (nm[1].indexOf('och') > 0 ? ' Och!' : nm[1].indexOf('Charch') > 0 ? ' Charchagan' : ' Iflos') ) + '</span>' : ''; })() + '</div><div style="flex:1;min-width:0"><b>🎯 Bugungi vazifalar · ' + n + '/3</b>' +
       '<div class="dt-list">' + D0.list.map((t) => { const p = dtProgress(t); return '<div class="dt' + (t.done ? ' ok' : '') + '"><span>' + (t.done ? '✅' : '⬜') + '</span><span class="tx">' + esc(dtText(t)) + '</span>' + (t.n > 1 ? '<em>' + p + '/' + t.n + '</em>' : '') + '</div>'; }).join('') + '</div>' +
       '<div class="small muted" style="margin-top:4px">Har vazifa — 🦴5, hammasi — yana 🦴10 va +30 XP. Suyaklarga Doggy uchun kiyim olasiz.</div></div></div>';
   }
