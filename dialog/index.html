@@ -133,6 +133,8 @@ async function start() {
   if (!(await gate())) return;
   try { sources = await (await fetch('../ppt/dialogs/index.json?v=' + Date.now().toString().slice(0, -6))).json(); data = await loadSrc(st.src); }
   catch (e) { app.innerHTML = '<div class="card gate"><h2>Yuklab bo\'lmadi</h2><p>' + esc(e.message) + '</p></div>'; return; }
+  if (q.get('l') && !start.done) { const n = +q.get('l'), k = data.findIndex((x) => +x.lesson === n); if (k >= 0) st.li = k; }
+  start.done = 1;
   if (st.li >= data.length) st.li = 0;
   draw();
 }

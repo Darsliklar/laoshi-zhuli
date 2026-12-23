@@ -1,5 +1,1 @@
-[
- { "id": "hsk1", "title": "HSK 1 dialoglari", "file": "hsk1.json" },
- { "id": "hsk2", "title": "HSK 2 dialoglari", "file": "hsk2.json" },
- { "id": "hsk3", "title": "HSK 3 dialoglari", "file": "hsk3.json" }
-]
+[{"id": "hsk1", "title": "HSK 1 dialoglari", "file": "hsk1.json"}, {"id": "hsk2", "title": "HSK 2 dialoglari", "file": "hsk2.json"}, {"id": "hsk3", "title": "HSK 3 dialoglari", "file": "hsk3.json"}, {"id": "hsk4a", "title": "HSK 4 上 dialoglari", "file": "hsk4a.json"}, {"id": "hsk4b", "title": "HSK 4 下 dialoglari", "file": "hsk4b.json"}]

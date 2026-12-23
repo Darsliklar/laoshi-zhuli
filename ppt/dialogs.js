@@ -42,7 +42,7 @@
     if (!window.CI || !CI.sbRpc) return toast("Kirish tizimi yuklanmadi — sahifani yangilang");
     var L = data && data[st.li]; if (!L) return;
     var T = L.texts[st.ti] || L.texts[0];
-    var url = 'https://darsliklar.github.io/laoshi-zhuli/dialog/?s=' + encodeURIComponent(src.id) + '&l=' + (st.li + 1) + '&t=' + (st.ti + 1);
+    var url = 'https://darsliklar.github.io/laoshi-zhuli/dialog/?s=' + encodeURIComponent(src.id) + '&l=' + (L.lesson || st.li + 1) + '&t=' + (st.ti + 1);
     var title = (src.title || '') + ' · ' + L.lesson + '-dars «' + L.title + '» · 课文' + (T.text_number || st.ti + 1);
     if (!document.getElementById('dlSendCss')) { var cs = document.createElement('style'); cs.id = 'dlSendCss'; cs.textContent = '.dl-send-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}.dl-send{background:var(--paper,#fbf8f2);color:inherit;border-radius:18px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}.dl-send h3{margin:0 0 6px}.dl-muted{color:#7a7f7c;font-size:13px}.dl-g{display:block;padding:8px 10px;border:1px solid rgba(0,0,0,.1);border-radius:12px;margin:6px 0;cursor:pointer}.dl-g.off{opacity:.5}'; document.head.appendChild(cs); }
     var ov = document.createElement('div'); ov.className = 'dl-send-ov';
