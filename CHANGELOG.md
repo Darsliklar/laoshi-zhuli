@@ -4,6 +4,7 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
+| Claude | 🐶 Doggy (DOG-01 + Talking Tom uslubi): ekran eniga qarab kattaroq (230–360 px × bosqich), ehtiyojlar 🍖 to‘qlik / 🛁 tozalik / ⚡ kuch (vaqt bilan kamayadi) + ❤️ mehr, 8 ta ovqat (xitoycha nomi aytiladi, sudrab berish, to‘q bo‘lsa olmaydi), barmoq bilan cho‘miltirish va erkalash, uxlatish (kechki rejim, kuch tiklanadi), 🎤 ovozni ingichka qilib takrorlash, 🎾 koptok o‘yini | Playwright 390px: ovqat sudrash, cho‘milish, uxlatish. Mikrofon va koptok brauzerda sinalmagan |
 | Claude | 🏖 Avtomatik «Bugungi dars qanday o‘tdi?» so‘rovi `no_lesson` (ta’til) kuni yuborilmaydi (`_poll_open`) | Jonli bazada funksiya yangilandi |
 | Claude | 🧠 Zaif so‘zlar v2: guruh jadvali bo‘lsa dars kuni darsdan ~1,5 soat oldin (yo‘q bo‘lsa dush/chor/juma 08:30), `no_lesson` (ta’til / dars yo‘q) kuni yuborilmaydi, «N/M o‘quvchi», «🖥 Doskada ko‘rsatish» → yangi `takror/` sahifasi (proyektor kartochkalari). cron `weak-words` */30 | Jonli bazada rollback sinovi (2 xabar, vaqt sharti vaqtincha o‘chirilgan); Playwright 1280px |
 | Codex | Kabinet tungi rejimida sozlamalar, tugmalar, sarlavha va yordamchi matn kontrasti yaxshilandi. Kirish foni kundalikdan ajratildi. | project.cjs va kabinet.cjs demo emulyatorda, 390 va 1366 px, ikkala rejim |

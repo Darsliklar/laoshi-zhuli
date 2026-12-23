@@ -2754,7 +2754,29 @@
   }
 
 
-  const TREATS = [['bone', '🦴', 'Suyakcha', 5, 10], ['jiaozi', '🥟', 'Chuchvara 饺子', 12, 25], ['bao', '🥮', 'Baozi 包子', 15, 30], ['meat', '🍖', 'Go\'sht', 20, 40]];
+  // [id, emoji, nomi, narxi 🦴, +mehr, +to'qlik, xitoycha, pinyin]
+  const TREATS = [['milk', '🥛', 'Sut 牛奶', 4, 5, 15, '牛奶', 'niúnǎi'], ['bone', '🦴', 'Suyakcha 骨头', 5, 10, 18, '骨头', 'gǔtou'], ['apple', '🍎', 'Olma 苹果', 6, 8, 20, '苹果', 'píngguǒ'],
+    ['jiaozi', '🥟', 'Chuchvara 饺子', 12, 25, 32, '饺子', 'jiǎozi'], ['noodle', '🍜', 'Lag\'mon 面条', 14, 25, 36, '面条', 'miàntiáo'], ['bao', '🥮', 'Baozi 包子', 15, 30, 38, '包子', 'bāozi'], ['meat', '🍖', 'Go\'sht 肉', 20, 40, 50, '肉', 'ròu'], ['cake', '🎂', 'Tort 蛋糕', 30, 60, 45, '蛋糕', 'dàngāo']];
+  /* 🐶 Ehtiyojlar (My Talking Tom uslubida): to'qlik, tozalik, kuch — vaqt o'tishi bilan kamayadi */
+  const NEED_RATE = { food: 4, clean: 2, energy: 5 };   // soatiga kamayish
+  function dogNeeds(d) {
+    d.need = d.need || {}; const now = Date.now(), out = {};
+    ['food', 'clean', 'energy'].forEach((k) => {
+      const n = d.need[k] || { v: 80, t: now }; const h = Math.max(0, (now - (n.t || now)) / 3600000);
+      let v = n.v; if (k === 'energy' && d.sleep) v += h * 25; else v -= h * NEED_RATE[k];
+      out[k] = Math.max(0, Math.min(100, Math.round(v)));
+    });
+    return out;
+  }
+  function needSet(d, k, v) { const N = dogNeeds(d); d.need = d.need || {}; ['food', 'clean', 'energy'].forEach((x) => { d.need[x] = { v: N[x], t: Date.now() }; }); d.need[k] = { v: Math.max(0, Math.min(100, Math.round(v))), t: Date.now() }; }
+  function needMood(d) {
+    if (d.sleep) return ['sleep', '😴 Zzz… Uxlayapman. Bosing — uyg\'onaman.'];
+    const N = dogNeeds(d);
+    if (N.food < 25) return ['sad', '🍖 Qornim och… 我饿了 (wǒ è le). Ovqat berasizmi?'];
+    if (N.energy < 20) return ['sad', '😴 Charchadim… 我累了 (wǒ lèi le). Uxlatib qo\'ying.'];
+    if (N.clean < 25) return ['sad', '🛁 Iflos bo\'lib qoldim… Cho\'miltirasizmi?'];
+    return null;
+  }
   const EAT_SAY = [['好吃！', 'hǎochī', 'Mazali!'], ['谢谢！', 'xièxie', 'Rahmat!'], ['我很饱。', 'wǒ hěn bǎo', 'Qornim to\'q.'], ['还要！', 'hái yào', 'Yana bering!'], ['真香！', 'zhēn xiāng', 'Juda xushbo\'y!'], ['我爱你！', 'wǒ ài nǐ', 'Sizni yaxshi ko\'raman!'], ['太棒了！', 'tài bàng le', 'Zo\'r!']];
   function dogLove(d) { const days = d.loveAt ? Math.floor((Date.now() - d.loveAt) / 86400000) : 0; return Math.max(0, Math.min(100, (d.love || 0) - days * 15)); }
   /* ---- #dog sahifasi ---- */
@@ -2804,9 +2826,119 @@
     return '<div class="tricks">' + DOG_TRICKS.map((t) => { const on = trickOpen(t, d, st); return '<button class="trick' + (on ? '' : ' lock') + '" data-trick="' + t.id + '" title="' + esc(on ? t.zh + ' — ' + t.uz : '🔒 ' + trickNeed(t)) + '"><span>' + (on ? t.ic : '🔒') + '</span><b>' + esc(t.zh) + '</b></button>'; }).join('') + '</div>';
   }
   function dogPut(d, id) { const s = slotOf(id); d.wear = d.wear.filter((w) => slotOf(w) !== s); d.wear.push(id); }
+  const dgSay = (h) => { const s0 = $('#dgSay'); if (s0) s0.innerHTML = h; };
+  function fxAt(e, emo, host) {
+    const fx = $('#dgFx'), hb = (host || $('#dgHero')); if (!fx || !hb) return;
+    const r = hb.getBoundingClientRect(), i = document.createElement('i'); i.textContent = emo;
+    i.style.left = (e.clientX - r.left) + 'px'; i.style.top = (e.clientY - r.top) + 'px'; fx.appendChild(i); setTimeout(() => i.remove(), 1100);
+  }
+  let dgRec = null;
+  function bindDogPlay(v, d, st, SZ) {
+    const big = $('#dgBig', v), hero = $('#dgHero', v);
+    /* ✋ Erkalash va 🛁 cho'miltirish: barmoq bilan siypalash */
+    let moves = 0, down = false, petToday = d.petDay === dayKey() ? (d.petN || 0) : 0;
+    big.addEventListener('pointerdown', (e) => { down = true; moves = 0; big.dataset.moved = ''; });
+    big.addEventListener('pointermove', (e) => {
+      if (!down && e.pointerType !== 'mouse') return;
+      if (e.pointerType === 'mouse' && !e.buttons && big.dataset.mode !== 'bath') return;
+      moves++; if (moves > 4) big.dataset.moved = '1';
+      if (big.dataset.mode === 'bath') {
+        if (moves % 2 === 0) fxAt(e, ['🫧', '🫧', '💧'][moves % 3]);
+        const pr = $('#dgBathP'); bathN++; if (pr) pr.style.width = Math.min(100, bathN * 2.5) + '%';
+        if (bathN >= 40) bathDone();
+        return;
+      }
+      if (d.sleep) return;
+      if (moves % 6 === 0) { fxAt(e, ['💗', '❤️', '✨'][moves % 3]); big.classList.add('pet'); }
+      if (moves % 30 === 0 && petToday < 10) { petToday++; d.petDay = dayKey(); d.petN = petToday; d.love = Math.min(100, dogLove(d) + 1); d.loveAt = Date.now(); saveST(); dgSay('😊 <span class="dog-word inl"><b class="han">舒服</b> <span>shūfu</span> — <em>rohat!</em></span>'); }
+    });
+    const up = () => { down = false; big.classList.remove('pet'); };
+    big.addEventListener('pointerup', up); big.addEventListener('pointerleave', up); big.addEventListener('pointercancel', up);
+    let bathN = 0;
+    function bathDone() {
+      big.dataset.mode = ''; hero.classList.remove('bathing'); const bb = $('#dgBath'); if (bb) bb.remove();
+      needSet(d, 'clean', 100); if (d.bathDay !== dayKey()) { d.bathDay = dayKey(); d.love = Math.min(100, dogLove(d) + 5); d.loveAt = Date.now(); }
+      saveST(); scheduleBackup(); speak('干净了', true);
+      burst(hero, ['✨', '🫧', '💖']); setTimeout(() => { render(); dgSay('✨ <span class="dog-word inl"><b class="han">干净了！</b> <span>gānjìng le</span> — <em>top-toza!</em></span>'); }, 700);
+    }
+    /* 🖐 Ovqatni sudrab berish */
+    $$('[data-feed]', v).forEach((b) => b.addEventListener('pointerdown', (e) => {
+      if (b.disabled) return; const t = TREATS.find((x) => x[0] === b.dataset.feed); if (!t) return;
+      const g = document.createElement('div'); g.className = 'drag-food'; g.textContent = t[1]; document.body.appendChild(g);
+      let moved = false; const mv = (ev) => { moved = true; g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; const r = big.getBoundingClientRect(); big.classList.toggle('want', ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom); };
+      mv(e);
+      const end = (ev) => {
+        document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', end); g.remove(); big.classList.remove('want');
+        const r = big.getBoundingClientRect();
+        if (moved && ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom) b.click();
+        b.dataset.dragged = moved ? '1' : '';
+      };
+      document.addEventListener('pointermove', mv); document.addEventListener('pointerup', end);
+    }));
+    /* 🔘 Pastki tugmalar */
+    $$('[data-dk]', v).forEach((b) => (b.onclick = async () => {
+      const k = b.dataset.dk;
+      if (k === 'food') { const f = $('#dgFood', v); f.hidden = !f.hidden; return; }
+      if (k === 'sleep') {
+        const N2 = dogNeeds(d);
+        if (d.sleep) { d.sleep = 0; needSet(d, 'energy', N2.energy); speak('我醒了', true); }
+        else { needSet(d, 'energy', N2.energy); d.sleep = Date.now(); speak('晚安', true); }
+        saveST(); scheduleBackup(); render(); if (d.sleep) dgSay('🌙 <span class="dog-word inl"><b class="han">晚安</b> <span>wǎn ān</span> — <em>xayrli tun!</em></span> Kuch tiklanmoqda…');
+        return;
+      }
+      if (d.sleep) return dgSay('😴 Avval uyg\'oting (☀️).');
+      if (k === 'bath') {
+        if (dogNeeds(d).clean >= 95) return dgSay('✨ Men allaqachon top-tozaman!');
+        big.dataset.mode = 'bath'; bathN = 0; hero.classList.add('bathing');
+        big.insertAdjacentHTML('afterend', '<div class="bath-bar" id="dgBath">🫧 Barmoq bilan Doggy\'ni ishqalang<div class="xpbar-b"><i id="dgBathP" style="width:0"></i></div></div>');
+        speak('洗澡', true); dgSay('🛁 <span class="dog-word inl"><b class="han">洗澡</b> <span>xǐzǎo</span> — <em>cho\'milish</em></span>');
+        return;
+      }
+      if (k === 'ball') return ballGame(v, d);
+      if (k === 'talk') return talkStart(b, d, SZ);
+    }));
+  }
+  /* 🎾 Koptok: ekranda paydo bo'lgan koptokni tez bosing */
+  function ballGame(v, d) {
+    const hero = $('#dgHero', v), big = $('#dgBig', v);
+    if (dogNeeds(d).energy < 15) { speak('我累了', true); return dgSay('😴 我累了 (wǒ lèi le) — charchadim, avval uxlatib qo\'ying.'); }
+    let n = 0, hit = 0; const round = () => {
+      if (n >= 5) { needSet(d, 'energy', dogNeeds(d).energy - 8); if (hit) { d.love = Math.min(100, dogLove(d) + hit); d.loveAt = Date.now(); } saveST(); scheduleBackup();
+        dgSay('🎾 ' + hit + '/5 tutdik! <span class="dog-word inl"><b class="han">真棒！</b> <span>zhēn bàng</span> — <em>zo\'r!</em></span>'); if (hit >= 3) burst(hero, ['🎾', '⭐']); return; }
+      n++; const bl = document.createElement('button'); bl.className = 'dg-ball'; bl.textContent = '🎾'; bl.setAttribute('aria-label', 'Koptok');
+      bl.style.left = (10 + Math.random() * 75) + '%'; bl.style.top = (8 + Math.random() * 45) + '%'; hero.appendChild(bl);
+      const tmo = setTimeout(() => { bl.remove(); round(); }, 1400);
+      bl.onclick = (e) => { e.stopPropagation(); clearTimeout(tmo); bl.remove(); hit++; big.classList.remove('hop'); void big.offsetWidth; big.classList.add('hop'); speak('接住了', true); dgSay('🐾 <span class="dog-word inl"><b class="han">接住了！</b> <span>jiēzhù le</span> — <em>tutdim!</em></span> ' + hit + '/' + n); setTimeout(round, 500); };
+    };
+    dgSay('🎾 Koptok chiqqanda tez bosing!'); round();
+  }
+  /* 🎤 Gapir: ovozingizni yozib, Doggy ingichka ovozda takrorlaydi (My Talking Tom kabi) */
+  async function talkStart(btn, d, SZ) {
+    if (dgRec) { try { dgRec.stop(); } catch (e) {} return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) return toast('Bu brauzerda ovoz yozib bo\'lmaydi', 'warn');
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast('🎤 Mikrofonga ruxsat berilmadi', 'warn'); }
+    const PH = [['你好', 'nǐ hǎo'], ['我爱你', 'wǒ ài nǐ'], ['谢谢', 'xièxie'], ['小狗', 'xiǎogǒu'], ['再见', 'zàijiàn'], ['好吃', 'hǎochī']], ph = PH[Math.floor(Math.random() * PH.length)];
+    const chunks = []; const rec = new MediaRecorder(stream); dgRec = rec;
+    btn.classList.add('rec'); btn.querySelector('span').textContent = '⏹';
+    dgSay('🎤 Gapiring! Masalan: <span class="dog-word inl"><b class="han">' + ph[0] + '</b> <span>' + ph[1] + '</span></span> — tugatgach yana bosing');
+    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    const auto = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 6000);
+    rec.onstop = () => {
+      clearTimeout(auto); dgRec = null; stream.getTracks().forEach((t) => t.stop());
+      btn.classList.remove('rec'); btn.querySelector('span').textContent = '🎤';
+      if (!chunks.length) return;
+      const a = new Audio(URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' })));
+      a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; a.playbackRate = 1.5;
+      const big = $('#dgBig'); if (big) { big.innerHTML = doggy('wow', SZ, d.wear); big.classList.add('talk'); }
+      a.onended = () => { if (big) { big.classList.remove('talk'); big.innerHTML = doggy(dogMoodNow(), SZ, d.wear); } };
+      a.play().catch(() => {});
+    };
+    rec.start();
+  }
+  const dogSize = (st) => Math.round(Math.min(360, Math.max(230, (window.innerWidth || 400) - 70)) * st.scale);
   function vDog(v) {
     if (!P.active) { go('home'); return; }
-    const d = dogState(), st = dogStage(), mood = dogMoodNow();
+    const d = dogState(), st = dogStage(), nm0 = needMood(d), mood = nm0 ? nm0[0] : dogMoodNow(), N = dogNeeds(d), SZ = dogSize(st);
     d.wear = d.wear.filter((w) => slotOf(w));
     const pct = st.next ? Math.round(((st.days - DOG_STAGES[st.i][0]) / (st.next - DOG_STAGES[st.i][0])) * 100) : 100;
     let wearNow = d.wear.slice();
@@ -2816,11 +2948,12 @@
     const evNow = (activeEvent() || {}).id, list = DOG_ITEMS.filter((x) => x.cat === dogTab && (!(x.adv || x.set) || d.items[x.id]) && (!x.ev || d.items[x.id] || x.ev === evNow));
     const love = dogLove(d);
     v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>🐶 ' + esc(d.name || 'Doggy') + ' <button class="icon-btn ghost" id="dgName" title="Ism qo\'yish" style="vertical-align:middle">' + IC.edit + '</button></h2><span class="pill">🦴 ' + (d.bones || 0) + ' suyak</span></div>' +
-      '<div class="card-ui dog-hero"><div class="dog-big" id="dgBig" title="Bosing — so\'z o\'rgatadi">' + doggy(tr ? 'wow' : mood, Math.round(190 * st.scale), wearNow) + '</div>' +
-      (tr ? '<div class="dog-say2">👀 Kiyib ko\'ryapmiz: <b>' + esc(tr.name) + '</b>' + (d.items[tr.id] ? '' : tr.gift ? ' — faqat ustoz sovg\'asi' : ' — 🦴 ' + tr.price) + ' <button class="btn sm ghost" id="dgTryX">✕</button></div>' : '<div class="dog-say2" id="dgSay">' + esc(DOG_MOOD_TXT[mood]) + '<div class="small muted" style="margin-top:4px">👆 Meni bosing — yangi so\'z o\'rgataman</div></div>') +
+      '<div class="card-ui dog-hero' + (d.sleep ? ' night' : '') + '" id="dgHero"><div class="dog-big" id="dgBig" title="Bosing — so\'z o\'rgatadi · barmoq bilan siypalang — erkalaydi">' + doggy(tr ? 'wow' : mood, SZ, wearNow) + '</div><div class="dg-fx" id="dgFx"></div>' +
+      (tr ? '<div class="dog-say2">👀 Kiyib ko\'ryapmiz: <b>' + esc(tr.name) + '</b>' + (d.items[tr.id] ? '' : tr.gift ? ' — faqat ustoz sovg\'asi' : ' — 🦴 ' + tr.price) + ' <button class="btn sm ghost" id="dgTryX">✕</button></div>' : '<div class="dog-say2" id="dgSay">' + esc(nm0 ? nm0[1] : DOG_MOOD_TXT[mood]) + '<div class="small muted" style="margin-top:4px">👆 Meni bosing — yangi so\'z o\'rgataman</div></div>') +
+      '<div class="needs">' + [['food', '🍖', 'To\'qlik', N.food], ['clean', '🛁', 'Tozalik', N.clean], ['energy', '⚡', 'Kuch', N.energy], ['love', '❤️', 'Mehr', love]].map((x) => '<div class="need n-' + x[0] + (x[3] < 25 ? ' low' : '') + '"><div class="nr" style="--p:' + x[3] + '"><span>' + x[1] + '</span></div><b>' + x[2] + '</b><em>' + x[3] + '%</em></div>').join('') + '</div>' +
+      '<div class="dock"><button class="dk" data-dk="food"><span>🍽</span>Ovqat</button><button class="dk" data-dk="bath"><span>🛁</span>Cho\'milish</button><button class="dk" data-dk="sleep"><span>' + (d.sleep ? '☀️' : '💡') + '</span>' + (d.sleep ? 'Uyg\'otish' : 'Uxlatish') + '</button><button class="dk" data-dk="talk"><span>🎤</span>Gapir</button><button class="dk" data-dk="ball"><span>🎾</span>O\'yna</button></div>' +
+      '<div class="treats" id="dgFood" hidden><p class="small muted" style="grid-column:1/-1;margin:0">Ovqatni Doggy\'ga sudrab olib boring yoki bosing — xitoychasini ham aytadi</p>' + TREATS.map((t) => '<button class="treat" data-feed="' + t[0] + '"' + ((d.bones || 0) < t[3] ? ' disabled' : '') + '><span>' + t[1] + '</span><b>' + esc(t[2]) + '</b><em>🦴 ' + t[3] + '</em></button>').join('') + '</div>' +
       tricksHTML(d, st) +
-      '<div class="love"><div class="xpbar-t"><span>❤️ <b>Mehr</b></span><span>' + love + '/100</span></div><div class="xpbar-b love-b"><i style="width:' + love + '%"></i></div></div>' +
-      '<div class="treats">' + TREATS.map(([id, ic, nm, pr]) => '<button class="treat" data-feed="' + id + '"' + ((d.bones || 0) < pr ? ' disabled' : '') + '><span>' + ic + '</span><b>' + esc(nm) + '</b><em>🦴 ' + pr + '</em></button>').join('') + '</div>' +
       '<div style="width:100%;max-width:420px"><div class="xpbar-t"><span><b>' + st.name + '</b> · ' + st.days + ' faol kun</span><span>' + (st.next ? st.nextName + ': ' + st.next + ' kun' : 'Eng yuqori bosqich!') + '</span></div><div class="xpbar-b"><i style="width:' + pct + '%"></i></div></div>' +
       '<p class="small muted" style="margin:8px 0 0;text-align:center">Har kuni mashq qilsangiz Doggy o\'sadi. Kelmasangiz — sog\'inadi.</p></div>' +
       dailyCardHTML() +
@@ -2844,7 +2977,11 @@
       m.el.querySelector('[data-a="ok"]').onclick = () => { d.name = $('#dnIn', m.el).value.trim().slice(0, 16) || ''; saveST(); scheduleBackup(); m.close(); render(); };
     };
     const big = $('#dgBig', v);
+    bindDogPlay(v, d, st, SZ);
     big.onclick = () => {
+      if (big.dataset.moved === '1') { big.dataset.moved = ''; return; }
+      if (d.sleep) { const N2 = dogNeeds(d); d.sleep = 0; needSet(d, 'energy', N2.energy); saveST(); scheduleBackup(); render(); speak('我醒了', true); dgSay('☀️ 我醒了！(wǒ xǐng le) — Uyg\'ondim!'); return; }
+      if (big.dataset.mode) return;
       const pool = Object.keys(ST.learned || {}).map((id) => byId.get(+id)).filter((w) => w && w.type !== 'g');
       const lv = (me() || {}).target || 1, src = pool.length >= 5 ? pool : levelWords(lv).filter((w) => w.type !== 'g');
       const w = src[Math.floor(Math.random() * src.length)]; if (!w) return;
@@ -2853,15 +2990,18 @@
     };
     $$('[data-feed]', v).forEach((b) => (b.onclick = () => {
       const t = TREATS.find((x) => x[0] === b.dataset.feed); if (!t || (d.bones || 0) < t[3]) return;
-      d.bones -= t[3]; const before = dogLove(d); d.love = Math.min(100, before + t[4]); d.loveAt = Date.now();
+      if (d.sleep) return dgSay('😴 Uxlayapti… avval uyg\'oting.');
+      if (dogNeeds(d).food >= 95) { speak('我很饱', true); return dgSay('🙅 我很饱 (wǒ hěn bǎo) — qornim to\'q! Keyinroq.'); }
+      d.bones -= t[3]; const before = dogLove(d); d.love = Math.min(100, before + t[4]); d.loveAt = Date.now(); needSet(d, 'food', dogNeeds(d).food + t[5]);
       let bonus = false; if (d.love >= 100 && d.loveDay !== dayKey()) { d.loveDay = dayKey(); bonus = true; }
       saveST(); scheduleBackup();
       const ph = EAT_SAY[Math.floor(Math.random() * EAT_SAY.length)];
       render();
       const say = $('#dgSay'), bg = $('#dgBig');
-      if (say) say.innerHTML = t[1] + ' <span class="dog-word inl"><b class="han">' + ph[0] + '</b> <span>' + ph[1] + '</span> — <em>' + esc(ph[2]) + '</em></span>';
+      if (say) say.innerHTML = t[1] + ' <span class="dog-word inl"><b class="han">' + t[6] + '</b> <span>' + t[7] + '</span></span> · <span class="dog-word inl"><b class="han">' + ph[0] + '</b> <span>' + ph[1] + '</span> — <em>' + esc(ph[2]) + '</em></span>';
       if (bg) { bg.classList.add('eat'); burst(bg.parentNode, ['❤️', '💖', t[1]]); }
-      speak(ph[0].replace(/[！。]/g, ''), true);
+      const fd = $('#dgFood'); if (fd) fd.hidden = false;
+      speak(t[6], true); setTimeout(() => speak(ph[0].replace(/[！。]/g, ''), true), 900);
       if (bonus) { addActivity({ xp: 20 }); setTimeout(() => toast('💖 ' + (d.name || 'Doggy') + ' juda baxtli! +20 XP', 'ok'), 600); }
     }));
     $$('[data-tab]', v).forEach((b) => (b.onclick = () => { dogTab = b.dataset.tab; dogTry = null; render(); }));
@@ -2875,7 +3015,7 @@
     $$('[data-trick]', v).forEach((b) => (b.onclick = () => {
       const t = DOG_TRICKS.find((x) => x.id === b.dataset.trick); if (!t) return;
       if (!trickOpen(t, d, st)) return toast('🔒 ' + t.zh + ' (' + t.uz + ') — ' + trickNeed(t), 'warn');
-      const bg = $('#dgBig', v), say = $('#dgSay', v), sz = Math.round(190 * st.scale);
+      const bg = $('#dgBig', v), say = $('#dgSay', v), sz = SZ;
       let w = d.wear.slice(); if (t.add) { const it = DOG_ITEMS.find((x) => x.id === t.add); if (it) { w = w.filter((x) => slotOf(x) !== it.cat); w.push(t.add); } }
       clearTimeout(tkT); bg.className = 'dog-big'; bg.innerHTML = doggy(t.mood || 'cheer', sz, w); void bg.offsetWidth; bg.classList.add('tk-' + t.id);
       if (say) say.innerHTML = t.ic + ' <span class="dog-word inl"><b class="han">' + esc(t.zh) + '</b> <span>' + esc(t.py) + '</span> — <em>' + esc(t.uz) + '</em></span>';
