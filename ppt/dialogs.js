@@ -35,6 +35,38 @@
   function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast("Brauzerda saqlab bo'lmadi"); } }
   function toast(m) { var t = $('#toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+  /* 📲 O'quvchilarga yuborish: Telegram guruh chatiga (yoki ulangan o'quvchilarga shaxsan) — talaba sahifasi ../dialog/ */
+  function sendDialog() {
+    var src = (sources.filter(function (x) { return x.id === st.src; })[0]) || {};
+    if (src.custom) return toast("Bu to'plam faqat sizning brauzeringizda. O'quvchilar ko'rishi uchun uni saytga qo'shish kerak (ppt/dialogs/).");
+    if (!window.CI || !CI.sbRpc) return toast("Kirish tizimi yuklanmadi — sahifani yangilang");
+    var L = data && data[st.li]; if (!L) return;
+    var T = L.texts[st.ti] || L.texts[0];
+    var url = 'https://darsliklar.github.io/laoshi-zhuli/dialog/?s=' + encodeURIComponent(src.id) + '&l=' + (st.li + 1) + '&t=' + (st.ti + 1);
+    var title = (src.title || '') + ' · ' + L.lesson + '-dars «' + L.title + '» · 课文' + (T.text_number || st.ti + 1);
+    if (!document.getElementById('dlSendCss')) { var cs = document.createElement('style'); cs.id = 'dlSendCss'; cs.textContent = '.dl-send-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}.dl-send{background:var(--paper,#fbf8f2);color:inherit;border-radius:18px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}.dl-send h3{margin:0 0 6px}.dl-muted{color:#7a7f7c;font-size:13px}.dl-g{display:block;padding:8px 10px;border:1px solid rgba(0,0,0,.1);border-radius:12px;margin:6px 0;cursor:pointer}.dl-g.off{opacity:.5}'; document.head.appendChild(cs); }
+    var ov = document.createElement('div'); ov.className = 'dl-send-ov';
+    ov.innerHTML = '<div class="dl-send"><h3>📲 O\'quvchilarga yuborish</h3><p class="dl-muted">' + esc(title) + '</p><div id="dsG">Yuklanmoqda…</div>' +
+      '<p class="dl-muted" style="font-size:12px">O\'quvchi sahifasida faqat matn, pinyin va ovoz bor; nusxa olish yopiq. Faqat Telegram botga ulanganlar ochadi.</p>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-x>Bekor</button><button class="btn" data-copy>🔗 Havola</button><button class="btn pri" data-go disabled>📲 Yuborish</button></div></div>';
+    document.body.appendChild(ov);
+    var close = function () { ov.remove(); };
+    ov.querySelector('[data-x]').onclick = close; ov.onclick = function (e) { if (e.target === ov) close(); };
+    ov.querySelector('[data-copy]').onclick = function () { try { navigator.clipboard.writeText(url); toast('🔗 Havola nusxalandi'); } catch (e) { prompt('Havola:', url); } };
+    CI.sbRpc('t_dialog_targets', {}).then(function (G) {
+      var box = ov.querySelector('#dsG');
+      if (!G || !G.length) { box.textContent = "Guruh topilmadi"; return; }
+      box.innerHTML = G.map(function (g) { var ok = g.chat || g.stu > 0; return '<label class="dl-g' + (ok ? '' : ' off') + '"><input type="checkbox" value="' + esc(g.code) + '"' + (ok ? '' : ' disabled') + '> <b>' + esc(g.name) + '</b> <span class="dl-muted">' + (g.chat ? '· guruh chati' : g.stu ? '· ' + g.stu + ' o\'quvchiga shaxsan' : '· Telegram ulanmagan') + '</span></label>'; }).join('');
+      var go = ov.querySelector('[data-go]');
+      box.onchange = function () { go.disabled = !box.querySelector('input:checked'); };
+      go.onclick = function () {
+        var codes = [].map.call(box.querySelectorAll('input:checked'), function (x) { return x.value; }); if (!codes.length) return;
+        go.disabled = true; go.textContent = '⏳';
+        CI.sbRpc('t_dialog_send', { p_codes: codes, p_title: title, p_url: url }).then(function (r) { toast('📲 Yuborildi: ' + (r && r.sent || 0) + ' ta xabar navbatga qo\'yildi'); close(); })
+          .catch(function (e) { toast(e.message); go.disabled = false; go.textContent = '📲 Yuborish'; });
+      };
+    }).catch(function (e) { ov.querySelector('#dsG').textContent = '⚠ ' + e.message; });
+  }
   function pinyinOf(text) {
     try { if (window.pinyinPro && window.pinyinPro.pinyin) return window.pinyinPro.pinyin(text, { toneType: 'symbol', nonZh: 'consecutive' }).replace(/\s+([，。！？、；：…”’）,.!?;:])/g, '$1').replace(/([“‘（])\s+/g, '$1')
         .replace(/[，、]/g, ',').replace(/。/g, '.').replace(/！/g, '!').replace(/？/g, '?').replace(/[；]/g, ';').replace(/[：]/g, ':'); } catch (e) {}
@@ -304,6 +336,7 @@
         '<select id="dlgLesson" class="grow" title="Dars"></select>' +
         '<button type="button" class="btn" id="dlgImport" title="O\'z JSON faylingizni qo\'shing">＋ JSON</button>' +
         '<a class="btn" id="dlgSample" href="' + BASE + 'namuna.json" download="dialog-namuna.json" style="display:inline-flex;align-items:center;text-decoration:none" title="JSON namunasi">⬇ Namuna</a>' +
+        '<button type="button" class="btn pri" id="dlgSend" title="O\'quvchilarga Telegram orqali yuborish">📲 O\'quvchilarga</button>' +
         '<button type="button" class="btn" id="dlgDel" hidden title="Shu to\'plamni o\'chirish">🗑</button>' +
         '<input type="file" id="dlgFile" accept=".json,application/json" hidden>' +
       '</div>' +
@@ -334,6 +367,7 @@
     $('#dlgRate').oninput = function () { st.rate = parseFloat(this.value); $('#dlgRateL').textContent = st.rate.toFixed(1) + 'x'; save(LS_STATE, st); };
     $('#dlgVoice').onchange = function () { st.voice = this.value; save(LS_STATE, st); };
     $('#dlgImport').onclick = function () { $('#dlgFile').click(); };
+    $('#dlgSend').onclick = sendDialog;
     $('#dlgFile').onchange = function () { if (this.files[0]) importFile(this.files[0]); this.value = ''; };
     $('#dlgDel').onclick = deleteCustom;
     $('#dlgFull').onclick = function () {

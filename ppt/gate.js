@@ -5,7 +5,7 @@
   "use strict";
   var V = "?v=4";
   var list = ["../shared/i18n.js", "../config.js", "../shared/vendor/firebase-app-compat.js",
-    "../shared/vendor/firebase-auth-compat.js", "../shared/vendor/firebase-database-compat.js", "../shared/app.js" + V];
+    "../shared/vendor/firebase-auth-compat.js", "../shared/vendor/firebase-database-compat.js", "../shared/app.js" + V, "../shared/sb.js?v=staff4"];
   var css = document.createElement("link"); css.rel = "stylesheet"; css.href = "../shared/core.css?v=3"; css.id = "lz-gate-css";
   document.head.appendChild(css);
   var box = document.createElement("div"); box.id = "lzGate";

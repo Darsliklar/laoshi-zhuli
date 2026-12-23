@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🎧 Darslik dialoglari — HSK Xotira</title>
+<meta property="og:title" content="🎧 Darslik dialoglari — tinglang va takrorlang">
+<meta property="og:description" content="HSK darslik dialoglari: ieroglif, pinyin va ovoz. Telegram botga ulangan o'quvchilar uchun.">
+<link rel="icon" href="../shared/logo.svg">
+<style>
+  :root{--bg:#f3eee4;--card:#fbf8f2;--ink:#1f2a28;--muted:#6b7370;--g:#2F5750;--r:#A5332B}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  /* 🔒 Nusxa olishni qiyinlashtirish */
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  @media print{body{display:none!important}}
+  .wrap{max-width:860px;margin:0 auto;padding:14px 14px 90px}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  header img{width:38px;height:38px}
+  header b{font-size:18px}header small{display:block;color:var(--muted);font-size:12px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  select,button{font:inherit;font-size:15px;border-radius:12px;border:1px solid #d8d0c2;background:#fff;padding:9px 12px;color:var(--ink)}
+  button{cursor:pointer}
+  .pri{background:var(--g);color:#fff;border-color:var(--g);font-weight:700}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button.on{background:var(--r);color:#fff;border-color:var(--r)}
+  .card{background:var(--card);border-radius:20px;padding:18px 16px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+  h1{font-family:"Noto Serif SC","Songti SC",serif;font-size:30px;margin:4px 0 12px}
+  .ctx{background:#dde5e3;border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:16px}
+  .ctx i{display:block;font-style:normal;color:var(--muted);font-size:13px;margin-top:2px}
+  .ln{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+  .sp{flex:none;min-width:56px;text-align:center;color:#fff;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;margin-top:6px}
+  .bub{flex:1;border:1.5px solid currentColor;border-radius:16px;padding:10px 14px;background:#fff;cursor:pointer;position:relative}
+  .bub .zh{font-family:"Noto Serif SC","Songti SC",serif;font-size:24px;color:var(--ink);line-height:1.35}
+  .bub .py{font-size:15px;color:#3d5a55;margin-top:2px}
+  .bub.on{box-shadow:0 0 0 3px rgba(165,51,43,.25)}.bub.on .zh{color:var(--r)}
+  .nopy .py{display:none}
+  .gate{text-align:center;padding:40px 18px}
+  .gate h2{margin:10px 0}.gate p{color:var(--muted)}
+  .gate a.btn{display:inline-block;margin-top:10px;background:#229ED9;color:#fff;text-decoration:none;padding:12px 18px;border-radius:14px;font-weight:700}
+  .foot{color:var(--muted);font-size:12px;margin-top:10px;text-align:center}
+  .rate{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+  @media (max-width:520px){.bub .zh{font-size:21px}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="../shared/logo.svg" alt=""><div><b>🎧 Darslik dialoglari</b><small>tinglang · pinyin bilan o'qing · ovoz chiqarib takrorlang</small></div></header>
+  <div id="app"><div class="gate"><p>Yuklanmoqda…</p></div></div>
+</div>
+<script>
+(function(){
+'use strict';
+const SB = 'https://tpxxsijbrgmtjjynzkqs.supabase.co', SBK = 'sb_publishable_9EhZ28gunFg3RWcOyOmkIg_j5jPHttj';
+const app = document.getElementById('app');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rpc = (fn, body) => fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SBK, Authorization: 'Bearer ' + SBK, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))));
+// 🔒 nusxa olish, kontekst menyu, chop etishni to'sish (iloji boricha)
+['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
+document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && /^[acpsux]$/i.test(e.key)) e.preventDefault(); });
+
+const q = new URLSearchParams(location.search);
+const st = { src: q.get('s') || 'hsk1', li: Math.max(0, (+q.get('l') || 1) - 1), ti: Math.max(0, (+q.get('t') || 1) - 1), py: true, rate: 0.85 };
+try { const s0 = JSON.parse(localStorage.getItem('dlgS') || '{}'); if (!q.get('s')) Object.assign(st, s0); else { st.py = s0.py !== false; st.rate = s0.rate || st.rate; } } catch (e) {}
+const keep = () => { try { localStorage.setItem('dlgS', JSON.stringify(st)); } catch (e) {} };
+
+/* 1) Kim? — HSK Xotira profili (shu brauzerda) */
+function me() { try { const P = JSON.parse(localStorage.getItem('hskm_profiles') || 'null'); if (!P) return null; return (P.list || []).find((x) => x.id === P.active) || null; } catch (e) { return null; } }
+async function gate() {
+  const p = me();
+  if (!p || !p.sid || !p.group) {
+    app.innerHTML = '<div class="card gate"><div style="font-size:48px">🐶</div><h2>Avval HSK Xotira\'ga kiring</h2><p>Dialoglar faqat guruh o\'quvchilari uchun. Ustozingiz bergan kod bilan HSK Xotira\'ga kiring, keyin shu havolani qayta oching.</p><a class="btn" style="background:var(--g)" href="../hsk-xotira/">🎮 HSK Xotira\'ni ochish</a></div>';
+    return false;
+  }
+  const ck = (() => { try { return JSON.parse(localStorage.getItem('dlgTg') || 'null'); } catch (e) { return null; } })();
+  if (ck && ck.sid === p.sid && ck.ok && Date.now() - ck.at < 86400000) return true;
+  let r; try { r = await rpc('student_tg_status', { p_sid: p.sid }); } catch (e) { if (ck && ck.sid === p.sid && ck.ok) return true; app.innerHTML = '<div class="card gate"><h2>Internet yo\'q</h2><p>Sahifani keyinroq yangilang.</p></div>'; return false; }
+  if (r && r.linked) { try { localStorage.setItem('dlgTg', JSON.stringify({ sid: p.sid, ok: true, at: Date.now() })); } catch (e) {} return true; }
+  const link = r && r.bot ? 'https://t.me/' + encodeURIComponent(r.bot) + '?start=s_' + encodeURIComponent(r.code) : '../hsk-xotira/';
+  app.innerHTML = '<div class="card gate"><div style="font-size:48px">🔒</div><h2>Telegram botga ulaning</h2><p>Dialoglar faqat Telegram botga ulangan o\'quvchilar uchun ochiq. Bir bosish — Telegram ochiladi, «Start» ni bosing, keyin shu sahifani yangilang.</p><a class="btn" href="' + esc(link) + '" target="_blank" rel="noopener">📲 Botga ulanish</a><p class="foot">Ulangandan keyin bu sahifa o\'zi ochiladi.</p></div>';
+  let n = 0; const t = setInterval(async () => { if (++n > 60) return clearInterval(t); try { const r2 = await rpc('student_tg_status', { p_sid: p.sid }); if (r2 && r2.linked) { clearInterval(t); localStorage.setItem('dlgTg', JSON.stringify({ sid: p.sid, ok: true, at: Date.now() })); start(); } } catch (e) {} }, 4000);
+  return false;
+}
+
+/* 2) Ma'lumot — Make Easy PPT bilan bir xil fayllar */
+let sources = [], data = null, cache = {};
+const COLORS = ['#2F5750', '#A5332B', '#AD8A4F', '#3D6B8E', '#7A3FD1', '#00865A', '#C2185B', '#5D4037'], PITCH = [1, .82, 1.18, .92, 1.28, .75, 1.1, 1];
+async function loadSrc(id) {
+  if (cache[id]) return cache[id];
+  const s = sources.find((x) => x.id === id) || sources[0];
+  const r = await fetch('../ppt/dialogs/' + s.file + '?v=' + Date.now().toString().slice(0, -6)); cache[s.id] = await r.json(); st.src = s.id; return cache[s.id];
+}
+let zhV = [];
+function voices() { zhV = (speechSynthesis.getVoices() || []).filter((v) => /^zh(-|_)?(CN|cn)?/i.test(v.lang) || /chinese|普通话|中文/i.test(v.name)); }
+if ('speechSynthesis' in window) { voices(); speechSynthesis.onvoiceschanged = voices; }
+let token = 0;
+function speak(text, si) {
+  return new Promise((res) => {
+    if (!('speechSynthesis' in window)) return res();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = st.rate; u.pitch = PITCH[si % PITCH.length];
+    const pref = zhV.find((v) => /Google 普通话|Tingting|Ting-Ting|Xiaoxiao/i.test(v.name)) || zhV[0]; if (pref) u.voice = pref;
+    u.onend = res; u.onerror = res; speechSynthesis.speak(u);
+  });
+}
+function draw() {
+  const L = data[st.li] || data[0], T = (L.texts || [])[st.ti] || L.texts[0];
+  const spk = []; T.lines.forEach((l) => { if (!spk.includes(l.speaker)) spk.push(l.speaker); });
+  app.innerHTML =
+    '<div class="bar"><select id="sSrc">' + sources.map((s) => '<option value="' + s.id + '"' + (s.id === st.src ? ' selected' : '') + '>' + esc(s.title) + '</option>').join('') + '</select>' +
+    '<select id="sL" style="flex:1;min-width:180px">' + data.map((x, i) => '<option value="' + i + '"' + (i === st.li ? ' selected' : '') + '>' + esc(x.lesson + '. ' + x.title) + '</option>').join('') + '</select></div>' +
+    '<div class="bar"><div class="tabs">' + L.texts.map((t, i) => '<button data-t="' + i + '" class="' + (i === st.ti ? 'on' : '') + '">课文' + (t.text_number || i + 1) + '</button>').join('') + '</div>' +
+    '<button class="pri" id="bAll">▶ Hammasini tinglash</button><label class="rate">Tezlik <input id="rt" type="range" min=".5" max="1.2" step=".05" value="' + st.rate + '"> <span>' + st.rate + 'x</span></label><label class="rate"><input type="checkbox" id="cPy"' + (st.py ? ' checked' : '') + '> pinyin</label></div>' +
+    '<div class="card' + (st.py ? '' : ' nopy') + '" id="cd"><h1>第' + esc(L.lesson) + '课 · ' + esc(L.title) + '</h1>' +
+    (T.context ? '<div class="ctx">' + esc(T.context) + (T.context_pinyin ? '<i class="py">' + esc(T.context_pinyin) + '</i>' : '') + '</div>' : '') +
+    T.lines.map((l, i) => { const si = spk.indexOf(l.speaker), c = COLORS[si % COLORS.length]; return '<div class="ln"><span class="sp" style="background:' + c + '">' + esc(l.speaker) + '</span><div class="bub" data-i="' + i + '" style="color:' + c + '"><div class="zh">' + esc(l.text) + '</div><div class="py">' + esc(l.pinyin || '') + '</div></div></div>'; }).join('') +
+    '</div><div class="foot">Gapni bosing — ovoz chiqadi. Avval tinglang, keyin ovoz chiqarib takrorlang 🗣</div>';
+  const go = () => { keep(); draw(); };
+  document.getElementById('sSrc').onchange = async (e) => { data = await loadSrc(e.target.value); st.li = 0; st.ti = 0; go(); };
+  document.getElementById('sL').onchange = (e) => { st.li = +e.target.value; st.ti = 0; go(); };
+  app.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { st.ti = +b.dataset.t; go(); }));
+  document.getElementById('cPy').onchange = (e) => { st.py = e.target.checked; document.getElementById('cd').classList.toggle('nopy', !st.py); keep(); };
+  const rt = document.getElementById('rt'); rt.oninput = () => { st.rate = +rt.value; rt.nextElementSibling.textContent = st.rate + 'x'; keep(); };
+  const mark = (i) => app.querySelectorAll('.bub').forEach((b) => b.classList.toggle('on', +b.dataset.i === i));
+  app.querySelectorAll('.bub').forEach((b) => (b.onclick = async () => { speechSynthesis.cancel(); token++; const i = +b.dataset.i, l = T.lines[i]; mark(i); await speak(l.text, spk.indexOf(l.speaker)); mark(-1); }));
+  document.getElementById('bAll').onclick = async (e) => {
+    const my = ++token; speechSynthesis.cancel();
+    if (e.currentTarget.dataset.p) { delete e.currentTarget.dataset.p; e.currentTarget.textContent = '▶ Hammasini tinglash'; mark(-1); return; }
+    e.currentTarget.dataset.p = 1; e.currentTarget.textContent = '■ To\'xtatish'; const btn = e.currentTarget;
+    for (let i = 0; i < T.lines.length && my === token; i++) { mark(i); await speak(T.lines[i].text, spk.indexOf(T.lines[i].speaker)); await new Promise((r) => setTimeout(r, 350)); }
+    if (my === token) { mark(-1); delete btn.dataset.p; btn.textContent = '▶ Hammasini tinglash'; }
+  };
+}
+async function start() {
+  if (!(await gate())) return;
+  try { sources = await (await fetch('../ppt/dialogs/index.json?v=' + Date.now().toString().slice(0, -6))).json(); data = await loadSrc(st.src); }
+  catch (e) { app.innerHTML = '<div class="card gate"><h2>Yuklab bo\'lmadi</h2><p>' + esc(e.message) + '</p></div>'; return; }
+  if (st.li >= data.length) st.li = 0;
+  draw();
+}
+start();
+})();
+</script>
+</body>
+</html>
