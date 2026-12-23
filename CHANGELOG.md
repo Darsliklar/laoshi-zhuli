@@ -4,6 +4,7 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
+| Claude | 🧠 Zaif so‘zlar v2: guruh jadvali bo‘lsa dars kuni darsdan ~1,5 soat oldin (yo‘q bo‘lsa dush/chor/juma 08:30), `no_lesson` (ta’til / dars yo‘q) kuni yuborilmaydi, «N/M o‘quvchi», «🖥 Doskada ko‘rsatish» → yangi `takror/` sahifasi (proyektor kartochkalari). cron `weak-words` */30 | Jonli bazada rollback sinovi (2 xabar, vaqt sharti vaqtincha o‘chirilgan); Playwright 1280px |
 | Codex | Kabinet tungi rejimida sozlamalar, tugmalar, sarlavha va yordamchi matn kontrasti yaxshilandi. Kirish foni kundalikdan ajratildi. | project.cjs va kabinet.cjs demo emulyatorda, 390 va 1366 px, ikkala rejim |
 | Claude | Yakun kartasi tuzatishlari: sarlavha ustma-ust tushmaydi, «Shu yil» so‘zlari boshlagan kun shu davrda bo‘lsa jami so‘zlar, daraja o‘sishi min/max emas — boshidagi va oxirgi 7 kundagi asosiy daraja (`my_wrap.lv_first/lv_last`, bot xabari ham) | Playwright 390px; jonli bazada 3 o‘quvchi tekshirildi |
 | Claude · c0dda5b | 🎉 Yil yakuni: 31-dekabr botda shaxsiy karta (`_wrap_year_send`, cron `wrap-year`, `wrap_cards`), 😤 eng qaysar so‘z (`my_wrap.hard`), 🎯 keyingi yil maqsadi, Kabinet → Vazifalar «Guruh yakuni kartasi» (`t_group_wrap`) | Jonli bazada rollback sinovi (13 xabar tayyorlandi, yuborilmadi). Guruh kartasi brauzerda ko‘rilmagan |

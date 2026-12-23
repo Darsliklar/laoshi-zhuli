@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doskada takrorlash — HSK Xotira</title>
+<link rel="icon" href="../shared/logo.svg">
+<style>
+  :root{--red:#C62828;--ink:#1c1a33}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#fff8f0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+  body{display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--red);color:#fff}
+  header b{font-size:18px}
+  header .sp{flex:1}
+  header button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 15px system-ui;cursor:pointer}
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:2vh 3vw;cursor:pointer;user-select:none}
+  .card{width:min(1100px,94vw);min-height:62vh;background:#fff;border-radius:32px;box-shadow:0 18px 60px rgba(120,20,20,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 4vw;text-align:center;position:relative}
+  .no{position:absolute;top:18px;left:24px;font:700 2.4vh system-ui;color:#999}
+  .hz{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-weight:700;line-height:1;font-size:clamp(90px,26vh,300px);color:var(--ink)}
+  .py{font-size:clamp(34px,8vh,90px);color:var(--red);font-weight:700;margin-top:3vh;min-height:1.2em}
+  .uz{font-size:clamp(26px,6vh,64px);color:#333;margin-top:1.5vh;min-height:1.2em}
+  .hide{visibility:hidden}
+  .hint{margin-top:2.5vh;color:#999;font-size:2.2vh}
+  footer{display:flex;gap:10px;justify-content:center;padding:12px;flex-wrap:wrap}
+  footer button{border:0;border-radius:14px;padding:14px 22px;font:700 18px system-ui;cursor:pointer;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  footer .pri{background:var(--red);color:#fff}
+  .dots{display:flex;gap:6px;justify-content:center;padding-bottom:6px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#e5cfcf}.dots i.on{background:var(--red)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;width:min(1200px,96vw)}
+  .grid div{background:#fff;border-radius:20px;padding:18px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+  .grid .h{font-family:"Noto Serif SC","Songti SC",serif;font-size:64px;font-weight:700}
+  .grid .p{color:var(--red);font-size:26px;font-weight:700}.grid .u{font-size:20px;color:#444}
+  .empty{font-size:3vh;color:#777}
+</style>
+</head>
+<body>
+<header><b>🧠 Dars boshida takrorlash</b><span id="lvl"></span><span class="sp"></span><button id="bMix" title="Aralashtirish">🔀</button><button id="bAll" title="Hammasi bitta ekranda">▦ Ro'yxat</button><button id="bFs" title="To'liq ekran">⛶</button></header>
+<main id="main"></main>
+<div class="dots" id="dots"></div>
+<footer><button id="bPrev">‹ Oldingi</button><button class="pri" id="bShow">👁 Ochish</button><button id="bSay">🔊</button><button id="bNext">Keyingi ›</button></footer>
+<script src="../hsk-xotira/js/data.js?v=20261220"></script>
+<script>
+(function(){
+'use strict';
+// Havola: ?l=2&x=<so'zlar, UTF-8 hex, vergul bilan> yoki ?w=记得,医生
+const q = new URLSearchParams(location.search), B = window.HSK_BASE || { fields: [], rows: [] }, F = B.fields, ix = (k) => F.indexOf(k);
+const L = +q.get('l') || 0;
+let list = [];
+try {
+  if (q.get('x')) { const h = q.get('x').replace(/[^0-9a-f]/gi, ''); const bytes = new Uint8Array(h.match(/../g).map((b) => parseInt(b, 16))); list = new TextDecoder().decode(bytes).split(','); }
+  else if (q.get('w')) list = q.get('w').split(',');
+} catch (e) { list = []; }
+list = list.map((s) => s.trim()).filter(Boolean).slice(0, 30);
+const find = (hz) => { let best = null; B.rows.forEach((r) => { if (r[ix('hanzi')] === hz && (!best || Math.abs(r[ix('level')] - L) < Math.abs(best[ix('level')] - L))) best = r; }); return best; };
+const W = list.map((hz) => { const r = find(hz); return { hz, py: r ? r[ix('pinyin')] : '', uz: r ? r[ix('uz')] : '' }; });
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+document.getElementById('lvl').textContent = (L ? 'HSK ' + L + ' · ' : '') + W.length + ' ta so\'z';
+let i = 0, step = 0, all = false;
+const main = document.getElementById('main');
+function draw(){
+  if (!W.length) { main.innerHTML = '<div class="empty">So\'zlar topilmadi. Havolani botdagi tugmadan oching.</div>'; return; }
+  if (all) { main.innerHTML = '<div class="grid">' + W.map((w) => '<div><div class="h">' + esc(w.hz) + '</div><div class="p">' + esc(w.py) + '</div><div class="u">' + esc(w.uz) + '</div></div>').join('') + '</div>'; document.getElementById('dots').innerHTML = ''; return; }
+  const w = W[i];
+  main.innerHTML = '<div class="card"><span class="no">' + (i + 1) + ' / ' + W.length + '</span><div class="hz">' + esc(w.hz) + '</div><div class="py' + (step < 1 ? ' hide' : '') + '">' + esc(w.py) + '</div><div class="uz' + (step < 2 ? ' hide' : '') + '">' + esc(w.uz) + '</div>' +
+    '<div class="hint">' + (step === 0 ? 'O\'quvchilardan so\'rang: o\'qilishi? · bosing → pinyin' : step === 1 ? 'Ma\'nosi? · bosing → tarjima' : 'bosing → keyingi so\'z') + '</div></div>';
+  document.getElementById('dots').innerHTML = W.map((_, k) => '<i class="' + (k === i ? 'on' : '') + '"></i>').join('');
+  document.getElementById('bShow').textContent = step < 2 ? '👁 Ochish' : 'Keyingi ›';
+}
+function next(){ if (all) return; if (step < 2) step++; else if (i < W.length - 1) { i++; step = 0; } draw(); }
+function prev(){ if (all) return; if (step > 0) step = 0; else if (i > 0) { i--; step = 0; } draw(); }
+function say(){ const w = W[i]; if (!w || !('speechSynthesis' in window)) return; const u = new SpeechSynthesisUtterance(w.hz); u.lang = 'zh-CN'; u.rate = .8; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+main.onclick = next;
+document.getElementById('bNext').onclick = () => { if (all) return; if (i < W.length - 1) { i++; step = 0; draw(); } };
+document.getElementById('bPrev').onclick = prev;
+document.getElementById('bShow').onclick = (e) => { e.stopPropagation(); next(); };
+document.getElementById('bSay').onclick = say;
+document.getElementById('bMix').onclick = () => { for (let k = W.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [W[k], W[j]] = [W[j], W[k]]; } i = 0; step = 0; draw(); };
+document.getElementById('bAll').onclick = () => { all = !all; document.getElementById('bAll').textContent = all ? '🃏 Kartochka' : '▦ Ro\'yxat'; draw(); };
+document.getElementById('bFs').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next(); } else if (e.key === 'ArrowLeft') prev(); else if (e.key.toLowerCase() === 's') say(); });
+draw();
+})();
+</script>
+</body>
+</html>
