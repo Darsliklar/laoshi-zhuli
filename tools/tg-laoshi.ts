@@ -1476,6 +1476,7 @@ export default async function handler(req: Request): Promise<Response> {
       if (!body.key || !ck || body.key !== ck.v) return json({ ok: false }, 401);
     }
     if(body.action==='deliverNotice'&&!author)return await deliverNotice(body);
+    if(body.action==='gpTick'&&!author)return await gpTick();
     if(body.action==='adminStudent')return await adminStudent(author,body);
     if(body.action==='groupPost'||body.action==='boardFile')return await groupPost(author,body);
     if(body.action==='noticeAction')return await noticeAction(author,body);
@@ -1693,7 +1694,7 @@ async function boardFile(author:string,b:any,code:string,dest:number,target:stri
  }catch{return fail('unknown',502)}
 }
 
-async function groupPost(author:string,b:any){
+async function groupPost(author:string,b:any,internal=false){
  const fail=(reason:string,status=400)=>json({ok:false,reason},status);
  if(!validKey(author))return fail('denied',403);
  const me=await miniRead('teachers/'+author);
@@ -1762,6 +1763,30 @@ async function groupPost(author:string,b:any){
    const versions=await miniRead(root+'/versions/'+b.id);
    return json({ok:true,rows:Object.values(versions||{}).map((v:any)=>({at:v.at,text:v.variants[v.lang].text,version:v.version}))});
  }
+ if(['scheduled','unschedule','reschedule','sendnow'].includes(op)){
+   if(op==='scheduled'){
+     const {data:list}=await sb.from('gp_sched').select('id,author,target,payload,run_at,status,reason,sent_at,tries').eq('code',code)
+       .or('status.in.(pending,sending),created_at.gte.'+new Date(Date.now()-7*864e5).toISOString()).order('run_at',{ascending:true}).limit(40);
+     return json({ok:true,rows:(list||[]).filter((x:any)=>admin||x.author===author).map((x:any)=>({id:x.id,target:x.target,run_at:x.run_at,status:x.status,reason:x.reason,sent_at:x.sent_at,tries:x.tries,lang:x.payload.lang,text:x.payload.variants?.[x.payload.lang]?.text||'',photo:!!x.payload.photo,pin:!!x.payload.pin,mine:x.author===author}))});
+   }
+   const id=Number(b.sid);
+   if(!Number.isSafeInteger(id)||id<=0)return fail('invalid');
+   const {data:row}=await sb.from('gp_sched').select('id,author,status').eq('id',id).eq('code',code).maybeSingle();
+   if(!row||(!admin&&row.author!==author))return fail('denied',403);
+   if(row.status!=='pending')return fail('changed',409);
+   let patch:any;
+   if(op==='unschedule')patch={status:'cancelled',reason:'cancelled:'+author};
+   else if(op==='sendnow')patch={run_at:new Date().toISOString(),tries:0};
+   else{
+     const at=Number(b.at);
+     if(!Number.isSafeInteger(at)||at<Date.now()+30000||at>Date.now()+60*864e5)return fail('time');
+     patch={run_at:new Date(at).toISOString(),tries:0};
+   }
+   const {data:upd}=await sb.from('gp_sched').update(patch).eq('id',id).eq('status','pending').select('id');
+   if(!upd?.length)return fail('changed',409);
+   if(op==='sendnow')await sb.rpc('_kick_gp');
+   return json({ok:true});
+ }
  const variants:Record<string,any>={};
  for(const lang of languages){
    const v=b.variants?.[lang];
@@ -1798,16 +1823,28 @@ async function groupPost(author:string,b:any){
  if(lang!==(policy?.lang||g.lang||'uz'))return fail('language');
  const pin=b.pin===true;
  const now=Date.now(),editing=!!b.id;
- if(!['review','publish'].includes(op)||editing&&!validKey(b.id))return fail('invalid');
+ if(!['review','publish','schedule'].includes(op)||editing&&!validKey(b.id))return fail('invalid');
+ if(op==='schedule'&&editing)return fail('invalid');
  const snap=await classRead(root+'/recent'),recent=snap.current||{};
  const prev=editing&&Object.hasOwn(recent,b.id)?recent[b.id]:null;
  if(editing&&(!prev||prev.dest!==dest||(!admin&&prev.author!==author)||prev.version!==b.version||prev.photo!==photo))return fail('changed',409);
  const draft={variants,lang,photo,url,pin};
- const expires=op==='review'?now+120000:b.expires;
- if(!Number.isSafeInteger(expires)||expires<now||expires>now+120000)return fail('changed',409);
- const token=await sha(JSON.stringify([TOKEN,'tgBoardV1',author,code,dest,target,draft,b.id||'',prev?.version||0,expires]));
- if(op==='review')return json({ok:true,token,expires,target,text,lang,label,url,photo,pin});
- if(token!==b.token||b.confirm!==true)return fail('changed',409);
+ if(!internal){
+   const expires=op==='review'?now+120000:b.expires;
+   if(!Number.isSafeInteger(expires)||expires<now||expires>now+120000)return fail('changed',409);
+   const token=await sha(JSON.stringify([TOKEN,'tgBoardV1',author,code,dest,target,draft,b.id||'',prev?.version||0,expires]));
+   if(op==='review')return json({ok:true,token,expires,target,text,lang,label,url,photo,pin});
+   if(token!==b.token||b.confirm!==true)return fail('changed',409);
+ }else if(op!=='publish'||editing)return fail('invalid');
+ if(op==='schedule'){
+   const at=Number(b.at);
+   if(!Number.isSafeInteger(at)||at<now+60000||at>now+60*864e5)return fail('time');
+   const {count}=await sb.from('gp_sched').select('id',{count:'exact',head:true}).eq('code',code).eq('status','pending');
+   if((count||0)>=20)return fail('limit',409);
+   const {data:ins,error}=await sb.from('gp_sched').insert({author,code,target,payload:draft,run_at:new Date(at).toISOString()}).select('id').single();
+   if(error||!ins)return fail('unknown',500);
+   return json({ok:true,sid:ins.id,run_at:at});
+ }
  const gate=await sb.rpc('zl_auto_open');
  if(gate.error||gate.data!==true)return fail('paused',409);
  if((await sb.rpc('_zl_chat_open',{p_code:code,p_kind:'post'})).data!==true)return fail('paused',409);
@@ -1831,6 +1868,26 @@ async function groupPost(author:string,b:any){
  let pinned=false;
  if(pin)pinned=!!(await tg('pinChatMessage',{chat_id:dest,message_id:mid,disable_notification:true}).catch(()=>null))?.ok;
  return json({ok:true,pinned});
+}
+
+// ⏰ Rejalashtirilgan guruh e'lonlari: pg_cron har daqiqada _kick_gp() -> {action:'gpTick'} (cron_key bilan).
+// Har xabar yuborish paytida muallif huquqi, pauza/jim vaqt va takror himoyasi qayta tekshiriladi.
+async function gpTick(){
+ const {data:due}=await sb.from('gp_sched').select('id,author,code,payload,tries').eq('status','pending').lte('run_at',new Date().toISOString()).order('run_at').limit(8);
+ const out:any[]=[];
+ for(const row of due||[]){
+   const {data:claim}=await sb.from('gp_sched').update({status:'sending'}).eq('id',row.id).eq('status','pending').select('id');
+   if(!claim?.length)continue;
+   let r:any={ok:false,reason:'unknown'};
+   try{r=await (await groupPost(row.author,{...row.payload,code:row.code,op:'publish'},true)).json()}catch{}
+   const retry=['paused','duplicate'].includes(r.reason)&&row.tries<90;
+   const patch=r.ok?{status:'sent',sent_at:new Date().toISOString(),reason:r.pinned===false&&row.payload.pin?'not_pinned':null}
+     :retry?{status:'pending',tries:row.tries+1,reason:r.reason,run_at:new Date(Date.now()+(r.reason==='duplicate'?60000:300000)).toISOString()}
+     :{status:'failed',tries:row.tries+1,reason:r.reason||'unknown'};
+   await sb.from('gp_sched').update(patch).eq('id',row.id);
+   out.push({id:row.id,ok:!!r.ok,reason:r.reason});
+ }
+ return json({ok:true,done:out});
 }
 
 // Read one student only. Contact overrides live outside teacher-readable rosters.
