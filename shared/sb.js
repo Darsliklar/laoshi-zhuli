@@ -31,6 +31,9 @@ CI.loadCaps = async (force) => {
   catch(e) { CI._caps = { g: new Set(), b: new Set(), admin: false }; }
   return CI._caps;
 };
+CI._payOK = false;
+CI.loadPay = () => (CI.isAdmin && CI.isAdmin()) ? Promise.resolve(true) : CI.db.ref('panelAccess/' + CI.me() + '/pay').once('value').then(s => (CI._payOK = s.val() === 'allow')).catch(() => (CI._payOK = false));
+CI.canPay = () => (CI.isAdmin && CI.isAdmin()) || !!CI._payOK;
 CI.granted = cap => (CI.isAdmin && CI.isAdmin()) || !!(CI._caps && CI._caps.g.has(cap));
 CI.blocked = cap => !(CI.isAdmin && CI.isAdmin()) && !!(CI._caps && CI._caps.b.has(cap));
 CI.sbRpc = async (fn, args, retry) => {

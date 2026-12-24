@@ -36,7 +36,7 @@ H.toast = (m, k) => CI.toast(m, k);
 H.rpc = (fn, args) => CI.sbRpc(fn, args);
 
 /* ---------------------------------------------------------------- karkas */
-CI.requireTeacher(app, () => { G.listen(() => draw()); draw(); if(CI.loadCaps && !CI.isAdmin()) CI.loadCaps(true).then(() => draw()); }, { onProfile: () => draw() });
+CI.requireTeacher(app, () => { G.listen(() => draw()); draw(); if(CI.loadCaps && !CI.isAdmin()) Promise.all([CI.loadCaps(true), CI.loadPay ? CI.loadPay() : 0]).then(() => draw()); }, { onProfile: () => draw() });
 document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); });
 
 /* Botdagi «🗑 O'chirish joyi» havolasi: ?g=<guruh>&tm=<test> — shu guruh natijalari va test oynasi ochiladi */
@@ -289,7 +289,7 @@ H.setMGid = v => { H.mGid = v; CI.ls.set('hb.mgid', v); draw(); };
 async function monthData(gid, month, tests){
   const [att, pay] = await Promise.all([
     CI.db.ref('attendance/' + gid).once('value').then(s => s.val() || {}).catch(() => ({})),
-    CI.isAdmin() ? CI.db.ref('payments/' + month + '/' + gid).once('value').then(s => s.val() || {}).catch(() => null) : Promise.resolve(null),
+    (CI.canPay ? CI.canPay() : CI.isAdmin()) ? CI.db.ref('payments/' + month + '/' + gid).once('value').then(s => s.val() || {}).catch(() => null) : Promise.resolve(null),
     G.loadStudents(gid)
   ]);
   const keys = Object.keys(att).filter(k => k.startsWith(month) && (att[k].rec || (att[k].meta && (att[k].meta.closedAt || att[k].meta.open)))).sort();
@@ -329,7 +329,7 @@ async function drawMonth(body){
     const data = await Promise.all(ids.map(g => monthData(g, month, tests)));
     if(H.month !== month || H.tab !== 'month') return;
     H._month = data;
-    const admin = CI.isAdmin();
+    const admin = CI.canPay ? CI.canPay() : CI.isAdmin();
     const tl = data.reduce((a, d) => a + d.lessons, 0);
     const box = $('#hb-m');
     box.innerHTML = `<p class="muted">${({uz:'Barcha baholangan urinishlar · Davomiylik kiritilmasa 90 daqiqa',ru:'Все оценённые попытки · По умолчанию 90 мин',en:'All graded attempts · Default duration 90 min',zh:'所有已评分的尝试 · 默认90分钟'})[CI.lang]}</p><div class="hb-kpis"><div class="hb-kpi"><b>${data.length}</b><small>${t('hb.mGroups')}</small></div>
@@ -349,7 +349,7 @@ async function drawMonth(body){
 }
 
 function monthExcel(){
-  const data = H._month || []; const admin = CI.isAdmin();
+  const data = H._month || []; const admin = CI.canPay ? CI.canPay() : CI.isAdmin();
   const sum = [[t('hb.group'), t('hb.teacher'), t('hb.lessons'), t('hb.hours'), t('hb.students'), t('hb.att') + ' %', t('hb.tests') + ' %'].concat(admin ? [t('hb.xPaid'), t('hb.xIncome')] : [])];
   data.forEach(d => sum.push([d.name, d.owner, d.lessons, d.hours, d.per.length, d.attAvg == null ? '' : d.attAvg, d.testAvg == null ? '' : d.testAvg].concat(admin ? [d.paid == null ? '—' : d.paid + '/' + d.per.length, d.sum ?? '—'] : [])));
   sum.push([t('hb.sum'), '', data.reduce((a, d) => a + d.lessons, 0), data.reduce((a, d) => a + d.hours, 0), data.reduce((a, d) => a + d.per.length, 0), '', ''].concat(admin ? ['', data.some(d=>d.sum==null) ? '—' : data.reduce((a,d)=>a+d.sum,0)] : []));

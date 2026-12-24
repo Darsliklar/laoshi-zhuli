@@ -129,7 +129,7 @@ function model(gid){
 /* ---------------------------------------------------------------- chizish */
 A.drawPay = () => {
   A.detach();
-  if(!CI.isAdmin()){ A.go('lesson'); return; }
+  if(!(CI.canPay ? CI.canPay() : CI.isAdmin())){ A.go('lesson'); return; }
   const app = $('#app');
   app.innerHTML = A.shell(`<div class="card no-print"><div class="row" style="align-items:flex-end">
       <div style="flex:0 0 auto"><label>${t('p.month')}</label><div class="flex" style="gap:6px;flex-wrap:nowrap">

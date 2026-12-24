@@ -31,7 +31,7 @@ const wantQr = !!params.get('qr');
 // Telegram «Darsga tayyorlaning» tugmasi: ?gid=GURUH&qr=1 — o'sha guruhning bugungi darsi va QR
 if(['off','pay','groups','report','lesson','journal'].includes(params.get('tab'))) A.view=params.get('tab');
 if(params.get('gid')){ A.gid = params.get('gid'); CI.ls.set('att.gid', A.gid); A.view = 'lesson'; A.date = CI.dayKey(); A.lesson = 1; }
-CI.requireTeacher(app, () => { G.listen(() => { if(A.view !== 'groups') draw(); autoQr(); }); if(wantQr) A.view = 'lesson'; draw(); }, { onProfile: () => draw() });
+CI.requireTeacher(app, () => { G.listen(() => { if(A.view !== 'groups') draw(); autoQr(); }); if(wantQr) A.view = 'lesson'; const want = A.view; draw(); if(CI.loadPay && !CI.isAdmin()) CI.loadPay().then(ok => { if(ok){ if(want === 'pay') A.view = 'pay'; draw(); } }); }, { onProfile: () => draw() });
 function autoQr(){
   if(!wantQr || A._qrAuto || !G.loaded) return;
   A._qrAuto = true;
@@ -42,7 +42,7 @@ document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); }
 function shell(inner){
   return CI.topbar({ title: t('a.title'), right: CI.userMenu() }) + `
     <div class="tabs no-print">
-      ${[['lesson','✅'],['journal','📒'],['report','📊'],['off','📅'],['groups','👥']].concat(CI.isAdmin() ? [['pay','💰']] : []).map(([v,i]) =>
+      ${[['lesson','✅'],['journal','📒'],['report','📊'],['off','📅'],['groups','👥']].concat((CI.canPay ? CI.canPay() : CI.isAdmin()) ? [['pay','💰']] : []).map(([v,i]) =>
         `<button class="tab ${A.view===v?'on':''}" onclick="ATT.go('${v}')">${i} ${t('a.tab.'+v)}</button>`).join('')}
     </div><div id="att-body">${inner||''}</div>`;
 }
@@ -53,7 +53,7 @@ A.shell = shell; A.detach = detach;   // To'lovlar bo'limi (pay.js) uchun
 function draw(){
   if(!CI.profile) return;
   if(A.view === 'groups'){ detach(); CI.ls.set('att.view','lesson'); location.replace(CI.root+'laoshi/#groups');return; }
-  if(A.view === 'pay'){ if(CI.isAdmin() && A.drawPay) return A.drawPay(); A.view = 'lesson'; }
+  if(A.view === 'pay'){ if((CI.canPay ? CI.canPay() : CI.isAdmin()) && A.drawPay) return A.drawPay(); A.view = 'lesson'; }
   if(A.view === 'off' && A.drawOff) return A.drawOff();
   if(A.view === 'journal') return drawJournal();
   if(A.view === 'report') return drawReport();

@@ -161,7 +161,7 @@ function parseView(){
 function links(){
  const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.id==='kanal'?'kabinet/#kanal':m.path,m.icon]);
  return [...all,['qgen',t('qgenHub'),'laoshi/#qgen','复'],['library',t('libraryHub'),'laoshi/#library','典'],['month',t('monthHub'),'hisobot/?tab=month','月'],['risk',t('riskHub'),'hisobot/?tab=risk','!'],
- ...(role==='admin'?[['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[...(gr('channel_view')?[['promo',t('promoHub'),'hisobot/?tab=promo','券']]:[]),...(gr('students_admin')?[['dups',t('duplicatesHub'),'hisobot/?tab=dups','双']]:[]),...(gr('apps_view')?[['apps',t('apps'),'hisobot/?tab=apps&filter=all','申']]:[])]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
+ ...(role==='admin'?[['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[...(gr('channel_view')?[['promo',t('promoHub'),'hisobot/?tab=promo','券']]:[]),...(gr('students_admin')?[['dups',t('duplicatesHub'),'hisobot/?tab=dups','双']]:[]),...(gr('apps_view')?[['apps',t('apps'),'hisobot/?tab=apps&filter=all','申']]:[]),...(CI.canPay&&CI.canPay()?[['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[])]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
 }
 function tiles(items){
  return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${`href="../${path}" data-link="${id}"`}>${e(name)}${['apps','health'].includes(id)?badge(id):''}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
@@ -584,7 +584,7 @@ async function load(box,tick){
     item.innerHTML=`<form class="caps-form"><div class="caps-top"><b>🔐 Nimalarga kira oladi</b> <span class="muted small" data-cnt></span><span class="caps-acts"><button type="button" class="sm" data-all="1">✅ Hammasini ochish</button><button type="button" class="sm" data-all="0">⛔ Hammasini yopish</button></span></div>
      <p class="muted small">👁 ko‘rish · ✏️ yaratish/o‘zgartirish · 🗑 o‘chirish · ✅ baholash</p>
      <div class="caps-grid">${sets(lim,c=>!bl.includes(c.cap))}</div>
-     <details class="caps-grant"${gl.length?' open':''}><summary><b>🛡 Admin bo‘limlarini ochish</b> <span class="muted small" data-gcnt></span></summary><p class="muted small">Odatda faqat admin ko‘radi. Belgilangan bo‘lim shu xodimga ham ochiladi. Xodimlar huquqi va tizim sozlamalari doim faqat adminda qoladi.</p><div class="caps-grid">${sets(gra,c=>gl.includes(c.cap))}</div></details>
+     <details class="caps-grant"${gl.length?' open':''}><summary><b>🛡 Admin bo‘limlarini ochish</b> <span class="muted small" data-gcnt></span></summary><p class="muted small">Odatda faqat admin ko‘radi. Belgilangan bo‘lim shu xodimga ham ochiladi. Xodimlar huquqi va tizim sozlamalari doim faqat adminda qoladi.</p><div class="caps-grid">${sets(gra,c=>gl.includes(c.cap))}<fieldset><legend>🛡 To‘lovlar</legend><label><input type="checkbox" data-pay ${access?.[u]?.pay==='allow'?'checked':''}> <span>💰 To‘lovlarni adminga o‘xshab ko‘rish va belgilash</span></label></fieldset></div></details>
      <small class="muted">${t('limitHint')}. Server har bir amalda tekshiradi.${last?' · Oxirgi o‘zgarish: '+e(last.by||'')+', '+when(last.at):''}</small> <button>${t('save')}</button></form>`;
     const f=item.querySelector('form'),boxes=[...f.querySelectorAll('input[name]')],L=boxes.filter(b=>b.dataset.k!=='grant'),G=boxes.filter(b=>b.dataset.k==='grant');
     const sync=()=>{for(const gb of f.querySelectorAll('[data-grp]')){const xs=boxes.filter(b=>b.dataset.g===gb.dataset.grp),n=xs.filter(b=>b.checked).length;gb.checked=n===xs.length;gb.indeterminate=n>0&&n<xs.length}
@@ -592,7 +592,7 @@ async function load(box,tick){
     f.addEventListener('change',ev=>{const g=ev.target.dataset.grp;if(g!=null)boxes.filter(b=>b.dataset.g===g).forEach(b=>b.checked=ev.target.checked);sync()});
     f.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{L.forEach(x=>x.checked=b.dataset.all==='1');sync();f.dispatchEvent(new Event('change',{bubbles:true}))});
     sync();
-    f.onsubmit=submit(async fd=>{await CI.sbRpc('t_zl_limits',{p_uid:u,p_blocked:L.filter(b=>!b.checked).map(b=>b.name),p_granted:G.filter(b=>b.checked).map(b=>b.name)});CI.log('staff.limits',{note:u})});
+    f.onsubmit=submit(async fd=>{await CI.sbRpc('t_zl_limits',{p_uid:u,p_blocked:L.filter(b=>!b.checked).map(b=>b.name),p_granted:G.filter(b=>b.checked).map(b=>b.name)});const pc=f.querySelector('[data-pay]');if(pc&&(pc.checked!==(access?.[u]?.pay==='allow'))){await CI.db.ref('panelAccess/'+u+'/pay').set(pc.checked?'allow':null);if(access){access[u]=access[u]||{};access[u].pay=pc.checked?'allow':null}}CI.log('staff.limits',{note:u})});
    }
   }
   return;
@@ -869,7 +869,7 @@ function start(){
  hideEntry();reset();uid=CI.me();view=parseView();
  const perms=CI.db.ref('panelAccess/'+uid);access={};perms.on('value',s=>{access=s.val()||{};if(role)render()},error);
  const r=CI.db.ref('panelRoles/'+uid),n=CI.db.ref('inbox/'+uid).limitToLast(100);
- function apply(v){actual=role=CI.isAdmin()?'admin':(['director','moderator'].includes(v)?v:'teacher');render();if(role!=='admin'&&CI.loadCaps)CI.loadCaps(true).then(()=>{if(role)render()})}
+ function apply(v){actual=role=CI.isAdmin()?'admin':(['director','moderator'].includes(v)?v:'teacher');render();if(role!=='admin'&&CI.loadCaps)Promise.all([CI.loadCaps(true),CI.loadPay?CI.loadPay():0]).then(()=>{if(role)render()})}
  r.on('value',s=>apply(s.val()),()=>apply('teacher'));
  n.on('value',s=>{notices=s.val()||{};paintCounters();inbox()},error);
  const a=CI.db.ref('announcements').limitToLast(100);
