@@ -264,18 +264,24 @@ function withFee(up){
   if(md._fee == null) up['payments/' + PS.month + '/' + PS.gid + '/_fee'] = feeOf(PS.gid);
   return up;
 }
+/* 💰 Admin bo'lmagan xodim to'lovni o'zgartirsa — adminga bot orqali xabar (server: t_pay_alert) */
+const st_ = v => v ? t('p.st.' + v) : '';
+function payAlert(kind, name, note){
+  if(CI.isAdmin() || !CI.sbRpc) return;
+  CI.sbRpc('t_pay_alert', { p_kind: kind, p_group: ((G.groups[PS.gid] || {}).name || '') + ' · ' + monthName(PS.month), p_name: name || null, p_note: note || null }).catch(() => {});
+}
 function save(sid, patch){
   const r = rowOf(sid); if(!r) return Promise.resolve();
   const rec = Object.assign({}, r.rec || {}, patch, { n: r.name, by: CI.me(), byName: CI.myName(), at: CI.serverNow() });
   Object.keys(rec).forEach(k => { if(rec[k] === '' || rec[k] === undefined) rec[k] = null; });
   return CI.db.ref().update(withFee({ [recPath(PS.gid, sid)]: rec }))
-    .then(() => { CI.log('pay.set', { targetName: r.name, groupId: PS.gid, note: PS.month + ' · ' + rec.st + (rec.amt != null ? ' · ' + rec.amt : '') }); },
+    .then(() => { CI.log('pay.set', { targetName: r.name, groupId: PS.gid, note: PS.month + ' · ' + rec.st + (rec.amt != null ? ' · ' + rec.amt : '') }); payAlert('set', r.name, (r.st && r.rec ? st_(r.st) + ' → ' : '') + st_(rec.st) + (rec.amt != null ? ' · ' + money(rec.amt) : '') + (rec.note ? ' · 📝 ' + rec.note : '')); },
       e => { CI.toast(CI.errMsg(e), 'err'); throw e; });
 }
 PS.saveFee = () => {
   const v = num($('#p-fee').value); if(!v){ $('#p-fee').focus(); return CI.toast(t('p.feeEmpty'), 'err'); }
   const up = { ['payCfg/groups/' + PS.gid]: v, ['payments/' + PS.month + '/' + PS.gid + '/_fee']: v };
-  CI.db.ref().update(up).then(() => { CI.toast(t('p.feeSaved'), 'ok'); CI.log('pay.fee', { targetName: G.groups[PS.gid].name, groupId: PS.gid, note: PS.month + ' · ' + v }); },
+  CI.db.ref().update(up).then(() => { CI.toast(t('p.feeSaved'), 'ok'); CI.log('pay.fee', { targetName: G.groups[PS.gid].name, groupId: PS.gid, note: PS.month + ' · ' + v }); payAlert('fee', null, money(v)); },
     e => CI.toast(CI.errMsg(e), 'err'));
 };
 /* Boshqa guruhlarda eng ko'p ishlatilgan narx — yangi guruh uchun taklif */
@@ -290,7 +296,7 @@ async function ensureFee(){
   if(v == null) return 0;
   const n = num(v); if(!n){ CI.toast(t('p.noFee'), 'err'); return 0; }
   await CI.db.ref().update({ ['payCfg/groups/' + PS.gid]: n, ['payments/' + PS.month + '/' + PS.gid + '/_fee']: n })
-    .then(() => { if(PS.data){ PS.data[PS.gid] = Object.assign({}, PS.data[PS.gid], { _fee: n }); } CI.log('pay.fee', { targetName: G.groups[PS.gid].name, groupId: PS.gid, note: PS.month + ' · ' + n }); });
+    .then(() => { if(PS.data){ PS.data[PS.gid] = Object.assign({}, PS.data[PS.gid], { _fee: n }); } CI.log('pay.fee', { targetName: G.groups[PS.gid].name, groupId: PS.gid, note: PS.month + ' · ' + n }); payAlert('fee', null, money(n)); });
   return n;
 }
 let quickBusy = false;
@@ -320,7 +326,7 @@ PS.edit = sid => {
     actions: [
       r.rec ? { label: '🗑 ' + t('p.clear'), cls: 'btn-ghost', keep: true, fn: async close => {
         if(!(await CI.confirm(esc(t('p.clearQ', {name: r.name, month: monthName(PS.month)})), {danger: true}))) return;
-        CI.db.ref(recPath(PS.gid, sid)).remove().then(() => { close(); CI.log('pay.clear', { targetName: r.name, groupId: PS.gid, note: PS.month }); }, e => CI.toast(CI.errMsg(e), 'err'));
+        CI.db.ref(recPath(PS.gid, sid)).remove().then(() => { close(); CI.log('pay.clear', { targetName: r.name, groupId: PS.gid, note: PS.month }); payAlert('clear', r.name, st_(r.st) + (r.rec && r.rec.amt != null ? ' · ' + money(r.rec.amt) : '')); }, e => CI.toast(CI.errMsg(e), 'err'));
       } } : null,
       { label: t('c.cancel'), cls: 'btn-ghost' },
       { label: t('c.save'), cls: 'btn-p', keep: true, fn: close => {
