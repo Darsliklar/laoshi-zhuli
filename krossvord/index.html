@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🧩 Krossvord · 填字游戏 — Laoshi Zhuli</title><link rel="icon" href="../shared/logo.svg">
+<style>
+:root{--g:#00865a;--r:#a5332b;--bg:#f3eee4;--ink:#1f2a28;--mu:#6b7370;--cell:44px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","PingFang SC",sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
+header{display:flex;gap:12px;align-items:center;margin-bottom:12px}header img{width:42px}
+h1{margin:0;color:var(--g);font-size:23px}p.s{margin:2px 0 0;color:var(--mu);font-size:14px}
+.card{background:#fff;border-radius:18px;padding:14px 16px;margin:10px 0;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.ctl label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px;font-weight:600}
+select,input[type=number]{font:inherit;padding:7px 9px;border:1px solid #d6d0c4;border-radius:10px;background:#fff}
+input[type=number]{width:72px}
+.seg{display:inline-flex;border:1px solid #d6d0c4;border-radius:10px;overflow:hidden}.seg button{border:0;background:#fff;padding:7px 11px;font:inherit;cursor:pointer}.seg button.on{background:var(--g);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.chip{border:1px solid #d6d0c4;background:#fff;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}.chip.on{background:#e3f3ec;border-color:var(--g);color:var(--g);font-weight:700}
+.btn{border:0;background:var(--g);color:#fff;padding:9px 14px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.btn.gh{background:#fff;color:var(--ink);border:1px solid #d6d0c4}.btn.z{background:var(--r)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.main{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.gridwrap{overflow:auto;max-width:100%;padding:4px}
+.grid{display:grid;gap:0;width:max-content}
+.c{width:var(--cell);height:var(--cell);position:relative}
+.c.f{background:#fff;outline:1.5px solid #2b2b2b;outline-offset:-0.75px}
+.c .n{position:absolute;top:1px;left:3px;font-size:10px;font-weight:700;color:#333;pointer-events:none}
+.c input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:inherit;font-size:calc(var(--cell)*.48);padding:10px 0 0;text-transform:lowercase;color:var(--ink);outline:none}
+.c input:focus{background:#fff6c9}.c.hl input{background:#eef7f2}.c input:focus{background:#fff2a8}
+.c.ok input{color:var(--g);font-weight:700}.c.bad input{color:var(--r);background:#fde8e6}
+.clues{flex:1;min-width:280px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.clues h3{margin:0 0 6px;font-size:16px}.clues ol{margin:0;padding:0;list-style:none}
+.clues li{padding:4px 6px;border-radius:8px;font-size:14px;line-height:1.35;cursor:pointer}
+.clues li b{color:var(--g);margin-right:4px}.clues li.on{background:#e3f3ec}.clues li.done{color:var(--mu);text-decoration:line-through}
+.clues li small{color:var(--mu)}
+.msg{font-size:14px;color:var(--mu);margin:6px 0}.msg.good{color:var(--g);font-weight:700}
+.ttl{display:none}
+@media (max-width:640px){.clues{grid-template-columns:1fr}:root{--cell:36px}}
+@media print{
+ body{background:#fff}.no-print,header{display:none!important}.card{box-shadow:none;padding:0;margin:0}
+ .ttl{display:block;margin:0 0 6px;font-size:18px}.ttl small{font-weight:400;color:#555;font-size:12px}
+ .name{display:block!important;margin:0 0 10px;font-size:13px}
+ :root{--cell:32px}.main{display:block}.gridwrap{overflow:visible;margin-bottom:12px}
+ .c.hl input,.c input:focus{background:transparent}.c.bad input,.c.ok input{color:#000;background:transparent;font-weight:400}
+ .clues{grid-template-columns:1fr 1fr;font-size:12px}.clues li{padding:1px 0;font-size:12px}.clues li.on{background:none}.clues li.done{text-decoration:none;color:#000}
+ body:not(.pans) .c input{color:transparent!important}
+}
+.name{display:none}
+</style></head><body>
+<div class="w">
+<header><img src="../shared/logo.svg" alt=""><div><h1 id="h1">🧩 Krossvord</h1><p class="s" id="sub"></p></div></header>
+
+<div class="card no-print">
+ <div class="ctl">
+  <div><label id="lLv"></label><select id="lv"></select></div>
+  <div><label id="lN"></label><input type="number" id="n" min="5" max="25" value="12"></div>
+  <div><label id="lM"></label><div class="seg" id="mode"><button data-m="py">Pinyin</button><button data-m="hz">汉字</button></div></div>
+  <div><label id="lHint"></label><div class="seg" id="hint"><button data-h="uz">UZ</button><button data-h="uzpy">UZ + ?</button></div></div>
+  <button class="btn" id="go"></button>
+ </div>
+ <div class="chips" id="les"></div>
+</div>
+
+<div class="card">
+ <div class="ttl" id="ttl"></div><div class="name" id="nameLine"></div>
+ <div class="bar no-print">
+  <button class="btn gh" id="chk"></button><button class="btn gh" id="rev"></button><button class="btn gh" id="clr"></button>
+  <button class="btn gh" id="pr"></button><button class="btn gh" id="prA"></button><button class="btn z" id="share"></button>
+ </div>
+ <div class="msg no-print" id="msg"></div>
+ <div class="main"><div class="gridwrap"><div class="grid" id="grid"></div></div><div class="clues" id="clues"></div></div>
+</div>
+<p class="no-print"><a id="back" href="../kabinet/" style="color:var(--g)"></a></p>
+</div>
+<script src="../hsk-xotira/js/data.js"></script>
+<script>
+(()=>{
+const LANG=(()=>{try{return localStorage.getItem('ci.lang')==='zh'?'zh':'uz'}catch(e){return 'uz'}})();
+const T=(uz,zh)=>LANG==='zh'?zh:uz;
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const txt={h1:T('🧩 Krossvord','🧩 填字游戏'),sub:T("HSK so'zlaridan krossvord: ekranda yeching yoki chop eting","用 HSK 词语生成填字游戏：在屏幕上做或打印"),
+ lLv:T('Daraja','级别'),lN:T("So'zlar soni",'词语数量'),lM:T('Javob','答案'),lHint:T('Izoh','提示'),go:T('🔀 Yaratish','🔀 生成'),
+ chk:T('✅ Tekshirish','✅ 检查'),rev:T("👁 Javoblar",'👁 答案'),clr:T('🧽 Tozalash','🧽 清空'),pr:T('🖨 Chop etish','🖨 打印'),prA:T('🖨 Javoblar bilan','🖨 打印答案'),
+ share:T("🔗 O'quvchilarga havola",'🔗 学员链接'),back:T('← Kabinet','← 工作台')};
+for(const k in txt){const el=document.getElementById(k);if(el)el.textContent=txt[k]}
+document.documentElement.lang=LANG;
+
+// ---------- ma'lumot ----------
+const B=window.HSK_BASE||{rows:[]};const F=B.fields||[];const ix=k=>F.indexOf(k);
+const I={hz:ix('hanzi'),py:ix('pinyin'),uz:ix('uz'),en:ix('en'),lv:ix('level'),ls:ix('lessons'),ty:ix('type')};
+const CJK=/^[\u3400-\u9fff]+$/;
+const normPy=p=>String(p||'').normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g,'').normalize('NFC').toLowerCase().replace(/[^a-zü]/g,'');
+const ROWS=B.rows.filter(r=>r[I.ty]!=='g'&&CJK.test(r[I.hz]||'')&&(r[I.uz]||'').trim());
+
+// ---------- holat (URL orqali ulashiladi) ----------
+const Q=new URLSearchParams(location.search);
+const S={lv:+Q.get('l')||1,ls:(Q.get('d')||'').split(',').map(Number).filter(Boolean),n:Math.min(25,Math.max(5,+Q.get('n')||12)),m:Q.get('m')==='hz'?'hz':'py',h:Q.get('h')==='uzpy'?'uzpy':'uz',seed:+Q.get('s')||0,student:Q.get('o')==='1'};
+if(!S.seed)S.seed=(Math.random()*1e9)|0;
+
+const lessonsOf=lv=>{const set=new Set();ROWS.forEach(r=>{if(r[I.lv]===lv)(r[I.ls]||[]).forEach(x=>set.add(x))});return [...set].sort((a,b)=>a-b)};
+function drawCtl(){
+ $('#lv').innerHTML=[1,2,3,4,5,6].map(l=>`<option value="${l}" ${l===S.lv?'selected':''}>HSK ${l}</option>`).join('');
+ const L=lessonsOf(S.lv);S.ls=S.ls.filter(x=>L.includes(x));
+ const lab=x=>S.lv>=5?T(x+'-to\'plam','第'+x+'组'):(S.lv===4&&x>20?'+'+x:T(x+'-dars','第'+x+'课'));
+ $('#les').innerHTML=`<span class="chip ${S.ls.length?'':'on'}" data-x="0">${T('Hammasi','全部')}</span>`+L.map(x=>`<span class="chip ${S.ls.includes(x)?'on':''}" data-x="${x}">${lab(x)}</span>`).join('');
+ $('#n').value=S.n;
+ document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.m));
+ document.querySelectorAll('#hint button').forEach(b=>{b.classList.toggle('on',b.dataset.h===S.h);if(b.dataset.h==='uzpy')b.textContent=S.m==='hz'?'UZ + pinyin':'UZ + 汉字'});
+}
+$('#lv').onchange=e=>{S.lv=+e.target.value;S.ls=[];drawCtl();make(true)};
+$('#les').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const x=+c.dataset.x;if(!x)S.ls=[];else S.ls=S.ls.includes(x)?S.ls.filter(y=>y!==x):[...S.ls,x];drawCtl();make(true)};
+$('#n').onchange=e=>{S.n=Math.min(25,Math.max(5,+e.target.value||12));make(true)};
+$('#mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.m=b.dataset.m;drawCtl();make(true)};
+$('#hint').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.h=b.dataset.h;drawCtl();drawClues()};
+$('#go').onclick=()=>make(true);
+
+// ---------- generator ----------
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pool(){
+ const seen=new Set(),out=[];
+ for(const r of ROWS){
+  if(r[I.lv]!==S.lv)continue;const rl=r[I.ls]||[];const core=!S.ls.length||rl.some(x=>S.ls.includes(x));
+  // 汉字 rejimida kesishuv kam: tanlangan darsgacha o'tilgan so'zlar ham ko'prik bo'la oladi (asosiylari ustun)
+  if(!core&&!(S.m==='hz'&&rl.some(x=>x<Math.max(...S.ls))))continue;
+  const ans=S.m==='hz'?[...r[I.hz]]:[...normPy(r[I.py])];
+  if(S.m==='hz'?ans.length<2||ans.length>6:ans.length<3||ans.length>13)continue;
+  const key=ans.join('');if(seen.has(key))continue;seen.add(key);
+  out.push({ans,core,hz:r[I.hz],py:r[I.py],uz:String(r[I.uz]).split(/;\s*/).slice(0,2).join('; ').slice(0,70)});
+ }
+ return out;
+}
+function build(words,N,R){
+ const G=new Map(),D=new Map(),placed=[];const k=(r,c)=>r+','+c;
+ const can=(w,r,c,dir)=>{const dr=dir?1:0,dc=dir?0:1;let x=0;
+  if(G.has(k(r-dr,c-dc))||G.has(k(r+dr*w.ans.length,c+dc*w.ans.length)))return -1;
+  for(let i=0;i<w.ans.length;i++){const rr=r+dr*i,cc=c+dc*i,kk=k(rr,cc),g=G.get(kk);
+   if(g!==undefined){if(g!==w.ans[i]||(D.get(kk)||'').includes(dir))return -1;x++}
+   else if(G.has(k(rr+dc,cc+dr))||G.has(k(rr-dc,cc-dr)))return -1}
+  return x};
+ const put=(w,r,c,dir)=>{const dr=dir?1:0,dc=dir?0:1;for(let i=0;i<w.ans.length;i++){const kk=k(r+dr*i,c+dc*i);G.set(kk,w.ans[i]);D.set(kk,(D.get(kk)||'')+dir)}placed.push({w,r,c,dir})};
+ let inter=0,left=words.slice(),islands=0;
+ for(let pass=0;pass<4&&placed.length<N;pass++){const before=placed.length,rest=[];
+ for(const w of left){
+  if(placed.length>=N){rest.push(w);continue}
+  if(!placed.length){put(w,0,0,0);continue}
+  let best=null;
+  for(const [kk,ch] of G){const [r0,c0]=kk.split(',').map(Number);
+   for(let i=0;i<w.ans.length;i++){if(w.ans[i]!==ch)continue;
+    for(const dir of [0,1]){const r=dir?r0-i:r0,c=dir?c0:c0-i;const x=can(w,r,c,dir);if(x<1)continue;
+     const sc=x*10+R()*3;if(!best||sc>best.sc)best={r,c,dir,sc,x}}}}
+  if(best){put(w,best.r,best.c,best.dir);inter+=best.x}else rest.push(w);
+ }
+ left=rest;
+ if(placed.length===before){
+  // yangi «orol»: kesishuvchi so'zlar tugadi — mavjud shaklning pastidan yangi guruh boshlanadi (ko'pi bilan 4 ta)
+  if(islands>=4||!left.length)break;islands++;pass=-1;
+  let r1=-1e9,c0=1e9;for(const kk of G.keys()){const [r,c]=kk.split(',').map(Number);r1=Math.max(r1,r);c0=Math.min(c0,c)}
+  const gch=new Set(left.flatMap(w=>w.ans));const pick=left.slice().sort((x,y)=>left.filter(z=>z!==y&&z.ans.some(ch=>y.ans.includes(ch))).length-left.filter(z=>z!==x&&z.ans.some(ch=>x.ans.includes(ch))).length)[0];
+  put(pick,r1+2,c0,0);left=left.filter(w=>w!==pick);
+ }}
+ const core=placed.filter(p=>p.w.core).length;
+ let r0=1e9,c0=1e9,r1=-1e9,c1=-1e9;for(const kk of G.keys()){const [r,c]=kk.split(',').map(Number);r0=Math.min(r0,r);c0=Math.min(c0,c);r1=Math.max(r1,r);c1=Math.max(c1,c)}
+ const area=(r1-r0+1)*(c1-c0+1),sq=Math.abs((r1-r0)-(c1-c0));
+ return {placed,G,r0,c0,rows:r1-r0+1,cols:c1-c0+1,score:placed.length*100+core*40+inter*8-area/4-sq*2};
+}
+function generate(){
+ const R=rng(S.seed),P=pool();if(P.length<3)return null;
+ const chFreq={};P.forEach(w=>new Set(w.ans).forEach(ch=>chFreq[ch]=(chFreq[ch]||0)+1));
+ const conn=w=>w.ans.reduce((s,ch)=>s+(chFreq[ch]||0),0);
+ let best=null;
+ for(let t=0;t<70;t++){
+  const ws=P.map(w=>({w,s:conn(w)*(0.6+R())+w.ans.length*(S.m==='hz'?2:0.6)+(w.core?50:0)})).sort((a,b)=>b.s-a.s).map(x=>x.w);
+  const head=ws.slice(0,Math.max(S.n*6,60));const first=head.shift();
+  for(let i=head.length-1;i>0;i--){const j=(R()*(i+1))|0;[head[i],head[j]]=[head[j],head[i]]}
+  const b=build([first,...head],S.n,R);if(!best||b.score>best.score)best=b;
+ }
+ // raqamlash
+ const pl=best.placed.map(p=>({...p,r:p.r-best.r0,c:p.c-best.c0}));
+ const starts=[...new Set(pl.map(p=>p.r*1000+p.c))].sort((a,b)=>a-b);
+ pl.forEach(p=>p.no=starts.indexOf(p.r*1000+p.c)+1);
+ return {pl,rows:best.rows,cols:best.cols,total:P.length};
+}
+
+// ---------- chizish ----------
+let X=null,dirNow=0,cur=null;
+function make(newSeed){
+ if(newSeed)S.seed=(Math.random()*1e9)|0;
+ X=generate();
+ const g=$('#grid');
+ if(!X){g.innerHTML='';$('#clues').innerHTML='';$('#msg').textContent=T("Bu tanlovda so'z yetarli emas — boshqa darslarni qo'shing.",'所选范围词语不足，请多选几课。');return}
+ const cell={};X.pl.forEach(p=>p.w.ans.forEach((ch,i)=>{const r=p.r+(p.dir?i:0),c=p.c+(p.dir?0:i),kk=r+','+c;(cell[kk]=cell[kk]||{ch,ws:[]}).ws.push(p);if(i===0)cell[kk].no=p.no}));
+ X.cell=cell;
+ g.style.gridTemplateColumns=`repeat(${X.cols},var(--cell))`;
+ let h='';for(let r=0;r<X.rows;r++)for(let c=0;c<X.cols;c++){const o=cell[r+','+c];
+  h+=o?`<div class="c f" data-k="${r},${c}">${o.no?`<span class="n">${o.no}</span>`:''}<input maxlength="${S.m==='hz'?2:1}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${r+1}:${c+1}"></div>`:'<div class="c"></div>'}
+ g.innerHTML=h;
+ drawClues();
+ const miss=S.n-X.pl.length;
+ $('#msg').textContent=miss>0?T(`${X.pl.length} ta so'z joylashdi (kesishadigan so'z kam). Ko'proq dars tanlang yoki «Yaratish»ni qayta bosing.`,`已放入 ${X.pl.length} 个词（可交叉的词较少）。可多选几课或再点「生成」。`):'';
+ $('#msg').className='msg no-print';
+ const lvTxt='HSK '+S.lv+(S.ls.length?' · '+S.ls.join(', ')+T('-dars','课'):'');
+ $('#ttl').innerHTML=esc(T('Krossvord','填字游戏')+' — '+lvTxt)+` <small>(${S.m==='hz'?'汉字':'pinyin'})</small>`;
+ $('#nameLine').textContent=T('Ism: ______________________   Sana: ___________','姓名：______________   日期：__________');
+ document.title=(S.student?'🧩 ':'🧩 Krossvord · ')+lvTxt;
+}
+function drawClues(){
+ if(!X)return;
+ const li=p=>{const extra=S.h==='uzpy'?` <small>(${esc(S.m==='hz'?p.w.py:p.w.hz)})</small>`:'';return `<li data-no="${p.no}" data-d="${p.dir}"><b>${p.no}.</b>${esc(p.w.uz)}${extra} <small>(${p.w.ans.length})</small>${p.w.core?'':' <small title="'+T("oldingi darsdan",'前面课的词')+'">↩</small>'}</li>`};
+ const A=X.pl.filter(p=>!p.dir).sort((a,b)=>a.no-b.no),D=X.pl.filter(p=>p.dir).sort((a,b)=>a.no-b.no);
+ $('#clues').innerHTML=`<div><h3>➡ ${T('Yotiq','横向')}</h3><ol>${A.map(li).join('')}</ol></div><div><h3>⬇ ${T('Tik','纵向')}</h3><ol>${D.map(li).join('')}</ol></div>`;
+}
+const inp=(r,c)=>document.querySelector(`.c[data-k="${r},${c}"] input`);
+function wordAt(k,dir){const o=X.cell[k];if(!o)return null;return o.ws.find(p=>p.dir===dir)||o.ws[0]}
+function highlight(p){document.querySelectorAll('.c.hl').forEach(e=>e.classList.remove('hl'));document.querySelectorAll('.clues li.on').forEach(e=>e.classList.remove('on'));
+ if(!p)return;cur=p;dirNow=p.dir;p.w.ans.forEach((_,i)=>{const e=inp(p.r+(p.dir?i:0),p.c+(p.dir?0:i));e&&e.parentNode.classList.add('hl')});
+ const l=document.querySelector(`.clues li[data-no="${p.no}"][data-d="${p.dir}"]`);l&&l.classList.add('on')}
+$('#grid').addEventListener('focusin',e=>{const c=e.target.closest('.c');if(!c)return;const p=wordAt(c.dataset.k,dirNow);highlight(p)});
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.c.f');if(!c)return;const o=X.cell[c.dataset.k];if(o.ws.length>1&&cur&&o.ws.includes(cur)&&document.activeElement===c.querySelector('input')&&e.detail===2){highlight(o.ws.find(p=>p!==cur))}});
+$('#clues').onclick=e=>{const l=e.target.closest('li');if(!l)return;const p=X.pl.find(q=>q.no==l.dataset.no&&q.dir==l.dataset.d);dirNow=p.dir;const i=inp(p.r,p.c);i.focus();highlight(p)};
+function step(e,back){const c=e.target.closest('.c');if(!c||!cur)return;const [r,cc]=c.dataset.k.split(',').map(Number);const d=back?-1:1;const n=inp(r+(cur.dir?d:0),cc+(cur.dir?0:d));if(n){n.focus();if(!back)n.select()}}
+$('#grid').addEventListener('input',e=>{const i=e.target;if(e.isComposing)return;i.parentNode.classList.remove('bad','ok');
+ if(S.m==='py'){i.value=normPy(i.value).slice(-1)}else{const m=i.value.match(/[\u3400-\u9fff]/g);i.value=m?m[m.length-1]:i.value.replace(/[^a-z]/gi,'').slice(0,1)}
+ if(i.value&&(S.m==='py'||/[\u3400-\u9fff]/.test(i.value)))step(e);markDone()});
+$('#grid').addEventListener('compositionend',e=>{const i=e.target;const m=i.value.match(/[\u3400-\u9fff]/g);if(m){i.value=m[0];step(e);markDone()}});
+$('#grid').addEventListener('keydown',e=>{if(!e.target.matches('input'))return;const c=e.target.closest('.c');const [r,cc]=c.dataset.k.split(',').map(Number);
+ const mv={ArrowRight:[0,1,0],ArrowLeft:[0,-1,0],ArrowDown:[1,0,1],ArrowUp:[-1,0,1]}[e.key];
+ if(mv){e.preventDefault();const n=inp(r+mv[0],cc+mv[1]);if(n){dirNow=mv[2];n.focus()}return}
+ if(e.key==='Backspace'&&!e.target.value){e.preventDefault();step(e,true)}});
+function markDone(){X.pl.forEach(p=>{const full=p.w.ans.every((ch,i)=>(inp(p.r+(p.dir?i:0),p.c+(p.dir?0:i)).value||'')===ch);const l=document.querySelector(`.clues li[data-no="${p.no}"][data-d="${p.dir}"]`);l&&l.classList.toggle('done',full)});
+ const all=Object.entries(X.cell).every(([k,o])=>{const [r,c]=k.split(',');return inp(+r,+c).value===o.ch});
+ if(all){$('#msg').textContent=T("🎉 Barakalla! Hammasi to'g'ri.",'🎉 太棒了！全部正确。');$('#msg').className='msg good no-print'}}
+$('#chk').onclick=()=>{let ok=0,bad=0,empty=0;Object.entries(X.cell).forEach(([k,o])=>{const [r,c]=k.split(',');const i=inp(+r,+c);i.parentNode.classList.remove('ok','bad');if(!i.value){empty++;return}if(i.value===o.ch){ok++;i.parentNode.classList.add('ok')}else{bad++;i.parentNode.classList.add('bad')}});
+ $('#msg').textContent=T(`✅ ${ok} to'g'ri · ❌ ${bad} xato · ⬜ ${empty} bo'sh`,`✅ 正确 ${ok} · ❌ 错误 ${bad} · ⬜ 空 ${empty}`);$('#msg').className='msg no-print';markDone()};
+$('#rev').onclick=()=>{if(!confirm(T("Javoblar ko'rsatilsinmi?",'显示答案吗？')))return;Object.entries(X.cell).forEach(([k,o])=>{const [r,c]=k.split(',');inp(+r,+c).value=o.ch});markDone()};
+$('#clr').onclick=()=>{document.querySelectorAll('#grid input').forEach(i=>{i.value='';i.parentNode.classList.remove('ok','bad')});markDone();$('#msg').textContent=''};
+$('#pr').onclick=()=>{document.body.classList.remove('pans');window.print()};
+$('#prA').onclick=()=>{const saved=[...document.querySelectorAll('#grid input')].map(i=>i.value);Object.entries(X.cell).forEach(([k,o])=>{const [r,c]=k.split(',');inp(+r,+c).value=o.ch});document.body.classList.add('pans');window.print();document.body.classList.remove('pans');document.querySelectorAll('#grid input').forEach((i,j)=>i.value=saved[j])};
+function link(student){const p=new URLSearchParams({l:S.lv,n:S.n,m:S.m,h:S.h,s:S.seed});if(S.ls.length)p.set('d',S.ls.join(','));if(student)p.set('o','1');return location.origin+location.pathname+'?'+p}
+$('#share').onclick=async()=>{const u=link(true);try{await navigator.clipboard.writeText(u);$('#msg').textContent=T("🔗 Havola nusxalandi — o'quvchilar aynan shu krossvordni oladi: ",'🔗 链接已复制，学员会看到同一个填字游戏：')+u}catch(e){prompt('URL',u)}$('#msg').className='msg no-print'};
+// O'quvchi havolasi: sozlamalar yashiriladi, javoblar tugmasi yo'q
+if(S.student){document.querySelector('.card.no-print').style.display='none';['rev','pr','prA','share','back'].forEach(id=>$('#'+id).style.display='none')}
+drawCtl();make(false);
+if(!Q.get('s'))history.replaceState(null,'',link(false));
+$('#go').addEventListener('click',()=>history.replaceState(null,'',link(false)));
+['#lv','#n'].forEach(s=>$(s).addEventListener('change',()=>history.replaceState(null,'',link(false))));
+['#les','#mode','#hint'].forEach(s=>$(s).addEventListener('click',()=>history.replaceState(null,'',link(false))));
+})();
+</script>
+</body></html>
