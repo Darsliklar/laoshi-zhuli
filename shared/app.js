@@ -144,7 +144,7 @@ document.addEventListener('click', e => { if(!e.target.closest('.menu')) CI.clos
 CI.topbar = o => {
   o = o || {};
   return `<header class="topbar">
-    <a class="tb-home" href="${CI.root || '../'}index.html" title="${CI.t('c.home')}">
+    <a class="tb-home" href="${CI.root || '../'}kabinet/" title="${CI.t('c.home')}">
       <img class="tb-logo" src="${CI.root}shared/logo.svg" alt="">
       <div class="tb-title"><b>${o.title || CI.t('app.name')}</b><small>${o.sub || CI.t('inst.name')}</small></div></a>
     <div class="tb-act">${CI.profile ? `<a class="btn btn-ghost" href="${CI.root}kabinet/">⌂ ${({uz:"Kabinet",ru:"Кабинет",en:"Workspace",zh:"工作台"})[CI.lang]}</a>` : ""}${o.right || ''}${CI.langSwitcher()}</div></header>`;
@@ -427,7 +427,7 @@ CI.requireTeacher = (el, ok, opts) => {
       CI.profile = p;
       try{ localStorage.setItem('ci.admin', p.role === 'admin' && p.active !== false ? '1' : '0'); }catch(e){}   // portalda admin bo'limlarini ko'rsatish uchun
       if(p.active === false){ started = false; draw('restricted'); return; }
-      if(!started){ started = true; CI.deviceGate(user, el).then(pass => { if(!pass || CI.user !== user) return; ok(user, p); window.dispatchEvent(new Event("ci:visit")); if(CI._tgAsk) setTimeout(CI.tgAsk, 1500); setTimeout(() => CI.auditFlush(), 4000); }); } else if(opts.onProfile) opts.onProfile(p);
+      if(!started){ started = true; CI.deviceGate(user, el).then(pass => { if(!pass || CI.user !== user) return; ok(user, p); try{ localStorage.setItem('ci.staff', '1'); }catch(e){} window.dispatchEvent(new Event("ci:visit")); if(CI._tgAsk) setTimeout(CI.tgAsk, 1500); setTimeout(() => CI.auditFlush(), 4000); }); } else if(opts.onProfile) opts.onProfile(p);
     }, err => { el.innerHTML = `<div class="card narrow mt2"><div class="note red">${CI.errMsg(err)}</div><button class="btn-ghost" onclick="CI.logout()">${CI.t('auth.logout')}</button></div>`; });
   });
   document.addEventListener('ci:lang', () => { if(!CI.user && CI.$('#a-go')) showLogin(); });
@@ -486,7 +486,7 @@ CI.deviceGate = async (user, el) => {
   if(CI.user === user) await CI.auth.signOut();
   return false;
 };
-CI.logout = () => { CI.log('auth.logout'); return CI.auth.signOut(); };
+CI.logout = () => { CI.log('auth.logout'); try{ localStorage.removeItem('ci.staff'); }catch(e){} return CI.auth.signOut(); };
 CI.userMenu = extra => CI.user ? CI.connBadge() + CI.menuHtml('ci-um', [
   {label: '👤 ' + CI.esc(CI.myName()), fn: ''},
   {label: '⚙ ' + ({uz:'Mening sozlamalarim',ru:'Мои настройки',en:'My settings',zh:'我的设置'})[CI.lang], fn: 'CI.mySettings()'},

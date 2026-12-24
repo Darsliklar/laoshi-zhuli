@@ -1,4 +1,4 @@
-/* Laoshi Zhuli — barcha bo'limlarda bir xil "← Laoshi Zhuli" tugmasi (bosh sahifaga qaytish).
+/* Laoshi Zhuli — barcha bo'limlarda bir xil "← Kabinet" tugmasi (Kabinet'ga qaytish).
    Ulash: <script src="../shared/home-btn.js" defer></script>
    O'chirish: sahifada window.LZ_NO_HOME = true. Pastki menyu bo'lsa: html { --lz-home-bottom: 70px } */
 (function () {
@@ -9,7 +9,9 @@
   var root = me ? new URL('../', me).href : '../';
   var lang = '';
   try { lang = localStorage.getItem('ci.lang') || ''; } catch (e) {}
-  var tip = { ru: 'На главную', en: 'Home', zh: '返回首页' }[lang] || 'Bosh sahifa';
+  var tip = { ru: 'В кабинет', en: 'Back to Kabinet', zh: '返回工作台' }[lang] || 'Kabinet\'ga qaytish';
+  // HSK Xotira'da faqat xodimga (o'quvchini Kabinet kirish oynasiga yubormaymiz)
+  if (/\/hsk-xotira\//.test(location.pathname)) { var st0 = ''; try { st0 = localStorage.getItem('ci.staff') || ''; } catch (e) {} if (!st0) return; }
   var css = '#lz-home{position:fixed;left:12px;bottom:calc(12px + var(--lz-home-bottom,0px) + env(safe-area-inset-bottom,0px));z-index:9999;' +
     'display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px 0 5px;border-radius:999px;background:#fff;color:#2b2436;' +
     'font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-decoration:none;border:1px solid rgba(0,0,0,.08);' +
@@ -23,8 +25,8 @@
     if (document.getElementById('lz-home')) return;
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var a = document.createElement('a');
-    a.id = 'lz-home'; a.href = root + 'index.html'; a.title = tip + ' — Laoshi Zhuli'; a.setAttribute('aria-label', a.title);
-    a.innerHTML = '<img src="' + root + 'shared/logo.svg" alt=""><span><span class="lz-a">←</span> Laoshi Zhuli</span>';
+    a.id = 'lz-home'; a.href = root + 'kabinet/'; a.title = tip + ' — Laoshi Zhuli'; a.setAttribute('aria-label', a.title);
+    a.innerHTML = '<img src="' + root + 'shared/logo.svg" alt=""><span><span class="lz-a">←</span> ' + ({ ru: 'Кабинет', en: 'Kabinet', zh: '工作台' }[lang] || 'Kabinet') + '</span>';
     document.body.appendChild(a);
   }
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
