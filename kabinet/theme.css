@@ -65,3 +65,10 @@ body.dark #app .directory .line a{color:var(--cz-ink)}
 body.dark #app .hub-group h2{color:var(--cz-ink)}
 body.dark #app .tiles article button{color:#7d7663}
 body.dark #app .directory .line em{box-shadow:0 0 0 1px #ffffff2e,0 4px 10px #0006}
+/* 📋 Bildirishnomalar ichidagi arizalar */
+#app .cz-apps{margin:18px 0 6px}#app .cz-apps h2{display:flex;align-items:baseline;gap:10px}#app .cz-apps h2 small{font:600 13px system-ui;color:var(--cz-soft)}
+#app .cz-app-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+#app .cz-app-list a{display:grid;gap:3px;background:var(--cz-card);border:1px solid var(--cz-line);border-left:4px solid var(--cz-gold);border-radius:14px;padding:12px 14px;box-shadow:var(--cz-shadow)}
+#app .cz-app-list a:hover{border-color:var(--cz-g);border-left-color:var(--cz-g)}
+#app .cz-app-list span{font-size:13px;color:var(--cz-soft)}#app .cz-app-list small{font-size:12px;color:var(--cz-soft)}
+#app a.cz-more{color:var(--cz-g);font-weight:700}

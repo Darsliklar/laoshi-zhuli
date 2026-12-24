@@ -183,6 +183,14 @@ function home(q=''){
  ${q?'':strip(fav,'★ '+t('fav'))+strip(rec,'↻ '+t('recent'))}
  <div class="directory">${directory(sections)}</div>`;
 }
+// 📋 Arizalar bildirishnomalar bilan bitta joyda (yangi arizalar ro'yxati)
+async function czApps(){
+ if(!(role==='admin'||gr('apps_view')))return;const el=$('#czApps');if(!el)return;
+ let L=[];try{L=await CI.sbRpc('t_apps',{p_status:'new'})}catch(x){return}
+ const box=$('#czApps');if(!box)return;box.hidden=false;
+ const ago=d=>{try{return new Date(d).toLocaleString({uz:'ru-RU',ru:'ru-RU',en:'en-GB',zh:'zh-CN'}[CI.lang]||'ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(x){return ''}};
+ box.innerHTML=`<h2>📋 ${t('apps')} <small>${Z('yangi','новые','new','新')}: ${L.length}</small></h2>`+(L.length?'<div class="cz-app-list">'+L.slice(0,12).map(a=>`<a href="../hisobot/?tab=apps&filter=new"><b>${e(a.name||'—')}</b><span>${e([a.course,a.level,a.time_pref].filter(Boolean).join(' · '))}</span><small>${e(ago(a.created_at))}</small></a>`).join('')+'</div>':`<p class="muted">${Z('Yangi ariza yo‘q','Новых заявок нет','No new applications','暂无新报名')}</p>`)+`<p><a class="cz-more" href="../hisobot/?tab=apps&filter=all">${Z('Barcha arizalar →','Все заявки →','All applications →','全部报名 →')}</a></p>`;
+}
 // 🎨 Bosh sahifa: salomlashish paneli va tezkor tugmalar
 function czNote(n){return n?`🔔 <a href="#alerts">${Z(n+' ta yangi bildirishnoma',n+' новых уведомлений',n+' new notifications','新通知 '+n+' 条')}</a>`:Z('✨ Yangi bildirishnoma yo‘q','✨ Новых уведомлений нет','✨ No new notifications','✨ 暂无新通知')}
 function czHero(){
@@ -304,7 +312,7 @@ function render(){
  if(role!=='admin'&&!gr('bot_view'))tgTab='mine';
  const hash='#'+view+(view==='settings'?'/'+sTab+(sTab==='bot'&&tgTab==='queue'?'/queue':sTab==='sys'?'/'+sysTab:''):'');
  if(location.hash!==hash)history.replaceState(null,'',hash);
- app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='settings'?'⚙ '+t('sysSettings'):t(k)}${badge(k==='settings'?'routes':k)}</a>`).join('')}${role==='admin'?'<a href="../hisobot/?tab=apps&filter=all">'+t('apps')+badge('apps')+'</a>':''}<a href="../laoshi/#qgen">🎲 ${t('qgenHub')}</a></aside>
+ app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='settings'?'⚙ '+t('sysSettings'):t(k)}${badge(k==='settings'?'routes':k)}</a>`).join('')}<a href="../laoshi/#qgen">🎲 ${t('qgenHub')}</a></aside>
  <main><header><a class="brand-m" href="#home" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}"><button data-view="alerts" id="bell" aria-label="${t('alerts')}">🔔${badge('alerts')}</button>${role==='admin'?'<button type="button" id="botSw" class="bot-sw" title="Avtomatik bot xabarlari">🤖 …</button>':''}${CI.mySettings?`<button type="button" onclick="CI.mySettings()" title="${e(t('mySettings'))}" aria-label="${e(t('mySettings'))}">⚙</button>`:button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
  ${view==='home'?czHero():`<section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${view==='settings'?'⚙ '+t('sysSettings'):t(view)}</h1><small id="badgeError" hidden>${t('unavailable')}</small>
 </section>`}
@@ -316,7 +324,7 @@ function render(){
  const box=$('#content');
  if(view==='home')box.innerHTML=home();
 
- if(view==='alerts')box.innerHTML='<div id="alertList"></div>'+button('alertsRefresh',t('refresh'));
+ if(view==='alerts'){box.innerHTML='<div id="alertList"></div><section id="czApps" class="cz-apps" hidden></section>'+button('alertsRefresh',t('refresh'));czApps()}
  refreshCounters();
  if(['home','alerts'].includes(view))return;
  box.textContent='…';
