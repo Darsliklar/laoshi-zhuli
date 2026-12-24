@@ -138,3 +138,4 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - 🎵 Xitoycha qo'shiqlar bilan mashq · 🗺 so'z xaritasi · 🆓 sinov darsi sahifasi · 🚪 ketish sababi so'rovnomasi.
 - 部件 (ieroglif qismlari) mashqi · 🎙 diktant yozuvi · 📸 rasmli uy vazifasi · 📋 dars rejasi · 🔗 ulashish · 👨‍👩‍👧 ota-ona jurnali · 📊 choraklik hisobot.
 - 📝 HSK imtihoniga yozilganlar ro'yxati · 🏫 xonalar jadvali · 🐶 Doggy kun rejimi · 🎁 bayram sovg'asi · 👥 guruh vazifasi (jamoaviy maqsad).
+- (2026-12-24) 🔁 Takrorlanadigan guruh e'lonlari (har shanba 09:00 …) · 📊 ustozlar yuklamasi va davomatni o'z vaqtida qo'yish reytingi · 📄 oylik ish hisobotini (Konfutsiy instituti formati) avtomatik to'ldirish · 🏫 bo'sh xona/vaqt topuvchi · ⏰ xodimlarga e'lonni rejalashtirish (2-qism) · 📦 50 MB dan katta fayl (bo'lish/siqish/havola).
