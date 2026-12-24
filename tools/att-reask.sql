@@ -3,3 +3,7 @@ alter table public.att_pause add column if not exists reasked_at timestamptz, ad
 -- t_att_reask(p_pin, p_id): att_edit huquqi, faqat status='paused', 20 soatda bir marta, botga ulangan o'quvchiga
 -- notify_queue'ga xuddi shu ap:<id>:y|p|n tugmali xabar; javobni _att_answer qayta yozadi.
 -- t_att_pauses natijasiga p.reasked_at, p.reask_n qo'shildi.
+
+-- 2026-12-24 (2): att_pause.reason/reason_at + _att_reason(id,chat,kod) — bot p/n javobidan keyin sabab so'raydi (ar:ID:kod).
+-- _cap(name) — xabarlarda ism bosh harf bilan. _att_reask_one(id,force); t_att_reask(pin,id,force default false);
+-- t_att_reask_all(pin,force default false) -> {sent,soon,no_tg}. Kabinet: «🔁 Hammadan qayta so'rash», bugun so'ralganga «baribir yuborish».

@@ -12,7 +12,7 @@
 //    notify_queue.photo_id -> lesson_photos dagi rasm (doska surati) sendPhoto bilan.
 // 9) callback_query wk: — 🧠 zaif so'zlar eslatmasi (dush/chor/juma 08:30, _weak_tick), laoshi guruhga takrorlash yuboradi (_wk_cb).
 // 8) callback_query ls:… — darsdan keyin laoshi xulosani botdan tasdiqlaydi (_lp_cb), guruhga forward uchun havola oladi.
-// 7) callback_query: «Davom etasizmi?» (ap:ID:y|p|n) -> _att_answer, javob adminga kechki hisobotda.
+// 7) callback_query: «Davom etasizmi?» (ap:ID:y|p|n) -> _att_answer, p/n dan keyin sabab (ar:ID:kod) -> _att_reason; javob adminga kechki hisobotda.
 // 6) {key, action:'tgcheck'} -> har kuni: o'quvchi botni bloklaganmi (sendChatAction), blokdan chiqarganlar qayta ulanadi.
 // 5) {key, action:'listen'} -> 🎧 kunlik tinglash: audio + savol kanalga (_listen_pick har kuni 08:45 chaqiradi).
 // Bot tokeni: Supabase -> Edge Functions -> Secrets -> TG_BOT_TOKEN
@@ -147,15 +147,39 @@ async function handleGroup(m: any) {
   }
 }
 
-// «Davom etasizmi?» tugmalari (ap:<pause_id>:<y|p|n>) — javob adminning kechki hisobotiga tushadi
+// «Davom etasizmi?» tugmalari (ap:<pause_id>:<y|p|n>) — javob adminning kechki hisobotiga tushadi.
+// p/n dan keyin sabab (ar:<pause_id>:<kod>) so'raladi va «↩️ Yo'q, qaytaman» (ap:<id>:y) tugmasi qoladi.
+const AP_WHY: Record<string, string> = { vaqt: "⏰ Vaqtim yo'q (ish/o'qish)", pul: "💰 To'lov masalasi", sog: "🤒 Sog'lig'im", safar: "✈️ Safardaman", qiyin: "📚 Dars qiyin", boshqa: "💬 Boshqa sabab" };
+function apBack(id: string) { return [{ text: "↩️ Yo'q, darslarga qaytaman", callback_data: 'ap:' + id + ':y' }]; }
+async function apEdit(cq: any, add: string, kb?: any) {
+  if (!cq.message) return;
+  const t = String(cq.message.text || '');
+  const cut = t.search(/\n\n(?:✅|⏸|🚪|📝) /);
+  const base = cut >= 0 ? t.slice(0, cut) : t;
+  const ents = (cq.message.entities || []).filter((e: any) => e.offset + e.length <= base.length);
+  await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: base + '\n\n' + add, ...(ents.length ? { entities: ents } : {}), ...(kb ? { reply_markup: { inline_keyboard: kb } } : { reply_markup: { inline_keyboard: [] } }) });
+}
 async function handleCb(cq: any) {
-  const mt = String(cq.data || '').match(/^ap:(\d+):([ypn])$/);
+  const d = String(cq.data || '');
+  const why = d.match(/^ar:(\d+):(\w+)$/);
+  if (why && AP_WHY[why[2]]) {
+    const { data: r } = await sb.rpc('_att_reason', { p_id: +why[1], p_chat: cq.from.id, p_r: why[2] });
+    if (!r || !r.ok) { await tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Bu so\'rov sizga tegishli emas yoki eskirgan.' }); return; }
+    await tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Rahmat! Sabab ustozga yetkazildi.' });
+    await apEdit(cq, "⏸ Javobingiz ustozga yetkazildi.\n📝 Sabab: " + AP_WHY[why[2]] + "\n\nFikringiz o'zgarsa, pastdagi tugmani bosing:", [apBack(why[1])]);
+    return;
+  }
+  const mt = d.match(/^ap:(\d+):([ypn])$/);
   if (!mt) { await tg('answerCallbackQuery', { callback_query_id: cq.id }); return; }
   const { data: r } = await sb.rpc('_att_answer', { p_id: +mt[1], p_chat: cq.from.id, p_a: mt[2] });
   if (!r || !r.ok) { await tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Bu so\'rov sizga tegishli emas yoki eskirgan.' }); return; }
-  const ans = mt[2] === 'y' ? "✅ «Darslarga kelaman» — kutamiz! Dars xulosalari va eslatmalar yana keladi." : mt[2] === 'p' ? "⏸ «Vaqtincha to'xtadim» — tushunarli. Qaytganingizda darsga kelsangiz kifoya." : "🚪 «Endi o'qimayman» — javobingiz ustozga yetkazildi. Rahmat!";
   await tg('answerCallbackQuery', { callback_query_id: cq.id, text: 'Rahmat! Javobingiz ustozga yetkazildi.' });
-  if (cq.message) await tg('editMessageText', { chat_id: cq.message.chat.id, message_id: cq.message.message_id, text: String(cq.message.text || '') + '\n\n' + ans });
+  if (mt[2] === 'y') { await apEdit(cq, "✅ «Darslarga kelaman» — kutamiz! Dars xulosalari va eslatmalar yana keladi."); return; }
+  const head = mt[2] === 'p' ? "⏸ «Vaqtincha to'xtadim» — tushunarli." : "🚪 «Endi o'qimayman» — javobingiz ustozga yetkazildi.";
+  const ks = Object.keys(AP_WHY), kb: any[] = [];
+  for (let i = 0; i < ks.length; i += 2) kb.push(ks.slice(i, i + 2).map((k) => ({ text: AP_WHY[k], callback_data: 'ar:' + mt[1] + ':' + k })));
+  kb.push(apBack(mt[1]));
+  await apEdit(cq, head + "\n\nSababini tanlang (ustozingiz bilishi uchun):", kb);
 }
 
 // Dars xulosasi tasdig'i (ls:<prompt_id>:ok | no | pk:<daraja> | n:<daraja>.<dars>) — laoshi botdan tasdiqlaydi
