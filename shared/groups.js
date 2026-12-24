@@ -15,6 +15,7 @@ CI.add({
 uz:{
   'g.unfreeze':'Muzdan chiqarish', 'g.merge':"Takror yozuvni birlashtirish", 'g.mergeT':"🔗 {name} — birlashtirish", 'g.mergeWith':"Qaysi yozuv bilan? (bir odamning ikkinchi nusxasi)", 'g.mergeKeep':"Qaysi kod qolsin? (o'quvchi hozir qaysi kod bilan kiryapti — o'shani qoldiring)", 'g.mergeHint':"Ikkinchi yozuvning test natijalari, davomati, to'lovlari, HSK Xotira XP, sovg'a va nishonlari qoldiriladigan yozuvga o'tkaziladi, keyin ikkinchisi o'chiriladi. Qaytarib bo'lmaydi.", 'g.mergeNone':"Guruhda birlashtirish uchun boshqa o'quvchi yo'q.", 'g.merging':"Birlashtirilmoqda…", 'g.merged':"✅ Birlashtirildi: {r} ta natija, {a} ta davomat, HSK Xotira: {x}", 'g.mergeBtn':"🔗 Birlashtirish",
   'g.bday':"Tug'ilgan kun", 'g.bdayDay':'Kun', 'g.bdayMonth':'Oy', 'g.bdayHint':"Shu kuni ertalab o'quvchiga (botga ulangan bo'lsa) va ota-onasiga xitoycha tabrik, HSK Xotira'da 🎁 sovg'a, sizga esa eslatma keladi. Yil kerak emas.", 'g.bdayClear':"O'chirish", 'g.bdayToday':"🎉 Bugun {name}ning tug'ilgan kuni!",
+  'g.cert':"🎓 Daraja sertifikati", 'g.certRO':"Bu yerda tayyor sertifikatlarni ko'rish va chop etish mumkin. Yaratish va tahrirlash — admin yoki unga ruxsat berilgan xodimda.", 'g.certDate':"Sana", 'g.certSave':"Saqlash", 'g.certSaved':"Sertifikat yangilandi", 'g.certEdited':"Tahrirlangan", 'g.certNoneYet':"Bu daraja uchun hali sertifikat yaratilmagan.", 'g.certT':"🎓 {name} — HSK {lv} sertifikatlari", 'g.certLv':"Tamomlangan daraja", 'g.certHint':"Ro'yxatni tekshiring: kimga beriladi — belgini qoldiring. Davomat va testlar o'rtachasi shu guruh bo'yicha. Imzo joyi bo'sh qoladi — chop etib, qo'lda imzolang.", 'g.certAtt':"Davomat", 'g.certTest':"Testlar", 'g.certMake':"✅ Tasdiqlash va yaratish", 'g.certDone':"{n} ta sertifikat tayyor", 'g.certAll':"🖨 Hammasini ochish / chop etish", 'g.certOpen':"Ochish", 'g.certCopy':"Havolani nusxalash", 'g.certNone':"Kamida bitta o'quvchini belgilang", 'g.certLoad':"Davomat va natijalar hisoblanmoqda…", 'g.upCert':"Keyin daraja sertifikatlarini tayyorlash", 'g.certRevoke':"Bekor qilish", 'g.certRevQ':"Bu sertifikat bekor qilinsinmi? QR tekshiruvida «bekor qilingan» deb chiqadi.",
   'g.up':"Keyingi darajaga o'tkazish", 'g.upT':"⬆️ {name} — keyingi daraja", 'g.upFrom':"Hozirgi daraja", 'g.upTo':"Yangi daraja", 'g.upName':"Guruhning yangi nomi", 'g.upClose':"Eski testlarni yopish (natijalar saqlanib qoladi)", 'g.upHint':"Saqlanadi: o'quvchilar, shaxsiy kodlar, XP, sovg'alar, eski test natijalari, davomat va to'lovlar. HSK Xotira'da HSK {to} darslari, so'zlari va testlari ochiladi; eski daraja takrorlash uchun ochiq qoladi.", 'g.upBtn':"⬆️ O'tkazish", 'g.upDone':"✅ {name}: HSK {from} → HSK {to}. O'quvchilar: {n}.", 'g.upSbErr':"Guruh nomi o'zgardi, lekin HSK Xotira'da daraja yangilanmadi: {e}", 'g.upMax':"Bu guruh allaqachon eng yuqori darajada (HSK 6).",
   'g.move':"Boshqa guruhga o'tkazish", 'g.moveTo':"{name} qaysi guruhga o'tkazilsin?", 'g.moveHint':"Shaxsiy kodi, test natijalari va HSK Xotira'dagi yutuqlari saqlanadi. Eski guruhdagi davomat va to'lov yozuvlari o'sha guruhda qoladi.", 'g.moved':"{name} → {group} ga o'tkazildi", 'g.noOther':"O'tkazish uchun boshqa guruh yo'q.",
   'g.title':"Guruhlar va o'quvchilar", 'g.new':'Yangi guruh', 'g.namePh':'Masalan: HSK1-A (dushanba, 14:00)', 'g.create':'Guruh yaratish',
@@ -35,6 +36,7 @@ uz:{
 ru:{
   'g.unfreeze':'Разморозить', 'g.merge':'Объединить дубликат', 'g.mergeT':'🔗 {name} — объединение', 'g.mergeWith':'С какой записью? (второй экземпляр того же ученика)', 'g.mergeKeep':'Какой код оставить? (оставьте тот, которым ученик сейчас входит)', 'g.mergeHint':'Результаты тестов, посещаемость, оплаты, XP, подарки и значки HSK Xotira второй записи перейдут в оставляемую, затем вторая удалится. Отменить нельзя.', 'g.mergeNone':'В группе нет другого ученика для объединения.', 'g.merging':'Объединение…', 'g.merged':'✅ Объединено: результатов {r}, посещаемость {a}, HSK Xotira: {x}', 'g.mergeBtn':'🔗 Объединить',
   'g.bday':'День рождения', 'g.bdayDay':'День', 'g.bdayMonth':'Месяц', 'g.bdayHint':'В этот день утром ученику (если подключён к боту) и родителям придёт поздравление на китайском, в HSK Xotira — 🎁 подарок, а вам — напоминание. Год не нужен.', 'g.bdayClear':'Удалить', 'g.bdayToday':'🎉 Сегодня день рождения: {name}!',
+  'g.cert':"🎓 Сертификат уровня", 'g.certRO':"Здесь можно смотреть и печатать готовые сертификаты. Создание и правка — у админа или сотрудника с этим правом.", 'g.certDate':"Дата", 'g.certSave':"Сохранить", 'g.certSaved':"Сертификат обновлён", 'g.certEdited':"Изменён", 'g.certNoneYet':"Для этого уровня сертификатов пока нет.", 'g.certT':"🎓 {name} — сертификаты HSK {lv}", 'g.certLv':"Завершённый уровень", 'g.certHint':"Проверьте список: отметьте, кому выдать. Посещаемость и средний балл — по этой группе. Место для подписи остаётся пустым — распечатайте и подпишите.", 'g.certAtt':"Посещ.", 'g.certTest':"Тесты", 'g.certMake':"✅ Подтвердить и создать", 'g.certDone':"Готово сертификатов: {n}", 'g.certAll':"🖨 Открыть / печать всех", 'g.certOpen':"Открыть", 'g.certCopy':"Копировать ссылку", 'g.certNone':"Отметьте хотя бы одного ученика", 'g.certLoad':"Считаем посещаемость и результаты…", 'g.upCert':"Затем подготовить сертификаты уровня", 'g.certRevoke':"Отменить", 'g.certRevQ':"Отменить этот сертификат? При проверке по QR он будет помечен как отменённый.",
   'g.up':"Перевести на следующий уровень", 'g.upT':"⬆️ {name} — следующий уровень", 'g.upFrom':"Текущий уровень", 'g.upTo':"Новый уровень", 'g.upName':"Новое название группы", 'g.upClose':"Закрыть старые тесты (результаты сохранятся)", 'g.upHint':"Сохраняется: ученики, личные коды, XP, подарки, прежние результаты тестов, посещаемость и оплаты. В HSK Xotira откроются уроки, слова и тесты HSK {to}; прежний уровень останется открытым для повторения.", 'g.upBtn':"⬆️ Перевести", 'g.upDone':"✅ {name}: HSK {from} → HSK {to}. Учеников: {n}.", 'g.upSbErr':"Название группы изменено, но уровень в HSK Xotira не обновился: {e}", 'g.upMax':"Группа уже на высшем уровне (HSK 6).",
   'g.move':'Перевести в другую группу', 'g.moveTo':'В какую группу перевести {name}?', 'g.moveHint':'Личный код, результаты тестов и достижения в HSK Xotira сохранятся. Посещаемость и оплаты в старой группе останутся там.', 'g.moved':'{name} → {group}: переведён(а)', 'g.noOther':'Нет другой группы для перевода.',
   'g.title':'Группы и ученики', 'g.new':'Новая группа', 'g.namePh':'Например: HSK1-A (понедельник, 14:00)', 'g.create':'Создать группу',
@@ -55,6 +57,7 @@ ru:{
 en:{
   'g.unfreeze':'Unfreeze', 'g.merge':'Merge duplicate', 'g.mergeT':'🔗 {name} — merge', 'g.mergeWith':'Merge with which record? (the same student entered twice)', 'g.mergeKeep':'Which code should stay? (keep the one the student signs in with now)', 'g.mergeHint':'Test results, attendance, payments, HSK Memory XP, gifts and badges of the other record move to the kept one, then the other is deleted. This cannot be undone.', 'g.mergeNone':'No other student in this group to merge with.', 'g.merging':'Merging…', 'g.merged':'✅ Merged: {r} results, {a} attendance marks, HSK Memory: {x}', 'g.mergeBtn':'🔗 Merge',
   'g.bday':'Birthday', 'g.bdayDay':'Day', 'g.bdayMonth':'Month', 'g.bdayHint':'On that morning the student (if linked to the bot) and parents get a greeting in Chinese, a 🎁 gift in HSK Memory, and you get a reminder. No year needed.', 'g.bdayClear':'Clear', 'g.bdayToday':'🎉 Today is {name}’s birthday!',
+  'g.cert':"🎓 Level certificate", 'g.certRO':"You can view and print issued certificates here. Creating and editing is for the admin or staff given this right.", 'g.certDate':"Date", 'g.certSave':"Save", 'g.certSaved':"Certificate updated", 'g.certEdited':"Edited", 'g.certNoneYet':"No certificates for this level yet.", 'g.certT':"🎓 {name} — HSK {lv} certificates", 'g.certLv':"Completed level", 'g.certHint':"Check the list: keep the tick for those who receive it. Attendance and test average are for this group. The signature space is left blank — print and sign.", 'g.certAtt':"Attend.", 'g.certTest':"Tests", 'g.certMake':"✅ Confirm and create", 'g.certDone':"{n} certificates ready", 'g.certAll':"🖨 Open / print all", 'g.certOpen':"Open", 'g.certCopy':"Copy link", 'g.certNone':"Select at least one student", 'g.certLoad':"Calculating attendance and results…", 'g.upCert':"Then prepare level certificates", 'g.certRevoke':"Revoke", 'g.certRevQ':"Revoke this certificate? The QR check will show it as revoked.",
   'g.up':"Move to next level", 'g.upT':"⬆️ {name} — next level", 'g.upFrom':"Current level", 'g.upTo':"New level", 'g.upName':"New group name", 'g.upClose':"Close old tests (results are kept)", 'g.upHint':"Kept: students, personal codes, XP, gifts, past test results, attendance and payments. HSK Memory opens HSK {to} lessons, words and tests; the old level stays open for review.", 'g.upBtn':"⬆️ Move up", 'g.upDone':"✅ {name}: HSK {from} → HSK {to}. Students: {n}.", 'g.upSbErr':"The group was renamed, but the level in HSK Memory was not updated: {e}", 'g.upMax':"This group is already at the top level (HSK 6).",
   'g.move':'Move to another group', 'g.moveTo':'Move {name} to which group?', 'g.moveHint':'The personal code, test results and HSK Memory progress are kept. Attendance and payments stay with the old group.', 'g.moved':'{name} moved to {group}', 'g.noOther':'There is no other group to move to.',
   'g.title':'Groups & students', 'g.new':'New group', 'g.namePh':'e.g. HSK1-A (Monday, 14:00)', 'g.create':'Create group',
@@ -75,6 +78,7 @@ en:{
 zh:{
   'g.unfreeze':'解冻', 'g.merge':'合并重复记录', 'g.mergeT':'🔗 {name}——合并', 'g.mergeWith':'与哪条记录合并？（同一学生的第二条记录）', 'g.mergeKeep':'保留哪个代码？（请保留学生现在使用的代码）', 'g.mergeHint':'另一条记录的测验成绩、考勤、缴费以及 HSK 记忆的 XP、礼物和徽章将转入保留的记录，然后删除另一条。此操作无法撤销。', 'g.mergeNone':'本班没有可合并的其他学生。', 'g.merging':'正在合并…', 'g.merged':'✅ 已合并：成绩 {r} 条，考勤 {a} 条，HSK 记忆：{x}', 'g.mergeBtn':'🔗 合并',
   'g.bday':'生日', 'g.bdayDay':'日', 'g.bdayMonth':'月', 'g.bdayHint':'当天早上，学生（如已连接机器人）和家长会收到中文祝福，HSK 记忆中会收到 🎁 礼物，您也会收到提醒。无需填写年份。', 'g.bdayClear':'清除', 'g.bdayToday':'🎉 今天是 {name} 的生日！',
+  'g.cert':"🎓 结业证书", 'g.certRO':"此处可查看和打印已生成的证书。生成和修改仅限管理员或获授权的员工。", 'g.certDate':"日期", 'g.certSave':"保存", 'g.certSaved':"证书已更新", 'g.certEdited':"已修改", 'g.certNoneYet':"该级别暂无证书。", 'g.certT':"🎓 {name}——HSK {lv} 证书", 'g.certLv':"完成级别", 'g.certHint':"请核对名单：勾选获得证书的学生。出勤率和测试平均分按本班计算。签名处留空——打印后手签。", 'g.certAtt':"出勤", 'g.certTest':"测试", 'g.certMake':"✅ 确认并生成", 'g.certDone':"已生成 {n} 张证书", 'g.certAll':"🖨 打开/打印全部", 'g.certOpen':"打开", 'g.certCopy':"复制链接", 'g.certNone':"请至少选择一名学生", 'g.certLoad':"正在计算出勤和成绩…", 'g.upCert':"随后准备结业证书", 'g.certRevoke':"作废", 'g.certRevQ':"作废这张证书？扫码验证时将显示为已作废。",
   'g.up':"升到下一级", 'g.upT':"⬆️ {name}——升级", 'g.upFrom':"当前级别", 'g.upTo':"新级别", 'g.upName':"班级新名称", 'g.upClose':"关闭旧测验（成绩保留）", 'g.upHint':"保留：学生、个人代码、XP、礼物、以往测验成绩、考勤和缴费。HSK 记忆将开放 HSK {to} 的课程、词语和测验；原级别仍可用于复习。", 'g.upBtn':"⬆️ 升级", 'g.upDone':"✅ {name}：HSK {from} → HSK {to}，学生 {n} 名。", 'g.upSbErr':"班级名称已修改，但 HSK 记忆中的级别未更新：{e}", 'g.upMax':"该班级已是最高级别（HSK 6）。",
   'g.move':'转到其他班级', 'g.moveTo':'把 {name} 转到哪个班级？', 'g.moveHint':'个人代码、测验成绩和 HSK 记忆进度都会保留。原班级的考勤和缴费记录留在原班级。', 'g.moved':'{name} 已转到 {group}', 'g.noOther':'没有可转入的其他班级。',
   'g.title':'班级与学生', 'g.new':'新建班级', 'g.namePh':'例如：HSK1-A（周一 14:00）', 'g.create':'创建班级',
@@ -304,6 +308,7 @@ function groupCard(gid, g){
           {label:'🔗 '+t('g.portal'), fn:`CI.G.uiPortal('${gid}')`},
           {label:'✏️ '+t('c.rename'), fn:`CI.G.uiRename('${gid}')`},
           {label:'⬆️ '+t('g.up'), fn:`CI.G.uiPromote('${gid}')`},
+          {label:t('g.cert'), fn:`CI.G.uiCerts('${gid}')`},
           {label:'📝 '+t('g.note'), fn:`CI.G.uiNote('${gid}')`},
           g.ownerUid===CI.me()||CI.isAdmin() ? {label:'🤝 '+t('g.members'), fn:`CI.G.uiMembers('${gid}')`} : null,
           {label:(g.archived?'📤 '+t('g.unarchive'):'📦 '+t('g.archive')), fn:`CI.G.setField('${gid}','archived',${g.archived?'null':'true'})`},
@@ -378,6 +383,7 @@ G.uiPromote = gid => {
       <div style="flex:0 0 130px"><label>${t('g.upTo')}</label><select id="g-ut">${[1,2,3,4,5,6].filter(x => x > from).map(x => `<option value="${x}">HSK ${x}</option>`).join('')}</select></div></div>
     <label class="mt">${t('g.upName')}</label><input id="g-un" maxlength="60" value="${esc(G.renameLevel(g.name, from + 1))}">
     <label class="chk mt"><input type="checkbox" id="g-uc"> ${t('g.upClose')}</label>
+    <label class="chk"><input type="checkbox" id="g-ucert" checked> 🎓 ${t('g.upCert')}</label>
     <div class="note mt" style="font-size:13px" id="g-uh">${t('g.upHint', { to: from + 1 })}</div>`,
     actions: [{ label: t('c.cancel'), cls: 'btn-ghost' }, { label: t('g.upBtn'), cls: 'btn-brand', keep: true, fn: (close, bg) => { run(close); return false; } }] });
   const el = m.el, $ = x => CI.$(x, el);
@@ -396,12 +402,99 @@ G.uiPromote = gid => {
         for(const [tid, x] of Object.entries(tests)){ if(x && x.groupId === gid && x.status === 'open'){ try{ await CI.db.ref('tests/' + tid).update({ status: 'closed', updatedAt: Date.now() }); closed++; }catch(e){} } }
       }
       CI.log('group.levelUp', { targetName: name, groupId: gid, note: 'HSK ' + from + ' → HSK ' + to + (closed ? ' · closed ' + closed : '') });
+      const wantCert = $('#g-ucert') && $('#g-ucert').checked;
       close();
+      if(wantCert) setTimeout(() => G.uiCerts(gid, from), 300);
       if(sErr) CI.toast(t('g.upSbErr', { e: sErr }), 'err');
       else CI.toast(t('g.upDone', { name, from, to, n: sx ? sx.students : Object.keys(G.students[gid] || {}).length }), 'ok');
     }catch(e){ busy = false; CI.toast(CI.errMsg(e), 'err'); }
   }
 };
+/* 🎓 Daraja tugatish sertifikati: davomat va testlar o'rtachasi hisoblanadi, laoshi/admin ro'yxatni tasdiqlaydi,
+   Supabase (t_level_cert_issue) yozuv yaratadi, sertifikat/daraja.html?id=… — QR bilan tekshiriladi, imzo joyi bo'sh */
+G.certStats = async gid => {
+  await G.loadStudents(gid);
+  const [att, tests] = await Promise.all([
+    CI.db.ref('attendance/' + gid).once('value').then(x => x.val() || {}).catch(() => ({})),
+    CI.db.ref('tests').orderByChild('groupId').equalTo(gid).once('value').then(x => x.val() || {}).catch(() => ({}))]);
+  const keys = Object.keys(att).filter(k => att[k] && att[k].rec);
+  const res = {};
+  await Promise.all(Object.keys(tests).filter(tid => tests[tid] && tests[tid].groupId === gid).map(tid =>
+    CI.db.ref('results/' + tid).once('value').then(x => { res[tid] = x.val() || {}; }).catch(() => {})));
+  const pct = r => r == null ? null : r.percent != null ? Math.round(+r.percent) : r.maxScore ? Math.round(r.score / r.maxScore * 100) : null;
+  return G.sortedStudents(gid).map(([sid, st]) => {
+    let pr = 0, mk = 0;
+    keys.forEach(k => { const r = att[k].rec[sid]; if(!r) return; if(r.st === 'p' || r.st === 'l'){ pr++; mk++; } else if(r.st === 'a') mk++; });
+    const best = {};
+    for(const [tid, rs] of Object.entries(res)) for(const [k, r] of Object.entries(rs)){ if(k.replace(/-\d+$/, '') !== sid) continue; const p = pct(r); if(p != null) best[tid] = Math.max(best[tid] ?? 0, p); }
+    const tv = Object.values(best);
+    return { sid, name: st.name || '', att: mk ? Math.round(pr / mk * 100) : null, test: tv.length ? Math.round(tv.reduce((a, b) => a + b, 0) / tv.length) : null, n: tv.length };
+  });
+};
+G.uiCerts = async (gid, level) => {
+  const g = G.groups[gid]; if(!g) return;
+  let lv = level || Math.max(1, G.levelOf(g.name) - 0);
+  const sb = async (fn, a) => { if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js'); return CI.sbRpc(fn, a); };
+  // Yaratish, tahrirlash, bekor qilish — admin yoki «🛡 Sertifikatlar» huquqi berilgan xodim (server ham tekshiradi)
+  const can = await sb('t_level_cert_can', {}).catch(() => false) === true;
+  const m = CI.modal({ title: t('g.certT', { name: esc(g.name), lv }), wide: true, sticky: true, html: `<div id="gc"><p class="muted">${t('g.certLoad')}</p></div>`,
+    actions: can ? [{ label: t('c.close'), cls: 'btn-ghost' }, { label: t('g.certMake'), cls: 'btn-brand', keep: true, fn: () => { make(); return false; } }] : [{ label: t('c.close'), cls: 'btn-ghost' }] });
+  const el = m.el, box = () => CI.$('#gc', el);
+  let rows = [], issued = {};
+  const link = id => CI.root + 'sertifikat/daraja.html?id=' + id;
+  const num = v => { v = String(v ?? '').trim(); return v === '' ? null : Math.max(0, Math.min(100, Math.round(+v) || 0)); };
+  const draw = () => {
+    box().innerHTML = `<div class="row"><div style="flex:0 0 160px"><label style="margin-top:0">${t('g.certLv')}</label>
+      <select id="gc-lv">${[1,2,3,4,5,6].map(x => `<option value="${x}" ${x === lv ? 'selected' : ''}>HSK ${x}</option>`).join('')}</select></div></div>
+      <div class="note mt" style="font-size:13px">${can ? t('g.certHint') : t('g.certRO')}</div>
+      <table class="tbl mt" style="width:100%"><thead><tr>${can ? `<th style="width:34px"><input type="checkbox" id="gc-all" checked></th>` : ''}<th>${t('c.name') || 'Ism'}</th><th>${t('g.certAtt')}</th><th>${t('g.certTest')}</th>${can ? `<th>${t('g.certDate')}</th>` : ''}<th></th></tr></thead><tbody>
+      ${rows.map((r, i) => { const c = issued[r.sid]; const v = c || r; if(!can && !c) return '';
+        const cell = (k, w) => can ? `<input class="gc-${k}" data-i="${i}" value="${v[k] == null ? '' : v[k]}" inputmode="numeric" maxlength="3" style="width:${w}px">%` : (v[k] == null ? '—' : v[k] + '%');
+        return `<tr>${can ? `<td><input type="checkbox" class="gc-cb" data-i="${i}" ${r.on ? 'checked' : ''} ${c ? 'disabled title="✓"' : ''}></td>` : ''}
+        <td>${can ? `<input class="gc-nm" data-i="${i}" value="${esc(v.name)}" maxlength="80" style="min-width:160px">` : esc(v.name)}${c && c.edited ? ' <span class="muted" style="font-size:11px" title="' + esc(t('g.certEdited')) + '">✏️</span>' : ''}</td>
+        <td>${cell('att', 52)}</td><td>${cell('test', 52)}${c ? '' : ` <span class="muted" style="font-size:12px">(${r.n})</span>`}</td>
+        ${can ? `<td>${c ? `<input type="date" class="gc-dt" data-i="${i}" value="${esc(c.issued_at || '')}" style="width:140px">` : '<span class="muted">—</span>'}</td>` : ''}
+        <td style="white-space:nowrap">${c ? `<a class="btn-ghost btn-xs" href="${esc(link(c.id))}" target="_blank" rel="noopener">${t('g.certOpen')}</a>${can ? ` <button class="btn-ghost btn-xs" data-sv="${i}">💾 ${t('g.certSave')}</button> <button class="btn-ghost btn-xs" data-rv="${esc(c.id)}">${t('g.certRevoke')}</button>` : ''}` : ''}</td></tr>`; }).join('')}</tbody></table>
+      ${!can && !Object.keys(issued).length ? `<p class="muted mt">${t('g.certNoneYet')}</p>` : ''}
+      ${Object.keys(issued).length ? `<p class="mt"><a class="btn-brand btn-sm" target="_blank" rel="noopener" href="${esc(CI.root + 'sertifikat/daraja.html?ids=' + Object.values(issued).map(c => c.id).join(','))}">${t('g.certAll')}</a></p>` : ''}`;
+    CI.$('#gc-lv', el).onchange = e => { lv = +e.target.value; m.el.querySelector('h2, .m-title') && (m.el.querySelector('h2, .m-title').innerHTML = t('g.certT', { name: esc(g.name), lv })); loadIssued().then(draw); };
+    if(!can) return;
+    CI.$('#gc-all', el).onchange = e => { rows.forEach(r => { r.on = e.target.checked; }); draw(); };
+    el.querySelectorAll('.gc-cb').forEach(x => x.onchange = () => { rows[+x.dataset.i].on = x.checked; });
+    const tgt = i => issued[rows[i].sid] || rows[i];
+    el.querySelectorAll('.gc-nm').forEach(x => x.oninput = () => { tgt(+x.dataset.i).name = x.value; });
+    el.querySelectorAll('.gc-att').forEach(x => x.oninput = () => { tgt(+x.dataset.i).att = num(x.value); });
+    el.querySelectorAll('.gc-test').forEach(x => x.oninput = () => { tgt(+x.dataset.i).test = num(x.value); });
+    el.querySelectorAll('.gc-dt').forEach(x => x.oninput = () => { tgt(+x.dataset.i).issued_at = x.value; });
+    el.querySelectorAll('[data-sv]').forEach(b => b.onclick = async () => {
+      const c = issued[rows[+b.dataset.sv].sid]; if(!c) return;
+      if(!String(c.name || '').trim()) return CI.toast(t('g.certNone'), 'warn');
+      try{ await sb('t_level_cert_edit', { p_id: c.id, p_name: c.name.trim(), p_att: c.att, p_test: c.test, p_date: c.issued_at || null });
+        CI.log('group.certEdit', { targetName: c.name, groupId: gid, note: 'HSK ' + lv });
+        CI.toast(t('g.certSaved'), 'ok'); await loadIssued(); draw(); }catch(e){ CI.toast(CI.errMsg(e), 'err'); }
+    });
+    el.querySelectorAll('[data-rv]').forEach(b => b.onclick = async () => {
+      if(!await CI.confirm(t('g.certRevQ'), { danger: true })) return;
+      try{ await sb('t_level_cert_revoke', { p_id: b.dataset.rv }); CI.log('group.certRevoke', { groupId: gid, note: 'HSK ' + lv }); await loadIssued(); draw(); }catch(e){ CI.toast(CI.errMsg(e), 'err'); }
+    });
+  };
+  const loadIssued = async () => { issued = {}; try{ (await sb('t_level_cert_list', { p_zgid: gid, p_level: lv }) || []).forEach(c => { issued[c.sid || c.name] = c; }); }catch(e){ CI.toast(CI.errMsg(e), 'err'); } };
+  async function make(){
+    const items = rows.filter(r => r.on && !issued[r.sid] && r.name.trim()).map(r => ({ sid: r.sid, name: r.name.trim(), att: r.att, test: r.test }));
+    if(!items.length) return CI.toast(t('g.certNone'), 'warn');
+    try{
+      const out = await sb('t_level_cert_issue', { p_zgid: gid, p_level: lv, p_items: items });
+      CI.log('group.certs', { targetName: g.name, groupId: gid, note: 'HSK ' + lv + ' · ' + (out || []).length });
+      CI.toast(t('g.certDone', { n: (out || []).length }), 'ok'); await loadIssued(); draw();
+    }catch(e){ CI.toast(CI.errMsg(e), 'err'); }
+  }
+  try{ rows = (await G.certStats(gid)).map(r => ({ ...r, on: r.att == null || r.att >= 50 })); await loadIssued();
+    // ro'yxatda yo'q (o'chirilgan) o'quvchi sertifikati ham ko'rinsin
+    Object.entries(issued).forEach(([k, c]) => { if(!rows.some(r => r.sid === k)) rows.push({ sid: k, name: c.name, att: c.att, test: c.test, n: 0, on: false }); });
+    draw(); }
+  catch(e){ box().innerHTML = `<div class="note red">${esc(CI.errMsg(e))}</div>`; }
+};
+
 /* Bir o'quvchining ikki yozuvini birlashtirish (keep qoladi, drop o'chadi). Natijalar results/{tid}/{sid}-n — qayta nomlanadi;
    sessions (urinish tarixi) Firebase qoidalari sababli ko'chmaydi — o'qituvchi hisobotlari natijalardan hisoblanadi. */
 G.mergeStudents = async (gid, keep, drop, onStep) => {

@@ -159,13 +159,15 @@ function testIntro(){
   $('#t-skip').onclick = e => { e.preventDefault(); V._test = null; submit(e.currentTarget); };
 }
 function runTest(){
-  const BANK = window.ARIZA_TEST, MAXL = 5, PER = 3, LIMIT = 600;
+  // HSK 6: alohida savollar hali yo'q — vaqtincha HSK 5 savollari (takrorlanmasligi uchun «used» matn bo'yicha)
+  const BANK = Object.assign({}, window.ARIZA_TEST), MAXL = 6, PER = 3, LIMIT = 600;
+  if(!(BANK[6] && BANK[6].length)) BANK[6] = BANK[5] || [];
   const self = String(V._p.level || '').match(/HSK\s*([1-6])/i);
   let lv = Math.min(MAXL, Math.max(1, self ? +self[1] : 1));
   const used = new Set(), passed = {}, failed = {}, per = {};
   let stageOk = 0, stageN = 0, qn = 0, okAll = 0, stages = 0, finished = false;
   const t0 = Date.now();
-  const pick = l => { const pool = (BANK[l] || []).filter((q, i) => !used.has(l + ':' + i)); if(!pool.length) return null; const q = pool[Math.floor(Math.random() * pool.length)]; used.add(l + ':' + BANK[l].indexOf(q)); return q; };
+  const pick = l => { const pool = (BANK[l] || []).filter(q => !used.has(q[0] + '|' + q[1])); if(!pool.length) return null; const q = pool[Math.floor(Math.random() * pool.length)]; used.add(q[0] + '|' + q[1]); return q; };
   const timer = setInterval(() => { const left = LIMIT - Math.floor((Date.now() - t0) / 1000); const el = $('#t-tm'); if(el) el.textContent = Math.floor(Math.max(0, left) / 60) + ':' + String(Math.max(0, left) % 60).padStart(2, '0'); if(left <= 0) finish(true); }, 500);
   function finish(timeout){
     if(finished) return; finished = true; clearInterval(timer);
@@ -174,7 +176,7 @@ function runTest(){
     window.scrollTo(0, 0);
     app.innerHTML = `<div class="top-r">${CI.langSwitcher()}</div><div class="card ok-box mt2">${timeout ? `<p class="muted">⏰ ${t('t.time')}</p>` : ''}<div class="big">🎓</div>
       <p class="muted" style="margin:0">${t('t.lvl')}</p><h2 style="justify-content:center;font-size:28px;margin:6px 0">${level ? 'HSK ' + level : '🌱'}</h2>
-      <p>${level ? t('t.lvlN', { n: level, next: level >= MAXL ? 'HSK 5–6' : 'HSK ' + (level + 1) }) : t('t.lvl0')}</p><p class="muted">${t('t.ok', { ok: okAll, n: qn })}</p>
+      <p>${level ? t('t.lvlN', { n: level, next: level >= MAXL ? 'HSK 6' : 'HSK ' + (level + 1) }) : t('t.lvl0')}</p><p class="muted">${t('t.ok', { ok: okAll, n: qn })}</p>
       <div id="f-msg"></div><button class="btn-red btn-block btn-lg mt" id="t-send">📨 ${t('f.send')}</button></div>`;
     $('#t-send').onclick = e => submit(e.currentTarget);
   }

@@ -42,6 +42,31 @@ function tree(){
 }
 const options=(value,lib=false,root=false)=> (lib?libKeys.map(k=>[k,t(k)]):[['',t(root?'mine':'none')],...tree().map(x=>[x.k,x.path])]).map(([k,n])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(n)}</option>`).join('');
 const sharedCat=id=>libKeys.includes(categories[id])?categories[id]:'general';
+/* Kutubxonada daraja bo'yicha papkalar: testning nomi, shaxsiy papkasi (HSK 1/2/3) yoki guruhidan aniqlanadi — bazaga yozilmaydi */
+const LV=[['lv1','HSK 1'],['lv2','HSK 2'],['lv3','HSK 3'],['lv4','HSK 4–6'],['lvuz',"O'zbek tili"]];
+const lvName=k=>(LV.find(x=>x[0]===k)||[])[1]||k;
+function testLevel(id,x){
+ const txt=String(x.title||'')+' '+String(x.desc||'');
+ if(/o['‘’ʻ]?zbek|uzbek|乌兹别克/i.test(txt))return 'lvuz';
+ const m=txt.match(/hsk\s*-?\s*([1-6])/i);
+ if(m)return +m[1]>=4?'lv4':'lv'+m[1];
+ let f=x.ownerUid===CI.me()?state.items?.[id]:null;const nodes=folders();
+ for(let i=0;f&&i<10;i++){if(/^hsk[1-3]$/.test(f))return 'lv'+f.slice(3);f=nodes.get(f)?.parent}
+ const g=x.groupId&&CI.G&&CI.G.groups&&CI.G.groups[x.groupId];
+ if(g){if(/o['‘’ʻ]?zbek|乌兹别克/i.test(g.name||''))return 'lvuz';const gm=String(g.name||'').match(/hsk\s*-?\s*([1-6])/i);if(gm)return +gm[1]>=4?'lv4':'lv'+gm[1]}
+ return '';
+}
+S.testLevel=testLevel;
+/* Admin: o'zining HSK 1–3 testlarini birdaniga umumiy kutubxonaga ochish */
+S.shareLevels=async()=>{
+ if(!CI.isAdmin())return;
+ const list=own().filter(([id,x])=>!x.shared&&['lv1','lv2','lv3'].includes(testLevel(id,x)));
+ if(!list.length)return CI.toast("Umumiyga ochiladigan HSK 1–3 testi topilmadi (nomida «HSK 1/2/3» yoki HSK papkasida bo'lishi kerak)",'warn');
+ const by=k=>list.filter(([id,x])=>testLevel(id,x)===k).length;
+ if(!await CI.confirm(`🌐 ${list.length} ta test umumiy kutubxonaga ochilsinmi?<br>HSK 1: ${by('lv1')} · HSK 2: ${by('lv2')} · HSK 3: ${by('lv3')}<br><small class="muted">Laoshilar ko'radi va nusxa oladi, o'quvchilar emas. Istalgan vaqt «🚫 umumiydan olish» mumkin.</small>`))return;
+ let n=0;for(const [id] of list){try{await L.setShared(id,true);n++}catch(e){fail(e)}}
+ CI.toast(`✅ ${n} ta test umumiyga ochildi`,'ok');section='library';L.go('library');
+};
 S.start=()=>{
  L.tests={};L.shared={};L.testsLoaded=false;L.testsErr=null;
  uid=CI.me();state={};categories={};section=isLib()?'library':'mine';find=filter='';L.showAll=false;
@@ -62,6 +87,7 @@ S.track=id=>{
  CI.db.ref(privatePath()+'/recent/'+id).set(CI.serverNow()).catch(fail);
 };
 S.enter=v=>{section=v==='library'?'library':'mine';find=filter='';L.showAll=false};
+const isLvKey=k=>LV.some(x=>x[0]===k);
 S.tools=(id,x,lib)=>{
  const star=!!state.fav?.[id],canMove=lib?CI.isAdmin():x.ownerUid===uid;
  return `<button class="btn-ghost btn-sm shelf-star" data-shelf="star" data-id="${esc(id)}" aria-label="${t('fav')}" aria-pressed="${star}" title="${t('fav')}">${star?'★':'☆'}</button>`+
@@ -72,7 +98,7 @@ S.place=(id,x,lib)=>{
  return label?' · 📁 '+esc(label):'';
 };
 function select(k){
- const page=libKeys.includes(k)||k==='library'?'library':'tests';
+ const page=libKeys.includes(k)||isLvKey(k)||k==='library'?'library':'tests';
  if(page!==L.view)L.go(page);
  section=k;find=filter='';L.showAll=false;L.redraw();
 }
@@ -122,8 +148,8 @@ L.app.addEventListener('click',event=>{
 S.draw=row=>{
  if(!L.testsLoaded&&!L.testsErr){L.app.innerHTML=L.shell(CI.t('c.loading'));return}
  const lib=isLib(),nodes=folders(),flat=tree();
- if(lib&&!libKeys.includes(section))section='library';
- if(!lib&&!nodes.has(section)&&!['mine','fav','recent','drafts','none'].includes(section))section='mine';
+ if(lib&&!libKeys.includes(section)&&!isLvKey(section))section='library';
+ if(!lib&&!nodes.has(section)&&!['mine','fav','recent','drafts','none','library'].includes(section)&&!isLvKey(section)&&!libKeys.includes(section))section='mine';
  const mine=own(),pool=Object.entries({...L.shared,...Object.fromEntries(mine)}),shared=Object.entries(L.shared);
  const assigned=id=>nodes.has(state.items?.[id])?state.items[id]:'none';
  const inside=(id,k)=>{
@@ -135,6 +161,7 @@ S.draw=row=>{
    if(k==='mine')return CI.isAdmin()&&L.showAll?L.myTests():mine;
    if(k==='library')return shared;
    if(libKeys.includes(k))return shared.filter(([id])=>sharedCat(id)===k);
+   if(LV.some(x=>x[0]===k))return shared.filter(([id,x])=>testLevel(id,x)===k);
    if(k==='drafts')return mine.filter(([,x])=>(x.status||'draft')==='draft');
    if(k==='fav')return pool.filter(([id])=>state.fav?.[id]);
    if(k==='recent')return pool.filter(([id])=>state.recent?.[id]).sort(([a],[b])=>state.recent[b]-state.recent[a]).slice(0,20);
@@ -142,7 +169,7 @@ S.draw=row=>{
  }
  const tab=(k,name,depth=0)=>`<button data-shelf="select" data-id="${k}" class="shelf-tab" style="padding-inline-start:${10+Math.min(depth,5)*16}px" aria-pressed="${section===k}"><span>${esc(name)}</span><small>${items(k).length}</small></button>`;
  const current=flat.find(x=>x.k===section);
- const title=current?.path||(section==='mine'&&L.showAll?t('all'):t(section));
+ const title=current?.path||(section==='mine'&&L.showAll?t('all'):isLvKey(section)?t('library')+' / '+lvName(section):t(section));
  let list=items(section).slice();
  if(section!=='recent')list.sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
  if(find)list=list.filter(([,x])=>(x.title+' '+(x.ownerName||'')).toLowerCase().includes(find.toLowerCase().trim()));
@@ -154,13 +181,13 @@ S.draw=row=>{
  ${flat.map(x=>tab(x.k,'📁 '+x.name,x.depth+1)).join('')}
  ${tab('none',t('none'),1)}
  <button class="btn-ghost btn-sm" data-shelf="add">＋ ${t('add')}</button><hr>
- ${tab('library','🏫 '+t('library'))}${libKeys.map(k=>tab(k,'📁 '+t(k),1)).join('')}<hr>
+ ${tab('library','🏫 '+t('library'))}${LV.map(([k,n])=>tab(k,'📚 '+n,1)).join('')}${libKeys.map(k=>tab(k,'📁 '+t(k),1)).join('')}<hr>
  ${tab('fav','⭐ '+t('fav'))}${tab('recent','🕐 '+t('recent'))}${tab('drafts','📝 '+t('drafts'))}
  <button class="shelf-tab" onclick="L.go('trash')">🗑 ${CI.t('l.tab.trash')}</button></aside>
  <section class="shelf-body"><div class="flex mb"><h2>${esc(title)}</h2>
  ${current?.custom?`<button class="btn-ghost btn-xs" data-shelf="edit">${t('edit')}</button><button class="btn-ghost btn-xs" data-shelf="remove">${t('remove')}</button>`:''}
  ${lib?'':`<span class="spacer"></span><button class="btn-red" onclick="L.go('editor')">➕ ${CI.t('l.newTest')}</button>`}</div>
- ${lib?`<p class="muted">${CI.t('l.libHint')}</p>`:''}
+ ${lib?`<p class="muted">${CI.t('l.libHint')}</p>${CI.isAdmin()?`<p><button class="btn-ghost btn-sm" onclick="L.shelf.shareLevels()">🌐 Mening HSK 1–3 testlarimni umumiyga ochish</button></p>`:''}`:''}
  <div class="flex mb"><input id="l-q" type="search" placeholder="${esc(CI.t('c.search'))}" value="${esc(find)}">
  ${lib?'':`<select id="shelf-status"><option value="">${CI.t('c.all')}</option>${['open','draft','closed'].map(k=>`<option value="${k}" ${filter===k?'selected':''}>${CI.t('l.st.'+k)}</option>`).join('')}</select>`}
  ${CI.isAdmin()&&section==='mine'?`<label class="chk"><input type="checkbox" id="shelf-all" ${L.showAll?'checked':''}> ${CI.t('l.showAllTeachers')}</label>`:''}</div>

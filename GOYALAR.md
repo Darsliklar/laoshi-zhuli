@@ -5,13 +5,6 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 
 ## ⏳ Kutishda (tasdiqlangan g'oya, lekin hali boshlanmasin)
 
-### 1. 🎓 Daraja sertifikati
-- Guruh bir darajani tugatganda (masalan, HSK 1 → HSK 2) har bir o'quvchiga QR kodli «HSK 1 kursini tamomladi» sertifikati.
-- Sertifikatda davomat va test natijalari ko'rsatiladi.
-- **Ro'yxatni admin yoki laoshi tasdiqlaydi** (kim oladi / kim olmaydi), shundan keyin yuboriladi.
-- **Imzo joyi bo'sh qoladi** (qo'lda imzolash uchun).
-- Asos: `sertifikat/yulduz.html` (QR + `t_star` uslubidagi tekshirish).
-
 ### 2. 🏮 Madaniy tadbirlar
 - Tadbir (choy marosimi, xattotlik, kino kechasi …) kanalga «Qatnashaman» tugmasi bilan e'lon qilinadi.
 - Ishtirokchilar ro'yxati adminga keladi; tadbir kuni eslatma.
@@ -25,21 +18,10 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - HSK Xotira'da o'yin xatolari va takrorlash qutilari (`mistakes`, `box`, `due`) **allaqachon bor**.
 - Yangi qism: Laoshi Zhuli testlaridagi xato so'zlarni ham yig'ish va bot haftada 2 marta shu so'zlardan 5 savollik mashq yuborishi.
 
-### 5. 🧩 Darajani aniqlash testi — 6 darajaga kengaytirish
-- Test **allaqachon bor**: `ariza/` (?test=1), savollar `ariza/test-bank.js` (`tools/gen-ariza-test.js` yaratadi). Hozir HSK 1–4 da 45/45/45/30, HSK 5 da 30 savol; **HSK 6 yo'q**.
-- Foydalanuvchi 6 daraja uchun savollar faylini yuboradi → shu fayldan bankni yangilash va HSK 6 ni qo'shish.
-- ⏳ Fayl kelishini kutyapmiz.
-
 ### 6. 👁 Dars kuzatuvi (听课) — faqat admin ko'radi
 - Metodist / admin darsga kirib telefonda mezonlar bo'yicha baholaydi: tayyorgarlik, metodika, o'quvchilar faolligi, vaqtni boshqarish (+ izoh).
 - Laoshiga fikr boradi; yil oxirida attestatsiya uchun tarix.
 - **Natijalar va tarix faqat adminga ko'rinadi.**
-
-### 7. 📂 Testlar papkalari — umumiy va o'zimniki
-- HSK 1, HSK 2, HSK 3 va O'zbek tili testlari alohida papkalarga ajratiladi va **hamma laoshiga ochiq** bo'ladi.
-- Laoshi kirganda: **«🌐 Umumiy»** va **«👤 O'zimniki»** bo'limlari.
-- Admin kirganda: **«👤 O'zimniki»** va **«🗂 Hammasi»**.
-- Hozir qisman bor: `laoshi/core.js` — admin testni «🌐 umumiy» (shared) qila oladi, laoshi kutubxonadan nusxa oladi; admin uchun `showAll`. Yetishmaydi: papkalar (daraja bo'yicha), bo'lim nomlari, HSK 1–3 va O'zbek testlarini birdaniga umumiy qilish.
 
 ### 8a. 🔐 Yangi qurilmadan kirishni Telegram orqali tasdiqlash
 - **Admin yoki laoshi** yangi qurilmadan kirsa, botga «Siz kiryapsizmi? ✅ / ❌» xabari keladi; **tasdiqlanmaguncha ruxsat berilmaydi**.
@@ -93,6 +75,9 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - HSK Xotira: haftalik top-3 XP sovg'alari, talaffuz chempionati, sinf viktorinasi, «eng ko'p xato qilingan so'zlar bilan o'yin», ota-onaga yakshanba hisoboti.
 
 ## ✅ Qilingan (qisqacha)
+- 🎓 Daraja sertifikati (2026-12-24): Guruh → «🎓 Daraja sertifikati» va daraja oshirishdan keyin; davomat + testlar o'rtachasi, ro'yxat tasdiqlanadi, `sertifikat/daraja.html` (QR, imzo joyi bo'sh). Yaratish/tahrir/bekor qilish — admin yoki «🛡 Sertifikatlar» huquqi berilgan xodim.
+- 🧩 Ariza testi HSK 6 (2026-12-24): vaqtincha HSK 5 savollari bilan; asl HSK 6 fayli kelsa almashtiriladi.
+- 📂 Testlar kutubxonasida daraja papkalari (HSK 1/2/3/4–6/O'zbek) va adminga «🌐 HSK 1–3 testlarimni umumiyga ochish» (2026-12-24).
 - Bot: /savol (fayl, rasm, ovoz bilan), /eslatma, /ota, /sorov, /sababli, /tolov, /join, /natija, /laoshi, /zuoye, /lianjie.
 - Ota-onaga oylik hisobot va 2 dars ketma-ket kelmaslik xabari; adminga kunlik jurnal.
 - Haftaning yulduzi + sertifikat (`sertifikat/yulduz.html`); javobsiz savollar paneli va 24 soatlik eslatma.
