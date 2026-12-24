@@ -12,6 +12,10 @@ T = f"(auth != null && {tch()}.exists() && {tch()}.child('active').val() !== fal
 # faol administrator
 ADM = f"(auth != null && {tch()}.child('role').val() === 'admin' && {tch()}.child('active').val() !== false)"
 
+# 💰 to'lovlarga ruxsat berilgan xodim (Kabinet → Xodimlar → panelAccess/<uid>/pay = 'allow'), cd33b16 da qo'shilgan
+PAYX = f"(auth != null && {tch()}.child('active').val() !== false && root.child('panelAccess').child(auth.uid).child('pay').val() === 'allow')"
+ADMPAY = f"({ADM} || {PAYX})"
+
 def grp(g):
     return f"root.child('groups').child({g})"
 
@@ -96,7 +100,8 @@ rules = {
     },
     "groupStudents": {
       "$gid": {
-        ".read": MG("$gid"),
+        # to'lov ruxsati bor xodim barcha guruh o'quvchilarini ko'radi (to'lovlar jadvali uchun)
+        ".read": f"({T} && ({grp('$gid')}.child('ownerUid').val() === auth.uid || {grp('$gid')}.child('members').child(auth.uid).val() === true || {ADMPAY}))",
         ".write": f"{MG('$gid')} || ({T} && newData.parent().parent().child('groups').child($gid).child('ownerUid').val() === auth.uid)",
         "$sid": { ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('code').isString())" }
       }
@@ -156,9 +161,9 @@ rules = {
         }
       }
     },
-    # -------------------------------------------------- to'lovlar (faqat administrator)
+    # -------------------------------------------------- to'lovlar (administrator yoki to'lov ruxsati berilgan xodim)
     "payments": {
-      ".read": ADM, ".write": ADM,
+      ".read": ADMPAY, ".write": ADMPAY,
       "$month": {
         ".validate": "$month.matches(/^[0-9]{4}-[0-9]{2}$/)",
         "$gid": {
@@ -173,7 +178,7 @@ rules = {
       }
     },
     "payCfg": {
-      ".read": ADM, ".write": ADM,
+      ".read": ADMPAY, ".write": ADMPAY,
       "groups": { "$gid": { ".validate": "newData.isNumber() && newData.val() >= 0" } }
     },
     "attTokens": {
@@ -225,7 +230,7 @@ rules['rules'].update({
 
 # Per-user choices can restrict existing group rights, never grant group membership.
 R = rules['rules']
-R['panelAccess']={'.read':ADM,'$uid':{'.read':f'{T} && auth.uid === $uid','.write':ADM,'$key':{'.validate':"($key === 'diary' || $key === 'editDiary' || $key === 'postNotice') && (newData.val() === 'allow' || newData.val() === 'deny' || newData.val() === 'defaults')"}}}
+R['panelAccess']={'.read':ADM,'$uid':{'.read':f'{T} && auth.uid === $uid','.write':ADM,'$key':{'.validate':"($key === 'diary' || $key === 'editDiary' || $key === 'postNotice' || $key === 'pay') && (newData.val() === 'allow' || newData.val() === 'deny' || newData.val() === 'defaults')"}}}
 def perm(k): return f"root.child('panelAccess').child(auth.uid).child('{k}').val()"
 for name in ['diary','editDiary']:
     path=R['diary']['$gid'] if name=='diary' else R['diary']['$gid']['$sid']['$day']
