@@ -26,6 +26,34 @@ CI.sha = async text => {
 };
 /* O'quvchi kodi xeshi — eski Hanzi moduli bilan bir xil formula (ko'chirishda mos keladi) */
 CI.codeHash = (gid, code) => CI.sha(gid + ':' + String(code||'').trim().toUpperCase());
+/* 🔐 O'quvchi kodini server tekshiradi (rest-osbot /code/check): bir IP dan 15 daqiqada 10 xato → 15 daqiqa blok.
+   Natija: {g, s, n, h} yoki null (noto'g'ri). Blokda xato tashlanadi (xabari tayyor). Server javob bermasa — eski usul
+   (Firebase'dagi ochiq indeks; qoidalar yopilgach u ham ishlamaydi). */
+CI.CODE_URL = 'https://rest-osbot.narzullayevumidjon976.workers.dev/code/check';
+CI.codeLeft = null;
+CI.codeBlockedMsg = w => { const m = Math.max(1, Math.ceil((+w || 900) / 60));
+  return ({ ru: `⏳ Слишком много неверных попыток. Попробуйте через ${m} мин.`, en: `⏳ Too many wrong attempts. Try again in ${m} min.`, zh: `⏳ 错误次数过多，请 ${m} 分钟后再试。` })[CI.lang] || `⏳ Juda ko'p noto'g'ri urinish. ${m} daqiqadan keyin qayta urinib ko'ring.`; };
+CI.codeBad = base => { const n = CI.codeLeft; if(n == null || n > 3) return base;
+  return base + ' ' + (({ ru: `(осталось попыток: ${n})`, en: `(${n} attempts left)`, zh: `（还剩 ${n} 次）` })[CI.lang] || `(yana ${n} ta urinish qoldi)`); };
+CI.checkCode = async (code, gid) => {
+  code = String(code || '').trim().toUpperCase(); CI.codeLeft = null;
+  let j = null;
+  try{
+    const r = await fetch(CI.CODE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(gid ? { code, gid } : { code }), signal: AbortSignal.timeout(12000) });
+    j = await r.json();
+  }catch(e){ j = null; }
+  if(j){
+    if(j.blocked){ const e = new Error(CI.codeBlockedMsg(j.wait)); e.blocked = true; throw e; }
+    if(j.ok) return { g: j.g, s: j.s, n: j.n || '', h: j.h };
+    CI.codeLeft = j.left != null ? j.left : null;
+    return null;
+  }
+  let g = gid;
+  if(!g){ const c = (await CI.db.ref('codes/' + (await CI.sha('code:' + code))).once('value')).val(); g = c && c.g; }
+  if(!g) return null;
+  const h = await CI.codeHash(g, code); const r = (await CI.db.ref('roster/' + g + '/' + h).once('value')).val();
+  return r && r.s ? { g, s: r.s, n: r.n || '', h } : null;
+};
 CI.pill = (cls, txt) => `<span class="pill ${cls}">${txt}</span>`;
 CI.ls = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },

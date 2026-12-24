@@ -96,9 +96,9 @@ async function byCode(code){
   code = String(code||'').trim().toUpperCase(); const gid = R.test.groupId;
   if(code.length < 4) return identify(t('st.e.code'));
   try{
-    const h = await CI.codeHash(gid, code);
-    const r = (await CI.db.ref('roster/' + gid + '/' + h).once('value')).val();
-    if(!r) return identify(t('st.e.code'));
+    const r0 = await CI.checkCode(code, gid);
+    if(!r0) return identify(CI.codeBad(t('st.e.code')));
+    const h = r0.h, r = { s: r0.s, n: r0.n };
     CI.ls.set(codeKey(gid), code);
     // Oldingi urinishlarni topish
     const max = R.st.attempts > 0 ? R.st.attempts : 30; let last = null, n = 0;
@@ -413,11 +413,9 @@ S.portal = async gid => {
     code = String(code||'').trim().toUpperCase(); if(code.length < 4) return draw(t('st.e.code'));
     online();
     try{
-      let g = gid;
-      if(!g){ const c = (await CI.db.ref('codes/' + (await CI.sha('code:' + code))).once('value')).val(); g = c && c.g; }
-      if(!g) return draw(t('st.e.code'));
-      const h = await CI.codeHash(g, code); const r = (await CI.db.ref('roster/' + g + '/' + h).once('value')).val();
-      if(!r) return draw(t('st.e.code'));
+      const r0 = await CI.checkCode(code, gid);
+      if(!r0) return draw(CI.codeBad(t('st.e.code')));
+      const g = r0.g, h = r0.h, r = { s: r0.s, n: r0.n };
       CI.ls.set(codeKey(g), code); CI.ls.set('ci.lastCode', code);
       $('#p-list').innerHTML = `<p class="muted center">${t('c.loading')}</p>`;
       const tests = Object.entries((await CI.db.ref('tests').orderByChild('groupId').equalTo(g).once('value')).val() || {})

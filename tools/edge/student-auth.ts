@@ -1,13 +1,35 @@
 // HSK Xotira — o'quvchi Laoshi Zhuli'dagi shaxsiy kodi bilan kiradi.
 // Kod serverda tekshiriladi: codes/{sha('code:'+KOD)} -> guruh, roster/{gid}/{sha(gid+':'+KOD)} -> {s, n}.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { importPKCS8, SignJWT } from 'npm:jose@5';
 
 const FB_DB = 'https://laoshi-zhuli-default-rtdb.firebaseio.com';
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, authorization, apikey, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const sha = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, '0')).join('');
-const get = async (p: string) => { const r = await fetch(`${FB_DB}/${p}.json`); if (!r.ok) throw new Error('fb ' + r.status); return r.json(); };
+// Firebase'ni admin kaliti bilan o'qiymiz (codes/ va roster/ ochiq o'qishdan yopilganda ham ishlasin); kalit bo'lmasa — eski usul
+let fbTok = '', fbAt = 0;
+async function fbToken(): Promise<string> {
+  if (fbTok && Date.now() < fbAt) return fbTok;
+  const raw = (Deno.env.get('FIREBASE_SA_JSON') ?? '').trim();
+  if (!raw) return '';
+  const sa = JSON.parse(raw);
+  const key = await importPKCS8(sa.private_key, 'RS256');
+  const jwt = await new SignJWT({ scope: 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email' })
+    .setProtectedHeader({ alg: 'RS256', typ: 'JWT' }).setIssuer(sa.client_email).setSubject(sa.client_email)
+    .setAudience('https://oauth2.googleapis.com/token').setIssuedAt().setExpirationTime('10m').sign(key);
+  const tj = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }) })).json();
+  if (!tj.access_token) throw new Error('oauth');
+  fbAt = Date.now() + 3000000; return (fbTok = encodeURIComponent(tj.access_token));
+}
+const get = async (p: string) => {
+  const t = await fbToken().catch(() => '');
+  const r = await fetch(`${FB_DB}/${p}.json${t ? '?access_token=' + t : ''}`); if (!r.ok) throw new Error('fb ' + r.status); return r.json();
+};
+// 🔐 Noto'g'ri kod: bir IP dan 15 daqiqada 10 xato → 15 daqiqa blok (Laoshi Zhuli bilan umumiy hisob: code_tries)
+const tooMany = (w: number) => json({ error: 'too_many', wait: w || 900 }, 429);
 
 // 🌐 Kirish IP jurnali (login_ips): mijoz IP si PostgREST'ga x-client-ip sarlavhasida uzatiladi
 const clientIp = (req: Request) => { const v = (req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0] || '').trim(); return /^[0-9a-fA-F.:]{3,45}$/.test(v) ? v : ''; };
@@ -20,12 +42,16 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const code = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (code.length < 4 || code.length > 12) return json({ error: 'bad_code' }, 400);
+    const ip = clientIp(req);
+    const gate = (await sb.rpc('_code_gate', { p_ip: ip })).data;
+    if (gate && gate.blocked) return tooMany(gate.wait);
+    const bad = async (st: number) => { const f = (await sb.rpc('_code_fail', { p_ip: ip, p_src: 'hskx' })).data; return f && f.blocked ? tooMany(f.wait) : json({ error: 'bad_code', left: f ? f.left : null }, st); };
+    if (code.length < 4 || code.length > 12) return bad(400);
     const c = await get('codes/' + await sha('code:' + code));
     const gid = c && typeof c.g === 'string' ? c.g : '';
-    if (!gid || !/^[A-Za-z0-9_-]{3,40}$/.test(gid)) return json({ error: 'bad_code' }, 404);
+    if (!gid || !/^[A-Za-z0-9_-]{3,40}$/.test(gid)) return bad(404);
     const r = await get('roster/' + gid + '/' + await sha(gid + ':' + code));
-    if (!r || typeof r.s !== 'string') return json({ error: 'bad_code' }, 404);
+    if (!r || typeof r.s !== 'string') return bad(404);
     const token = Array.from(crypto.getRandomValues(new Uint8Array(32))).map((b) => b.toString(16).padStart(2, '0')).join('');
     const { data, error } = await withIp(sb.rpc('_zhuli_student', { p_gid: gid, p_sid: r.s, p_name: String(r.n || ''), p_token: token, p_dev: /^[A-Za-z0-9_-]{6,40}$/.test(String(body.dev || '')) ? String(body.dev) : null }), req);
     if (error) return json({ error: 'db', detail: error.message }, 500);

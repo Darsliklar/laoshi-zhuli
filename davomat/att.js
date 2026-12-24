@@ -433,10 +433,10 @@ function studentPage(){
     code = String(code||'').trim().toUpperCase(); if(code.length < 4) return askCode(t('s.badCode'));
     if(busy) return; busy = true; S(`<p class="center muted">${t('s.wait')}</p>`);
     try{
-      const h = await CI.codeHash(gid, code);
-      const r = (await CI.db.ref('roster/' + gid + '/' + h).once('value')).val();
+      const r0 = await CI.checkCode(code, gid);
       busy = false;
-      if(!r || !r.s){ CI.ls.del(codeKey); return askCode(t('s.badCode')); }
+      if(!r0){ CI.ls.del(codeKey); return askCode(CI.codeBad(t('s.badCode'))); }
+      const h = r0.h, r = { s: r0.s, n: r0.n };
       who = { sid: r.s, name: r.n || '', h, code }; CI.ls.set(codeKey, code);
       const ex = (await CI.db.ref('attendance/' + gid + '/' + k + '/rec/' + r.s).once('value')).val();
       ex ? done(ex, true) : confirmWho();
@@ -493,8 +493,9 @@ function studentPage(){
   });
   async function checkCodeThen(code, orElse){
     try{
-      const h = await CI.codeHash(gid, code); const r = (await CI.db.ref('roster/' + gid + '/' + h).once('value')).val();
-      if(!r) return orElse();
+      const r0 = await CI.checkCode(code, gid);
+      if(!r0) return orElse();
+      const h = r0.h, r = { s: r0.s, n: r0.n };
       who = { sid: r.s, name: r.n, h, code };
       const ex = (await CI.db.ref('attendance/' + gid + '/' + k + '/rec/' + r.s).once('value')).val();
       ex ? done(ex, true) : orElse();

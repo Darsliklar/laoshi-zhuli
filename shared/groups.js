@@ -143,7 +143,9 @@ async function visibleCodes(){
   Object.values(G.students || {}).forEach(st => Object.values(st || {}).forEach(x => x && x.code && set.add(String(x.code).toUpperCase())));
   if(CI.isAdmin && CI.isAdmin()){
     if(!allCodes || Date.now() - allAt > 60000){
-      try{ const v = (await CI.db.ref('groupStudents').once('value')).val() || {}; allCodes = []; Object.values(v).forEach(st => Object.values(st || {}).forEach(x => x && x.code && allCodes.push(String(x.code).toUpperCase()))); allAt = Date.now(); }catch(e){ allCodes = allCodes || []; }
+      // qoidalar groupStudents ni faqat guruhma-guruh o'qishga ruxsat beradi
+      try{ const gids = Object.keys((await CI.db.ref('groups').once('value')).val() || {}); const all = await Promise.all(gids.map(g => CI.db.ref('groupStudents/' + g).once('value').then(x => x.val()).catch(() => null)));
+        allCodes = []; all.forEach(st => Object.values(st || {}).forEach(x => x && x.code && allCodes.push(String(x.code).toUpperCase()))); allAt = Date.now(); }catch(e){ allCodes = allCodes || []; }
     }
     allCodes.forEach(c => set.add(c));
   }
