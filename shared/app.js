@@ -446,7 +446,7 @@ CI.deviceGate = async (user, el) => {
   try{ dev = localStorage.getItem('ci.dev') || ''; if(!/^[a-f0-9]{32}$/.test(dev)){ dev = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('ci.dev', dev); } }catch(e){ dev = '0'.repeat(32); }
   const ua = navigator.userAgent, label = (/Android|iPhone|iPad|Windows|Macintosh|Linux/.exec(ua)?.[0] || 'Web') + ' · ' + (/Edg/.test(ua) ? 'Edge' : /YaBrowser/.test(ua) ? 'Yandex' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'Web');
   let r;
-  try{ r = await (await fetch(CI.SEC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: tok, dev, label }), signal: AbortSignal.timeout(10000) })).json(); }
+  try{ r = await (await fetch(CI.SEC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: tok, dev, label, lang: (() => { try{ return localStorage.getItem('ci.lang') || ''; }catch(e){ return ''; } })() }), signal: AbortSignal.timeout(10000) })).json(); }
   catch(e){ return true; }
   const pass = () => { try{ sessionStorage.setItem(ck, '1'); }catch(e){} return true; };
   if(r && r.ok) return pass();

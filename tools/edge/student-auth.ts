@@ -1,0 +1,36 @@
+// HSK Xotira — o'quvchi Laoshi Zhuli'dagi shaxsiy kodi bilan kiradi.
+// Kod serverda tekshiriladi: codes/{sha('code:'+KOD)} -> guruh, roster/{gid}/{sha(gid+':'+KOD)} -> {s, n}.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const FB_DB = 'https://laoshi-zhuli-default-rtdb.firebaseio.com';
+const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type, authorization, apikey, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
+const sha = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, '0')).join('');
+const get = async (p: string) => { const r = await fetch(`${FB_DB}/${p}.json`); if (!r.ok) throw new Error('fb ' + r.status); return r.json(); };
+
+// 🌐 Kirish IP jurnali (login_ips): mijoz IP si PostgREST'ga x-client-ip sarlavhasida uzatiladi
+const clientIp = (req: Request) => { const v = (req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0] || '').trim(); return /^[0-9a-fA-F.:]{3,45}$/.test(v) ? v : ''; };
+// deno-lint-ignore no-explicit-any
+const withIp = (q: any, req: Request) => { const ip = clientIp(req); if (!ip || typeof q.setHeader !== 'function') return q; return q.setHeader('x-client-ip', ip).setHeader('x-client-ua', (req.headers.get('user-agent') || '').replace(/[^\x20-\x7e]/g, '').slice(0, 200)); };
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json({ ok: true, service: 'student-auth' });
+  try {
+    const body = await req.json().catch(() => ({}));
+    const code = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length < 4 || code.length > 12) return json({ error: 'bad_code' }, 400);
+    const c = await get('codes/' + await sha('code:' + code));
+    const gid = c && typeof c.g === 'string' ? c.g : '';
+    if (!gid || !/^[A-Za-z0-9_-]{3,40}$/.test(gid)) return json({ error: 'bad_code' }, 404);
+    const r = await get('roster/' + gid + '/' + await sha(gid + ':' + code));
+    if (!r || typeof r.s !== 'string') return json({ error: 'bad_code' }, 404);
+    const token = Array.from(crypto.getRandomValues(new Uint8Array(32))).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const { data, error } = await withIp(sb.rpc('_zhuli_student', { p_gid: gid, p_sid: r.s, p_name: String(r.n || ''), p_token: token }), req);
+    if (error) return json({ error: 'db', detail: error.message }, 500);
+    return json({ ...data, token });
+  } catch (e) {
+    return json({ error: 'server', detail: String(e) }, 500);
+  }
+});
