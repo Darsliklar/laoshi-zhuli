@@ -152,3 +152,10 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - 🏆 Haftaning eng faol guruhi — kanalga avtomatik post.
 - 📸 Tadbir albomi (oylik ish hisobotiga dalil).
 - 2026-12-23 (oldingi ro'yxat): ta'tildan oldin e'lon, ta'tildan keyingi «unutish testi», boshqa joylarda 🖥 Doska tugmasi, darsda «kim tezroq», zaif so'zlar tarixi, o'quvchiga shaxsiy zaif so'zlar.
+
+## 💡 2026-12-23 (3-ro'yxat) — hali qilinmagan («yozib tur, qilmay tur»)
+- 📷 OCR skaner (darslik sahifasini suratga olib so'zlarni ajratish) · 📒 «Mening so'zlarim» shaxsiy lug'ati · 🎧 audio pleylist (yo'lda tinglash) · 🎭 rolli dialog (o'quvchi bir rolni ovoz bilan o'qiydi).
+- ⏰ Aqlli eslatma vaqti (o'quvchi odatda qachon kirishiga qarab) · 👫 o'qish sherigi (buddy) · 🏃 Doggy yugurish o'yini · ⏱ fokus taymer.
+- 🎵 Xitoycha qo'shiqlar bilan mashq · 🗺 so'z xaritasi · 🆓 sinov darsi sahifasi · 🚪 ketish sababi so'rovnomasi.
+- 部件 (ieroglif qismlari) mashqi · 🎙 diktant yozuvi · 📸 rasmli uy vazifasi · 📋 dars rejasi · 🔗 ulashish · 👨‍👩‍👧 ota-ona jurnali · 📊 choraklik hisobot.
+- 📝 HSK imtihoniga yozilganlar ro'yxati · 🏫 xonalar jadvali · 🐶 Doggy kun rejimi · 🎁 bayram sovg'asi · 👥 guruh vazifasi (jamoaviy maqsad).
