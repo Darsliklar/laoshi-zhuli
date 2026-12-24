@@ -23,7 +23,7 @@ const privatePath=()=> 'taskShelf/'+CI.me();
 const fail=e=>CI.toast(CI.errMsg(e),'err');
 const isLib=()=>L.view==='library';
 function folders(){
- const map=new Map([['hsk1',{name:'HSK 1'}],['first',{name:t('first'),parent:'hsk1'}],['second',{name:t('second'),parent:'hsk1'}],['exam',{name:t('exam'),parent:'hsk1'}],['hsk2',{name:'HSK 2'}],['hsk3',{name:'HSK 3'}],['grammar',{name:t('grammar')}],['dict',{name:t('dict')}]]);
+ const map=new Map([['hsk1',{name:'HSK 1'}],['first',{name:t('first'),parent:'hsk1'}],['second',{name:t('second'),parent:'hsk1'}],['exam',{name:t('exam'),parent:'hsk1'}],['hsk2',{name:'HSK 2'}],['hsk3',{name:'HSK 3'}],['hsk4',{name:'HSK 4'}],['hsk4s',{name:'HSK 4上 · 1–10-dars',parent:'hsk4'}],['hsk4x',{name:'HSK 4下 · 11–20-dars',parent:'hsk4'}],['grammar',{name:t('grammar')}],['dict',{name:t('dict')}]]);
  for(const [k,v] of Object.entries(state.folders||{}))if(/^f_[\w-]+$/.test(k)&&v?.name)map.set(k,{...v,custom:true});
  return map;
 }
@@ -43,27 +43,29 @@ function tree(){
 const options=(value,lib=false,root=false)=> (lib?libKeys.map(k=>[k,t(k)]):[['',t(root?'mine':'none')],...tree().map(x=>[x.k,x.path])]).map(([k,n])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${esc(n)}</option>`).join('');
 const sharedCat=id=>libKeys.includes(categories[id])?categories[id]:'general';
 /* Kutubxonada daraja bo'yicha papkalar: testning nomi, shaxsiy papkasi (HSK 1/2/3) yoki guruhidan aniqlanadi — bazaga yozilmaydi */
-const LV=[['lv1','HSK 1'],['lv2','HSK 2'],['lv3','HSK 3'],['lv4','HSK 4–6'],['lvuz',"O'zbek tili"]];
+const LV=[['lv1','HSK 1'],['lv2','HSK 2'],['lv3','HSK 3'],['lv4s','HSK 4上 · 1–10'],['lv4x','HSK 4下 · 11–20'],['lv56','HSK 5–6'],['lvuz',"O'zbek tili"]];
 const lvName=k=>(LV.find(x=>x[0]===k)||[])[1]||k;
+// HSK 4: «4上» / 1–10-dars → lv4s, «4下» / 11–20-dars → lv4x; HSK 5–6 → lv56
+function lvOf(n,txt){if(n<4)return 'lv'+n;if(n>4)return 'lv56';if(/4\s*下|下册/.test(txt))return 'lv4x';if(/4\s*上|上册/.test(txt))return 'lv4s';const d=txt.match(/(\d{1,2})\s*-\s*dars/i);return d&&+d[1]>=11?'lv4x':'lv4s'}
 function testLevel(id,x){
  const txt=String(x.title||'')+' '+String(x.desc||'');
  if(/o['‘’ʻ]?zbek|uzbek|乌兹别克/i.test(txt))return 'lvuz';
  const m=txt.match(/hsk\s*-?\s*([1-6])/i);
- if(m)return +m[1]>=4?'lv4':'lv'+m[1];
+ if(m)return lvOf(+m[1],txt);
  let f=x.ownerUid===CI.me()?state.items?.[id]:null;const nodes=folders();
- for(let i=0;f&&i<10;i++){if(/^hsk[1-3]$/.test(f))return 'lv'+f.slice(3);f=nodes.get(f)?.parent}
+ for(let i=0;f&&i<10;i++){if(/^hsk[1-3]$/.test(f))return 'lv'+f.slice(3);if(f==='hsk4s'||f==='hsk4x')return 'lv'+f.slice(3);if(f==='hsk4')return 'lv4s';f=nodes.get(f)?.parent}
  const g=x.groupId&&CI.G&&CI.G.groups&&CI.G.groups[x.groupId];
- if(g){if(/o['‘’ʻ]?zbek|乌兹别克/i.test(g.name||''))return 'lvuz';const gm=String(g.name||'').match(/hsk\s*-?\s*([1-6])/i);if(gm)return +gm[1]>=4?'lv4':'lv'+gm[1]}
+ if(g){if(/o['‘’ʻ]?zbek|乌兹别克/i.test(g.name||''))return 'lvuz';const gm=String(g.name||'').match(/hsk\s*-?\s*([1-6])/i);if(gm)return lvOf(+gm[1],String(g.name||''))}
  return '';
 }
 S.testLevel=testLevel;
 /* Admin: o'zining HSK 1–3 testlarini birdaniga umumiy kutubxonaga ochish */
 S.shareLevels=async()=>{
  if(!CI.isAdmin())return;
- const list=own().filter(([id,x])=>!x.shared&&['lv1','lv2','lv3'].includes(testLevel(id,x)));
- if(!list.length)return CI.toast("Umumiyga ochiladigan HSK 1–3 testi topilmadi (nomida «HSK 1/2/3» yoki HSK papkasida bo'lishi kerak)",'warn');
+ const list=own().filter(([id,x])=>!x.shared&&['lv1','lv2','lv3','lv4s','lv4x'].includes(testLevel(id,x)));
+ if(!list.length)return CI.toast("Umumiyga ochiladigan HSK 1–4 testi topilmadi (nomida «HSK 1/2/3/4» yoki HSK papkasida bo'lishi kerak)",'warn');
  const by=k=>list.filter(([id,x])=>testLevel(id,x)===k).length;
- if(!await CI.confirm(`🌐 ${list.length} ta test umumiy kutubxonaga ochilsinmi?<br>HSK 1: ${by('lv1')} · HSK 2: ${by('lv2')} · HSK 3: ${by('lv3')}<br><small class="muted">Laoshilar ko'radi va nusxa oladi, o'quvchilar emas. Istalgan vaqt «🚫 umumiydan olish» mumkin.</small>`))return;
+ if(!await CI.confirm(`🌐 ${list.length} ta test umumiy kutubxonaga ochilsinmi?<br>HSK 1: ${by('lv1')} · HSK 2: ${by('lv2')} · HSK 3: ${by('lv3')} · HSK 4上: ${by('lv4s')} · HSK 4下: ${by('lv4x')}<br><small class="muted">Laoshilar ko'radi va nusxa oladi, o'quvchilar emas. Istalgan vaqt «🚫 umumiydan olish» mumkin.</small>`))return;
  let n=0;for(const [id] of list){try{await L.setShared(id,true);n++}catch(e){fail(e)}}
  CI.toast(`✅ ${n} ta test umumiyga ochildi`,'ok');section='library';L.go('library');
 };
@@ -187,7 +189,7 @@ S.draw=row=>{
  <section class="shelf-body"><div class="flex mb"><h2>${esc(title)}</h2>
  ${current?.custom?`<button class="btn-ghost btn-xs" data-shelf="edit">${t('edit')}</button><button class="btn-ghost btn-xs" data-shelf="remove">${t('remove')}</button>`:''}
  ${lib?'':`<span class="spacer"></span><button class="btn-red" onclick="L.go('editor')">➕ ${CI.t('l.newTest')}</button>`}</div>
- ${lib?`<p class="muted">${CI.t('l.libHint')}</p>${CI.isAdmin()?`<p><button class="btn-ghost btn-sm" onclick="L.shelf.shareLevels()">🌐 Mening HSK 1–3 testlarimni umumiyga ochish</button></p>`:''}`:''}
+ ${lib?`<p class="muted">${CI.t('l.libHint')}</p>${CI.isAdmin()?`<p><button class="btn-ghost btn-sm" onclick="L.shelf.shareLevels()">🌐 Mening HSK 1–4 testlarimni umumiyga ochish</button></p>`:''}`:''}
  <div class="flex mb"><input id="l-q" type="search" placeholder="${esc(CI.t('c.search'))}" value="${esc(find)}">
  ${lib?'':`<select id="shelf-status"><option value="">${CI.t('c.all')}</option>${['open','draft','closed'].map(k=>`<option value="${k}" ${filter===k?'selected':''}>${CI.t('l.st.'+k)}</option>`).join('')}</select>`}
  ${CI.isAdmin()&&section==='mine'?`<label class="chk"><input type="checkbox" id="shelf-all" ${L.showAll?'checked':''}> ${CI.t('l.showAllTeachers')}</label>`:''}</div>

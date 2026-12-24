@@ -185,12 +185,31 @@ function playUrl(url){
     a.src = url; cur = a; const p = a.play(); if(p && p.catch) p.catch(e => fin(false, e));
   });
 }
+// Uzun matn (dars dialogi) gap-gapga bo'linib ketma-ket o'qiladi (Google 200 belgidan ko'pini o'qimaydi)
+let playTok = 0;
+const sayChunks = text => {
+  const out = []; let c = '';
+  for(const p of String(text).split(/(?<=[。！？!?；;\n])/)){
+    if(c && (c + p).length > 170){ out.push(c); c = ''; }
+    c += p;
+    while(c.length > 170){ out.push(c.slice(0, 170)); c = c.slice(170); }
+  }
+  if(c.trim()) out.push(c);
+  return out;
+};
+const waitEnd = a => new Promise(res => { if(!a || a.ended){ res(); return; } const f = () => res(); a.addEventListener('ended', f, { once: true }); a.addEventListener('pause', f, { once: true }); a.addEventListener('error', f, { once: true }); });
 QG.play = async enc => {
-  const text = QG.dec(enc).slice(0, 190); if(!text) return;
+  const text = QG.dec(enc).slice(0, 3000); if(!text) return;
+  const my = ++playTok;
   try { if(cur){ cur.pause(); cur = null; } } catch {}
   try { if('speechSynthesis' in window) speechSynthesis.cancel(); } catch {}
-  for(const u of VOICE){ try { await playUrl(u(text)); return; } catch { /* keyingisi */ } }
-  if(!(L.hz && L.hz.speak(text, 0.75))) CI.toast('Ovozni ijro etib bo\'lmadi — internetni tekshiring', 'warn');
+  for(const part of sayChunks(text)){
+    if(my !== playTok) return;
+    let ok = false;
+    for(const u of VOICE){ try { await playUrl(u(part)); ok = true; break; } catch { /* keyingisi */ } }
+    if(!ok){ if(my === playTok && !(L.hz && L.hz.speak(text, 0.75))) CI.toast('Ovozni ijro etib bo\'lmadi — internetni tekshiring', 'warn'); return; }
+    await waitEnd(cur);
+  }
 };
 
 /* o'quvchi va muharrir uchun: 🔊 tugmasi */
