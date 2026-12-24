@@ -184,12 +184,16 @@
             ".validate": "newData.isString() && newData.val().matches(/^(active|locked|done|reset)$/)"
           },
           "unlockTry": {
-            ".write": "root.child('sessions').child($tid).child($sid).child('status').val() === 'locked' && (newData.parent().child('unlockAt').val() === now || (!newData.exists() && newData.parent().child('status').val() === 'active'))",
+            ".write": "root.child('sessions').child($tid).child($sid).child('status').val() === 'locked' && ((newData.parent().child('unlockAt').val() === now && newData.parent().child('unlockN').val() === (data.parent().child('unlockN').isNumber() ? data.parent().child('unlockN').val() + 1 : 1)) || (!newData.exists() && newData.parent().child('status').val() === 'active'))",
             ".validate": "newData.isString() && newData.val().length <= 12"
           },
           "unlockAt": {
-            ".write": "root.child('sessions').child($tid).child($sid).child('status').val() === 'locked' && (!data.exists() || now >= data.val() + 5000)",
+            ".write": "root.child('sessions').child($tid).child($sid).child('status').val() === 'locked' && (!data.exists() || now >= data.val() + (data.parent().child('unlockN').isNumber() && data.parent().child('unlockN').val() >= 10 ? 900000 : (data.parent().child('unlockN').isNumber() && data.parent().child('unlockN').val() >= 5 ? 60000 : 5000)))",
             ".validate": "newData.val() === now"
+          },
+          "unlockN": {
+            ".write": "root.child('sessions').child($tid).child($sid).child('status').val() === 'locked' && ((newData.isNumber() && newData.val() === (data.isNumber() ? data.val() + 1 : 1) && newData.parent().child('unlockAt').val() === now) || (!newData.exists() && newData.parent().child('status').val() === 'active'))",
+            ".validate": "newData.isNumber()"
           },
           "violations": {
             ".write": "root.child('sessions').child($tid).child($sid).exists()",

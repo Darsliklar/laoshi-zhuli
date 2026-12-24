@@ -33,7 +33,7 @@ CI.CODE_URL = 'https://rest-osbot.narzullayevumidjon976.workers.dev/code/check';
 CI.codeLeft = null;
 CI.codeBlockedMsg = w => { const m = Math.max(1, Math.ceil((+w || 900) / 60));
   return ({ ru: `⏳ Слишком много неверных попыток. Попробуйте через ${m} мин.`, en: `⏳ Too many wrong attempts. Try again in ${m} min.`, zh: `⏳ 错误次数过多，请 ${m} 分钟后再试。` })[CI.lang] || `⏳ Juda ko'p noto'g'ri urinish. ${m} daqiqadan keyin qayta urinib ko'ring.`; };
-CI.codeBad = base => { const n = CI.codeLeft; if(n == null || n > 3) return base;
+CI.codeBad = base => { const n = CI.codeLeft; if(n == null || n > 7) return base;   // 3 xatodan keyin ogohlantiriladi
   return base + ' ' + (({ ru: `(осталось попыток: ${n})`, en: `(${n} attempts left)`, zh: `（还剩 ${n} 次）` })[CI.lang] || `(yana ${n} ta urinish qoldi)`); };
 CI.checkCode = async (code, gid) => {
   code = String(code || '').trim().toUpperCase(); CI.codeLeft = null;
@@ -282,7 +282,7 @@ uz:{
   'auth.e.email':"Email noto'g'ri yozilgan.", 'auth.e.weak':"Parol kamida 10 belgi bo'lsin, ichida kichik lotin harfi va raqam bo'lsin.", 'auth.e.inuse':"Bu email allaqachon band.",
   'auth.e.net':"Internet aloqasini tekshiring.", 'auth.e.fields':"Barcha maydonlarni to'ldiring.",
   'auth.changePass':'Parolni almashtirish', 'auth.curPass':'Joriy parol', 'auth.newPass':'Yangi parol', 'auth.newPass2':'Yangi parol (takror)',
-  'auth.e.mismatch':'Yangi parollar mos emas.', 'auth.passChanged':'Parol almashtirildi.',
+  'auth.e.hint':"Katta-kichik harf va klaviatura tilini tekshiring yoki parolni tiklash havolasini bosing. Ko'p xatodan keyin kirish vaqtincha cheklanadi.", 'auth.e.mismatch':'Yangi parollar mos emas.', 'auth.passChanged':'Parol almashtirildi.',
   'conn.on':'Jonli ulanish bor', 'conn.off':"Jonli ulanish yo'q — ma'lumot har bir necha soniyada yangilanadi",
   'setup.title':'Firebase sozlanmagan', 'setup.text':"Sayt ishlashi uchun <code>config.js</code> fayliga Firebase sozlamalarini yozing. Qadam-baqadam ko'rsatma: <b>QOLLANMA.md → 2-bo'lim</b>."
 },
@@ -298,7 +298,7 @@ ru:{
   'auth.e.email':'Email указан неверно.', 'auth.e.weak':'Пароль: не менее 10 символов, включая строчную латинскую букву и цифру.', 'auth.e.inuse':'Этот email уже занят.',
   'auth.e.net':'Проверьте подключение к интернету.', 'auth.e.fields':'Заполните все поля.',
   'auth.changePass':'Сменить пароль', 'auth.curPass':'Текущий пароль', 'auth.newPass':'Новый пароль', 'auth.newPass2':'Новый пароль (повтор)',
-  'auth.e.mismatch':'Новые пароли не совпадают.', 'auth.passChanged':'Пароль изменён.',
+  'auth.e.hint':'Проверьте регистр и раскладку клавиатуры или восстановите пароль по ссылке ниже. После многих ошибок вход временно ограничивается.', 'auth.e.mismatch':'Новые пароли не совпадают.', 'auth.passChanged':'Пароль изменён.',
   'conn.on':'Живое соединение есть', 'conn.off':'Нет живого соединения — данные обновляются каждые несколько секунд',
   'setup.title':'Firebase не настроен', 'setup.text':'Чтобы сайт заработал, впишите настройки Firebase в файл <code>config.js</code>. Пошаговая инструкция: <b>QOLLANMA.md → раздел 2</b>.'
 },
@@ -314,7 +314,7 @@ en:{
   'auth.e.email':'The email address is invalid.', 'auth.e.weak':'The password must be at least 10 characters, with a lowercase letter and a digit.', 'auth.e.inuse':'This email is already in use.',
   'auth.e.net':'Check your internet connection.', 'auth.e.fields':'Please fill in all fields.',
   'auth.changePass':'Change password', 'auth.curPass':'Current password', 'auth.newPass':'New password', 'auth.newPass2':'New password (again)',
-  'auth.e.mismatch':'The new passwords do not match.', 'auth.passChanged':'Password changed.',
+  'auth.e.hint':'Check capitals and keyboard layout, or reset the password with the link below. Too many errors temporarily limit sign-in.', 'auth.e.mismatch':'The new passwords do not match.', 'auth.passChanged':'Password changed.',
   'conn.on':'Live connection active', 'conn.off':'No live connection — data refreshes every few seconds',
   'setup.title':'Firebase is not configured', 'setup.text':'To make the site work, put your Firebase settings into <code>config.js</code>. Step-by-step guide: <b>QOLLANMA.md → section 2</b>.'
 },
@@ -330,7 +330,7 @@ zh:{
   'auth.e.email':'邮箱格式不正确。', 'auth.e.weak':'密码至少 10 位，并包含小写字母和数字。', 'auth.e.inuse':'该邮箱已被使用。',
   'auth.e.net':'请检查网络连接。', 'auth.e.fields':'请填写所有字段。',
   'auth.changePass':'修改密码', 'auth.curPass':'当前密码', 'auth.newPass':'新密码', 'auth.newPass2':'再次输入新密码',
-  'auth.e.mismatch':'两次输入的新密码不一致。', 'auth.passChanged':'密码已修改。',
+  'auth.e.hint':'请检查大小写和输入法，或通过下方链接重置密码。错误过多会暂时限制登录。', 'auth.e.mismatch':'两次输入的新密码不一致。', 'auth.passChanged':'密码已修改。',
   'conn.on':'实时连接正常', 'conn.off':'没有实时连接——数据每隔几秒刷新一次',
   'setup.title':'尚未配置 Firebase', 'setup.text':'请在 <code>config.js</code> 文件中填写 Firebase 设置，网站才能运行。详细步骤见 <b>QOLLANMA.md 第 2 节</b>。'
 }
@@ -416,6 +416,7 @@ CI.requireTeacher = (el, ok, opts) => {
   };
   const setMsg = (m, t) => { const b = CI.$('#a-msg'); if(b) b.innerHTML = m ? `<div class="note ${t||'red'}">${m}</div>` : ''; };
   const val = id => (CI.$(id) && CI.$(id).value || '').trim();
+  let fails = 0;   // faqat maslahat uchun; haqiqiy cheklov serverda (Firebase va auth-guard)
   function login(){
     const e = val('#a-email'), p = CI.$('#a-pass').value;
     if(!e || !p) return setMsg(CI.t('auth.e.fields'));
@@ -424,14 +425,19 @@ CI.requireTeacher = (el, ok, opts) => {
       if(!/^L-[a-f0-9]{16}$/i.test(e))return CI.auth.signInWithEmailAndPassword(e,p);
       if(CFG.emulator)throw Error('offline');
       const res=await fetch('https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/tg-laoshi',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'staffLogin',code:e,pin:p}),signal:AbortSignal.timeout(12000)});
-      const data=await res.json();if(!res.ok||!data.token)throw {code:'auth/wrong-password'};
+      const data=await res.json().catch(()=>({}));
+      if(res.status===429){const e=new Error(CI.codeBlockedMsg(data.wait));e.blocked=true;throw e}
+      if(res.status>=500)throw {code:'auth/network-request-failed'};
+      if(!res.ok||!data.token)throw {code:'auth/wrong-password'};
       return CI.auth.signInWithCustomToken(data.token);
     };
-    signIn().catch(err => { setMsg(CI.authErr(err)); const b = CI.$('#a-go'); if(b) b.disabled = false; });
+    signIn().catch(err => { if(/wrong-password|invalid-credential|invalid-login|user-not-found/.test((err && err.code) || '')) fails++;
+      setMsg(CI.authErr(err) + (fails >= 3 ? '<br>' + CI.t('auth.e.hint') : '')); const b = CI.$('#a-go'); if(b) b.disabled = false; });
   }
   function forgot(){
     const e = val('#a-email'); if(!e) return setMsg(CI.t('auth.e.email'));
-    CI.auth.sendPasswordResetEmail(e).then(() => setMsg(CI.t('auth.resetSent'), 'green'), err => setMsg(CI.authErr(err)));
+    // hisob bor-yo'qligi javobdan bilinmasin: topilmasa ham javob bir xil
+    CI.auth.sendPasswordResetEmail(e).then(() => setMsg(CI.t('auth.resetSent'), 'green'), err => /user-not-found/.test((err && err.code) || '') ? setMsg(CI.t('auth.resetSent'), 'green') : setMsg(CI.authErr(err)));
   }
   function boot(){
     const n = val('#a-name'), e = val('#a-email'), p = CI.$('#a-pass').value;

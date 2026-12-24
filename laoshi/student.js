@@ -295,10 +295,16 @@ function showLocked(){
 S.unlock = async () => {
   const v = $('#u-pin').value.trim(); if(!v) return;
   // 🔐 kod avval saqlanadi (5 soniyada 1 marta), keyin status alohida o'zgaradi — server saqlangan kodni tekshiradi va u shu yozuvda o'chadi (bir martalik)
-  try{ await R.ref.update({ unlockTry: v, unlockAt: firebase.database.ServerValue.TIMESTAMP }); }
-  catch(e){ $('#u-msg').innerHTML = `<div class="note red">⏳ ${t('st.badPin')} · 5s</div>`; return; }
-  try{ await R.ref.update({ status: 'active', unlockTry: null }); R.locked = false; R.ses.status = 'active'; draw(); if(R.st.fullscreen) askFullscreen(); }
-  catch(e){ $('#u-msg').innerHTML = `<div class="note red">${t('st.badPin')}</div>`; }
+  // Har urinish serverda sanaladi: 5 xatodan keyin 60 soniya, 10 xatodan keyin 15 daqiqa kutiladi (laoshi paneldan istalgan payt ocha oladi)
+  const say = h => { const m = $('#u-msg'); if(m) m.innerHTML = `<div class="note red">${h}</div>`; };
+  const gap = n => n >= 10 ? 900 : n >= 5 ? 60 : 5, dur = s => s >= 90 ? Math.ceil(s / 60) + ' ' + t('c.min') : s + ' s';
+  let cur; try{ cur = (await R.ref.once('value')).val() || {}; }catch(e){ return say(CI.errMsg(e)); }
+  const n = (+cur.unlockN || 0) + 1, left = cur.unlockAt ? Math.ceil((cur.unlockAt + gap(n - 1) * 1000 - CI.serverNow()) / 1000) : 0;
+  if(left > 0) return say(`⏳ ${t('st.pinWait', {t: dur(left)})}`);
+  try{ await R.ref.update({ unlockTry: v, unlockAt: firebase.database.ServerValue.TIMESTAMP, unlockN: n }); }
+  catch(e){ return say(`⏳ ${t('st.pinWait', {t: dur(gap(n - 1))})}`); }
+  try{ await R.ref.update({ status: 'active', unlockTry: null, unlockN: null }); R.locked = false; R.ses.status = 'active'; draw(); if(R.st.fullscreen) askFullscreen(); }
+  catch(e){ say(t('st.badPin') + (n >= 3 ? '<br>' + t('st.pinWarn', {n, t: dur(gap(n))}) : '')); }
 };
 function askFullscreen(){
   if(document.fullscreenElement || !document.documentElement.requestFullscreen) return;

@@ -1,0 +1,6 @@
+const {spawn,execFileSync}=require('child_process');const fs=require('fs'),os=require('os'),path=require('path');const {Client,Pool}=require('pg');
+const bin=path.join(module.paths.concat((process.env.NODE_PATH||'').split(':')).map(p=>path.join(p,'@embedded-postgres/linux-x64/native')).find(p=>fs.existsSync(p)));
+exports.start=async(port=55432)=>{const dir=fs.mkdtempSync('/tmp/pgbf-');fs.chmodSync(dir,0o777);const root=process.getuid()===0;const run=(c,a)=>root?['su',['nobody','-s','/bin/bash','-c',`LD_LIBRARY_PATH=${bin}/lib ${bin}/bin/${c} ${a}`]]:['bash',['-c',`LD_LIBRARY_PATH=${bin}/lib ${bin}/bin/${c} ${a}`]];
+execFileSync(...run('initdb',`-D ${dir}/d -U postgres -A trust -E UTF8 --locale=C`),{stdio:'ignore'});const p=spawn(...run('postgres',`-D ${dir}/d -p ${port} -c listen_addresses=127.0.0.1 -c unix_socket_directories=${dir} -c max_connections=200`),{stdio:'ignore',detached:true});
+const url=`postgres://postgres@127.0.0.1:${port}/postgres`;for(let i=0;;i++){const c=new Client(url);try{await c.connect();await c.end();break}catch(e){if(i>60)throw e;await new Promise(r=>setTimeout(r,200))}}
+const pool=new Pool({connectionString:url,max:60});return{url,pool,q:(s,a)=>pool.query(s,a).then(r=>r.rows),stop:async()=>{await pool.end();try{process.kill(-p.pid,'SIGINT')}catch{}}}};

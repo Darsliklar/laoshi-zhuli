@@ -40,6 +40,12 @@ RESULT_READ = (
   f"|| ({SET}.child('showScore').val() === 'end' && {TS}.child('status').val() === 'closed')"
 )
 
+# 🔐 brute-force auditi 2026-12-25: xato urinishlar hisoblagichi (unlockN) serverda. Har urinish +1; kutish 5 s → (5 xatodan) 60 s → (10 xatodan) 15 daqiqa.
+# To'g'ri kod bilan ochilganda yoki laoshi ochganda hisoblagich o'chadi.
+PN = "data.parent().child('unlockN')"
+UNLOCK_GAP = f"({PN}.isNumber() && {PN}.val() >= 10 ? 900000 : ({PN}.isNumber() && {PN}.val() >= 5 ? 60000 : 5000))"
+UNLOCK_NEXT = f"newData.parent().child('unlockN').val() === ({PN}.isNumber() ? {PN}.val() + 1 : 1)"
+
 LAOSHI_RULES = {
   "tests": {
     ".read": True,
@@ -64,8 +70,9 @@ LAOSHI_RULES = {
         ".write": STUDENT_CREATE,
         "answers": { "$qid": { ".write": CAN_ANSWER, ".validate": "newData.val() === null || newData.hasChildren() " } },
         "status": { ".write": STATUS_STUDENT, ".validate": "newData.isString() && newData.val().matches(/^(active|locked|done|reset)$/)" },
-        "unlockTry": { ".write": f"{SES}.child('status').val() === 'locked' && (newData.parent().child('unlockAt').val() === now || (!newData.exists() && newData.parent().child('status').val() === 'active'))", ".validate": "newData.isString() && newData.val().length <= 12" },
-        "unlockAt": { ".write": f"{SES}.child('status').val() === 'locked' && (!data.exists() || now >= data.val() + 5000)", ".validate": "newData.val() === now" },
+        "unlockTry": { ".write": f"{SES}.child('status').val() === 'locked' && ((newData.parent().child('unlockAt').val() === now && {UNLOCK_NEXT}) || (!newData.exists() && newData.parent().child('status').val() === 'active'))", ".validate": "newData.isString() && newData.val().length <= 12" },
+        "unlockAt": { ".write": f"{SES}.child('status').val() === 'locked' && (!data.exists() || now >= data.val() + {UNLOCK_GAP})", ".validate": "newData.val() === now" },
+        "unlockN": { ".write": f"{SES}.child('status').val() === 'locked' && ((newData.isNumber() && newData.val() === (data.isNumber() ? data.val() + 1 : 1) && newData.parent().child('unlockAt').val() === now) || (!newData.exists() && newData.parent().child('status').val() === 'active'))", ".validate": "newData.isNumber()" },
         "violations": { ".write": f"{SES}.exists()", ".validate": "newData.isNumber() && (!data.exists() || newData.val() >= data.val())" },
         "events": { "$e": { ".write": f"!data.exists() && {SES}.exists()", ".validate": "newData.child('at').val() === now" } },
         "finishedAt": { ".write": f"!data.exists() && {SES}.exists()", ".validate": "newData.val() === now" },

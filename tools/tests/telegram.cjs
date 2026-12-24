@@ -10,7 +10,7 @@ const messages=[],db={
 };
 db['inbox/t/a']=db['inbox/t'].a;
 db['diary/g/s/2026-12-19']=db['diary/g/s']['2026-12-19'];
-const sb={rpc:async name=>({data:({_tg_me:{gid:'g',zsid:'s'},_tg_teacher:{id:1},_tg_chat_map:{s:42}})[name]}),
+const sb={rpc:async name=>({data:({_tg_me:{gid:'g',zsid:'s'},_tg_teacher:{id:1},_tg_chat_map:{s:42},_auth_try:{blocked:false,id:1,left:9},_auth_done:{blocked:false,left:9}})[name]}),
  from(name){return {delete(){assert.equal(name,'teacher_sessions');return this},in(k,v){assert.equal(k,'teacher_id');assert.equal(v[0],1);db.ended=true;return {error:null}},data:[{id:1}],insert:async row=>{assert.equal(name,'notify_queue');messages.push(row);return {error:null}},select(){return this},eq(){return this},maybeSingle:async()=>({data:({app_secrets:{v:'local'},teachers:{fb_uid:'t',id:1},tg_links:{chat_id:42},groups:{code:'G'}})[name]})}}};
 async function fake(url,opts={}){
  const u=new URL(url);
@@ -29,7 +29,7 @@ const handler=vm.runInNewContext(stripTypeScriptTypes(source.replace('let refres
 async function call(body){const r=await handler({json:async()=>({key:'local',...body})});assert.equal(r.status,200,await r.text())}
 const msg=(text,type='private')=>call({update:{message:{chat:{id:42,type},text}}});
 (async()=>{
- const request=body=>handler({json:async()=>body});
+ const request=body=>handler({headers:new Headers(),json:async()=>body});
  db['teachers/admin']={role:'admin'};
  const issue={action:'staffKey',idToken:'admin',uid:'t'};
  assert.equal((await request({...issue,idToken:'t'})).status,403);

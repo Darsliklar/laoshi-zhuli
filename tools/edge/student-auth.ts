@@ -22,13 +22,14 @@ async function fbToken(): Promise<string> {
   const tj = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }) })).json();
   if (!tj.access_token) throw new Error('oauth');
-  fbAt = Date.now() + 3000000; return (fbTok = encodeURIComponent(tj.access_token));
+  fbAt = Date.now() + 3000000; return (fbTok = tj.access_token);
 }
 const get = async (p: string) => {
   const t = await fbToken().catch(() => '');
-  const r = await fetch(`${FB_DB}/${p}.json${t ? '?access_token=' + t : ''}`); if (!r.ok) throw new Error('fb ' + r.status); return r.json();
+  // token URL'da emas, sarlavhada: tarmoq xatosi matnida va jurnallarda ko'rinmaydi
+  const r = await fetch(`${FB_DB}/${p}.json`, t ? { headers: { Authorization: 'Bearer ' + t } } : {}); if (!r.ok) throw new Error('fb ' + r.status); return r.json();
 };
-// 🔐 Noto'g'ri kod: bir IP dan 15 daqiqada 10 xato → 15 daqiqa blok (Laoshi Zhuli bilan umumiy hisob: code_tries)
+// 🔐 Noto'g'ri kod: bitta qurilmada 10, bitta tarmoqda 30 xato → 15/30/60 daqiqa blok (tools/auth-guard.sql, Laoshi Zhuli bilan umumiy hisob)
 const tooMany = (w: number) => json({ error: 'too_many', wait: w || 900 }, 429);
 
 // 🌐 Kirish IP jurnali (login_ips): mijoz IP si PostgREST'ga x-client-ip sarlavhasida uzatiladi
@@ -39,13 +40,18 @@ const withIp = (q: any, req: Request) => { const ip = clientIp(req); if (!ip || 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ ok: true, service: 'student-auth' });
+  let tid = 0;   // band qilingan urinish
+  const done = async (ok: boolean) => { const i = tid; tid = 0; return i ? (await sb.rpc('_auth_done', { p_id: i, p_ok: ok })).data : null; };
   try {
     const body = await req.json().catch(() => ({}));
     const code = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
     const ip = clientIp(req);
-    const gate = (await sb.rpc('_code_gate', { p_ip: ip })).data;
-    if (gate && gate.blocked) return tooMany(gate.wait);
-    const bad = async (st: number) => { const f = (await sb.rpc('_code_fail', { p_ip: ip, p_src: 'hskx' })).data; return f && f.blocked ? tooMany(f.wait) : json({ error: 'bad_code', left: f ? f.left : null }, st); };
+    const dev = /^[A-Za-z0-9_-]{6,40}$/.test(String(body.dev || '')) ? String(body.dev) : null;
+    const gate = await sb.rpc('_auth_try', { p_scope: 'code', p_ip: ip, p_key: dev });
+    if (gate.error || !gate.data) return json({ error: 'guard' }, 503);   // himoya ishlamasa kod ham tekshirilmaydi
+    if (gate.data.blocked) return tooMany(gate.data.wait);
+    tid = gate.data.id;
+    const bad = async (st: number) => { const f = await done(false); return f && f.blocked ? tooMany(f.wait) : json({ error: 'bad_code', left: f ? f.left : null }, st); };
     if (code.length < 4 || code.length > 12) return bad(400);
     const c = await get('codes/' + await sha('code:' + code));
     const gid = c && typeof c.g === 'string' ? c.g : '';
@@ -53,10 +59,13 @@ Deno.serve(async (req) => {
     const r = await get('roster/' + gid + '/' + await sha(gid + ':' + code));
     if (!r || typeof r.s !== 'string') return bad(404);
     const token = Array.from(crypto.getRandomValues(new Uint8Array(32))).map((b) => b.toString(16).padStart(2, '0')).join('');
-    const { data, error } = await withIp(sb.rpc('_zhuli_student', { p_gid: gid, p_sid: r.s, p_name: String(r.n || ''), p_token: token, p_dev: /^[A-Za-z0-9_-]{6,40}$/.test(String(body.dev || '')) ? String(body.dev) : null }), req);
-    if (error) return json({ error: 'db', detail: error.message }, 500);
+    const { data, error } = await withIp(sb.rpc('_zhuli_student', { p_gid: gid, p_sid: r.s, p_name: String(r.n || ''), p_token: token, p_dev: dev }), req);
+    await done(true);
+    if (error) { console.error('student-auth db', error.code); return json({ error: 'db' }, 500); }
     return json({ ...data, token });
   } catch (e) {
-    return json({ error: 'server', detail: String(e) }, 500);
+    await done(true).catch(() => null);   // server xatosi o'quvchining urinishi hisoblanmaydi
+    console.error('student-auth', (e as Error)?.name);
+    return json({ error: 'server' }, 500);
   }
 });

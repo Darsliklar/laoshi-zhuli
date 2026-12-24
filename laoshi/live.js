@@ -114,7 +114,7 @@ function drawTable(){
     ${list.map(([sid,s]) => { const k = stateOf(s), r = D.res[sid], a = ansCount(s);
       const left = s.deadline && k !== 'done' ? Math.max(0, Math.round((s.deadline - Date.now()) / 60000)) : null;
       return `<tr><td><b>${esc(s.name)}</b>${s.attempt > 1 ? ` <span class="muted">#${s.attempt}</span>` : ''}${s.review && s.review.status === 'needs_revision' ? ' ' + CI.pill('p-yellow', '✍️') : ''}</td>
-        <td>${stPill(k)}</td>
+        <td>${stPill(k)}${s.unlockN >= 3 ? ' ' + CI.pill('p-red', '🔑 ' + t('lv.pinFails', {n: s.unlockN})) : ''}</td>
         <td>${(() => { const nn = sesN(s, n); return `<div class="flex" style="gap:6px;flex-wrap:nowrap"><div class="bar" style="width:80px"><i style="width:${nn ? a*100/nn : 0}%"></i></div><span class="muted">${a}/${nn}</span></div>`; })()}</td>
         <td>${s.violations ? `<b style="color:var(--red)">${s.violations}</b>` : '<span class="muted">0</span>'}</td>
         <td class="muted nowrap" style="font-size:12.5px">${CI.fmtHM(s.startedAt)}${s.finishedAt ? ' → ' + CI.fmtHM(endAt(s)) + ' (' + dur(s.startedAt, endAt(s)) + ')' : left != null ? ' · ⏳ ' + left + ' ' + t('c.min') : ''}</td>
@@ -132,9 +132,9 @@ function drawTable(){
 }
 
 /* ---------------------------------------------------------------- amallar */
-V.unlock = sid => CI.db.ref('sessions/' + D.tid + '/' + sid).update({ status: 'active' })
+V.unlock = sid => CI.db.ref('sessions/' + D.tid + '/' + sid).update({ status: 'active', unlockTry: null, unlockAt: null, unlockN: null })
   .then(() => CI.log('test.unlock', { targetName: D.ses[sid].name, testId: D.tid, note: test().title }), e => CI.toast(CI.errMsg(e), 'err'));
-V.unlockAll = () => { const up = {}; Object.entries(D.ses).forEach(([sid,s]) => { if(s.status === 'locked') up[sid + '/status'] = 'active'; });
+V.unlockAll = () => { const up = {}; Object.entries(D.ses).forEach(([sid,s]) => { if(s.status === 'locked'){ up[sid + '/status'] = 'active'; ['unlockTry','unlockAt','unlockN'].forEach(k => up[sid + '/' + k] = null); } });
   CI.db.ref('sessions/' + D.tid).update(up).catch(e => CI.toast(CI.errMsg(e), 'err')); };
 V.forceFinish = sid => CI.db.ref('sessions/' + D.tid + '/' + sid).update({ status: 'done', finishedAt: CI.serverNow() }).catch(e => CI.toast(CI.errMsg(e), 'err'));
 V.addTime = (sid, m) => { const s = D.ses[sid]; const base = Math.max(s.deadline || Date.now(), Date.now());

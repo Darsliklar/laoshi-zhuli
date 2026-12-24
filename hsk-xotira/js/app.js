@@ -1764,7 +1764,7 @@
     if (error) {
       const raw = String(error.message || error.code || 'xato');
       const k = Object.keys(RPC_ERR).find((x) => raw.indexOf(x) >= 0);
-      let msg = k ? RPC_ERR[k] : /bad_pin|bad_session/i.test(raw) ? 'Sessiya tugadi — qayta kiring' : /too_many|throttl|limit/i.test(raw) ? "Juda ko'p urinish — 10 daqiqadan so'ng qayta urining" : /fetch|network|Failed/i.test(raw) ? 'Serverga ulanib bo\'lmadi' : raw;
+      let msg = k ? RPC_ERR[k] : /bad_pin|bad_session/i.test(raw) ? 'Sessiya tugadi — qayta kiring' : /too_many|throttl|limit/i.test(raw) ? "Juda ko'p urinish — 15 daqiqadan so'ng qayta urining" : /fetch|network|Failed/i.test(raw) ? 'Serverga ulanib bo\'lmadi' : raw;
       throw Object.assign(new Error(msg), { raw });
     }
     return data;
@@ -3950,8 +3950,11 @@
     const c = await sbInit();
     const { data, error } = await c.functions.invoke('student-auth', { body: { code, dev: (()=>{try{let d=localStorage.getItem('ci.dev');if(!/^[A-Za-z0-9_-]{6,40}$/.test(d||'')){d=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');localStorage.setItem('ci.dev',d)}return d}catch(e){return ''}})() } });
     if (error) {
-      let m = ''; try { m = (await error.context.json()).error; } catch (e) {}
-      throw Object.assign(new Error(m === 'bad_code' ? "Bunday kod topilmadi. Kodni o'qituvchingizdan tekshiring" : "Kirib bo'lmadi: " + (m || error.message)), { raw: m || 'net' });
+      let m = '', J = {}; try { J = await error.context.json(); m = J.error; } catch (e) {}
+      const mins = Math.max(1, Math.ceil((+J.wait || 900) / 60));
+      throw Object.assign(new Error(m === 'bad_code' ? "Bunday kod topilmadi. Kodni o'qituvchingizdan tekshiring" + (J.left != null && J.left <= 7 ? ' (yana ' + J.left + ' ta urinish qoldi)' : '')
+        : m === 'too_many' ? (J.wait && J.wait < 10 ? "Hozir ko'p o'quvchi kiryapti — bir necha soniyadan keyin qayta bosing" : "Juda ko'p noto'g'ri urinish. " + mins + " daqiqadan keyin qayta urinib ko'ring yoki ustozingizdan kodni so'rang")
+        : m === 'guard' || m === 'server' || m === 'db' ? "Server hozir javob bermadi. Birozdan keyin qayta urinib ko'ring" : "Kirib bo'lmadi: " + (m || error.message)), { raw: m || 'net' });
     }
     return data;
   }

@@ -102,13 +102,16 @@ async function check(name, fn) {
     const ses = 'sessions/T1/s1-1';
     await check("bitta so'rovda PIN + status yuborib bo'lmaydi (eski usul)", () => assertFails(update(ref(anon, ses), { unlockTry: '123456', status: 'active' })));
     await check("unlockAt'siz PIN yozib bo'lmaydi", () => assertFails(update(ref(anon, ses), { unlockTry: '000000' })));
-    await check("noto'g'ri PIN yoziladi (unlockAt bilan)", () => assertSucceeds(update(ref(anon, ses), { unlockTry: '000000', unlockAt: serverTimestamp() })));
+    await check("noto'g'ri PIN yoziladi (unlockAt bilan)", () => assertSucceeds(update(ref(anon, ses), { unlockTry: '000000', unlockAt: serverTimestamp(), unlockN: 1 })));
     await check("noto'g'ri PIN bilan qulf ochilmaydi", () => assertFails(update(ref(anon, ses), { status: 'active', unlockTry: null })));
-    await check("5 soniya ichida ikkinchi urinish rad etiladi", () => assertFails(update(ref(anon, ses), { unlockTry: '123456', unlockAt: serverTimestamp() })));
+    await check("5 soniya ichida ikkinchi urinish rad etiladi", () => assertFails(update(ref(anon, ses), { unlockTry: '123456', unlockAt: serverTimestamp(), unlockN: 2 })));
     await new Promise((r) => setTimeout(r, 5200));
-    await check("5 soniyadan keyin to'g'ri PIN yoziladi", () => assertSucceeds(update(ref(anon, ses), { unlockTry: '123456', unlockAt: serverTimestamp() })));
+    await check("hisoblagichsiz urinish rad etiladi", () => assertFails(update(ref(anon, ses), { unlockTry: '123456', unlockAt: serverTimestamp() })));
+    await check("hisoblagichni kamaytirib yoki sakratib bo'lmaydi", async () => { for (const unlockN of [1, 0, 5]) await assertFails(update(ref(anon, ses), { unlockTry: '123456', unlockAt: serverTimestamp(), unlockN })); });
+    await check("hisoblagichni PIN'siz o'chirib bo'lmaydi", async () => { await assertFails(set(ref(anon, ses + '/unlockN'), null)); await assertFails(update(ref(anon, ses), { status: 'active', unlockTry: null, unlockN: null })); });
+    await check("5 soniyadan keyin to'g'ri PIN yoziladi", () => assertSucceeds(update(ref(anon, ses), { unlockTry: '123456', unlockAt: serverTimestamp(), unlockN: 2 })));
     await check("PIN'ni o'chirmasdan qulf ochilmaydi (bir martalik kod)", () => assertFails(set(ref(anon, ses + '/status'), 'active')));
-    await check("to'g'ri saqlangan PIN bilan qulf ochiladi", () => assertSucceeds(update(ref(anon, ses), { status: 'active', unlockTry: null })));
+    await check("to'g'ri saqlangan PIN bilan qulf ochiladi, hisoblagich tozalanadi", () => assertSucceeds(update(ref(anon, ses), { status: 'active', unlockTry: null, unlockN: null })));
     await check("ochilgach PIN sessiyada qolmaydi", async () => { const v = (await get(ref(anon, ses + '/unlockTry'))).val(); if (v !== null) throw new Error('PIN qolgan'); });
     await check("sessiya qayta qulflanadi", () => assertSucceeds(set(ref(anon, ses + '/status'), 'locked')));
     await check("qayta qulfni PIN'siz ochib bo'lmaydi (status)", () => assertFails(set(ref(anon, ses + '/status'), 'active')));
@@ -118,9 +121,17 @@ async function check(name, fn) {
     await env.withSecurityRulesDisabled(async (ctx) => update(ref(ctx.database(), ses), { unlockTry: '123456', unlockAt: null }));
     await check("eski usuldan qolgan (vaqtsiz) PIN bilan qulf ochilmaydi", () => assertFails(update(ref(anon, ses), { status: 'active', unlockTry: null })));
     await check("yangi PIN kiritilsa qulf yana ochiladi", async () => {
-      await assertSucceeds(update(ref(anon, ses), { unlockTry: '123456', unlockAt: serverTimestamp() }));
-      await assertSucceeds(update(ref(anon, ses), { status: 'active', unlockTry: null })); });
-    await check("faol sessiyada PIN yozib bo'lmaydi", () => assertFails(update(ref(anon, 'sessions/T1/s2-1'), { unlockTry: '1', unlockAt: serverTimestamp() })));
+      await assertSucceeds(update(ref(anon, ses), { unlockTry: '123456', unlockAt: serverTimestamp(), unlockN: 1 }));
+      await assertSucceeds(update(ref(anon, ses), { status: 'active', unlockTry: null, unlockN: null })); });
+    // progressiv kutish: 5 xato → 60 s, 10 xato → 15 daqiqa (vaqt sun'iy orqaga suriladi)
+    const wait = async (n, ago, ok) => { await env.withSecurityRulesDisabled(async (ctx) => update(ref(ctx.database(), ses), { status: 'locked', unlockTry: '000000', unlockN: n, unlockAt: Date.now() - ago }));
+      await (ok ? assertSucceeds : assertFails)(update(ref(anon, ses), { unlockTry: '123456', unlockAt: serverTimestamp(), unlockN: n + 1 })); };
+    await check("4 xatodan keyin 6 s kutish yetarli", () => wait(4, 6000, true));
+    await check("5 xatodan keyin 50 s da rad, 61 s da ruxsat", async () => { await wait(5, 50000, false); await wait(5, 61000, true); });
+    await check("10 xatodan keyin 14 daqiqada rad (to'g'ri PIN bo'lsa ham), 15 daqiqadan keyin ruxsat", async () => { await wait(10, 840000, false); await wait(10, 901000, true); });
+    await check("laoshi 10 xatodan keyin ham darhol ocha oladi", async () => { await env.withSecurityRulesDisabled(async (ctx) => update(ref(ctx.database(), ses), { status: 'locked', unlockN: 12, unlockAt: Date.now() }));
+      await assertSucceeds(update(ref(t1, ses), { status: 'active', unlockTry: null, unlockAt: null, unlockN: null })); });
+    await check("faol sessiyada PIN yozib bo'lmaydi", () => assertFails(update(ref(anon, 'sessions/T1/s2-1'), { unlockTry: '1', unlockAt: serverTimestamp(), unlockN: 1 })));
 
     // ---------- 7) O'quvchi boshqa o'quvchining sessiyasini yarata olmaydi
     await check("roster'da yo'q o'quvchi nomidan sessiya ochib bo'lmaydi", () => assertFails(set(ref(anon, 'sessions/T1/s9-1'), {

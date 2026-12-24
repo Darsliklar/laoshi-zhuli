@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
     if (prof.active === false) return json({ error: 'inactive' }, 403);
     const token = Array.from(crypto.getRandomValues(new Uint8Array(32))).map((b) => b.toString(16).padStart(2, '0')).join('');
     const { data, error } = await withIp(sb.rpc('_fb_session', { p_uid: uid, p_email: String(payload.email || prof.email || ''), p_name: String(prof.name || ''), p_role: String(prof.role || 'teacher'), p_token: token }), req);
-    if (error) return json({ error: 'db', detail: error.message }, 500);
+    if (error) { console.error('teacher-auth db', error.code); return json({ error: 'db' }, 500); }
     let teachers = 0;
     if (prof.role === 'admin') {
       try {
@@ -118,9 +118,10 @@ Deno.serve(async (req) => {
     try {
       const need = zl ? true : (await sb.rpc('_zl_need_import')).data;
       if (need) tests = await importTests(A);
-    } catch (e) { tests = { error: String(e) }; }
+    } catch (_e) { tests = { error: 'import' }; }
     return json({ token, name: data.name, role: prof.role || 'teacher', synced, students, teachers, tests });
   } catch (e) {
-    return json({ error: 'server', detail: String(e) }, 500);
+    console.error('teacher-auth', (e as Error)?.name);
+    return json({ error: 'server' }, 500);
   }
 });

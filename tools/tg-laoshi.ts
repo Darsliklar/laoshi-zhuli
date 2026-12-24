@@ -29,6 +29,9 @@ async function tg(method: string, body: Record<string, unknown>) {
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   return await r.json();
 }
+// 🔐 Xato matnida URL bo'lishi mumkin: Firebase tokeni va bot tokeni jurnalga ham, javobga ham tushmasin
+const safeErr = (e: unknown) => String(e).replace(/access_token=[^&\s)"']+/g, 'access_token=***').replace(/bot\d+:[\w-]+/g, 'bot***').slice(0, 300);
+const clientIp = (req: Request) => (req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0] || '').trim();
 let fbTok = ''; let refreshAt=0;
 async function fbToken() {
   if (fbTok && Date.now()<refreshAt) return fbTok;
@@ -231,11 +234,13 @@ async function kick(e: Ed, code: string, sid: string) {
 async function linkByCode(chat: number, code: string) {
   const { data: okTry } = await sb.rpc('_tg_try', { p_chat: chat });
   if (!okTry) return "⏳ Juda ko'p urinish. 1 soatdan keyin qayta urinib ko'ring.";
-  const c = await (await fetch(`${FB}/codes/${await sha('code:' + code)}.json`)).json().catch(() => null);
+  // codes/ va roster/ ochiq o'qishdan yopilgan — admin kaliti bilan o'qiladi
+  const c = await fbGet('codes/' + await sha('code:' + code)).catch(() => null);
   const gid = c && typeof c.g === 'string' && /^[A-Za-z0-9_-]{3,40}$/.test(c.g) ? c.g : '';
-  const r = gid ? await (await fetch(`${FB}/roster/${gid}/${await sha(gid + ':' + code)}.json`)).json().catch(() => null) : null;
+  const r = gid ? await fbGet('roster/' + gid + '/' + await sha(gid + ':' + code)).catch(() => null) : null;
   if (!r || typeof r.s !== 'string') return "❌ Bunday kod topilmadi. Ustozingiz bergan shaxsiy kodni yozing: <code>/join AB12CD</code>";
   const { data: L } = await sb.rpc('_tg_link_code', { p_gid: gid, p_sid: r.s, p_name: String(r.n || ''), p_chat: chat });
+  if (L?.ok) await sb.rpc('_tg_ok', { p_chat: chat });
   return L?.ok ? '' : "❌ Ulab bo'lmadi. Ustozingizga xabar bering.";
 }
 async function join(chat: number, code: string) {
@@ -1450,17 +1455,26 @@ export default async function handler(req: Request): Promise<Response> {
     if(body.action==='staffLogin'){
       const code=String(body.code||'').trim().toUpperCase(),pin=String(body.pin||'');
       if(!/^L-[0-9A-F]{16}$/.test(code)||!/^\d{16}$/.test(pin))return json({ok:false},401);
+      // 🔐 bitta tarmoqdan 10 xato → 15/30/60 daqiqa; ID ning o'zi bloklanmaydi, 5 xatoda adminga xabar (tools/auth-guard.sql)
+      const gate=await sb.rpc('_auth_try',{p_scope:'staff',p_ip:clientIp(req),p_key:(await sha('staff-id:'+code)).slice(0,16)});
+      if(gate.error||!gate.data)return json({ok:false,error:'guard'},503);
+      if(gate.data.blocked)return json({ok:false,error:'too_many',wait:gate.data.wait},429);
+      const done=async(ok:boolean)=>(await sb.rpc('_auth_done',{p_id:gate.data.id,p_ok:ok})).data;
+      const bad=async()=>{const f=await done(false);return f?.blocked?json({ok:false,error:'too_many',wait:f.wait},429):json({ok:false,left:f?.left??null},401)};
+      try{
       const ref=await sha('staff-login:'+code+':'+pin);
       const uid=await fbGet('staffKeys/'+ref);
-      if(typeof uid!=='string'||!/^[\w-]+$/.test(uid))return json({ok:false},401);
+      if(typeof uid!=='string'||!/^[\w-]+$/.test(uid))return await bad();
       const [active,profile]=await Promise.all([fbGet('staffKeyCurrent/'+uid),fbGet('teachers/'+uid)]);
-      if(active!==ref||profile?.role!=='teacher'||profile.active===false)return json({ok:false},401);
+      if(active!==ref||profile?.role!=='teacher'||profile.active===false)return await bad();
       const sa=JSON.parse(Deno.env.get('FIREBASE_SA_JSON')||'{}');
       const token=await new SignJWT({uid}).setProtectedHeader({alg:'RS256',typ:'JWT'})
         .setIssuer(sa.client_email).setSubject(sa.client_email)
         .setAudience('https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit')
         .setIssuedAt().setExpirationTime('2m').sign(await importPKCS8(sa.private_key,'RS256'));
+      await done(true);
       return json({token});
+      }catch(e){await done(true).catch(()=>null);throw e}
     }
     let author='';
     if(['adminStudent','boardFile','groupPost','panelAlert','noticeHistory','staffKey','endSessions','botStatus','selfTest','noticeAction'].includes(body.action) && typeof body.idToken==='string'){
@@ -1654,8 +1668,8 @@ export default async function handler(req: Request): Promise<Response> {
     await handle(body.update || {});
     return json({ ok: true });
   } catch (e) {
-    try { await sb.from('app_secrets').upsert({ k: 'tg_laoshi_err', v: JSON.stringify({ at: new Date().toISOString(), error: String(e) }) }); } catch (_) { /* */ }
-    return json({ ok: false, error: String(e) }, 500);
+    try { await sb.from('app_secrets').upsert({ k: 'tg_laoshi_err', v: JSON.stringify({ at: new Date().toISOString(), error: safeErr(e) }) }); } catch (_) { /* */ }
+    return json({ ok: false, error: 'server' }, 500);
   }
 }
 

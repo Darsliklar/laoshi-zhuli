@@ -17,6 +17,7 @@
 // 5) {key, action:'listen'} -> 🎧 kunlik tinglash: audio + savol kanalga (_listen_pick har kuni 08:45 chaqiradi).
 // Bot tokeni: Supabase -> Edge Functions -> Secrets -> TG_BOT_TOKEN
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { importPKCS8, SignJWT } from 'npm:jose@5';
 
 const TOKEN = (Deno.env.get('TG_BOT_TOKEN') ?? '').trim();
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
@@ -24,6 +25,24 @@ const sb = createClient(SB_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { au
 const SELF = SB_URL + '/functions/v1/tg-notify';
 const APP = 'https://darsliklar.github.io/laoshi-zhuli/hsk-xotira/';
 
+// 🔐 codes/ va roster/ ochiq o'qishdan yopilgan (2026-12-24) — Firebase admin kaliti bilan, token sarlavhada
+const FB = 'https://laoshi-zhuli-default-rtdb.firebaseio.com';
+let fbTok = '', fbAt = 0;
+async function fbGet(p: string) {
+  if (!fbTok || Date.now() > fbAt) {
+    const sa = JSON.parse((Deno.env.get('FIREBASE_SA_JSON') ?? '').trim());
+    const jwt = await new SignJWT({ scope: 'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email' })
+      .setProtectedHeader({ alg: 'RS256', typ: 'JWT' }).setIssuer(sa.client_email).setSubject(sa.client_email)
+      .setAudience('https://oauth2.googleapis.com/token').setIssuedAt().setExpirationTime('10m').sign(await importPKCS8(sa.private_key, 'RS256'));
+    const tj = await (await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: jwt }) })).json();
+    if (!tj.access_token) throw new Error('oauth');
+    fbTok = tj.access_token; fbAt = Date.now() + 3000000;
+  }
+  const r = await fetch(`${FB}/${p}.json`, { headers: { Authorization: 'Bearer ' + fbTok } });
+  if (!r.ok) throw new Error('fb ' + r.status);
+  return await r.json();
+}
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
 async function tg(method: string, body: Record<string, unknown>) {
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -354,20 +373,30 @@ async function handleUpdate(u: any) {
     if(group.ok)return await inviteTeacher(-Number(invite[1]),String(group.result.title||''),chat,true);
     return;
   }
+  // 🔐 /start s_…, p_…, KOD: xato kodlar ham soatiga 6 urinish hisobiga kiradi, to'g'risi hisobdan chiqadi
+  const linkTry = async () => {
+    const { data: ok } = await sb.rpc('_tg_try', { p_chat: chat });
+    if (!ok) await tg('sendMessage', { chat_id: chat, text: "⏳ Juda ko'p urinish. 1 soatdan keyin qayta urinib ko'ring." });
+    return !!ok;
+  };
   const sm = txt.match(/^\/start(?:@\w+)?\s+s_([a-z0-9]{8,24})$/);
   if (sm) {
+    if (!await linkTry()) return;
     const { data: st } = await sb.from('student_tg').select('student_id, link_at').eq('link_code', sm[1]).maybeSingle();
     if (!st || Date.now() - new Date(st.link_at).getTime() > 7 * 24 * 3600e3) { await tg('sendMessage', { chat_id: chat, text: "❌ Havola eskirgan. HSK Xotira → Profil → «Telegram bot» dan qayta ulang yoki ustozingizdan yangi havola so'rang." }); return; }
     await sb.from('student_tg').update({ chat_id: chat, link_code: null, linked_at: new Date().toISOString(), blocked_chat: null, blocked_at: null, last_ok: new Date().toISOString() }).eq('student_id', st.student_id);
+    await sb.rpc('_tg_ok', { p_chat: chat });
     const { data: s1 } = await sb.from('students').select('name').eq('id', st.student_id).maybeSingle();
     await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `✅ Salom${s1 ? ', <b>' + String(s1.name).replace(/[<>]/g, '') + '</b>' : ''}! HSK Xotira boti ulandi 🐶\n\nEndi sizga keladi:\n• 🔔 kechqurun eslatma — agar o'sha kuni mashq qilmagan bo'lsangiz\n• 🎁 ustozingizdan sovg'a kelganda\n• 🎙 yangi ustoz diktanti va 📝 uyga vazifa\n• 📚 darsdan keyin — bugun nima o'tildi\n• 🏆 kunlik chellenj natijangiz\n\nO'chirish: /stop` });
     return;
   }
   const pm = txt.match(/^\/start(?:@\w+)?\s+p_([a-z0-9]{8,24})$/);
   if (pm) {
+    if (!await linkTry()) return;
     const tok = pm[1];
     const { data: pt } = await sb.from('parent_tokens').select('student_id').eq('token', tok).maybeSingle();
     if (!pt) { await tg('sendMessage', { chat_id: chat, text: "❌ Havola noto'g'ri yoki eskirgan. Farzandingiz yoki o'qituvchidan yangi havola so'rang." }); return; }
+    await sb.rpc('_tg_ok', { p_chat: chat });
     await sb.from('parent_chats').upsert({ token: tok, chat_id: chat });
     const { data: tx } = await sb.rpc('_parent_week_text', { sid: pt.student_id });
     await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: "✅ Ulandi! Endi har yakshanba kechqurun farzandingizning HSK Xotira'dagi haftalik hisoboti shu yerga keladi.\n\nTo'liq sahifa: " + APP + '#parent/' + tok + "\nO'chirish: /stop" });
@@ -376,12 +405,14 @@ async function handleUpdate(u: any) {
   }
   const mm = txt.match(/^\/start(?:@\w+)?\s+([A-Za-z0-9]{6,12})$/);
   if (mm) {
+    if (!await linkTry()) return;
     const code = mm[1].toUpperCase();
     const { data: l } = await sb.from('tg_links').select('teacher_id, link_at').eq('link_code', code).maybeSingle();
     if (!l || Date.now() - new Date(l.link_at).getTime() > 24 * 3600e3) {
       await tg('sendMessage', { chat_id: chat, text: "❌ Kod topilmadi yoki eskirgan. O'qituvchi panelida «Telegramni ulash» tugmasini qayta bosing." });
       return;
     }
+    await sb.rpc('_tg_ok', { p_chat: chat });
     await sb.from('tg_links').update({ chat_id: chat, link_code: null, linked_at: new Date().toISOString() }).eq('teacher_id', l.teacher_id);
     const { data: t } = await sb.from('teachers').select('name').eq('id', l.teacher_id).maybeSingle();
     await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `✅ <b>HSK Xotira</b> o'qituvchi paneli ulandi${t ? ' (' + t.name + ')' : ''}.\n\nEndi sizga keladi:\n• o'quvchi uyga vazifani to'liq bajarganda\n• talaffuz chempionatiga yuborilgan ovozlar 🎤\n• har kuni kechqurun 3 kundan beri mashq qilmaganlar ro'yxati\n\nO'chirish: /stop` });
@@ -400,14 +431,20 @@ async function handleUpdate(u: any) {
     if (code.length < 4 || code.length > 12) return;
     const { data: okTry } = await sb.rpc('_tg_try', { p_chat: chat });
     if (!okTry) { await tg('sendMessage', { chat_id: chat, text: "⏳ Juda ko'p urinish. 1 soatdan keyin qayta urinib ko'ring yoki ustozingizdan kodni so'rang." }); return; }
-    const FB = 'https://laoshi-zhuli-default-rtdb.firebaseio.com';
     const sha = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, '0')).join('');
-    const c = await (await fetch(`${FB}/codes/${await sha('code:' + code)}.json`)).json().catch(() => null);
-    const gid = c && typeof c.g === 'string' && /^[A-Za-z0-9_-]{3,40}$/.test(c.g) ? c.g : '';
-    const r = gid ? await (await fetch(`${FB}/roster/${gid}/${await sha(gid + ':' + code)}.json`)).json().catch(() => null) : null;
+    let c = null, r = null, gid = '';
+    try {
+      c = await fbGet('codes/' + await sha('code:' + code));
+      gid = c && typeof c.g === 'string' && /^[A-Za-z0-9_-]{3,40}$/.test(c.g) ? c.g : '';
+      r = gid ? await fbGet('roster/' + gid + '/' + await sha(gid + ':' + code)) : null;
+    } catch (_) {   // server xatosi — urinish hisoblanmaydi
+      await sb.rpc('_tg_ok', { p_chat: chat });
+      await tg('sendMessage', { chat_id: chat, text: "⚠️ Hozir tekshirib bo'lmadi. Birozdan keyin kodni qayta yuboring." }); return;
+    }
     if (!r || typeof r.s !== 'string') { await tg('sendMessage', { chat_id: chat, text: "❌ Bunday kod topilmadi. Laoshi Zhuli'ga (test va HSK Xotira'ga) kiradigan shaxsiy kodingizni yozing — ustozingizdan so'rashingiz mumkin." }); return; }
     const { data: L } = await sb.rpc('_tg_link_code', { p_gid: gid, p_sid: r.s, p_name: String(r.n || ''), p_chat: chat });
     if (!L?.ok) { await tg('sendMessage', { chat_id: chat, text: "❌ Ulab bo'lmadi. Ustozingizga xabar bering." }); return; }
+    await sb.rpc('_tg_ok', { p_chat: chat });
     const e = (x: string) => String(x || '').replace(/[<>&]/g, '');
     await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `✅ <b>${e(L.name)}</b>, siz botga ulandingiz!${L.again ? '' : ' 🎁 HSK Xotira\'da sizga 50 suyak!'}\n👥 ${e(L.group)} · guruhda ulanganlar: ${L.n_ok}/${L.n_all}\n\nEndi sizga keladi:\n• 📚 darsdan keyin — bugun nima o'tildi\n• 📝 uyga vazifa va 🎙 diktantlar\n• 🔔 eslatmalar va 🎁 ustoz sovg'alari\n\nO'chirish: /stop` });
     return;
@@ -646,6 +683,7 @@ Deno.serve(async (req) => {
     }
     return json(await run());
   } catch (e) {
-    return json({ ok: false, error: String(e) }, 500);
+    console.error('tg-notify', (e as Error)?.name);
+    return json({ ok: false, error: 'server' }, 500);
   }
 });
