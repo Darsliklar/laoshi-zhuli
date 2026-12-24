@@ -12,3 +12,4 @@ alter table public.att_pause add column if not exists reasked_at timestamptz, ad
 -- 🎉 _att_welcome(id) — avto-qaytganga o'tkazib yuborilgan darslar (lesson_log, #dars/<token>) + #review tugmasi,
 -- att_pause.last_seen/welcomed_at; _att_reason: «qiyin» 30 kunda >=2 -> guruh ustoziga signal (att_hard_alert, 14 kunda 1).
 -- t_att_pauses: risk, reasons (oy x sabab), hard. 📊 _student_week_text/_student_weekly — yakshanba hsk-weekly cron ichida.
+-- 2026-12-24 (4): _att_answer: 'y' (kelaman / qaytaman) bosilsa reason va reason_at tozalanadi — adashib tanlangan sabab hisobotda qolmaydi.
