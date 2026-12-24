@@ -133,15 +133,37 @@ G.create = (name, note) => {
 /* Kodlar butun tizim bo'yicha yagona: codes/{sha('code:'+KOD)} = {g: gid}. Shunda o'quvchi bosh sahifada faqat kodini
    kiritib, o'z guruhi portaliga kira oladi. */
 CI.codeIdx = code => CI.sha('code:' + String(code||'').trim().toUpperCase());
-async function freeCode(used){
-  for(let i = 0; i < 20; i++){
-    const c = CI.newCode(); if(used.has(c)) continue;
+/* Yangi kod boshqa kodlarga o'xshamasin: ko'rinadigan har bir koddan ≥3 belgida (bir xil o'rinda), eski koddan ≥4 belgida farq qiladi,
+   3 xil belgidan kam yoki ketma-ket 3 bir xil belgi bo'lmaydi. Admin butun tizim kodlarini, laoshi o'z guruhlarinikini ko'radi;
+   aynan bir xil kod (band) esa butun tizim bo'yicha codes/ indeksida tekshiriladi. Botdagi /secret_code ham shu qoidada. */
+const codeDiff = (a, b) => { let d = Math.abs(a.length - b.length); for(let i = 0; i < Math.min(a.length, b.length); i++) if(a[i] !== b[i]) d++; return d; };
+let allCodes = null, allAt = 0;
+async function visibleCodes(){
+  const set = new Set();
+  Object.values(G.students || {}).forEach(st => Object.values(st || {}).forEach(x => x && x.code && set.add(String(x.code).toUpperCase())));
+  if(CI.isAdmin && CI.isAdmin()){
+    if(!allCodes || Date.now() - allAt > 60000){
+      try{ const v = (await CI.db.ref('groupStudents').once('value')).val() || {}; allCodes = []; Object.values(v).forEach(st => Object.values(st || {}).forEach(x => x && x.code && allCodes.push(String(x.code).toUpperCase()))); allAt = Date.now(); }catch(e){ allCodes = allCodes || []; }
+    }
+    allCodes.forEach(c => set.add(c));
+  }
+  return set;
+}
+async function freeCode(used, old){
+  const others = [...await visibleCodes(), ...used].map(c => String(c).toUpperCase()).filter(c => c !== String(old || '').toUpperCase());
+  const oldU = String(old || '').toUpperCase();
+  for(let i = 0, db = 0; i < 400 && db < 20; i++){
+    const c = CI.newCode();
+    if(used.has(c) || new Set(c).size < 3 || /(.)\1\1/.test(c)) continue;
+    if(oldU && codeDiff(c, oldU) < 4) continue;
+    if(others.some(o => codeDiff(c, o) < 3)) continue;
+    db++;
     const ex = await CI.db.ref('codes/' + (await CI.codeIdx(c))).once('value').then(s => s.exists()).catch(() => false);
     if(!ex){ used.add(c); return c; }
   }
   throw new Error('code');
 }
-async function uniqueCode(gid){ return freeCode(new Set(Object.values(G.students[gid] || {}).map(s => s.code))); }
+async function uniqueCode(gid, old){ return freeCode(new Set(Object.values(G.students[gid] || {}).map(s => s.code)), old); }
 G.addStudents = async (gid, names) => {
   names = names.map(s => s.trim().replace(/\s+/g,' ')).filter(s => s.length >= 2);
   if(!names.length) throw new Error(t('g.e.students'));
@@ -161,7 +183,7 @@ G.addStudents = async (gid, names) => {
   return names.length;
 };
 G.newCode = async (gid, sid) => {
-  const s = G.students[gid][sid]; const code = await uniqueCode(gid);
+  const s = G.students[gid][sid]; const code = await uniqueCode(gid, s.code);
   await CI.db.ref().update({
     ['groupStudents/' + gid + '/' + sid + '/code']: code,
     ['roster/' + gid + '/' + (await CI.codeHash(gid, s.code))]: null,
