@@ -278,7 +278,7 @@ async function delegate(u: any) {
   const d = String(u.callback_query?.data || ''), m = u.message, txt = String(m?.text || '').trim();
   // tg-notify o'zi bajaradigan buyruqlardan boshqasi (va yangi a'zolar, lj: tugmalari) — tg-laoshi'ga
   const OWN = /^\/(start|stop|ulash|uzish|zuoye|ulanish|test)(?:@\w+)?(\s|$)/;
-  let go = (!!d && !/^(zy|zt|ls|ap):/.test(d)) || !!m?.new_chat_members || (txt.startsWith('/') && !OWN.test(txt)) || (m?.chat?.type === 'private' && !!m?.reply_to_message);
+  let go = (!!d && !/^(zy|zt|ls|ap|ar):/.test(d)) || !!m?.new_chat_members || (txt.startsWith('/') && !OWN.test(txt)) || (m?.chat?.type === 'private' && !!m?.reply_to_message);
   if (!go && m?.chat?.type === 'private' && !/^\/start/.test(txt)) {   // matn ham, fayl/rasm/ovoz ham (savol holatida)
     const { data: s } = await sb.from('tg_state').select('expires_at').eq('k', 'st:' + m.chat.id).maybeSingle();
     go = !!s && new Date(s.expires_at).getTime() > Date.now();
