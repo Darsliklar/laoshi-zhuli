@@ -174,7 +174,7 @@
      {
       "speaker": "白家月",
       "text": "幸好我把材料都装在文件夹里随身带着了，咱们现在就过去吧。",
-      "pinyin": "xìng hǎo wǒ bǎ cái liào dōu zhuāng zài wén jiàn jiá lǐ suí shēn dài zhe le, zán men xiàn zài jiù guò qù ba."
+      "pinyin": "xìng hǎo wǒ bǎ cái liào dōu zhuāng zài wén jiàn jiā lǐ suí shēn dài zhe le, zán men xiàn zài jiù guò qù ba."
      }
     ],
     "context_pinyin": "bàn hǎo shǒu jī kǎ hòu, bái jiā yuè yòu qù yín háng kāi tōng shǒu jī zhī fù gōng néng."
@@ -691,7 +691,7 @@
      {
       "speaker": "刘明",
       "text": "你们的售后服务效率真高，谢谢！",
-      "pinyin": "nǐ men de shòu hòu fú wù xiào shuài zhēn gāo, xiè xiè!"
+      "pinyin": "nǐ men de shòu hòu fú wù xiào lǜ zhēn gāo, xiè xiè!"
      }
     ],
     "context_pinyin": "liú míng zài wǎng shàng mǎi le shū, shōu dào hòu fā xiàn yìn zhuāng yǒu diǎnr xiǎo xiá cī, lián xì wǎng diàn kè fú jiě jué."
@@ -819,7 +819,7 @@
       "pinyin": "ǹg, qīng xiāng pū bí, hē xià qù zuǐ lǐ hái yǒu yì sī gān tián, zhēn hǎo hē!"
      }
     ],
-    "context_pinyin": "lǐ wén dài bái jiā yuè hé ān nī qù lǎo shè chá guǎn hē chá, tǐ yàn zhōng guó chá dào."
+    "context_pinyin": "lǐ wén dài bái jiā yuè hé ān nī qù lǎo shě chá guǎn hē chá, tǐ yàn zhōng guó chá dào."
    },
    {
     "text_number": 2,
@@ -828,22 +828,22 @@
      {
       "speaker": "白家月",
       "text": "李文，为什么刚才你给我倒茶的时候，只倒了七分满，没有倒满呢？",
-      "pinyin": "lǐ wén, wèi shén me gāng cái nǐ gěi wǒ dǎo chá de shí hou, zhǐ dǎo le qī fēn mǎn, méi yǒu dǎo mǎn ne?"
+      "pinyin": "lǐ wén, wèi shén me gāng cái nǐ gěi wǒ dào chá de shí hou, zhǐ dǎo le qī fēn mǎn, méi yǒu dǎo mǎn ne?"
      },
      {
       "speaker": "李文",
       "text": "中国有句老话叫“茶满欺人，酒满敬人”。茶水太烫，倒七分满既方便客人端起茶杯不烫手，也留出了品茶香的空间。",
-      "pinyin": "zhōng guó yǒu jù lǎo huà jiào \"chá mǎn qī rén, jiǔ mǎn jìng rén\". chá shuǐ tài tàng, dǎo qī fēn mǎn jì fāng biàn kè rén duān qǐ chá bēi bù tàng shǒu, yě liú chū le pǐn chá xiāng de kōng jiān."
+      "pinyin": "zhōng guó yǒu jù lǎo huà jiào \"chá mǎn qī rén, jiǔ mǎn jìng rén\". chá shuǐ tài tàng, dào qī fēn mǎn jì fāng biàn kè rén duān qǐ chá bēi bù tàng shǒu, yě liú chū le pǐn chá xiāng de kōng jiān."
      },
      {
       "speaker": "安妮",
       "text": "那刚才你给长辈倒茶时，为什么长辈用手指在桌子上轻轻敲了两下？",
-      "pinyin": "nà gāng cái nǐ gěi zhǎng bèi dǎo chá shí, wèi shén me zhǎng bèi yòng shǒu zhǐ zài zhuō zi shàng qīng qīng qiāo le liǎng xià?"
+      "pinyin": "nà gāng cái nǐ gěi zhǎng bèi dào chá shí, wèi shén me zhǎng bèi yòng shǒu zhǐ zài zhuō zi shàng qīng qīng qiāo le liǎng xià?"
      },
      {
       "speaker": "李文",
       "text": "那叫“叩指礼”，起源于乾隆皇帝微服私访的故事。当别人给你倒茶时，用食指和中指轻敲桌面，表示无声的感谢。",
-      "pinyin": "nà jiào \"kòu zhǐ lǐ\", qǐ yuán yú qián lóng huáng dì wēi fú sī fǎng de gù shì. dāng bié rén gěi nǐ dǎo chá shí, yòng shí zhǐ hé zhōng zhǐ qīng qiāo zhuō miàn, biǎo shì wú shēng de gǎn xiè."
+      "pinyin": "nà jiào \"kòu zhǐ lǐ\", qǐ yuán yú qián lóng huáng dì wēi fú sī fǎng de gù shì. dāng bié rén gěi nǐ dào chá shí, yòng shí zhǐ hé zhōng zhǐ qīng qiāo zhuō miàn, biǎo shì wú shēng de gǎn xiè."
      },
      {
       "speaker": "白家月",
@@ -1114,7 +1114,7 @@
      {
       "speaker": "陈天中",
       "text": "当然是孙悟空！他本领高强、聪明勇敢，七十二变和筋斗云太酷了，一路上保护唐僧降妖除魔，非常有正义感。",
-      "pinyin": "dāng rán shì sūn wù kōng! tā běn lǐng gāo qiáng, cōng ming yǒng gǎn, qī shí èr biàn hé jīn dòu yún tài kù le, yí lù shang bǎo hù táng sēng jiàng yāo chú mó, fēi cháng yǒu zhèng yì gǎn."
+      "pinyin": "dāng rán shì sūn wù kōng! tā běn lǐng gāo qiáng, cōng ming yǒng gǎn, qī shí èr biàn hé jīn dǒu yún tài kù le, yí lù shang bǎo hù táng sēng jiàng yāo chú mó, fēi cháng yǒu zhèng yì gǎn."
      },
      {
       "speaker": "李文",
@@ -1131,7 +1131,7 @@
      {
       "speaker": "王一飞",
       "text": "大家先把两片芦苇叶卷成一个漏斗形，放进糯米和红枣，再用棉线紧紧捆好，这样粽子煮的时候才不会散。",
-      "pinyin": "dà jiā xiān bǎ liǎng piàn lú wěi yè juàn chéng yí gè lòu dòu xíng, fàng jìn nuò mǐ hé hóng zǎo, zài yòng mián xiàn jǐn jǐn kǔn hǎo, zhè yàng zòng zi zhǔ de shí hou cái bú huì sàn."
+      "pinyin": "dà jiā xiān bǎ liǎng piàn lú wěi yè juǎn chéng yí gè lòu dǒu xíng, fàng jìn nuò mǐ hé hóng zǎo, zài yòng mián xiàn jǐn jǐn kǔn hǎo, zhè yàng zòng zi zhǔ de shí hou cái bú huì sàn."
      },
      {
       "speaker": "安妮",
@@ -1201,7 +1201,7 @@
      {
       "speaker": "张老师",
       "text": "稍等，我帮你看看……哦，在我的办公桌上呢！昨天你走得太急，把护照落在这儿了。",
-      "pinyin": "shāo děng, wǒ bāng nǐ kàn kàn…… ò, zài wǒ de bàn gōng zhuō shàng ne! zuó tiān nǐ zǒu de tài jí, bǎ hù zhào là zài zhèrr le."
+      "pinyin": "shāo děng, wǒ bāng nǐ kàn kàn…… ò, zài wǒ de bàn gōng zhuō shàng ne! zuó tiān nǐ zǒu de tài jí, bǎ hù zhào là zài zhèr le."
      },
      {
       "speaker": "陈天中",
@@ -1223,7 +1223,7 @@
      {
       "speaker": "李文",
       "text": "幸好虚惊一场，护照找回来了。以后办完手续，一定要养成检查随身物品的习惯。",
-      "pinyin": "xìng hǎo xū jīng yì chǎng, hù zhào zhǎo huí lái le. yǐ hòu bàn wán shǒu xù, yí dìng yào yǎng chéng jiǎn chá suí shēn wù pǐn de xí guàn."
+      "pinyin": "xìng hǎo xū jīng yì cháng, hù zhào zhǎo huí lái le. yǐ hòu bàn wán shǒu xù, yí dìng yào yǎng chéng jiǎn chá suí shēn wù pǐn de xí guàn."
      },
      {
       "speaker": "陈天中",

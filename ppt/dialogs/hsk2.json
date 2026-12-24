@@ -35,7 +35,7 @@
      {
       "speaker": "白家月",
       "text": "北京的炸酱面也不错，下次我们一起去吃吧！",
-      "pinyin": "běi jīng de zhà jiàng miàn yě bù cuò, xià cì wǒ men yì qǐ qù chī ba!"
+      "pinyin": "běi jīng de zhá jiàng miàn yě bù cuò, xià cì wǒ men yì qǐ qù chī ba!"
      },
      {
       "speaker": "安妮",
@@ -279,7 +279,7 @@
      {
       "speaker": "陈天中",
       "text": "好啊！人多一起旅游更热闹，咱们今天晚上就查查车票和酒店。",
-      "pinyin": "hǎo a! rén duō yì qǐ lǚ yóu gèng rè nào, zán men jīn tiān wǎn shang jiù zhā zhā chē piào hé jiǔ diàn."
+      "pinyin": "hǎo a! rén duō yì qǐ lǚ yóu gèng rè nào, zán men jīn tiān wǎn shang jiù chá cha chē piào hé jiǔ diàn."
      }
     ],
     "context_pinyin": "zài jiào shì lǐ, wáng lǎo shī hé xué shēng men tán lùn jí jiāng dào lái de jià qī ān pái."
@@ -306,7 +306,7 @@
      {
       "speaker": "服务员",
       "text": "酒店全楼都有免费Wi-Fi，密码在房卡套上。早饭在一楼餐厅，时间是早上七点到九点半。",
-      "pinyin": "jiǔ diàn quán lóu dōu yǒu miǎn fèi Wi-Fi, mì mǎ zài fáng kǎ tào shàng. zǎo fàn zài yì lóu cān tīng, shí jiān shì zǎo shang qī diǎn dào jiǔ diǎn bàn."
+      "pinyin": "jiǔ diàn quán lóu dōu yǒu miǎn fèi Wi-Fi, mì mǎ zài fáng kǎ tào shàng. zǎo fàn zài yī lóu cān tīng, shí jiān shì zǎo shang qī diǎn dào jiǔ diǎn bàn."
      },
      {
       "speaker": "陈天中",
@@ -552,7 +552,7 @@
      {
       "speaker": "李文",
       "text": "往左边再挪一点儿，好，正合适！我再把台灯和电脑摆上去。",
-      "pinyin": "wǎng zuǒ bian zài nuó yì diǎnr, hǎo, zhèng hé shì! wǒ zài bǎ tái dēng hé diàn nǎo bǎi shǎng qù."
+      "pinyin": "wǎng zuǒ bian zài nuó yì diǎnr, hǎo, zhèng hé shì! wǒ zài bǎ tái dēng hé diàn nǎo bǎi shàng qù."
      },
      {
       "speaker": "陈天中",
@@ -608,7 +608,7 @@
       "pinyin": "dāng rán kě yǐ, zhōu mò xià wǔ wǒ dài nǐ qù qiǎn shuǐ qū liàn xí."
      }
     ],
-    "context_pinyin": "zài xiào yuán lǐ, bái jiā yuè kàn dào lǐ wén bèi zhe yóu yǒng bāo."
+    "context_pinyin": "zài xiào yuán lǐ, bái jiā yuè kàn dào lǐ wén bēi zhe yóu yǒng bāo."
    },
    {
     "text_number": 2,
@@ -844,7 +844,7 @@
       "pinyin": "xià xuě tiān lù huá, dà jiā chū qù wánr de shí hou yí dìng yào zhù yì ān quán, xiǎo xīn bié shuāi dǎo le."
      }
     ],
-    "context_pinyin": "dōng tiān lái le, běi jīng xià qǐ le jīn nián de dì yī chǎng xuě, xué shēng men fēi cháng xīng fèn."
+    "context_pinyin": "dōng tiān lái le, běi jīng xià qǐ le jīn nián de dì yī cháng xuě, xué shēng men fēi cháng xīng fèn."
    },
    {
     "text_number": 3,
@@ -1132,7 +1132,7 @@
      {
       "speaker": "陈天中",
       "text": "幸好你提醒我，我赶紧把闪光灯关了。而且咱们说话声音也小一点儿，别打扰别人参观。",
-      "pinyin": "xìng hǎo nǐ tí xǐng wǒ, wǒ gǎn jǐn bǎ shǎn guāng dēng guān le. ér qiě zán men shuō huà shēng yīn yě xiǎo yì diǎnr, bié dǎ rǎo bié rén shēn guān."
+      "pinyin": "xìng hǎo nǐ tí xǐng wǒ, wǒ gǎn jǐn bǎ shǎn guāng dēng guān le. ér qiě zán men shuō huà shēng yīn yě xiǎo yì diǎnr, bié dǎ rǎo bié rén cān guān."
      },
      {
       "speaker": "安妮",
@@ -1538,7 +1538,7 @@
       "pinyin": "yí dìng huì de! wáng lǎo shī zài jiàn! lǐ wén zài jiàn! jiā yuè zài jiàn!"
      }
     ],
-    "context_pinyin": "zài shǒu dōu guó jì jī chǎng, wáng lǎo shī hé lǐ wén lái gěi jí jiāng huí guó de ān nī hé chén tiān zhōng sòng xíng."
+    "context_pinyin": "zài shǒu dū guó jì jī chǎng, wáng lǎo shī hé lǐ wén lái gěi jí jiāng huí guó de ān nī hé chén tiān zhōng sòng xíng."
    },
    {
     "text_number": 3,
