@@ -139,3 +139,26 @@ grant execute on function public.t_ts_now to anon,authenticated,service_role;
 -- drop function public._ts_tick(), public.t_ts_cancel(text,bigint), public.t_ts_list(text,text),
 --   public.t_ts_add(text,text,text,text,boolean,boolean,timestamptz), public.t_ts_targets(text,text), public._ts_group(uuid,text);
 -- drop table public.zl_test_sends;
+
+-- ⏰ Kabinet: barcha rejalashtirilgan testlar va vaqtini o'zgartirish (3-migratsiya, 2026-12-24)
+create or replace function public.t_ts_upcoming(p_pin text)
+returns json language plpgsql security definer set search_path=public as $$
+declare t uuid:=_teacher(p_pin); adm boolean:=_is_admin(t);
+begin
+ return coalesce((select json_agg(json_build_object('id',s.id,'test',s.test_id,'title',s.title,'at',s.send_at,'to_group',s.to_group,'to_me',s.to_me,
+   'gname',(select name from groups where code=s.group_code),'teacher',(select name from teachers where id=s.teacher_id),'mine',s.teacher_id=t,
+   'sent_at',s.sent_at,'cancelled_at',s.cancelled_at,'result',s.result) order by (s.sent_at is null and s.cancelled_at is null) desc, s.send_at)
+  from zl_test_sends s where (s.teacher_id=t or adm)
+   and ((s.sent_at is null and s.cancelled_at is null) or coalesce(s.sent_at,s.cancelled_at)>now()-interval '3 days')),'[]'::json);
+end $$;
+create or replace function public.t_ts_move(p_pin text,p_id bigint,p_at timestamptz)
+returns boolean language plpgsql security definer set search_path=public as $$
+declare t uuid:=_teacher(p_pin);
+begin
+ if p_at is null or p_at<now()+interval '1 minute' or p_at>now()+interval '90 days' then raise exception 'invalid_time'; end if;
+ update zl_test_sends set send_at=p_at where id=p_id and sent_at is null and cancelled_at is null and (teacher_id=t or _is_admin(t));
+ if not found then raise exception 'queue_changed'; end if;
+ return true;
+end $$;
+revoke all on function public.t_ts_upcoming(text), public.t_ts_move(text,bigint,timestamptz) from public;
+grant execute on function public.t_ts_upcoming(text), public.t_ts_move(text,bigint,timestamptz) to anon,authenticated,service_role;

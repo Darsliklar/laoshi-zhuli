@@ -24,11 +24,11 @@
  `;
  document.head.append(style);document.body.append(btn,d);
  const q=s=>d.querySelector(s);
- const max=15*1024*1024;
+ const max=48*1024*1024;
  const allowed=/\.(pdf|pptx?|docx?|xlsx?|png|jpe?g|webp|mp3|mp4)$/i;
  const errors={
    source:'Fayl oching yoki qurilmadan tanlang.',changed:'Fayl, guruh yoki tasdiqlash vaqti o‘zgardi. Qayta tekshiring.',
-   size:'15 MB dan katta. Kamroq sahifa tanlang.',range:'Sahifalarni tekshiring. Masalan, 1-7 yoki 1,3-5.',
+   size:'48 MB dan katta. Kamroq sahifa tanlang.',range:'Sahifalarni tekshiring. Masalan, 1-7 yoki 1,3-5.',
    invalid:'Fayl turi yoki hajmini tekshiring.',unlinked:'Bitta Telegram guruhi ulanishi kerak.',
    denied:'Bu guruhga yuborish huquqi yo‘q.',paused:'Yuborish vaqtincha yopiq.',
    duplicate:'Takroriy yuborish bloklandi. Bir xil fayl uchun 10 daqiqa kuting.',
@@ -113,7 +113,7 @@
    mode.onchange=()=>{
      q('#pick').hidden=mode.value!=='pick';q('#range').hidden=mode.value!=='pages';
      q('#name').textContent=mode.value==='pick'?'PDF, PPT, PPTX, Word, Excel, rasm, MP3, MP4':src.name+(src.count?' · '+src.count+' sahifa':'');
-     q('#hint').textContent=(['pages','all'].includes(mode.value)?'Doskada ko‘ringan sahifalar yozuvlar bilan PDFga aylanadi. ':'Asl fayl barcha sahifa va ichki izohlari bilan yuboriladi. ')+'15 MB gacha.';
+     q('#hint').textContent=(['pages','all'].includes(mode.value)?'Doskada ko‘ringan sahifalar yozuvlar bilan PDFga aylanadi. ':'Asl fayl barcha sahifa va ichki izohlari bilan yuboriladi. ')+'48 MB gacha.';
    };
    mode.onchange();
    const stage=()=>{

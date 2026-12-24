@@ -183,6 +183,26 @@ function home(q=''){
  ${q?'':strip(fav,'★ '+t('fav'))+strip(rec,'↻ '+t('recent'))}
  <div class="directory">${directory(sections)}</div>`;
 }
+// ⏰ Rejalashtirilgan testlar (Telegram) — ko'rish, vaqtini o'zgartirish, hozir yuborish, bekor qilish
+const tsPad=n=>String(n).padStart(2,'0'),tsLocal=iso=>{const d=new Date(Date.parse(iso)+5*3600e3);return d.getUTCFullYear()+'-'+tsPad(d.getUTCMonth()+1)+'-'+tsPad(d.getUTCDate())+'T'+tsPad(d.getUTCHours())+':'+tsPad(d.getUTCMinutes())};
+const tsErr=x=>{const m=String(x&&x.message||x);return /invalid_time/.test(m)?Z('Vaqt noto‘g‘ri: kelajakda va 90 kundan oshmasin','Неверное время: в будущем и не дальше 90 дней','Invalid time: must be in the future and within 90 days','时间无效：须为将来且不超过 90 天'):/queue_changed/.test(m)?Z('Holat o‘zgardi — ro‘yxat yangilandi','Статус изменился — список обновлён','Status changed — list refreshed','状态已变化——列表已刷新'):m};
+async function tsPlanned(el){
+ if(!el)return;
+ let L;try{L=await CI.sbRpc('t_ts_upcoming',{})}catch(x){el.hidden=true;return}
+ if(!el.isConnected)return;
+ const up=L.filter(r=>!r.sent_at&&!r.cancelled_at),old=L.filter(r=>r.sent_at||r.cancelled_at);
+ if(!L.length){el.innerHTML=`<details><summary>⏰ ${Z('Rejalashtirilgan testlar','Запланированные тесты','Scheduled tests','定时测验')} · 0</summary><p class="muted">${Z('Test rejalashtirish: Testlar va Hanzi → test → ⏰ Telegram’ga rejalashtirish','Запланировать тест: Тесты и Ханзи → тест → ⏰ В Telegram по расписанию','To schedule a test: Tests & Hanzi → test → ⏰ Schedule to Telegram','定时发送测验：测验与汉字 → 测验 → ⏰ 定时发到 Telegram')}</p></details>`;return}
+ const who=r=>[r.to_group?'👥 '+e(r.gname||Z('guruh','группа','group','班级')):'',r.to_me?'👤 '+Z('menga','мне','me','我'):''].filter(Boolean).join(' · ')+(role==='admin'&&!r.mine&&r.teacher?' · '+e(r.teacher):'');
+ el.innerHTML=`<details open><summary>⏰ ${Z('Rejalashtirilgan testlar','Запланированные тесты','Scheduled tests','定时测验')} · ${up.length}</summary>
+  ${up.map(r=>`<form class="line ts-row" data-ts="${r.id}"><div class="ts-t"><b><a href="../laoshi/#tests" title="${e(r.test)}">📝 ${e(r.title)}</a></b><small>${who(r)}</small></div><label>${Z('Vaqti (Toshkent)','Время (Ташкент)','Time (Tashkent)','时间（塔什干）')}<input type="datetime-local" name="at" step="300" required value="${tsLocal(r.at)}"></label><button type="submit">💾 ${t('save')}</button><button type="button" data-tsnow>⚡ ${Z('Hozir','Сейчас','Now','立即')}</button><button type="button" data-tsx>🚫 ${Z('Bekor qilish','Отменить','Cancel','取消')}</button></form>`).join('')||`<p class="muted">${Z('Kutilayotgan test yo‘q','Ожидающих тестов нет','No pending tests','没有待发送的测验')}</p>`}
+  ${old.length?`<p class="muted small" style="margin-top:10px">${old.map(r=>`${r.cancelled_at?'🚫':/unlinked/.test(r.result||'')?'⚠️':'✅'} ${e(r.title)} · ${tsLocal(r.sent_at||r.cancelled_at).replace('T',' ')}`).join('<br>')}</p>`:''}</details>`;
+ for(const f of el.querySelectorAll('form[data-ts]')){
+  const id=Number(f.dataset.ts),run=async(fn,args,ok)=>{try{await CI.sbRpc(fn,Object.assign({p_id:id},args||{}));CI.toast(ok,'ok')}catch(x){CI.toast(tsErr(x),'err')}tsPlanned(el)};
+  f.onsubmit=ev=>{ev.preventDefault();const v=f.elements.at.value;run('t_ts_move',{p_at:new Date(Date.parse(v+':00+05:00')).toISOString()},'⏰ '+Z('Vaqt o‘zgartirildi','Время изменено','Time changed','时间已修改'))};
+  f.querySelector('[data-tsnow]').onclick=async()=>{if(await CI.confirm(Z('Hozir yuborilsinmi?','Отправить сейчас?','Send now?','现在发送吗？')))run('t_ts_now',{},'⚡ '+Z('Yuborildi — 1 daqiqada Telegramda','Отправлено — через минуту в Telegram','Sent — in Telegram within a minute','已发送——1 分钟内到达 Telegram'))};
+  f.querySelector('[data-tsx]').onclick=async()=>{if(await CI.confirm(Z('Bu reja bekor qilinsinmi?','Отменить этот план?','Cancel this schedule?','取消这个定时吗？'),{danger:true}))run('t_ts_cancel',{},Z('Bekor qilindi','Отменено','Cancelled','已取消'))};
+ }
+}
 // 📋 Arizalar bildirishnomalar bilan bitta joyda (yangi arizalar ro'yxati)
 async function czApps(){
  if(!(role==='admin'||gr('apps_view')))return;const el=$('#czApps');if(!el)return;
@@ -388,8 +408,9 @@ async function botConsole(box,tick){
   <article id="backupStatus" hidden></article><h2>${t('queue')}</h2><div class="bot-grid">${[['todaySent',data.sent],['waiting',data.waiting],['sending',data.sending],['failed',data.failed],['planned',total]].map(([k,v])=>`<article><small>${t(k)}</small><strong>${Number(v)||0}</strong></article>`).join('')}</div>
   <article id="queueManager"></article>
   <article><form id="night" class="line"><label><input type="checkbox" name="enabled" ${data.enabled?'checked':''}> ${t('quiet')}</label><label>${t('fromHour')}<input required type="time" name="start" value="${e(data.start)}"></label><label>${t('toHour')}<input required type="time" name="end" value="${e(data.end)}"></label><button>${t('save')}</button></form><small>${t('nightHint')}</small></article>
-  <article><details><summary>${t('planned')} · ${total}</summary>${schedule.map((x,i)=>`<form class="line" data-move="${i}"><label>${e(x.name)} · ${Number(x.count)} · Asia/Tashkent<input type="datetime-local" required name="next" value="${e(x.day)}T${e(x.time.slice(0,5))}"></label><button type="submit" ${x.id?'':'disabled'}>${t('movePlan')}</button></form>`).join('')||t('empty')}</details></article>
+  <article><details><summary>${t('planned')} · ${total}</summary>${schedule.map((x,i)=>`<form class="line" data-move="${i}"><label>${e(x.name)} · ${Number(x.count)} · Asia/Tashkent<input type="datetime-local" required name="next" value="${e(x.day)}T${e(x.time.slice(0,5))}"></label><button type="submit" ${x.id?'':'disabled'}>${t('movePlan')}</button></form>`).join('')||t('empty')}</details></article><article id="tsPlan" class="ts-plan"></article>
   <h2>${t('routeInfo')}</h2>`+(data.groups||[]).map(g=>`<article><form class="line" data-route="${e(g.code)}"><b>${e(g.name)}</b> ${g.linked?'':'⚠ '+t('missing')}<select name="mode">${options(['group','private','both','none'].map(k=>[k,t(k)]),g.mode)}</select><button>${t('save')}</button></form></article>`).join('');
+  tsPlanned($('#tsPlan'));
   for(const route of box.querySelectorAll('form[data-route]'))window.chatOptions(route.parentElement,route.dataset.route,refresh);
   for(const form of box.querySelectorAll('form[data-move]'))form.onsubmit=ev=>{
     ev.preventDefault();
@@ -444,7 +465,7 @@ async function tasksView(box,tick){
  if(!mine.length){box.textContent=t('empty');return}
  if(!mine.some(([id])=>id===tGid))tGid=get('tgid')[0]||mine[0][0];
  if(!mine.some(([id])=>id===tGid))tGid=mine[0][0];
- box.innerHTML=`<article class="line" style="gap:10px;align-items:end"><label style="flex:1;min-width:200px">${t('tGroup')}<select id="tk-g">${options(mine.map(([id,g])=>[id,g.name]),tGid)}</select></label>${CI.groupSettings?CI.groupSettingsBtn(tGid,''):''}</article><div id="tk-body">…</div>`;
+ box.innerHTML=`<article class="line" style="gap:10px;align-items:end"><label style="flex:1;min-width:200px">${t('tGroup')}<select id="tk-g">${options(mine.map(([id,g])=>[id,g.name]),tGid)}</select></label>${CI.groupSettings?CI.groupSettingsBtn(tGid,''):''}</article><article id="tsPlan" class="ts-plan"></article><div id="tk-body">…</div>`;tsPlanned($('#tsPlan'));
  $('#tk-g').onchange=ev=>{tGid=ev.target.value;set('tgid',[tGid]);tasksView(box,tick)};
  const body=$('#tk-body');
  let info,st;

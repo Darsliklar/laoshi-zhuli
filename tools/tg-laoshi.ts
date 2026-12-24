@@ -1664,7 +1664,7 @@ async function boardFile(author:string,b:any,code:string,dest:number,target:stri
  const {name,size,digest,caption,op}=b;
  if(typeof name!=='string'||name.length>160||/[\x00-\x1f/\\\u202a-\u202e\u2066-\u2069]/.test(name)||
    !/\.(pdf|pptx?|docx?|xlsx?|png|jpe?g|webp|mp3|mp4)$/i.test(name)||
-   !Number.isSafeInteger(size)||size<1||size>15*1024*1024||typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest)||
+   !Number.isSafeInteger(size)||size<1||size>48*1024*1024||typeof digest!=='string'||!/^[a-f0-9]{64}$/.test(digest)||
    typeof caption!=='string'||!caption.trim()||caption.length>800)return fail('invalid');
  const now=Date.now(),expires=op==='fileReview'?now+120000:b.expires;
  if(!Number.isSafeInteger(expires)||expires<now||expires>now+120000)return fail('changed',409);
