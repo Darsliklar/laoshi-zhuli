@@ -515,9 +515,9 @@ function staffTools(box,staff,tick){
      const allowed=(k,def)=>f.get(k)==='allow'||(f.get(k)!=='deny'&&def);
      const screens=['home',...(allowed('diary',true)?['diary']:[]),'board',...(r==='teacher'?[]:['stats'])];
      const caps={editDiary:allowed('diary',true)&&allowed('editDiary',true),postNotice:allowed('postNotice',r!=='teacher')};
-     for(const field of article.querySelectorAll('[data-caps] input'))caps[field.name]=field.checked;
+     for(const field of article.querySelectorAll('[data-caps] input[name]'))caps[field.name]=field.checked;
      article.querySelector('.staffPreview').innerHTML=`<h3>${e(staff[id].name)} · ${t(r)}</h3><div class="line">${screens.map(k=>'<b>'+t(k)+'</b>').join(' · ')}</div>
-     <p>${entries(caps).map(([k,v])=>(v?'✅ ':'⛔ ')+t(k)).join(' · ')}</p><small>${t('limitHint')}</small>`;
+     <p>${entries(caps).map(([k,v])=>(v?'✅ ':'⛔ ')+(window.__capL?.[k]||t(k))).join(' · ')}</p><small>${t('limitHint')}</small>`;
    };
    article.addEventListener('change',preview);article.querySelector('details').addEventListener('toggle',preview);preview();
  }
@@ -568,13 +568,22 @@ async function load(box,tick){
   window.__staff=staff;
   staffTools(box,staff,tick);
   if(CI.sbRpc&&!CI.cfg?.emulator){
-   const limits=await CI.sbRpc('t_zl_limits',{}).catch(()=>null);
+   const [limits,CP]=await Promise.all([CI.sbRpc('t_zl_limits',{}).catch(()=>null),CI.sbRpc('t_zl_caps',{}).catch(()=>null)]);
    if(tick!==epoch)return;
-   if(!limits){error();return}
+   if(!limits||!CP){error();return}
+   const caps=CP.caps||[],grps=[...new Set(caps.map(c=>c.grp))];window.__capL=Object.fromEntries(caps.map(c=>[c.cap,c.label]));
+   const when=d=>{try{return new Date(d).toLocaleString('uz-UZ',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(x){return ''}};
    for(const item of box.querySelectorAll('[data-caps]')){
-    const u=item.dataset.caps,keys=['breaks','announce','summary','homework'];
-    item.innerHTML=`<form class="line"><small>${t('limitHint')}</small>${keys.map(k=>`<label><input type="checkbox" name="${k}" ${limits[u]?.includes(k)?'':'checked'}> ${t(k)}</label>`).join('')}<button>${t('save')}</button></form>`;
-    item.querySelector('form').onsubmit=submit(async f=>{await CI.sbRpc('t_zl_limits',{p_uid:u,p_blocked:keys.filter(k=>!f.has(k))});CI.log('staff.limits',{note:u})});
+    const u=item.dataset.caps,bl=limits[u]||[],last=(CP.log||[]).find(l=>l.uid===u);
+    item.innerHTML=`<form class="caps-form"><div class="caps-top"><b>🔐 Nimalarga kira oladi</b> <span class="muted small" data-cnt></span><span class="caps-acts"><button type="button" class="sm" data-all="1">✅ Hammasini ochish</button><button type="button" class="sm" data-all="0">⛔ Hammasini yopish</button></span></div>
+     <div class="caps-grid">${grps.map(g=>`<fieldset><legend><label><input type="checkbox" data-grp="${e(g)}"> ${e(g)}</label></legend>${caps.filter(c=>c.grp===g).map(c=>`<label><input type="checkbox" name="${e(c.cap)}" data-g="${e(g)}" ${bl.includes(c.cap)?'':'checked'}> ${e(c.label)}</label>`).join('')}</fieldset>`).join('')}</div>
+     <small class="muted">${t('limitHint')}. Server har bir amalda tekshiradi.${last?' · Oxirgi o‘zgarish: '+e(last.by||'')+', '+when(last.at):''}</small> <button>${t('save')}</button></form>`;
+    const f=item.querySelector('form'),boxes=[...f.querySelectorAll('input[name]')];
+    const sync=()=>{for(const gb of f.querySelectorAll('[data-grp]')){const xs=boxes.filter(b=>b.dataset.g===gb.dataset.grp),n=xs.filter(b=>b.checked).length;gb.checked=n===xs.length;gb.indeterminate=n>0&&n<xs.length}f.querySelector('[data-cnt]').textContent=boxes.filter(b=>b.checked).length+'/'+boxes.length+' ruxsat'};
+    f.addEventListener('change',ev=>{const g=ev.target.dataset.grp;if(g!=null)boxes.filter(b=>b.dataset.g===g).forEach(b=>b.checked=ev.target.checked);sync()});
+    f.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{boxes.forEach(x=>x.checked=b.dataset.all==='1');sync();f.dispatchEvent(new Event('change',{bubbles:true}))});
+    sync();
+    f.onsubmit=submit(async fd=>{await CI.sbRpc('t_zl_limits',{p_uid:u,p_blocked:boxes.filter(b=>!b.checked).map(b=>b.name)});CI.log('staff.limits',{note:u})});
    }
   }
   return;

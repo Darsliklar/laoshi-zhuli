@@ -78,7 +78,7 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - [ ] /ulash buyrug‘ini faqat shu guruhga biriktirilgan laoshining tasdiqlangan Telegram hisobidan qabul qilish. Botni qo‘shgan admin uchun ham istisno yo‘q. Guruh yoki laoshi noaniq bo‘lsa, avtomatik ulamaslik. Takroriy bildirishnomalarni cheklash.
 
 ### 12. Xodimlar huquqlarini kengaytirish
-- [ ] Rol bo‘yicha standart huquqlar va har bir xodimga individual ruxsat yoki cheklov. Qamrovni o‘z guruhlari, tanlangan guruhlar yoki barcha guruhlar bo‘yicha ajratish.
+- [~] (2026-12-24: 23 ta amal bo‘yicha individual cheklov qo‘shildi) Rol bo‘yicha standart huquqlar va har bir xodimga individual ruxsat yoki cheklov. Qamrovni o‘z guruhlari, tanlangan guruhlar yoki barcha guruhlar bo‘yicha ajratish.
 - [ ] Davomat, baho, test, vazifa, ariza, talaba, to‘lov, hisobot, bot, kanal, xodimlar va zaxira bo‘yicha alohida sozlash.
 - [ ] Ko‘rish, yaratish, tahrirlash, o‘chirish, tiklash, eksport, tasdiqlash va ommaviy yuborishni alohida boshqarish. Serverda tekshirish, o‘zgarishlar tarixini saqlash va xodim ko‘rinishini oldindan ko‘rish.
 
