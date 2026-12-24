@@ -509,7 +509,12 @@ function staffTools(box,staff,tick){
  const names=entries(staff).map(([id,x])=>[id,x.name]);
  box.insertAdjacentHTML('afterbegin',`<article><h2>${t('devices')}</h2><div id="presence">…</div>
  <details><summary>${t('visits')}</summary><select id="visitUser">${options([['',t('all')],...names],'')}</select>
- <div id="visits" style="max-height:22rem;overflow:auto"></div></details></article>`);
+ <div id="visits" style="max-height:22rem;overflow:auto"></div></details>
+ <details id="ipBox"><summary>🌐 ${({uz:'Kirishlar va IP manzillar',ru:'Входы и IP-адреса',en:'Sign-ins and IP addresses',zh:'登录记录与 IP'})[CI.lang]||'Kirishlar va IP manzillar'}</summary>
+ <div class="line" style="gap:6px;flex-wrap:wrap;margin:6px 0"><select id="ipKind"><option value="">${t('all')}</option><option value="staff">👩‍🏫 ${({uz:'Xodimlar',ru:'Сотрудники',en:'Staff',zh:'员工'})[CI.lang]||'Xodimlar'}</option><option value="student">🎓 ${({uz:"O'quvchilar",ru:'Ученики',en:'Students',zh:'学生'})[CI.lang]||"O'quvchilar"}</option></select>
+ <input id="ipFind" placeholder="IP / ism" style="max-width:180px"></div>
+ <div id="ipLog" style="max-height:24rem;overflow:auto"><p class="muted">…</p></div>
+ <small class="muted">${({uz:"IP faqat server tomonidan yoziladi va 90 kun saqlanadi. Telegram bot orqali kirishda IP bo'lmaydi.",ru:'IP записывает только сервер, хранится 90 дней. При входе через Telegram-бот IP нет.',en:'IPs are recorded by the server only and kept for 90 days. Telegram bot sign-ins have no IP.',zh:'IP 仅由服务器记录，保存 90 天。通过 Telegram 机器人登录没有 IP。'})[CI.lang]||''}</small></details></article>`);
  for(const form of box.querySelectorAll('[data-role]')){
    const id=form.dataset.role,article=form.closest('.staff-more')||form.closest('article');
    article.insertAdjacentHTML('beforeend',' '+button('endSessions',t('endSessions'),`data-id="${e(id)}"`)+
@@ -526,11 +531,29 @@ function staffTools(box,staff,tick){
    article.addEventListener('change',preview);article.querySelector('details').addEventListener('toggle',preview);preview();
  }
  const online=CI.db.ref('staffOnline'),log=CI.db.ref('logs').limitToLast(500);
- let sessions={},events={};
+ let sessions={},events={},devIp={},ipRows=null;
+ // 🌐 IP: qurilmalar (rest-osbot /auth/ips, har sahifa ochilganda yangilanadi) va kirish jurnali (Supabase login_ips)
+ const loadIps=async()=>{
+  try{const tk=await CI.user.getIdToken();const j=await(await fetch(CI.SEC_URL.replace('/auth/device','/auth/ips'),{headers:{Authorization:'Bearer '+tk},signal:AbortSignal.timeout(10000)})).json();
+   if(j.ok){devIp={};for(const[u,ds]of entries(j.devices||{}))if(ds[0]&&ds[0].ip)devIp[u]=ds[0].ip;show()}}catch(x){}
+ };
+ const browser=ua=>{ua=String(ua||'');const os=/iPhone|iPad|Android|Windows|Macintosh|Linux/.exec(ua)?.[0]||'';const b=/Edg/.test(ua)?'Edge':/YaBrowser/.test(ua)?'Yandex':/Chrome|CriOS/.test(ua)?'Chrome':/Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':/Telegram/.test(ua)?'Telegram':'';return [os,b].filter(Boolean).join(' · ')||'—'};
+ const drawIps=()=>{
+  if(tick!==epoch||!ipRows)return;const k=$('#ipKind').value,q=$('#ipFind').value.trim().toLowerCase();
+  const rows=ipRows.filter(r=>(!k||r.kind===k)&&(!q||String(r.ip||'').includes(q)||String(r.name||'').toLowerCase().includes(q)));
+  $('#ipLog').innerHTML=rows.length?`<table class="tbl" style="width:100%;font-size:13px"><tbody>${rows.map(r=>`<tr><td style="white-space:nowrap">${e(localTime(Date.parse(r.at)))}</td><td>${r.kind==='staff'?'👩‍🏫':'🎓'} ${e(r.name||r.who)}</td><td><code>${e(r.ip||'—')}</code></td><td class="muted">${e(r.src==='server'?'bot/server':browser(r.ua))}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">${t('empty')}</p>`;
+ };
+ const loadLog=async()=>{
+  if(!CI.sbRpc||CI.cfg?.emulator){$('#ipLog').innerHTML=`<p class="muted">${t('empty')}</p>`;return}
+  try{ipRows=await CI.sbRpc('t_login_ips',{p_limit:300})||[];drawIps()}catch(x){$('#ipLog').innerHTML=`<p class="muted">${e(CI.errMsg(x))}</p>`}
+ };
+ $('#ipBox').addEventListener('toggle',()=>{if($('#ipBox').open&&!ipRows)loadLog()});
+ $('#ipKind').onchange=drawIps;$('#ipFind').oninput=drawIps;
+ loadIps();
  const show=()=>{
    if(tick!==epoch)return;
    const rows=entries(sessions).flatMap(([id,x])=>entries(x).filter(([,v])=>v.at>Date.now()-240000).map(([,v])=>
-    `<p>🟢 ${e(staff[id]?.name)} · ${e(v.device)} · ${e(v.page)} · ${e(localTime(v.at))}</p>`));
+    `<p>🟢 ${e(staff[id]?.name)} · ${e(v.device)} · ${e(v.page)} · ${e(localTime(v.at))}${devIp[id]?` · 🌐 <code>${e(devIp[id])}</code>`:''}</p>`));
    $('#presence').innerHTML=rows.join('')||t('empty');
  };
  const history=()=>{
@@ -542,8 +565,8 @@ function staffTools(box,staff,tick){
  $('#visitUser').onchange=history;
  const update=s=>{sessions=s.val()||{};show()},refresh=s=>{events=s.val()||{};history()};
  online.on('value',update,error);log.on('value',refresh,error);
- const timer=setInterval(show,60000);
- unwatch=()=>{online.off('value',update);log.off('value',refresh);clearInterval(timer)};
+ const timer=setInterval(show,60000),ipTimer=setInterval(loadIps,180000);
+ unwatch=()=>{clearInterval(ipTimer);online.off('value',update);log.off('value',refresh);clearInterval(timer)};
 }
 async function load(box,tick){
  if(view==='board')return board(box,tick);
