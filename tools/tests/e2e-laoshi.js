@@ -10,7 +10,7 @@ const log = (...a) => console.log('▶', ...a);
   const errs = []; tp.on('pageerror', e => errs.push('T:' + e.message)); tp.on('console', m => m.type()==='error' && !/favicon|Failed to load resource/.test(m.text()) && errs.push('Tc:' + m.text()));
   tp.on('dialog', d => d.accept());
   await tp.goto(BASE + 'laoshi/'); await tp.waitForSelector('#a-go');
-  await tp.fill('#a-name', 'Admin Laoshi'); await tp.fill('#a-email', 'admin@test.uz'); await tp.fill('#a-pass', 'secret12'); await tp.click('#a-go');
+  await tp.fill('#a-name', 'Admin Laoshi'); await tp.fill('#a-email', 'admin@test.uz'); await tp.fill('#a-pass', 'secret1234'); await tp.click('#a-go');
   await tp.waitForSelector('.tabs'); log('logged in');
   // guruh + o'quvchilar (umumiy modul)
   const g = await tp.evaluate(async () => { const gid = await CI.G.create('HSK1-B'); await new Promise(r => setTimeout(r, 400)); await CI.G.addStudents(gid, ['Aziza Karimova','Wang Fang']);

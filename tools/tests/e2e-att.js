@@ -11,7 +11,7 @@ const log = (...a) => console.log('▶', ...a);
   const errs = []; tp.on('pageerror', e => errs.push('T:' + e.message)); tp.on('console', m => m.type()==='error' && errs.push('Tc:' + m.text()));
   await tp.goto(BASE + 'davomat/'); await tp.waitForSelector('#a-go');
   log('bootstrap form?', await tp.isVisible('#a-name'));
-  await tp.fill('#a-name', 'Admin Laoshi'); await tp.fill('#a-email', 'admin@test.uz'); await tp.fill('#a-pass', 'secret12');
+  await tp.fill('#a-name', 'Admin Laoshi'); await tp.fill('#a-email', 'admin@test.uz'); await tp.fill('#a-pass', 'secret1234');
   await tp.click('#a-go'); await tp.waitForSelector('.tabs');
   await tp.click('text=Guruhlar'); await tp.waitForSelector('#g-name');
   await tp.fill('#g-name', 'HSK1-A'); await tp.click('text=Guruh yaratish');

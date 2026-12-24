@@ -275,11 +275,11 @@ uz:{
   'auth.forgot':'Parolni unutdingizmi?', 'auth.resetSent':"Parolni tiklash havolasi emailingizga yuborildi.",
   'auth.noAccount':"Hisob faqat administrator tomonidan ochiladi. Administratorga murojaat qiling.",
   'auth.boot.title':'Administrator hisobini yaratish', 'auth.boot.text':"Tizimda hali hech kim yo'q. Bu forma faqat bir marta chiqadi: shu yerda yaratilgan hisob administrator bo'ladi.",
-  'auth.boot.btn':'Administratorni yaratish', 'auth.name':'Ism-familiya', 'auth.pass2':'Parol (kamida 6 belgi)',
+  'auth.boot.btn':'Administratorni yaratish', 'auth.name':'Ism-familiya', 'auth.pass2':'Parol (kamida 10 belgi, kichik harf va raqam)',
   'auth.restricted':'Hisobingiz cheklangan', 'auth.restrictedText':"Administrator hisobingizni vaqtincha cheklagan. Unga murojaat qiling.",
   'auth.noProfile':"Bu email uchun laoshi profili topilmadi. Administratorga murojaat qiling.",
   'auth.e.wrong':"Email yoki parol noto'g'ri.", 'auth.e.many':"Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring.",
-  'auth.e.email':"Email noto'g'ri yozilgan.", 'auth.e.weak':"Parol kamida 6 belgidan iborat bo'lsin.", 'auth.e.inuse':"Bu email allaqachon band.",
+  'auth.e.email':"Email noto'g'ri yozilgan.", 'auth.e.weak':"Parol kamida 10 belgi bo'lsin, ichida kichik lotin harfi va raqam bo'lsin.", 'auth.e.inuse':"Bu email allaqachon band.",
   'auth.e.net':"Internet aloqasini tekshiring.", 'auth.e.fields':"Barcha maydonlarni to'ldiring.",
   'auth.changePass':'Parolni almashtirish', 'auth.curPass':'Joriy parol', 'auth.newPass':'Yangi parol', 'auth.newPass2':'Yangi parol (takror)',
   'auth.e.mismatch':'Yangi parollar mos emas.', 'auth.passChanged':'Parol almashtirildi.',
@@ -291,11 +291,11 @@ ru:{
   'auth.forgot':'Забыли пароль?', 'auth.resetSent':'Ссылка для сброса пароля отправлена на ваш email.',
   'auth.noAccount':'Учётные записи создаёт только администратор. Обратитесь к нему.',
   'auth.boot.title':'Создание учётной записи администратора', 'auth.boot.text':'В системе ещё нет пользователей. Эта форма появляется только один раз: созданная здесь учётная запись станет администратором.',
-  'auth.boot.btn':'Создать администратора', 'auth.name':'Имя и фамилия', 'auth.pass2':'Пароль (не менее 6 символов)',
+  'auth.boot.btn':'Создать администратора', 'auth.name':'Имя и фамилия', 'auth.pass2':'Пароль (не менее 10 символов, строчная буква и цифра)',
   'auth.restricted':'Учётная запись ограничена', 'auth.restrictedText':'Администратор временно ограничил вашу учётную запись. Обратитесь к нему.',
   'auth.noProfile':'Профиль преподавателя для этого email не найден. Обратитесь к администратору.',
   'auth.e.wrong':'Неверный email или пароль.', 'auth.e.many':'Слишком много попыток. Попробуйте позже.',
-  'auth.e.email':'Email указан неверно.', 'auth.e.weak':'Пароль должен содержать не менее 6 символов.', 'auth.e.inuse':'Этот email уже занят.',
+  'auth.e.email':'Email указан неверно.', 'auth.e.weak':'Пароль: не менее 10 символов, включая строчную латинскую букву и цифру.', 'auth.e.inuse':'Этот email уже занят.',
   'auth.e.net':'Проверьте подключение к интернету.', 'auth.e.fields':'Заполните все поля.',
   'auth.changePass':'Сменить пароль', 'auth.curPass':'Текущий пароль', 'auth.newPass':'Новый пароль', 'auth.newPass2':'Новый пароль (повтор)',
   'auth.e.mismatch':'Новые пароли не совпадают.', 'auth.passChanged':'Пароль изменён.',
@@ -307,11 +307,11 @@ en:{
   'auth.forgot':'Forgot password?', 'auth.resetSent':'A password reset link has been sent to your email.',
   'auth.noAccount':'Accounts are created only by an administrator. Please contact them.',
   'auth.boot.title':'Create the administrator account', 'auth.boot.text':'There are no users yet. This form appears only once: the account created here becomes the administrator.',
-  'auth.boot.btn':'Create administrator', 'auth.name':'Full name', 'auth.pass2':'Password (at least 6 characters)',
+  'auth.boot.btn':'Create administrator', 'auth.name':'Full name', 'auth.pass2':'Password (10+ characters, a lowercase letter and a digit)',
   'auth.restricted':'Your account is restricted', 'auth.restrictedText':'An administrator has temporarily restricted your account. Please contact them.',
   'auth.noProfile':'No teacher profile was found for this email. Please contact the administrator.',
   'auth.e.wrong':'Wrong email or password.', 'auth.e.many':'Too many attempts. Please try again later.',
-  'auth.e.email':'The email address is invalid.', 'auth.e.weak':'The password must be at least 6 characters.', 'auth.e.inuse':'This email is already in use.',
+  'auth.e.email':'The email address is invalid.', 'auth.e.weak':'The password must be at least 10 characters, with a lowercase letter and a digit.', 'auth.e.inuse':'This email is already in use.',
   'auth.e.net':'Check your internet connection.', 'auth.e.fields':'Please fill in all fields.',
   'auth.changePass':'Change password', 'auth.curPass':'Current password', 'auth.newPass':'New password', 'auth.newPass2':'New password (again)',
   'auth.e.mismatch':'The new passwords do not match.', 'auth.passChanged':'Password changed.',
@@ -323,11 +323,11 @@ zh:{
   'auth.forgot':'忘记密码？', 'auth.resetSent':'重置密码的链接已发送到您的邮箱。',
   'auth.noAccount':'账号只能由管理员创建，请联系管理员。',
   'auth.boot.title':'创建管理员账号', 'auth.boot.text':'系统中还没有任何用户。此表单只出现一次：在这里创建的账号将成为管理员。',
-  'auth.boot.btn':'创建管理员', 'auth.name':'姓名', 'auth.pass2':'密码（至少 6 位）',
+  'auth.boot.btn':'创建管理员', 'auth.name':'姓名', 'auth.pass2':'密码（至少 10 位，含小写字母和数字）',
   'auth.restricted':'您的账号已被限制', 'auth.restrictedText':'管理员暂时限制了您的账号，请联系管理员。',
   'auth.noProfile':'未找到该邮箱的教师资料，请联系管理员。',
   'auth.e.wrong':'邮箱或密码错误。', 'auth.e.many':'尝试次数过多，请稍后再试。',
-  'auth.e.email':'邮箱格式不正确。', 'auth.e.weak':'密码至少需要 6 位。', 'auth.e.inuse':'该邮箱已被使用。',
+  'auth.e.email':'邮箱格式不正确。', 'auth.e.weak':'密码至少 10 位，并包含小写字母和数字。', 'auth.e.inuse':'该邮箱已被使用。',
   'auth.e.net':'请检查网络连接。', 'auth.e.fields':'请填写所有字段。',
   'auth.changePass':'修改密码', 'auth.curPass':'当前密码', 'auth.newPass':'新密码', 'auth.newPass2':'再次输入新密码',
   'auth.e.mismatch':'两次输入的新密码不一致。', 'auth.passChanged':'密码已修改。',
@@ -336,12 +336,16 @@ zh:{
 }
 });
 
+/* 🔐 Parol siyosati (Firebase konsoli bilan bir xil): 10+ belgi, kichik harf, raqam. */
+CI.passOk = p => /^(?=.*[a-z])(?=.*[0-9]).{10,}$/.test(String(p || ''));
+CI.tempPass = () => { const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; let out;
+  do{ out = Array.from(crypto.getRandomValues(new Uint32Array(12)), n => abc[n % abc.length]).join(''); }while(!CI.passOk(out)); return out; };
 CI.authErr = e => {
   const c = (e && e.code) || '';
   if(/wrong-password|user-not-found|invalid-credential|invalid-login/.test(c)) return CI.t('auth.e.wrong');
   if(/too-many/.test(c)) return CI.t('auth.e.many');
   if(/invalid-email/.test(c)) return CI.t('auth.e.email');
-  if(/weak-password/.test(c)) return CI.t('auth.e.weak');
+  if(/weak-password|password-does-not-meet/.test(c) || /PASSWORD_DOES_NOT_MEET/.test((e && e.message) || '')) return CI.t('auth.e.weak');
   if(/email-already/.test(c)) return CI.t('auth.e.inuse');
   if(/network/.test(c)) return CI.t('auth.e.net');
   return CI.errMsg(e);
@@ -431,7 +435,7 @@ CI.requireTeacher = (el, ok, opts) => {
   }
   function boot(){
     const n = val('#a-name'), e = val('#a-email'), p = CI.$('#a-pass').value;
-    if(n.length < 2 || !e || p.length < 6) return setMsg(CI.t('auth.e.fields'));
+    if(n.length < 2 || !e) return setMsg(CI.t('auth.e.fields')); if(!CI.passOk(p)) return setMsg(CI.t('auth.e.weak'));
     CI.$('#a-go').disabled = true;
     CI.auth.createUserWithEmailAndPassword(e, p).then(cred => {
       const u = cred.user.uid;
@@ -596,7 +600,7 @@ CI.changePassword = () => {
     <label>${CI.t('auth.newPass2')}</label><input id="cp-2" type="password" autocomplete="new-password"><div id="cp-msg"></div>`,
     actions: [{label: CI.t('c.cancel'), cls: 'btn-ghost'}, {label: CI.t('c.save'), cls: 'btn-p', keep: true, fn: close => {
       const a = CI.$('#cp-0').value, b = CI.$('#cp-1').value, c = CI.$('#cp-2').value, msg = m => CI.$('#cp-msg').innerHTML = `<div class="note red">${m}</div>`;
-      if(b.length < 6) return msg(CI.t('auth.e.weak')); if(b !== c) return msg(CI.t('auth.e.mismatch'));
+      if(!CI.passOk(b)) return msg(CI.t('auth.e.weak')); if(b !== c) return msg(CI.t('auth.e.mismatch'));
       const cred = firebase.auth.EmailAuthProvider.credential(CI.user.email, a);
       CI.user.reauthenticateWithCredential(cred).then(() => CI.user.updatePassword(b))
         .then(() => { close(); CI.toast(CI.t('auth.passChanged'), 'ok'); CI.log('auth.password'); }, e => msg(CI.authErr(e)));

@@ -294,10 +294,10 @@ function showLocked(){
 }
 S.unlock = async () => {
   const v = $('#u-pin').value.trim(); if(!v) return;
-  // 🔐 kod avval saqlanadi (5 soniyada 1 marta), keyin status alohida o'zgaradi — server saqlangan kodni tekshiradi
+  // 🔐 kod avval saqlanadi (5 soniyada 1 marta), keyin status alohida o'zgaradi — server saqlangan kodni tekshiradi va u shu yozuvda o'chadi (bir martalik)
   try{ await R.ref.update({ unlockTry: v, unlockAt: firebase.database.ServerValue.TIMESTAMP }); }
   catch(e){ $('#u-msg').innerHTML = `<div class="note red">⏳ ${t('st.badPin')} · 5s</div>`; return; }
-  try{ await R.ref.child('status').set('active'); R.locked = false; R.ses.status = 'active'; draw(); if(R.st.fullscreen) askFullscreen(); }
+  try{ await R.ref.update({ status: 'active', unlockTry: null }); R.locked = false; R.ses.status = 'active'; draw(); if(R.st.fullscreen) askFullscreen(); }
   catch(e){ $('#u-msg').innerHTML = `<div class="note red">${t('st.badPin')}</div>`; }
 };
 function askFullscreen(){

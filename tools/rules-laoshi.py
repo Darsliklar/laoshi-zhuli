@@ -31,7 +31,9 @@ STATUS_STUDENT = (
   f"&& {KEYS}.child('pin').isString() && data.parent().child('unlockTry').val() === {KEYS}.child('pin').val() "
   # 🔐 audit 2026-12-24: kod avval alohida yoziladi (unlockAt bilan, 5 soniyada 1 marta), status esa saqlangan kodni tekshiradi —
   # bitta atomik so'rovda PIN'ni ketma-ket sinab ko'rish (brute-force) imkoni yopiladi
-  f"&& newData.parent().child('unlockTry').val() === data.parent().child('unlockTry').val())"
+  # kod bir martalik: qulf ochilganda o'sha yozuvning o'zida o'chiriladi va 60 soniyadan keyin eskiradi —
+  # sessiyada qolgan kod keyingi qulfga yaramaydi
+  "&& data.parent().child('unlockAt').val() > now - 60000 && !newData.parent().child('unlockTry').exists())"
 )
 RESULT_READ = (
   f"{MT('$tid')} || {SET}.child('showScore').val() === 'now' || !{SET}.child('showScore').exists() "
@@ -62,7 +64,7 @@ LAOSHI_RULES = {
         ".write": STUDENT_CREATE,
         "answers": { "$qid": { ".write": CAN_ANSWER, ".validate": "newData.val() === null || newData.hasChildren() " } },
         "status": { ".write": STATUS_STUDENT, ".validate": "newData.isString() && newData.val().matches(/^(active|locked|done|reset)$/)" },
-        "unlockTry": { ".write": f"{SES}.child('status').val() === 'locked' && newData.parent().child('unlockAt').val() === now", ".validate": "newData.isString() && newData.val().length <= 12" },
+        "unlockTry": { ".write": f"{SES}.child('status').val() === 'locked' && (newData.parent().child('unlockAt').val() === now || (!newData.exists() && newData.parent().child('status').val() === 'active'))", ".validate": "newData.isString() && newData.val().length <= 12" },
         "unlockAt": { ".write": f"{SES}.child('status').val() === 'locked' && (!data.exists() || now >= data.val() + 5000)", ".validate": "newData.val() === now" },
         "violations": { ".write": f"{SES}.exists()", ".validate": "newData.isNumber() && (!data.exists() || newData.val() >= data.val())" },
         "events": { "$e": { ".write": f"!data.exists() && {SES}.exists()", ".validate": "newData.child('at').val() === now" } },

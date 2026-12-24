@@ -180,11 +180,11 @@
             }
           },
           "status": {
-            ".write": "(data.val() === 'active' && (newData.val() === 'locked' || newData.val() === 'done')) || (data.val() === 'locked' && newData.val() === 'active' && root.child('tests').child($tid).child('settings').child('unlockCode').val() === true && root.child('testKeys').child($tid).child('pin').isString() && data.parent().child('unlockTry').val() === root.child('testKeys').child($tid).child('pin').val() && newData.parent().child('unlockTry').val() === data.parent().child('unlockTry').val())",
+            ".write": "(data.val() === 'active' && (newData.val() === 'locked' || newData.val() === 'done')) || (data.val() === 'locked' && newData.val() === 'active' && root.child('tests').child($tid).child('settings').child('unlockCode').val() === true && root.child('testKeys').child($tid).child('pin').isString() && data.parent().child('unlockTry').val() === root.child('testKeys').child($tid).child('pin').val() && data.parent().child('unlockAt').val() > now - 60000 && !newData.parent().child('unlockTry').exists())",
             ".validate": "newData.isString() && newData.val().matches(/^(active|locked|done|reset)$/)"
           },
           "unlockTry": {
-            ".write": "root.child('sessions').child($tid).child($sid).child('status').val() === 'locked' && newData.parent().child('unlockAt').val() === now",
+            ".write": "root.child('sessions').child($tid).child($sid).child('status').val() === 'locked' && (newData.parent().child('unlockAt').val() === now || (!newData.exists() && newData.parent().child('status').val() === 'active'))",
             ".validate": "newData.isString() && newData.val().length <= 12"
           },
           "unlockAt": {

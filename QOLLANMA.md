@@ -77,10 +77,10 @@ Keyin: repo → **Settings → Pages → Build and deployment → Source: Deploy
 
 1. Saytni oching → **Testlar va Hanzi**. Bazada hali hech kim bo'lmagani uchun **"Administrator hisobini yaratish"** formasi chiqadi.
    Uni institutdagi mas'ul shaxs birinchi bo'lib to'ldirsin. Bu forma boshqa hech qachon chiqmaydi.
-2. **👩‍🏫 Laoshilar** bo'limi → ism, email, vaqtinchalik parol (standart `111111`) → **Qo'shish**. Chiqqan oynadagi manzil/email/parolni laoshiga yuboring.
+2. **👩‍🏫 Laoshilar** bo'limi → ism, email, vaqtinchalik parol (tasodifiy yaratiladi: 10+ belgi, kichik harf va raqam) → **Qo'shish**. Chiqqan oynadagi manzil/email/parolni laoshiga yuboring.
 3. Laoshi kirgach, yuqori o'ngdagi **⋯ → 🔑 Parolni almashtirish** orqali o'z parolini o'rnatadi.
 4. Laoshi qatoridagi tugmalar: **Cheklash** (kira olmay qoladi) / **Ruxsat berish**, **⋯** menyusida: parol tiklash havolasi,
-   parolni 111111 ga tiklash (Apps Script kerak), administrator qilish, o'chirish (korzinkaga).
+   vaqtinchalik parol berish (Apps Script kerak), administrator qilish, o'chirish (korzinkaga).
 
 > O'zi ro'yxatdan o'tish yo'q, hisoblarni faqat administrator ochadi.
 > Laoshi o'zini administrator qila olmaydi (qoidalar buni taqiqlaydi).
@@ -234,7 +234,7 @@ alohida Apps Script sifatida joylab, jadval Sozlamalariga URL kiriting. Bu laosh
 
 Sozlanmasa ham sayt ishlaydi. Sozlansa:
 - natija o'quvchiga **darhol** chiqadi, laoshi paneli ochiq bo'lishi shart emas;
-- admin **parolni 111111 ga tiklash** va o'chirilgan laoshining login hisobini butunlay o'chirish imkoniga ega bo'ladi.
+- admin **vaqtinchalik parol berish** va o'chirilgan laoshining login hisobini butunlay o'chirish imkoniga ega bo'ladi.
 
 **1) Service account**
 1. https://console.cloud.google.com → yuqorida Firebase loyihangizni tanlang.

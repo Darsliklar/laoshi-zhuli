@@ -28,9 +28,12 @@ const FIREBASE_DB_URL     = 'DATABASE_URL_BU_YERGA'; // config.js → firebase.d
 // Parol faqat shu javobda adminga qaytariladi, hech qayerda saqlanmaydi; eski sessiyalar staffCutoff bilan yopiladi.
 function tempPassword_() {
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid() + Date.now());
-  let out = '';
-  for (let i = 0; i < 12; i++) out += abc.charAt(((bytes[i] % 256) + 256) % 256 % abc.length);
+  let out;
+  do {   // parol siyosati: kichik harf va raqam albatta bo'lsin
+    const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid() + Date.now());
+    out = '';
+    for (let i = 0; i < 12; i++) out += abc.charAt(((bytes[i] % 256) + 256) % 256 % abc.length);
+  } while (!/[a-z]/.test(out) || !/[0-9]/.test(out));
   return out;
 }
 const GRACE_MS = 60000;   // vaqt tugagandan keyin javoblar yetib kelishi uchun zaxira

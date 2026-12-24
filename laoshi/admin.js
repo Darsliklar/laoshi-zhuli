@@ -26,7 +26,7 @@ async function teachers(){ location.assign(CI.root + 'kabinet/#roles'); return;
   const list = Object.entries(ts).sort((a,b) => (a[1].role === 'admin' ? 0 : 1) - (b[1].role === 'admin' ? 0 : 1) || String(a[1].name).localeCompare(String(b[1].name)));
   body().innerHTML = `<div class="card"><h2>➕ ${t('ad.newTeacher')}</h2><p class="muted">${t('ad.newTeacherHint')}</p>
     <div class="row"><div><label>${t('auth.name')}</label><input id="nt-n"></div><div><label>${t('auth.email')}</label><input id="nt-e" type="email"></div>
-      <div style="flex:0 0 150px"><label>${t('auth.pass')}</label><input id="nt-p" value="111111"></div>
+      <div style="flex:0 0 180px"><label>${t('auth.pass')}</label><input id="nt-p" value="${CI.tempPass()}" autocomplete="off"></div>
       <div style="flex:0 0 auto"><label>&nbsp;</label><button class="btn-brand" onclick="L.admin.create()">➕ ${t('c.add')}</button></div></div><div id="nt-msg"></div></div>
     <div class="card"><h2>👩‍🏫 ${t('l.tab.teachers')} <span class="muted" style="font-family:var(--sans);font-size:14px">${list.length}</span></h2>
     ${list.map(([u,x]) => `<div class="lrow"><div class="lrow-main"><div class="lrow-title">${esc(x.name)} ${x.role === 'admin' ? CI.pill('p-blue','🛡 ' + t('ad.admin')) : ''}
@@ -44,7 +44,7 @@ async function teachers(){ location.assign(CI.root + 'kabinet/#roles'); return;
 A.create = async () => {
   const n = $('#nt-n').value.trim(), e = $('#nt-e').value.trim(), p = $('#nt-p').value;
   const msg = (m, c) => $('#nt-msg').innerHTML = `<div class="note ${c||'red'}">${m}</div>`;
-  if(n.length < 2 || !e || p.length < 6) return msg(t('auth.e.fields') + ' ' + t('auth.e.weak'));
+  if(n.length < 2 || !e) return msg(t('auth.e.fields')); if(!CI.passOk(p)) return msg(t('auth.e.weak'));
   try{
     const sa = secondaryAuth(); const cred = await sa.createUserWithEmailAndPassword(e, p); const u = cred.user.uid; await sa.signOut();
     await CI.db.ref('teachers/' + u).set({ name: n, email: e, role: 'teacher', active: true, createdAt: Date.now(), createdBy: CI.myName() });
