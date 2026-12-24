@@ -427,7 +427,7 @@ CI.requireTeacher = (el, ok, opts) => {
       CI.profile = p;
       try{ localStorage.setItem('ci.admin', p.role === 'admin' && p.active !== false ? '1' : '0'); }catch(e){}   // portalda admin bo'limlarini ko'rsatish uchun
       if(p.active === false){ started = false; draw('restricted'); return; }
-      if(!started){ started = true; CI.deviceGate(user, el).then(pass => { if(!pass || CI.user !== user) return; ok(user, p); window.dispatchEvent(new Event("ci:visit")); setTimeout(() => CI.auditFlush(), 4000); }); } else if(opts.onProfile) opts.onProfile(p);
+      if(!started){ started = true; CI.deviceGate(user, el).then(pass => { if(!pass || CI.user !== user) return; ok(user, p); window.dispatchEvent(new Event("ci:visit")); if(CI._tgAsk) setTimeout(CI.tgAsk, 1500); setTimeout(() => CI.auditFlush(), 4000); }); } else if(opts.onProfile) opts.onProfile(p);
     }, err => { el.innerHTML = `<div class="card narrow mt2"><div class="note red">${CI.errMsg(err)}</div><button class="btn-ghost" onclick="CI.logout()">${CI.t('auth.logout')}</button></div>`; });
   });
   document.addEventListener('ci:lang', () => { if(!CI.user && CI.$('#a-go')) showLogin(); });
@@ -455,6 +455,12 @@ CI.deviceGate = async (user, el) => {
     return true;
   };
   try{ if(sessionStorage.getItem(ck)) return pass(); }catch(e){}
+  // 📲 Telegram'ga ulanmagan laoshi: adminga so'rov yuborilmaydi — avval kabinetiga kiradi, keyin botga ulanish taklif qilinadi
+  try{
+    if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js');
+    const st = await Promise.race([CI.sbRpc('t_tg_status', {}), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000))]);
+    if(st && st.linked === false){ CI._tgAsk = true; return true; }
+  }catch(e){}
   let r;
   try{ r = await (await fetch(CI.SEC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: tok, dev, label, lang: (() => { try{ return localStorage.getItem('ci.lang') || ''; }catch(e){ return ''; } })() }), signal: AbortSignal.timeout(10000) })).json(); }
   catch(e){ return true; }
@@ -544,6 +550,17 @@ CI.tgModal = async done => {
     q('#tg-u').onclick = async () => { if(!await CI.confirm(T('unlinkQ'), { danger: true })) return; try{ await CI.sbRpc('t_tg_set', { p_hw: null, p_inactive: null, p_unlink: true }); }catch(e){} draw(); };
   };
   draw();
+};
+// Ulanmagan laoshiga kirgandan keyin bir marta (shu tab sessiyasida) bot ulash oynasi
+CI.tgAsk = () => {
+  try{ if(sessionStorage.getItem('ci.tgask')) return; sessionStorage.setItem('ci.tgask', '1'); }catch(e){}
+  const L = (uz, ru, en, zh) => ({ uz, ru, en, zh })[CI.lang] || uz;
+  CI.modal({ title: '📲 ' + L('Telegram botga ulaning', 'Подключите Telegram-бот', 'Link the Telegram bot', '请绑定 Telegram 机器人'),
+    html: '<p>' + L("Telegramingiz botga ulanmagan. Ulansangiz, yangi qurilmadan kirishni o'zingiz tasdiqlaysiz (adminni kutmaysiz), dars eslatmalari va o'quvchilar xabarlari keladi.",
+      'Ваш Telegram не подключён к боту. После подключения вход с нового устройства подтверждаете вы сами (без админа), приходят напоминания и сообщения учеников.',
+      'Your Telegram is not linked to the bot. Once linked, you confirm new-device sign-ins yourself (no waiting for the admin) and get class reminders and student messages.',
+      '您的 Telegram 尚未绑定机器人。绑定后，新设备登录由您本人确认（无需等待管理员），还能收到上课提醒和学员消息。') + '</p>',
+    actions: [{ label: L('Keyinroq', 'Позже', 'Later', '稍后'), cls: 'btn-ghost' }, { label: '📲 ' + L('Ulash', 'Подключить', 'Link', '绑定'), cls: 'btn-p', fn: () => setTimeout(() => CI.tgModal(), 50) }] });
 };
 CI.changePassword = () => {
   CI.modal({ title: '🔑 ' + CI.t('auth.changePass'), html: `<label>${CI.t('auth.curPass')}</label><input id="cp-0" type="password" autocomplete="current-password">
