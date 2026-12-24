@@ -106,7 +106,8 @@ rules = {
         ".write": f"{OWN('$gid')} || ({T} && newData.parent().parent().child('groups').child($gid).child('ownerUid').val() === auth.uid)",
         "_owner": {},
         "$hash": {
-          ".read": True,
+          # 🔐 o'quvchi kodi endi server orqali tekshiriladi (rest-osbot /code/check, 10 xato/15 daq); ochiq o'qish yopildi
+          ".read": MG("$gid"),
           ".write": MG("$gid"),
           ".validate": "!newData.exists() || newData.child('s').isString()"
         }
@@ -116,7 +117,8 @@ rules = {
     # kodlar indeksi: o'quvchi faqat kodi bilan o'z guruhini topadi
     "codes": {
       "$h": {
-        ".read": True,
+        # faqat faol xodim (yangi kod band emasligini tekshirish uchun); o'quvchi — /code/check orqali
+        ".read": T,
         ".write": (f"{T} && ("
                    "(data.exists() && (root.child('groups').child(data.child('g').val()).child('ownerUid').val() === auth.uid || root.child('groups').child(data.child('g').val()).child('members').child(auth.uid).val() === true)) || "
                    "(newData.exists() && (root.child('groups').child(newData.child('g').val()).child('ownerUid').val() === auth.uid || root.child('groups').child(newData.child('g').val()).child('members').child(auth.uid).val() === true "
