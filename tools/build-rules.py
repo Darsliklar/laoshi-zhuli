@@ -49,8 +49,10 @@ rules = {
       "bootstrapped": { ".write": f"auth != null && (!data.exists() || {ADM})" }
     },
     "teachers": {
-      ".read": "auth != null",
+      # 🔐 audit 2026-12-24: ro'yxatdan o'tish (sign-up) ochiq — har qanday yangi hisob emas, faqat faol xodim o'qiydi
+      ".read": T,
       "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
         # 1) eng birinchi foydalanuvchi o'zini admin qiladi (tizim bo'sh bo'lsa)
         # 2) admin har qanday hisobni o'zgartiradi
         # 3) laoshi faqat o'z ismini o'zgartira oladi — rol va holatni EMAS

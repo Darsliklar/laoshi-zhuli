@@ -263,7 +263,7 @@ async function copyHere(col){
     const nid = CI.rid(10), copy = JSON.parse(JSON.stringify(src.x));
     ['shared', 'updatedBy', 'startAt', 'endAt'].forEach(k => delete copy[k]);
     Object.assign(copy, { ownerUid: CI.me(), ownerName: CI.myName(), createdAt: Date.now(), updatedAt: Date.now(), status: 'open', sourceId: src.tid, groupId: gid });
-    await CI.db.ref().update({ ['tests/' + nid]: copy, ['testKeys/' + nid]: { answers: keys.answers, pin: String(Math.floor(1000 + Math.random() * 9000)) } });
+    await CI.db.ref().update({ ['tests/' + nid]: copy, ['testKeys/' + nid]: { answers: keys.answers, pin: (window.L && window.L.newPin ? window.L.newPin() : String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000)) } });
     CI.log('test.copy', { targetName: copy.title, testId: nid, groupId: gid, note: gName(gid) });
     H.tests = null; CI.toast(t('hb.copied', { g: gName(gid) }), 'ok'); draw();
   }catch(e){ CI.toast(CI.errMsg(e), 'err'); }

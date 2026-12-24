@@ -60,7 +60,7 @@ A.force = async u => {
   if(!CI.cfg.appsScriptUrl) return CI.modal({ title: '🔁 ' + t('ad.force111'), html: `<p>${t('ad.needGas')}</p>` });
   if(!await CI.confirm(t('ad.forceQ', {name: esc(A._ts[u].name)}))) return;
   try{ const r = await L.gas({ action: 'resetPassword', idToken: await CI.user.getIdToken(), targetUid: u });
-    if(!r.ok) throw new Error(r.error); CI.toast(t('ad.forced'), 'ok'); CI.log('teacher.force111', { targetName: A._ts[u].name }); }
+    if(!r.ok) throw new Error(r.error); if(r.temp) CI.modal({ title: '🔑 ' + t('ad.force111'), html: `<p style="font:600 22px ui-monospace,monospace;letter-spacing:2px">${CI.esc(r.temp)}</p><p class="muted">Vaqtinchalik parol — faqat shu xodimga shaxsan bering. U kirgach parolini almashtirsin.</p>` }); else CI.toast(t('ad.forced'), 'ok'); CI.log('teacher.force111', { targetName: A._ts[u].name }); }
   catch(e){ CI.toast(CI.errMsg(e), 'err'); }
 };
 A.delTeacher = async u => {

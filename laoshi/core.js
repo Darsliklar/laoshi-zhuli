@@ -189,7 +189,7 @@ L.copyTest = async id => {
   CI.db.ref().update(up).then(() => { CI.log('test.copy', { targetName: src.title, testId: nid }); CI.toast(t('l.copied'), 'ok'); L.go('editor', nid); },
     e => CI.toast(CI.errMsg(e), 'err'));
 };
-L.newPin = () => String(Math.floor(1000 + Math.random()*9000));
+L.newPin = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(100000 + a[0] % 900000); };   // 🔐 6 xonali, kriptografik tasodif
 L.delTest = async id => {
   const x = L.tests[id]; if(!x) return;
   if(!await CI.confirm(t('l.delQ', {name: esc(x.title)}), {danger:true})) return;

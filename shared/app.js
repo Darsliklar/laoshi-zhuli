@@ -602,4 +602,20 @@ CI.changePassword = () => {
         .then(() => { close(); CI.toast(CI.t('auth.passChanged'), 'ok'); CI.log('auth.password'); }, e => msg(CI.authErr(e)));
     }}] });
 };
+
+/* 🔐 audit 2026-12-24: admin hisobida harakatsizlikdan keyin avtomatik chiqish (barcha varaqlar bo'yicha).
+   Muddat: CI_CONFIG.idleLogoutMin (standart 120 daqiqa, 0 — o'chiq). Faqat admin roli uchun. */
+(function(){
+  const KEY = 'ci.lastAct', MIN = Number((window.CI_CONFIG || {}).idleLogoutMin ?? 120);
+  if(!(MIN > 0)) return;
+  let last = 0;
+  const mark = () => { const n = Date.now(); if(n - last < 15000) return; last = n; try{ localStorage.setItem(KEY, String(n)); }catch(e){} };
+  ['pointerdown','keydown','wheel','touchstart','visibilitychange'].forEach(ev => addEventListener(ev, mark, { passive: true }));
+  mark();
+  setInterval(() => {
+    if(!CI.user || !CI.profile || CI.profile.role !== 'admin') return;
+    let t = last; try{ t = Math.max(t, Number(localStorage.getItem(KEY)) || 0); }catch(e){}
+    if(Date.now() - t > MIN * 60000){ try{ CI.log && CI.log('auth.idleLogout'); }catch(e){} CI.logout && CI.logout(); }
+  }, 60000);
+})();
 })();

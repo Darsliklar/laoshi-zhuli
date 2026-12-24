@@ -4,7 +4,7 @@
  * Nima qiladi:
  *   1) grade         — o'quvchi testni tugatganda natijani SERVERDA hisoblaydi. To'g'ri javoblar
  *                      (testKeys) o'quvchilarga hech qachon ko'rinmaydi; natija darhol chiqadi.
- *   2) resetPassword — administrator laoshi parolini "111111" ga tiklaydi (email ishlamasa ham).
+ *   2) resetPassword — administrator laoshi parolini tasodifiy vaqtinchalik parolga tiklaydi (email ishlamasa ham).
  *   3) deleteUser    — administrator o'chirilgan laoshining kirish hisobini ham butunlay o'chiradi.
  *
  * Xavfsizlik: maxfiy kalit (service account JSON) faqat shu yerda — Script Properties'da turadi.
@@ -24,7 +24,15 @@ const FIREBASE_PROJECT_ID = 'PROJECT_ID_BU_YERGA';   // config.js → firebase.p
 const FIREBASE_API_KEY    = 'API_KEY_BU_YERGA';      // config.js → firebase.apiKey
 const FIREBASE_DB_URL     = 'DATABASE_URL_BU_YERGA'; // config.js → firebase.databaseURL (oxirida / bo'lmasin)
 // ==============================================================================
-const DEFAULT_PASSWORD = '111111';
+// 🔐 audit 2026-12-24: hamma uchun bir xil "111111" o'rniga har safar tasodifiy 12 belgili vaqtinchalik parol.
+// Parol faqat shu javobda adminga qaytariladi, hech qayerda saqlanmaydi; eski sessiyalar staffCutoff bilan yopiladi.
+function tempPassword_() {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid() + Date.now());
+  let out = '';
+  for (let i = 0; i < 12; i++) out += abc.charAt(((bytes[i] % 256) + 256) % 256 % abc.length);
+  return out;
+}
 const GRACE_MS = 60000;   // vaqt tugagandan keyin javoblar yetib kelishi uchun zaxira
 
 const SCOPES_ = [
@@ -106,8 +114,10 @@ function adminAction_(body, kind) {
   if (kind === 'reset') {
     const target = dbGet_(tok, 'teachers/' + targetUid);
     if (!target) return { ok: false, error: 'Bunday hisob bazada topilmadi.' };
-    identityAdmin_(tok, 'accounts:update', { localId: targetUid, password: DEFAULT_PASSWORD, returnSecureToken: false });
-    return { ok: true, email: target.email };
+    const temp = tempPassword_();
+    identityAdmin_(tok, 'accounts:update', { localId: targetUid, password: temp, returnSecureToken: false });
+    dbPut_(tok, 'staffCutoff/' + targetUid, Date.now());   // eski kirishlar yopiladi
+    return { ok: true, email: target.email, temp: temp };
   }
   if (kind === 'delete') {
     if (targetUid === callerUid) return { ok: false, error: "O'zingizni o'chira olmaysiz." };
