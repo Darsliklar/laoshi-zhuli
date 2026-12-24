@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     const r = await get('roster/' + gid + '/' + await sha(gid + ':' + code));
     if (!r || typeof r.s !== 'string') return json({ error: 'bad_code' }, 404);
     const token = Array.from(crypto.getRandomValues(new Uint8Array(32))).map((b) => b.toString(16).padStart(2, '0')).join('');
-    const { data, error } = await withIp(sb.rpc('_zhuli_student', { p_gid: gid, p_sid: r.s, p_name: String(r.n || ''), p_token: token }), req);
+    const { data, error } = await withIp(sb.rpc('_zhuli_student', { p_gid: gid, p_sid: r.s, p_name: String(r.n || ''), p_token: token, p_dev: /^[A-Za-z0-9_-]{6,40}$/.test(String(body.dev || '')) ? String(body.dev) : null }), req);
     if (error) return json({ error: 'db', detail: error.message }, 500);
     return json({ ...data, token });
   } catch (e) {

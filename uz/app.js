@@ -24,7 +24,7 @@
     return j;
   }
   async function login(code) {
-    const r = await fetch(SB_URL + '/functions/v1/student-auth', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+    const r = await fetch(SB_URL + '/functions/v1/student-auth', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ code, dev: (()=>{try{let d=localStorage.getItem('ci.dev');if(!/^[A-Za-z0-9_-]{6,40}$/.test(d||'')){d=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');localStorage.setItem('ci.dev',d)}return d}catch(e){return ''}})() }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.token) throw new Error(j.error === 'bad_code' ? '代码不正确 · Kod topilmadi' : '登录失败 · Kirib bo\'lmadi (' + (j.error || r.status) + ')');
     return j;

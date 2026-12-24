@@ -3948,7 +3948,7 @@
   async function studentAuth(code) {
     if (navigator.onLine === false) throw new Error("Birinchi kirish uchun internet kerak");
     const c = await sbInit();
-    const { data, error } = await c.functions.invoke('student-auth', { body: { code } });
+    const { data, error } = await c.functions.invoke('student-auth', { body: { code, dev: (()=>{try{let d=localStorage.getItem('ci.dev');if(!/^[A-Za-z0-9_-]{6,40}$/.test(d||'')){d=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');localStorage.setItem('ci.dev',d)}return d}catch(e){return ''}})() } });
     if (error) {
       let m = ''; try { m = (await error.context.json()).error; } catch (e) {}
       throw Object.assign(new Error(m === 'bad_code' ? "Bunday kod topilmadi. Kodni o'qituvchingizdan tekshiring" : "Kirib bo'lmadi: " + (m || error.message)), { raw: m || 'net' });

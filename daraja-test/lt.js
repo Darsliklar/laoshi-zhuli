@@ -34,7 +34,7 @@ function intro(){
     if(b.disabled)return;
     b.disabled=true;err.hidden=true;
     try{
-      const {token}=await post('/functions/v1/student-auth',{code:document.getElementById('code').value.trim().toUpperCase()});
+      const {token}=await post('/functions/v1/student-auth',{code:document.getElementById('code').value.trim().toUpperCase(),dev:(()=>{try{let d=localStorage.getItem('ci.dev');if(!/^[A-Za-z0-9_-]{6,40}$/.test(d||'')){d=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');localStorage.setItem('ci.dev',d)}return d}catch(e){return ''}})()});
       const info=await post('/rest/v1/rpc/lt_begin',{p_invite:invite,p_token:token});
       S.test=T.find(t=>t.id===info.test);
       if(!S.test) throw Error('invalid_invitation');
