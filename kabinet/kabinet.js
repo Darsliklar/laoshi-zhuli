@@ -514,7 +514,7 @@ async function settingsView(box,tick){
  }
  await hbReady();
  if(tick!==epoch)return;
- if(sTab==='pause'){await loadOnce('../hisobot/pause.js?v=gs1');body.innerHTML='<div id="hb-body"></div>';return HB.drawPause($('#hb-body'))}
+ if(sTab==='pause'){await loadOnce('../hisobot/pause.js?v=gs2');body.innerHTML='<div id="hb-body"></div>';return HB.drawPause($('#hb-body'))}
  await loadOnce('../hisobot/admin.js?v=caps1');
  if(tick!==epoch)return;
  const sys=['health','limits','backup','audit'].filter(k=>role==='admin'||(k==='backup'?gr('backup'):gr('system_view')));
