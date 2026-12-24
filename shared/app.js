@@ -427,10 +427,48 @@ CI.requireTeacher = (el, ok, opts) => {
       CI.profile = p;
       try{ localStorage.setItem('ci.admin', p.role === 'admin' && p.active !== false ? '1' : '0'); }catch(e){}   // portalda admin bo'limlarini ko'rsatish uchun
       if(p.active === false){ started = false; draw('restricted'); return; }
-      if(!started){ started = true; ok(user, p); window.dispatchEvent(new Event("ci:visit")); setTimeout(() => CI.auditFlush(), 4000); } else if(opts.onProfile) opts.onProfile(p);
+      if(!started){ started = true; CI.deviceGate(user, el).then(pass => { if(!pass || CI.user !== user) return; ok(user, p); window.dispatchEvent(new Event("ci:visit")); setTimeout(() => CI.auditFlush(), 4000); }); } else if(opts.onProfile) opts.onProfile(p);
     }, err => { el.innerHTML = `<div class="card narrow mt2"><div class="note red">${CI.errMsg(err)}</div><button class="btn-ghost" onclick="CI.logout()">${CI.t('auth.logout')}</button></div>`; });
   });
   document.addEventListener('ci:lang', () => { if(!CI.user && CI.$('#a-go')) showLogin(); });
+};
+/* 🔐 Yangi qurilmadan kirish: tanish qurilma — darhol; notanish — Telegram'da «Siz kiryapsizmi? ✅/❌» kutiladi.
+   ❌ yoki 15 daqiqa javobsiz — server barcha sessiyalarni yopadi (staffCutoff). Server ishlamasa — kirish to'xtamaydi. */
+CI.SEC_URL = 'https://rest-osbot.narzullayevumidjon976.workers.dev/auth/device';
+CI.deviceGate = async (user, el) => {
+  if(CFG.emulator) return true;
+  const L = (uz, ru, en, zh) => ({ uz, ru, en, zh })[CI.lang] || uz;
+  let tok, at;
+  try{ const r = await user.getIdTokenResult(); tok = r.token; at = r.claims.auth_time; }catch(e){ return true; }
+  const ck = 'ci.devok.' + user.uid + '.' + at;
+  try{ if(sessionStorage.getItem(ck)) return true; }catch(e){}
+  let dev = '';
+  try{ dev = localStorage.getItem('ci.dev') || ''; if(!/^[a-f0-9]{32}$/.test(dev)){ dev = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('ci.dev', dev); } }catch(e){ dev = '0'.repeat(32); }
+  const ua = navigator.userAgent, label = (/Android|iPhone|iPad|Windows|Macintosh|Linux/.exec(ua)?.[0] || 'Web') + ' · ' + (/Edg/.test(ua) ? 'Edge' : /YaBrowser/.test(ua) ? 'Yandex' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'Web');
+  let r;
+  try{ r = await (await fetch(CI.SEC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: tok, dev, label }), signal: AbortSignal.timeout(10000) })).json(); }
+  catch(e){ return true; }
+  const pass = () => { try{ sessionStorage.setItem(ck, '1'); }catch(e){} return true; };
+  if(r && r.ok) return pass();
+  if(!r || !r.pending) return true;
+  el.innerHTML = `<div class="card narrow mt2 center" style="max-width:440px"><div style="font-size:46px">🔐</div>
+    <h2 style="justify-content:center">${L('Yangi qurilma', 'Новое устройство', 'New device', '新设备')}</h2>
+    <p class="muted">${L("Telegram'dagi botga «Siz kiryapsizmi?» xabari yuborildi. <b>✅ Ha, menman</b> tugmasini bosing — sahifa o'zi ochiladi.", 'В Telegram-бот отправлено сообщение «Это вы?». Нажмите <b>✅</b> — страница откроется сама.', 'A “Is this you?” message was sent to your Telegram bot. Press <b>✅</b> and this page opens by itself.', '已向您的 Telegram 机器人发送“是您本人吗？”消息。点击 <b>✅</b> 后页面会自动打开。')}</p>
+    <p class="muted" style="font-size:13px">${L("Telegramingiz ulanmagan bo'lsa, so'rov adminga boradi. 15 daqiqada tasdiqlanmasa kirish bekor qilinadi.", 'Если Telegram не подключён, запрос уйдёт админу. Без подтверждения за 15 минут вход отменяется.', 'If your Telegram is not linked, the admin gets the request. Without approval in 15 minutes the sign-in is cancelled.', '如未绑定 Telegram，请求将发给管理员。15 分钟内未确认则取消登录。')}</p>
+    <p class="mt" style="font-size:22px">⏳</p><button class="btn-ghost mt" onclick="CI.logout()">${CI.t('auth.logout')}</button></div>`;
+  const t0 = Date.now();
+  while(CI.user === user && Date.now() - t0 < 16 * 60e3){
+    await new Promise(res => setTimeout(res, 4000));
+    if(CI.user !== user) return false;
+    try{
+      const tk = await user.getIdToken();
+      const s = await (await fetch(CI.SEC_URL + '?pid=' + encodeURIComponent(r.pending), { headers: { Authorization: 'Bearer ' + tk }, signal: AbortSignal.timeout(8000) })).json();
+      if(s.ok) return pass();
+      if(s.st === 'no' || s.st === 'timeout' || s.st === 'gone'){ await CI.auth.signOut(); return false; }
+    }catch(e){}
+  }
+  if(CI.user === user) await CI.auth.signOut();
+  return false;
 };
 CI.logout = () => { CI.log('auth.logout'); return CI.auth.signOut(); };
 CI.userMenu = extra => CI.user ? CI.connBadge() + CI.menuHtml('ci-um', [

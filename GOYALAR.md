@@ -23,14 +23,6 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - Laoshiga fikr boradi; yil oxirida attestatsiya uchun tarix.
 - **Natijalar va tarix faqat adminga ko'rinadi.**
 
-### 8a. 🔐 Yangi qurilmadan kirishni Telegram orqali tasdiqlash
-- **Admin yoki laoshi** yangi qurilmadan kirsa, botga «Siz kiryapsizmi? ✅ / ❌» xabari keladi; **tasdiqlanmaguncha ruxsat berilmaydi**.
-- Maqsad: parol o'g'irlansa ham begona kira olmasin.
-
-### 8b. 🚨 Shubhali harakat haqida darhol xabar
-- Kimdir qisqa vaqtda ko'p o'quvchini o'chirsa, to'lovni o'zgartirsa yoki ko'p kodni yangilasa — adminga **darhol** xabar.
-- (Hozirgi kunlik jurnal faqat kechqurun keladi.)
-
 ### 9. Oxirgi ro'yxatdan (20-dekabr) yozib qo'yilganlar
 - 📖 Darajalangan o'qish (分级阅读): matnlar, pinyin yoqish/o'chirish, so'z bosilsa tarjima, audio.
 - 🗣 HSKK tayyorlovi: og'zaki imtihon formatida ovozli javob, laoshi baholaydi.
@@ -75,6 +67,8 @@ Codex / Claude: boshlashdan oldin foydalanuvchidan tasdiq oling. Qilinganini «�
 - HSK Xotira: haftalik top-3 XP sovg'alari, talaffuz chempionati, sinf viktorinasi, «eng ko'p xato qilingan so'zlar bilan o'yin», ota-onaga yakshanba hisoboti.
 
 ## ✅ Qilingan (qisqacha)
+- 🔐 Yangi qurilmadan kirish Telegram'da tasdiqlanadi (2026-12-24): «Siz kiryapsizmi? ✅/❌», tasdiqlanmaguncha sahifa ochilmaydi; ❌ yoki 15 daqiqa — barcha sessiyalar yopiladi. Server: rest-osbot `/auth/device`. Rejim Firebase `secCfg/deviceCheck`: enforce | notify | off.
+- 🚨 Shubhali ommaviy o'zgarish — adminga darhol (2026-12-24): 10 daqiqada ≥5 o'quvchi o'chsa, ≥10 kod yangilansa, ≥5 to'lov o'zgarsa; guruh/xodim o'chirilishi va rol o'zgarishi — darhol (audit_log).
 - 🎓 Daraja sertifikati (2026-12-24): Guruh → «🎓 Daraja sertifikati» va daraja oshirishdan keyin; davomat + testlar o'rtachasi, ro'yxat tasdiqlanadi, `sertifikat/daraja.html` (QR, imzo joyi bo'sh). Yaratish/tahrir/bekor qilish — admin yoki «🛡 Sertifikatlar» huquqi berilgan xodim.
 - 🧩 Ariza testi HSK 6 (2026-12-24): vaqtincha HSK 5 savollari bilan; asl HSK 6 fayli kelsa almashtiriladi.
 - 📂 Testlar kutubxonasida daraja papkalari (HSK 1/2/3/4–6/O'zbek) va adminga «🌐 HSK 1–3 testlarimni umumiyga ochish» (2026-12-24).
