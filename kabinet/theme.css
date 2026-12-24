@@ -1,0 +1,67 @@
+/* 🎨 Kabinet — «Konfutsiy uslubi» dizayn qatlami (kunduzgi + tungi). Faqat ko'rinish; olib tashlansa eski ko'rinish qaytadi. */
+body{--cz-g:#087556;--cz-g2:#055a43;--cz-g3:#e4f3ec;--cz-gold:#c9a45c;--cz-gold2:#f5ead2;--cz-red:#a83531;--cz-ink:#1d2a26;--cz-soft:#5f6d68;--cz-card:#fffefb;--cz-line:#e6e0d3;--cz-bg:#f6f3ec;--cz-shadow:0 1px 2px #1d2a260a,0 6px 18px #1d2a260d;background:var(--cz-bg)}
+body.dark{--cz-g:#4fd1a1;--cz-g2:#2fae80;--cz-g3:#173a30;--cz-gold:#e2c27d;--cz-gold2:#3a3222;--cz-red:#f07a6e;--cz-ink:#eef2ee;--cz-soft:#a9b5af;--cz-card:#1f262a;--cz-line:#33403f;--cz-bg:#141a1c;--cz-shadow:0 1px 2px #0006,0 8px 22px #0005;--paper:#1f262a;--line:#33403f;background:var(--cz-bg)}
+body.dark .ci-bg::before{opacity:.05;filter:invert(1) hue-rotate(180deg)}
+
+/* --- yon menyu --- */
+@media(min-width:761px){
+ #app aside{background:linear-gradient(180deg,#0a6d52 0%,#06503d 62%,#043a2d 100%);color:#e9f5ef;border-right:0;box-shadow:4px 0 24px #04302414;padding:24px 14px}
+ #app aside img{width:86px;padding:5px;background:#fff;border-radius:50%;box-shadow:0 0 0 3px #ffffff22,0 8px 22px #0003;margin:2px auto 12px}
+ #app aside b{color:var(--cz-gold)!important;font:600 22px/1.25 "Noto Serif SC","Songti SC",Georgia,serif;letter-spacing:.04em;margin:0 8px 22px}
+ #app aside a{position:relative;color:#e9f5ef;padding:10px 12px;margin:2px 0;border-radius:11px;font-weight:500;transition:background .15s}
+ #app aside a:hover{background:#ffffff16;color:#fff}
+ #app aside a.on{background:#ffffff24;color:#fff;font-weight:700}
+ #app aside a.on::before{content:'';position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--cz-gold)}
+ #app aside a:has(.severe:not([hidden])){background:#ffffff10;color:#ffd5cc}
+ body.dark #app aside{background:linear-gradient(180deg,#0f2c25,#0b201b);box-shadow:4px 0 24px #0006}
+ body.dark #app aside img{background:#f4f1e8}
+}
+@media(max-width:760px){
+ #app aside{background:var(--cz-card);border-top:1px solid var(--cz-line)}
+ #app aside a.on{background:var(--cz-g3);color:var(--cz-g)}
+}
+
+/* --- yuqori panel --- */
+#app header #find{border-radius:14px;border-color:var(--cz-line);background:var(--cz-card);box-shadow:var(--cz-shadow)}
+#app header #find:focus{border-color:var(--cz-g);outline:3px solid #08755622}
+#app header>button,#app header>a.brand-m{border-radius:12px}
+#app header .ci-lang .on{background:var(--cz-g)}
+
+/* --- salomlashish paneli (bosh sahifa) --- */
+#app .hero2.cz-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin:18px 0 22px;padding:26px 28px;border-radius:22px;color:#fff;
+ background:radial-gradient(circle at 92% 115%,transparent 88px,#ffffff1c 89px,transparent 91px,transparent 118px,#ffffff14 119px,transparent 121px),linear-gradient(115deg,#0a6d52,#087556 45%,#0e8c66);box-shadow:0 14px 34px #08755633}
+#app .cz-hero::after{content:'孔子学院';position:absolute;right:22px;top:6px;font:700 64px/1 "Noto Serif SC","Songti SC",serif;color:#ffffff12;letter-spacing:.1em;pointer-events:none;writing-mode:horizontal-tb}
+#app .cz-hero small{color:#dff3ea;opacity:1;font-size:13px;letter-spacing:.02em}
+#app .cz-hero h1{color:#fff!important;font:700 clamp(24px,2.6vw,34px)/1.2 Georgia,"Noto Serif SC",serif;margin:6px 0 4px}
+#app .cz-hero p{margin:0;color:#e6f6ef;font-size:15px}
+#app .cz-hero p a{color:#ffe3a6;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#app .cz-quick{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;position:relative;z-index:1}
+#app .cz-quick a{display:inline-flex;align-items:center;gap:6px;background:#ffffff1f;border:1px solid #ffffff38;color:#fff;padding:9px 13px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap;backdrop-filter:blur(4px);transition:background .15s,transform .15s}
+#app .cz-quick a:hover{background:#fff;color:var(--cz-g2);transform:translateY(-1px)}
+body.dark #app .hero2.cz-hero{background:radial-gradient(circle at 92% 115%,transparent 88px,#ffffff12 89px,transparent 91px),linear-gradient(115deg,#0f3b31,#0d4d3d 50%,#11624c);box-shadow:0 14px 34px #0007}
+@media(max-width:900px){#app .hero2.cz-hero{grid-template-columns:1fr;padding:20px}#app .cz-quick{justify-content:flex-start}#app .cz-hero::after{font-size:44px}}
+@media(max-width:760px){#app .hero2.cz-hero{margin:8px 0 14px;border-radius:18px}#app .cz-hero h1{font-size:22px!important}#app .cz-quick a{padding:8px 10px;font-size:13px}}
+#app .hero2:not(.cz-hero) h1{color:var(--cz-g)}
+
+/* --- bo'limlar va kartochkalar --- */
+#app .hub-group h2{display:flex;align-items:center;gap:10px;color:var(--cz-ink);font:700 19px Georgia,"Noto Serif SC",serif}
+#app .hub-group h2::before{content:'';width:5px;height:20px;border-radius:3px;background:linear-gradient(var(--cz-g),var(--cz-gold))}
+#app .tiles article,#app .directory .line{background:var(--cz-card);border:1px solid var(--cz-line);border-radius:16px;box-shadow:var(--cz-shadow);transition:transform .16s,box-shadow .16s,border-color .16s}
+#app .tiles article:hover{transform:translateY(-3px);border-color:#08755655;box-shadow:0 2px 4px #1d2a260d,0 14px 30px #0875561f}
+#app .directory .line em{width:46px!important;height:46px!important;font:800 23px/1 "Noto Serif SC","Songti SC",serif!important;border-radius:13px!important;box-shadow:inset 0 -3px 0 #0000001f,0 4px 10px #0000001a;color:#fff}
+#app .directory .line a{color:var(--cz-ink);font-weight:650}
+#app .tiles article button{background:transparent!important;color:#b9ae95;border:0!important}
+#app .tiles article button:hover{color:var(--cz-gold)!important}
+#app .strip b{color:var(--cz-soft)}
+#app .jump a,#app .strip a{background:var(--cz-card);border-color:var(--cz-line);box-shadow:var(--cz-shadow)}
+#app .jump a:hover,#app .strip a:hover{background:var(--cz-g3);color:var(--cz-g)}
+
+/* --- umumiy kartalar, tugmalar --- */
+#app article{border-color:var(--cz-line)}
+#app :is(.btn-brand,button.primary){background:var(--cz-g);color:#fff;border-color:var(--cz-g)}
+#app button:hover:not(.bot-sw):not([data-id]){background:var(--cz-g);color:#fff}
+body.dark #app :is(input,select,textarea,button,.card){background:var(--cz-card);color:var(--cz-ink);border-color:var(--cz-line)}
+body.dark #app .directory .line a{color:var(--cz-ink)}
+body.dark #app .hub-group h2{color:var(--cz-ink)}
+body.dark #app .tiles article button{color:#7d7663}
+body.dark #app .directory .line em{box-shadow:0 0 0 1px #ffffff2e,0 4px 10px #0006}

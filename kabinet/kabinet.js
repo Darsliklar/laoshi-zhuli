@@ -162,7 +162,7 @@ function parseView(){
 function links(){
  const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.id==='kanal'?'kabinet/#kanal':m.path,m.icon]);
  return [...all,['qgen',t('qgenHub'),'laoshi/#qgen','复'],['library',t('libraryHub'),'laoshi/#library','典'],['month',t('monthHub'),'hisobot/?tab=month','月'],['risk',t('riskHub'),'hisobot/?tab=risk','!'],
- ...(role==='admin'?[['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[...(gr('channel_view')?[['promo',t('promoHub'),'hisobot/?tab=promo','券']]:[]),...(gr('students_admin')?[['dups',t('duplicatesHub'),'hisobot/?tab=dups','双']]:[]),...(gr('apps_view')?[['apps',t('apps'),'hisobot/?tab=apps&filter=all','申']]:[]),...(CI.canPay&&CI.canPay()?[['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[])]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
+ ...(role==='admin'?[['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['pay',t('paymentHub'),'davomat/?tab=pay','费']]:[...(gr('channel_view')?[['promo',t('promoHub'),'hisobot/?tab=promo','券']]:[]),...(gr('students_admin')?[['dups',t('duplicatesHub'),'hisobot/?tab=dups','双']]:[]),...(gr('apps_view')?[['apps',t('apps'),'hisobot/?tab=apps&filter=all','申']]:[]),...(CI.canPay&&CI.canPay()?[['pay',t('paymentHub'),'davomat/?tab=pay','费']]:[])]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
 }
 function tiles(items){
  return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${`href="../${path}" data-link="${id}"`}>${e(name)}${['apps','health'].includes(id)?badge(id):''}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
@@ -181,6 +181,15 @@ function home(q=''){
  return `<nav class="jump ${q?'':'default'}">${top}${q?'':guide+`<a href="../krossvord/" target="_blank" rel="noopener">🧩 ${Z('Krossvord','Кроссворд','Crossword','填字游戏')}</a>`}</nav>
  ${q?'':strip(fav,'★ '+t('fav'))+strip(rec,'↻ '+t('recent'))}
  <div class="directory">${directory(sections)}</div>`;
+}
+// 🎨 Bosh sahifa: salomlashish paneli va tezkor tugmalar
+function czHero(){
+ const h=new Date().getHours(),g=h<5?Z('Xayrli tun','Доброй ночи','Good night','晚上好'):h<11?Z('Xayrli tong','Доброе утро','Good morning','早上好'):h<17?Z('Xayrli kun','Добрый день','Good afternoon','下午好'):Z('Xayrli kech','Добрый вечер','Good evening','晚上好');
+ const loc={uz:'uz-Latn-UZ',ru:'ru-RU',en:'en-GB',zh:'zh-CN'}[CI.lang]||'uz-Latn-UZ';let d=CI.dayKey();try{d=new Date().toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'})}catch(x){}
+ const n=count(),nm=(CI.myName()||'').trim();
+ const q=[['../davomat/','✓',Z('Davomat','Посещаемость','Attendance','考勤')],['#tasks','📝',t('tasks')],['../ppt/','课','Make Easy PPT'],['../hsk-xotira/','记','HSK Xotira'],['../krossvord/','🧩',Z('Krossvord','Кроссворд','Crossword','填字游戏'),1],['../qollanma/','📘',Z('Qo‘llanma','Руководство','Guide','使用指南'),1]];
+ return `<section class="hero2 cz-hero"><div><small>${e(d)} · ${t(role)}</small><h1>${e(g)}${nm?', '+e(nm):''}!</h1><p>${n?`🔔 <a href="#alerts">${Z(n+' ta yangi bildirishnoma',n+' новых уведомлений',n+' new notifications','新通知 '+n+' 条')}</a>`:Z('✨ Yangi bildirishnoma yo‘q','✨ Новых уведомлений нет','✨ No new notifications','✨ 暂无新通知')}</p><small id="badgeError" hidden>${t('unavailable')}</small></div>
+ <nav class="cz-quick">${q.map(([u,i,l,nw])=>`<a href="${u}"${nw?' target="_blank" rel="noopener"':''}><span>${i}</span>${e(l)}</a>`).join('')}</nav></section>`;
 }
 function count(){return entries(notices).filter(([,x])=>!x.state&&!x.removed).length}
 function error(){record('operation');if($('#status'))$('#status').textContent=t('error')}
@@ -293,8 +302,8 @@ function render(){
  if(location.hash!==hash)history.replaceState(null,'',hash);
  app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='settings'?'⚙ '+t('sysSettings'):t(k)}${badge(k==='settings'?'routes':k)}</a>`).join('')}${role==='admin'?'<a href="../hisobot/?tab=apps&filter=all">'+t('apps')+badge('apps')+'</a>':''}<a href="../laoshi/#qgen">🎲 ${t('qgenHub')}</a></aside>
  <main><header><a class="brand-m" href="#home" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}"><button data-view="alerts" id="bell" aria-label="${t('alerts')}">🔔${badge('alerts')}</button>${role==='admin'?'<button type="button" id="botSw" class="bot-sw" title="Avtomatik bot xabarlari">🤖 …</button>':''}${CI.mySettings?`<button type="button" onclick="CI.mySettings()" title="${e(t('mySettings'))}" aria-label="${e(t('mySettings'))}">⚙</button>`:button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
- <section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${view==='settings'?'⚙ '+t('sysSettings'):t(view)}</h1><small id="badgeError" hidden>${t('unavailable')}</small>
-</section>
+ ${view==='home'?czHero():`<section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${view==='settings'?'⚙ '+t('sysSettings'):t(view)}</h1><small id="badgeError" hidden>${t('unavailable')}</small>
+</section>`}
  ${actual==='admin'&&role!==actual?`<div class="preview-bar">👁 ${e(t('previewNow').replace('{r}',t(role)))} ${button('backAdmin','↩ '+t('backAdmin'))}</div>`:''}
  <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
  window.dispatchEvent(new Event('ci:visit'));
@@ -944,7 +953,7 @@ window.addEventListener('hashchange',()=>{if(!CI.user)showEntry()});
 document.addEventListener('ci:lang',()=>{if(!CI.user)entryText()});
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()});
 if(CI.initFirebase())CI.auth.onAuthStateChanged(user=>{
- if(user){app.innerHTML='<div class="loading">Laoshi Zhuli …</div>';hideEntry()}
+ if(user){app.innerHTML='<div class="lz-boot" role="status"><div class="lz-ring"><img src="../shared/logo.svg" alt=""></div><b>老师助理</b><span>Laoshi Zhuli · Kabinet</span><i></i></div>';hideEntry()}
 });
 CI.requireTeacher(app,start,{onProfile:start,onLogout:signedOut,brand:`<div class="login-brand"><img src="../shared/logo.svg" alt=""><b>老师助理 · Laoshi Zhuli</b><small>Samarqand Konfutsiy instituti · xodimlar kabineti</small></div>`});
 })();
