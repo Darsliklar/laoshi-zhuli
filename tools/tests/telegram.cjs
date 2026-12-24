@@ -42,6 +42,8 @@ const msg=(text,type='private')=>call({update:{message:{chat:{id:42,type},text}}
  await request({action:'selfTest',idToken:'admin',chat_id:-999});assert.equal(messages.pop().chat_id,42);
  await msg('/kundalik','group');assert.equal(messages.length,0);
  await msg('/kundalik');assert.match(messages.pop().text,/HSK/);
+ { const n=messages.length;await msg('/qollanma zh');const out=messages.splice(n);assert.equal(out.length,3);assert.ok(out[0].document.endsWith('/qollanma/kabinet-zh.pdf'));assert.ok(out[1].document.endsWith('/qollanma/telegram-zh.pdf'));assert.equal(out[2].reply_markup.inline_keyboard[0][0].callback_data,'guide:uz');
+   await msg('/qollanma');const uz=messages.splice(n);assert.ok(uz[0].document.endsWith('kabinet-uz.pdf')); }
  await msg('/elonlar');
  const menu=messages.pop();
  assert.match(menu.text,/E’lonlar markazi/);

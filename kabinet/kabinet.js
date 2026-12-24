@@ -105,6 +105,7 @@ const bucketIds={
  office:['apps','hisobot','month','risk','pay','pause','dups','promo','kanal'],
  system:['health','backup','copy','limits','audit','archive','cert']
 };
+const Z=(uz,ru,en,zh)=>({uz,ru,en,zh})[CI.lang]||uz;
 function directory(list){
  return entries(bucketIds).map(([label,ids])=>{
    const group=ids.map(id=>list.find(x=>x[0]===id)).filter(Boolean);
@@ -186,46 +187,46 @@ function error(){record('operation');if($('#status'))$('#status').textContent=t(
 /* 🤖 Avtomatik bot xabarlari: admin bir bosishda Pauza qiladi / yoqadi (t_zl_control). Pauzada xabarlar navbatda kutadi. */
 /* 🖼 Rasm ramkasi: admin yangi ramka yuklaydi (eskisi arxivda qoladi), o'quvchilar ../ramka/ sahifasida ishlatadi */
 const FR_URL='https://darsliklar.github.io/laoshi-zhuli/ramka/';
-function fileToImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Rasm ochilmadi'));i.src=u})}
+function fileToImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(Z("Rasm ochilmadi","Не удалось открыть изображение","Image could not be opened","图片无法打开")));i.src=u})}
 async function frameAdmin(el){
- el.innerHTML='<div class="card"><p class="muted">Yuklanmoqda…</p></div>';
+ el.innerHTML='<div class="card"><p class="muted">'+Z("Yuklanmoqda…","Загрузка…","Loading…","加载中…")+'</p></div>';
  let L=[];try{L=await CI.sbRpc('t_frame_list',{})}catch(x){el.innerHTML='<div class="card"><p>⚠ '+e(x.message)+'</p></div>';return}
  const act=L.find(x=>x.active);
  el.innerHTML='<div class="card fr-card"><div class="fr-prev"><img id="frImg" alt="" src="'+(act?'':'../ramka/frame.webp')+'"></div><div class="fr-side">'+
-  '<h3 style="margin-top:0">🖼 Rasm ramkasi</h3><p class="muted">O\'quvchilar havolani ochib, o\'z rasmini shu ramkaga joylaydi, ismini yozadi va yuklab oladi. Yangi ramka yuklasangiz, sahifa darrov o\'shani ko\'rsatadi. Ramka o\'rtasi <b>shaffof</b> (PNG) yoki <b>oq</b> bo\'lishi kerak.</p>'+
-  '<p><b>Hozirgi:</b> '+(act?e(act.title||'Nomsiz')+' · '+e(String(act.at).slice(0,10)):'standart (Yangi yil)')+'</p>'+
-  '<div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn sm" href="../ramka/" target="_blank" rel="noopener">↗ Sahifani ochish</a><button class="btn sm" id="frCopy">🔗 Havolani nusxalash</button><button class="btn sm primary" id="frPost">📣 Kanalga e\'lon</button></div>'+
-  '<hr><label>Yangi ramka nomi (sahifa sarlavhasi)</label><input id="frT" maxlength="80" placeholder="Masalan: ❄️ Yangi Yilda Yangi Marralar!"><input type="file" id="frF" accept="image/png,image/webp,image/jpeg" hidden><button class="btn primary" id="frUp" style="margin-top:8px">⬆ Yangi ramka yuklash</button>'+
-  (L.length?'<h4>Oldingi ramkalar</h4><div class="fr-list">'+L.map(x=>'<div class="fr-it"><span>'+(x.active?'✅ ':'')+e(x.title||'Nomsiz')+' <small class="muted">'+e(String(x.at).slice(0,10))+' · '+x.kb+' KB</small></span>'+(x.active?'':'<button class="btn sm" data-fra="'+x.id+'">Faol qilish</button>')+'</div>').join('')+'</div>':'')+'</div></div>';
+  '<h3 style="margin-top:0">🖼 '+Z("Rasm ramkasi","Фоторамка","Photo frame","照片相框")+'</h3><p class="muted">'+Z("O'quvchilar havolani ochib, o'z rasmini shu ramkaga joylaydi, ismini yozadi va yuklab oladi. Yangi ramka yuklasangiz, sahifa darrov o'shani ko'rsatadi. Ramka o'rtasi <b>shaffof</b> (PNG) yoki <b>oq</b> bo'lishi kerak.","Ученики открывают ссылку, вставляют своё фото в рамку, пишут имя и скачивают. Новая рамка сразу появляется на странице. Середина рамки должна быть <b>прозрачной</b> (PNG) или <b>белой</b>.","Students open the link, place their photo in the frame, add their name and download it. A newly uploaded frame appears on the page right away. The frame centre must be <b>transparent</b> (PNG) or <b>white</b>.","学员打开链接，把自己的照片放进相框，写上名字并下载。上传新相框后页面会立即显示新相框。相框中间须为<b>透明</b>（PNG）或<b>白色</b>。")+'</p>'+
+  '<p><b>'+Z("Hozirgi:","Текущая:","Current:","当前：")+'</b> '+(act?e(act.title||Z("Nomsiz","Без названия","Untitled","未命名"))+' · '+e(String(act.at).slice(0,10)):Z("standart (Yangi yil)","стандартная (Новый год)","default (New Year)","默认（新年）"))+'</p>'+
+  '<div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn sm" href="../ramka/" target="_blank" rel="noopener">↗ '+Z("Sahifani ochish","Открыть страницу","Open page","打开页面")+'</a><button class="btn sm" id="frCopy">🔗 '+Z("Havolani nusxalash","Копировать ссылку","Copy link","复制链接")+'</button><button class="btn sm primary" id="frPost">📣 '+Z("Kanalga e'lon","Пост в канал","Post to channel","发布到频道")+'</button></div>'+
+  '<hr><label>'+Z("Yangi ramka nomi (sahifa sarlavhasi)","Название новой рамки (заголовок страницы)","New frame title (page heading)","新相框名称（页面标题）")+'</label><input id="frT" maxlength="80" placeholder="'+Z("Masalan: ❄️ Yangi Yilda Yangi Marralar!","Например: ❄️ С Новым годом!","e.g. ❄️ Happy New Year!","例如：❄️ 新年新目标！")+'"><input type="file" id="frF" accept="image/png,image/webp,image/jpeg" hidden><button class="btn primary" id="frUp" style="margin-top:8px">⬆ '+Z("Yangi ramka yuklash","Загрузить новую рамку","Upload new frame","上传新相框")+'</button>'+
+  (L.length?'<h4>'+Z("Oldingi ramkalar","Предыдущие рамки","Previous frames","以前的相框")+'</h4><div class="fr-list">'+L.map(x=>'<div class="fr-it"><span>'+(x.active?'✅ ':'')+e(x.title||Z("Nomsiz","Без названия","Untitled","未命名"))+' <small class="muted">'+e(String(x.at).slice(0,10))+' · '+x.kb+' KB</small></span>'+(x.active?'':'<button class="btn sm" data-fra="'+x.id+'">'+Z("Faol qilish","Сделать активной","Make active","设为当前")+'</button>')+'</div>').join('')+'</div>':'')+'</div></div>';
  if(act){CI.sbRpc&&fetch('https://tpxxsijbrgmtjjynzkqs.supabase.co/rest/v1/rpc/frame_current',{method:'POST',headers:{apikey:'sb_publishable_9EhZ28gunFg3RWcOyOmkIg_j5jPHttj',Authorization:'Bearer sb_publishable_9EhZ28gunFg3RWcOyOmkIg_j5jPHttj','Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(d=>{if(d&&d.data)$('#frImg').src='data:'+d.mime+';base64,'+d.data}).catch(()=>{})}
- $('#frCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(FR_URL);CI.toast&&CI.toast('🔗 Nusxalandi','ok')};
+ $('#frCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(FR_URL);CI.toast&&CI.toast('🔗 '+Z("Nusxalandi","Скопировано","Copied","已复制"),'ok')};
  el.querySelectorAll('[data-fra]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await CI.sbRpc('t_frame_activate',{p_id:+b.dataset.fra});frameAdmin(el)}catch(x){CI.toast(x.message,'err');b.disabled=false}});
  $('#frUp').onclick=()=>$('#frF').click();
- $('#frF').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;const up=$('#frUp');up.disabled=true;up.textContent='⏳ Tayyorlanmoqda…';
+ $('#frF').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;const up=$('#frUp');up.disabled=true;up.textContent='⏳ '+Z("Tayyorlanmoqda…","Подготовка…","Preparing…","准备中…");
   try{const img=await fileToImg(f),k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
    let mime='image/webp',url=c.toDataURL(mime,.92);if(!url.startsWith('data:image/webp')){mime='image/png';url=c.toDataURL(mime)}
-   await CI.sbRpc('t_frame_upload',{p_title:$('#frT').value.trim(),p_data:url.split(',')[1],p_mime:mime});CI.toast('✅ Yangi ramka faol','ok');frameAdmin(el)}
-  catch(x){CI.toast(x.message,'err');up.disabled=false;up.textContent='⬆ Yangi ramka yuklash'}};
+   await CI.sbRpc('t_frame_upload',{p_title:$('#frT').value.trim(),p_data:url.split(',')[1],p_mime:mime});CI.toast('✅ '+Z("Yangi ramka faol","Новая рамка активна","New frame is live","新相框已启用"),'ok');frameAdmin(el)}
+  catch(x){CI.toast(x.message,'err');up.disabled=false;up.textContent='⬆ '+Z("Yangi ramka yuklash","Загрузить новую рамку","Upload new frame","上传新相框")}};
  $('#frPost').onclick=()=>{const im=$('#frImg');const def="🖼 Yangi rasm ramkasi!\n\nRasmingizni yuklang, ismingizni yozing va tayyor rasmni yuklab oling 👇\n\n"+FR_URL+"\n\n#xiaogou_hsk";
-  const m=CI.modal({title:'📣 Kanalga e\'lon',html:'<label class="chk"><input type="checkbox" id="fpImg" checked> 🖼 Ramka rasmi bilan</label><div class="pp-wrap"><textarea id="fpTx" rows="9" style="width:100%">'+e(def)+'</textarea><div><div class="muted" style="font-size:12px">👁 Kanalda shunday ko\'rinadi</div><div class="tgpost"><img id="fpI" src="'+im.src+'" style="display:block;width:100%"><div class="tgtx" id="fpPv"></div><div class="tgbtn">🖼 Ramkani ochish</div></div></div></div>',
-   actions:[{label:CI.t('c.cancel'),cls:'btn-ghost'},{label:'📣 Yuborish',cls:'btn-brand',keep:true,fn:close=>{send(close);return false}}]});
+  const m=CI.modal({title:'📣 '+Z("Kanalga e'lon","Пост в канал","Post to channel","发布到频道"),html:'<label class="chk"><input type="checkbox" id="fpImg" checked> 🖼 '+Z("Ramka rasmi bilan","С изображением рамки","With the frame image","附带相框图片")+'</label><div class="pp-wrap"><textarea id="fpTx" rows="9" style="width:100%">'+e(def)+'</textarea><div><div class="muted" style="font-size:12px">👁 '+Z("Kanalda shunday ko'rinadi","Так будет в канале","Preview in the channel","频道中显示效果")+'</div><div class="tgpost"><img id="fpI" src="'+im.src+'" style="display:block;width:100%"><div class="tgtx" id="fpPv"></div><div class="tgbtn">🖼 Ramkani ochish</div></div></div></div>',
+   actions:[{label:CI.t('c.cancel'),cls:'btn-ghost'},{label:'📣 '+Z("Yuborish","Отправить","Send","发送"),cls:'btn-brand',keep:true,fn:close=>{send(close);return false}}]});
   const me=m.el,tx=me.querySelector('#fpTx'),ck=me.querySelector('#fpImg'),upd=()=>{me.querySelector('#fpPv').textContent=tx.value;me.querySelector('#fpI').style.display=ck.checked?'':'none'};tx.oninput=upd;ck.onchange=upd;upd();
-  async function send(close){const t0=tx.value.trim();if(ck.checked&&t0.length>1024)return CI.toast('Rasm izohi 1024 belgidan oshmasin','err');
+  async function send(close){const t0=tx.value.trim();if(ck.checked&&t0.length>1024)return CI.toast(Z("Rasm izohi 1024 belgidan oshmasin","Подпись к фото — не более 1024 символов","Photo caption must be 1024 characters or less","图片说明不能超过 1024 个字符"),'err');
    try{let b64=null;if(ck.checked){const c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,1280/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);b64=c.toDataURL('image/jpeg',.86).split(',')[1]}
-    await CI.sbRpc('t_channel_post',{p_text:t0,p_img:b64,p_btn_text:'🖼 Ramkani ochish',p_btn_url:FR_URL,p_preview:true});CI.toast('📣 Navbatga qo\'yildi','ok');close()}catch(x){CI.toast(x.message,'err')}}};
+    await CI.sbRpc('t_channel_post',{p_text:t0,p_img:b64,p_btn_text:'🖼 Ramkani ochish',p_btn_url:FR_URL,p_preview:true});CI.toast('📣 '+Z("Navbatga qo'yildi","Поставлено в очередь","Queued","已加入发送队列"),'ok');close()}catch(x){CI.toast(x.message,'err')}}};
 }
 /* 🔑 Bitta GitHub kaliti: Kabinetda bir marta saqlanadi va Content Manager Kabinet ichida ochilganda unga beriladi.
    Javob faqat umidjon-userbot.github.io dagi Content Manager sahifasiga, faqat shu iframe'ga yuboriladi. */
 const GH_K='zhuli.gh.v1',CCM_ORIGIN='https://umidjon-userbot.github.io';
 const ghKey=()=>{try{return localStorage.getItem(GH_K)||''}catch(x){return ''}};
-function ghKeyBar(){const k=ghKey();return '<div class="card gh-key" style="padding:8px 12px;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>🔑 GitHub kaliti: '+(k?'<b>✅ saqlangan</b> <span class="muted">('+e(k.slice(0,11))+'••••)</span>':'<b>kiritilmagan</b>')+'</span>'+
- (k?'<button class="btn sm" id="ghChg">Almashtirish</button><button class="btn sm ghost" id="ghDel">O\'chirish</button>':'<input type="password" id="ghIn" placeholder="github_pat_… yoki ghp_…" autocomplete="off" style="flex:1;min-width:200px"><button class="btn sm primary" id="ghSave">Saqlash</button>')+
- '<span class="muted small" style="flex-basis:100%">Bitta kalit: Darsliklar akkauntining <b>classic token</b>i (repo + workflow) — laoshi-zhuli va chinese-content-manager ikkalasiga ishlaydi. Content Manager bu yerda parolsiz ochiladi.</span></div>'}
+function ghKeyBar(){const k=ghKey();return '<div class="card gh-key" style="padding:8px 12px;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>🔑 '+Z("GitHub kaliti:","Ключ GitHub:","GitHub key:","GitHub 密钥：")+' '+(k?'<b>✅ '+Z("saqlangan","сохранён","saved","已保存")+'</b> <span class="muted">('+e(k.slice(0,11))+'••••)</span>':'<b>'+Z("kiritilmagan","не введён","not set","未填写")+'</b>')+'</span>'+
+ (k?'<button class="btn sm" id="ghChg">'+Z("Almashtirish","Заменить","Replace","更换")+'</button><button class="btn sm ghost" id="ghDel">'+Z("O'chirish","Удалить","Remove","删除")+'</button>':'<input type="password" id="ghIn" placeholder="github_pat_… / ghp_…" autocomplete="off" style="flex:1;min-width:200px"><button class="btn sm primary" id="ghSave">'+t('save')+'</button>')+
+ '<span class="muted small" style="flex-basis:100%">'+Z("Bitta kalit: Darsliklar akkauntining <b>classic token</b>i (repo + workflow) — laoshi-zhuli va chinese-content-manager ikkalasiga ishlaydi. Content Manager bu yerda parolsiz ochiladi.","Один ключ: <b>classic token</b> аккаунта Darsliklar (repo + workflow) — подходит и для laoshi-zhuli, и для chinese-content-manager. Content Manager здесь открывается без пароля.","One key: the Darsliklar account <b>classic token</b> (repo + workflow) — works for both laoshi-zhuli and chinese-content-manager. Content Manager opens here without a password.","一个密钥：Darsliklar 账号的 <b>classic token</b>（repo + workflow），laoshi-zhuli 和 chinese-content-manager 都能用。在这里打开 Content Manager 无需密码。")+'</span></div>'}
 function ghKeyWire(box){
  const re=()=>render();
- const sv=box.querySelector('#ghSave');if(sv)sv.onclick=()=>{const v=(box.querySelector('#ghIn').value||'').trim();if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v))return CI.toast&&CI.toast("Kalit formati noto'g'ri",'err');try{localStorage.setItem(GH_K,v)}catch(x){}re()};
+ const sv=box.querySelector('#ghSave');if(sv)sv.onclick=()=>{const v=(box.querySelector('#ghIn').value||'').trim();if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v))return CI.toast&&CI.toast(Z("Kalit formati noto'g'ri","Неверный формат ключа","Invalid key format","密钥格式不正确"),'err');try{localStorage.setItem(GH_K,v)}catch(x){}re()};
  const ch=box.querySelector('#ghChg');if(ch)ch.onclick=()=>{try{localStorage.removeItem(GH_K)}catch(x){}re()};
- const dl=box.querySelector('#ghDel');if(dl)dl.onclick=()=>{if(confirm('GitHub kalitini shu brauzerdan o\'chiramizmi?')){try{localStorage.removeItem(GH_K)}catch(x){}re()}};
+ const dl=box.querySelector('#ghDel');if(dl)dl.onclick=()=>{if(confirm(Z("GitHub kalitini shu brauzerdan o'chiramizmi?","Удалить ключ GitHub из этого браузера?","Remove the GitHub key from this browser?","要从此浏览器删除 GitHub 密钥吗？"))){try{localStorage.removeItem(GH_K)}catch(x){}re()}};
 }
 window.addEventListener('message',ev=>{
  if(ev.origin!==CCM_ORIGIN||!ev.data||ev.data.type!=='ccm:hello')return;
@@ -240,9 +241,9 @@ async function groupWrap(code){
  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const P={year:[Y+'-01-01',Y+'-12-31',Y+'-yil yakuni',Y+'年'],month:[iso(new Date(now.getFullYear(),now.getMonth(),1)),iso(now),UZ[now.getMonth()]+' '+now.getFullYear(),now.getMonth()+1+'月'],prev:[iso(new Date(now.getFullYear(),now.getMonth()-1,1)),iso(new Date(now.getFullYear(),now.getMonth(),0)),UZ[(now.getMonth()+11)%12]+' '+(now.getMonth()?now.getFullYear():now.getFullYear()-1),((now.getMonth()+11)%12+1)+'月']};
  let per='year',names=true,D=null;
- const m=CI.modal({title:'🎉 Guruh yakuni',html:'<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm" data-gp="year">Yil</button><button class="btn sm" data-gp="month">Shu oy</button><button class="btn sm" data-gp="prev">O\'tgan oy</button><label class="chk" style="margin-left:auto"><input type="checkbox" id="gwN" checked> Ismlar ko\'rinsin</label></div><canvas id="gwC" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:12px"></canvas>',
-  actions:[{label:'⬇ Yuklab olish',cls:'btn-ghost',keep:true,fn:()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='guruh-yakuni-'+code+'.png';a.click();return false}},
-   ...(document.getElementById('botSw')?[{label:'📣 Kanalga',cls:'btn-brand',keep:true,fn:close=>{post(close);return false}}]:[])]});
+ const m=CI.modal({title:'🎉 '+Z("Guruh yakuni","Итоги группы","Group summary","班级总结"),html:'<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm" data-gp="year">'+Z("Yil","Год","Year","全年")+'</button><button class="btn sm" data-gp="month">'+Z("Shu oy","Этот месяц","This month","本月")+'</button><button class="btn sm" data-gp="prev">'+Z("O'tgan oy","Прошлый месяц","Last month","上个月")+'</button><label class="chk" style="margin-left:auto"><input type="checkbox" id="gwN" checked> '+Z("Ismlar ko'rinsin","Показывать имена","Show names","显示姓名")+'</label></div><canvas id="gwC" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:12px"></canvas>',
+  actions:[{label:'⬇ '+Z("Yuklab olish","Скачать","Download","下载"),cls:'btn-ghost',keep:true,fn:()=>{const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='guruh-yakuni-'+code+'.png';a.click();return false}},
+   ...(document.getElementById('botSw')?[{label:'📣 '+Z("Kanalga","В канал","To channel","发到频道"),cls:'btn-brand',keep:true,fn:close=>{post(close);return false}}]:[])]});
  const el=m.el,cv=el.querySelector('#gwC');
  async function load(){el.querySelectorAll('[data-gp]').forEach(b=>b.classList.toggle('primary',b.dataset.gp===per));
   try{D=await CI.sbRpc('t_group_wrap',{p_code:code,p_from:P[per][0],p_to:P[per][1]})}catch(x){CI.toast(x.message,'err');return}draw()}
@@ -268,17 +269,17 @@ async function groupWrap(code){
  async function post(close){if(!D)return;const tx='🎉 '+D.name+' — '+P[per][2]+'!\n\n👥 '+D.students+' faol o\'quvchi · 🧠 '+D.pairs+' marta so\'z mashqi · ⏱ '+String(Math.round(D.secs/360)/10).replace('.',',')+' soat\n'+(D.top&&D.top[0]&&names?'🥇 '+D.top.map(s=>String(s.name).split(' ')[0]).join(', ')+'\n':'')+'\n❤️ Xiaogou guruhimiz bilan faxrlanadi! 加油！';
   if(!confirm('Kanalga yuboramizmi?\n\n'+tx))return;
   const c2=document.createElement('canvas');c2.width=864;c2.height=1080;c2.getContext('2d').drawImage(cv,0,0,864,1080);
-  try{await CI.sbRpc('t_channel_post',{p_text:tx,p_img:c2.toDataURL('image/jpeg',.86).split(',')[1],p_btn_text:'🎮 HSK Xotira',p_btn_url:'https://darsliklar.github.io/laoshi-zhuli/hsk-xotira/',p_preview:true});CI.toast('📣 Navbatga qo\'yildi','ok');close()}catch(x){CI.toast(x.message,'err')}}
+  try{await CI.sbRpc('t_channel_post',{p_text:tx,p_img:c2.toDataURL('image/jpeg',.86).split(',')[1],p_btn_text:'🎮 HSK Xotira',p_btn_url:'https://darsliklar.github.io/laoshi-zhuli/hsk-xotira/',p_preview:true});CI.toast('📣 '+Z("Navbatga qo'yildi","Поставлено в очередь","Queued","已加入发送队列"),'ok');close()}catch(x){CI.toast(x.message,'err')}}
  load();
 }
 async function botSwitch(){
  const b=document.getElementById('botSw');if(!b)return;
- const paint=d=>{b.dataset.p=d.paused?'1':'0';b.classList.toggle('off',!!d.paused);b.textContent=d.paused?'⏸ Bot pauzada'+(d.held?' · '+d.held:''):'🤖 Bot yoqiq';
-  b.title=d.paused?'Avtomatik xabarlar to\'xtatilgan'+(d.held?' — navbatda '+d.held+' ta xabar kutmoqda':'')+'. Bosing — yoqish':'Avtomatik xabarlar ishlayapti. Bosing — vaqtincha to\'xtatish (Pauza)'};
+ const paint=d=>{b.dataset.p=d.paused?'1':'0';b.classList.toggle('off',!!d.paused);b.textContent=d.paused?'⏸ '+Z("Bot pauzada","Бот на паузе","Bot paused","机器人已暂停")+(d.held?' · '+d.held:''):'🤖 '+Z("Bot yoqiq","Бот включён","Bot on","机器人已开启");
+  b.title=d.paused?Z("Avtomatik xabarlar to'xtatilgan","Автосообщения остановлены","Automatic messages are paused","自动消息已暂停")+(d.held?' — '+Z("navbatda","в очереди","queued","排队中")+' '+d.held:'')+'. '+Z("Bosing — yoqish","Нажмите — включить","Click to turn on","点击开启"):Z("Avtomatik xabarlar ishlayapti. Bosing — vaqtincha to'xtatish (Pauza)","Автосообщения работают. Нажмите — пауза","Automatic messages are running. Click to pause","自动消息运行中。点击可暂停")};
  try{paint(await CI.sbRpc('t_zl_control',{}))}catch(e){b.textContent='🤖 ?';return}
  b.onclick=async()=>{const off=b.dataset.p==='1';
-  if(!confirm(off?'Bot xabarlarini YOQAMIZMI? Navbatda kutayotgan xabarlar ham yuboriladi.':'Bot xabarlarini PAUZA qilamizmi? Yangi xabarlar navbatda kutib turadi, yoqqaningizda yuboriladi.'))return;
-  b.disabled=true;try{paint(await CI.sbRpc('t_zl_control',{p_pause:!off}));CI.toast&&CI.toast(off?'🤖 Bot yoqildi':'⏸ Bot pauzada','ok')}catch(e){CI.toast&&CI.toast(e.message,'err')}finally{b.disabled=false}};
+  if(!confirm(off?Z("Bot xabarlarini YOQAMIZMI? Navbatda kutayotgan xabarlar ham yuboriladi.","Включить сообщения бота? Сообщения из очереди тоже будут отправлены.","Turn bot messages ON? Queued messages will be sent too.","要开启机器人消息吗？排队中的消息也会发送。"):Z("Bot xabarlarini PAUZA qilamizmi? Yangi xabarlar navbatda kutib turadi, yoqqaningizda yuboriladi.","Поставить сообщения бота на ПАУЗУ? Новые сообщения подождут в очереди и уйдут после включения.","PAUSE bot messages? New messages will wait in the queue and go out when you turn it back on.","要暂停机器人消息吗？新消息会在队列中等待，开启后再发送。")))return;
+  b.disabled=true;try{paint(await CI.sbRpc('t_zl_control',{p_pause:!off}));CI.toast&&CI.toast(off?'🤖 '+Z("Bot yoqildi","Бот включён","Bot turned on","机器人已开启"):'⏸ '+Z("Bot pauzada","Бот на паузе","Bot paused","机器人已暂停"),'ok')}catch(e){CI.toast&&CI.toast(e.message,'err')}finally{b.disabled=false}};
 }
 const SETG=['bot_view','att_view','system_view','backup'],gr=c=>!!(CI.granted&&CI.granted(c));
 function render(){
@@ -431,7 +432,7 @@ async function tasksView(box,tick){
  if(!info?.code){body.innerHTML=`<article>${t('empty')}</article>`;return}
  const chat=!!(info.chat&&info.chat.on),hw=(st&&st.homework)||[],n=(st&&(st.students||[]).length)||0;
  const due=d=>d?new Date(d).toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit'}):'';
- body.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${t('tGive')}</h2><button class="btn sm" id="tk-wrap" data-code="${e(info.code)}">🎉 Guruh yakuni kartasi</button></div>
+ body.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${t('tGive')}</h2><button class="btn sm" id="tk-wrap" data-code="${e(info.code)}">🎉 ${Z("Guruh yakuni kartasi","Карточка итогов группы","Group summary card","班级总结卡片")}</button></div>
  ${chat?'':`<p class="muted">⚠ ${t('tNoChat')}</p>`}
  <div class="tk-give">
   <details class="tk-card" ${chat?'':'disabled'}><summary>${t('tWords')}</summary><div class="line" style="gap:8px;align-items:end;margin-top:8px">
@@ -577,7 +578,7 @@ async function load(box,tick){
  if(view==='kanal'){const KS=[['mgr','📢 Kanal menejeri','../kanal/'],['ccm','🤖 Content Manager','https://umidjon-userbot.github.io/chinese-content-manager/'],['frame','🖼 Rasm ramkasi','../ramka/']];let ks='mgr';try{ks=sessionStorage.getItem('kb.kanalTab')||'mgr'}catch(e){}if(!KS.some(k=>k[0]===ks))ks='mgr';const cur=KS.find(k=>k[0]===ks);
  if(ks==='frame'){box.innerHTML='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+KS.map(k=>'<button class="btn sm'+(k[0]===ks?' primary':'')+'" data-kt="'+k[0]+'">'+k[1]+'</button>').join('')+'</div><div id="frBox"></div>';
   box.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('kb.kanalTab',b.dataset.kt)}catch(e){}render()});frameAdmin($('#frBox'));return}
- box.innerHTML='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+KS.map(k=>'<button class="btn sm'+(k[0]===ks?' primary':'')+'" data-kt="'+k[0]+'">'+k[1]+'</button>').join('')+'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+cur[2]+'" style="margin-left:auto">↗ Alohida oynada</a></div>'+(ks==='ccm'?ghKeyBar():'')+'<iframe id="kbFrame" title="'+cur[1]+'" src="'+cur[2]+'" style="width:100%;height:calc(100vh - 240px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';
+ box.innerHTML='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+KS.map(k=>'<button class="btn sm'+(k[0]===ks?' primary':'')+'" data-kt="'+k[0]+'">'+k[1]+'</button>').join('')+'<a class="btn sm ghost" target="_blank" rel="noopener" href="'+cur[2]+'" style="margin-left:auto">↗ '+Z("Alohida oynada","В отдельном окне","In a new window","在新窗口打开")+'</a></div>'+(ks==='ccm'?ghKeyBar():'')+'<iframe id="kbFrame" title="'+cur[1]+'" src="'+cur[2]+'" style="width:100%;height:calc(100vh - 240px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';
  if(ks==='ccm')ghKeyWire(box);
  box.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('kb.kanalTab',b.dataset.kt)}catch(e){}render()});return}
  if(view==='roles'){
@@ -605,14 +606,14 @@ async function load(box,tick){
    const sets=(list,on)=>[...new Set(list.map(c=>c.grp))].map(g=>`<fieldset><legend><label><input type="checkbox" data-grp="${e(g)}"> ${e(g)}</label></legend>${list.filter(c=>c.grp===g).map(c=>`<label title="${e(c.act||'')}"><input type="checkbox" name="${e(c.cap)}" data-k="${e(c.kind||'limit')}" data-g="${e(g)}" ${on(c)?'checked':''}> <span>${ACT[c.act]||'•'} ${e(c.label)}</span></label>`).join('')}</fieldset>`).join('');
    for(const item of box.querySelectorAll('[data-caps]')){
     const u=item.dataset.caps,bl=limits[u]||[],gl=GR[u]||[],last=(CP.log||[]).find(l=>l.uid===u);
-    item.innerHTML=`<form class="caps-form"><div class="caps-top"><b>🔐 Nimalarga kira oladi</b> <span class="muted small" data-cnt></span><span class="caps-acts"><button type="button" class="sm" data-all="1">✅ Hammasini ochish</button><button type="button" class="sm" data-all="0">⛔ Hammasini yopish</button></span></div>
-     <p class="muted small">👁 ko‘rish · ✏️ yaratish/o‘zgartirish · 🗑 o‘chirish · ✅ baholash</p>
+    item.innerHTML=`<form class="caps-form"><div class="caps-top"><b>🔐 ${Z("Nimalarga kira oladi","Доступ к разделам","What they can access","可访问的内容")}</b> <span class="muted small" data-cnt></span><span class="caps-acts"><button type="button" class="sm" data-all="1">✅ ${Z("Hammasini ochish","Открыть всё","Allow all","全部开放")}</button><button type="button" class="sm" data-all="0">⛔ ${Z("Hammasini yopish","Закрыть всё","Block all","全部关闭")}</button></span></div>
+     <p class="muted small">${Z("👁 ko‘rish · ✏️ yaratish/o‘zgartirish · 🗑 o‘chirish · ✅ baholash","👁 просмотр · ✏️ создание/изменение · 🗑 удаление · ✅ оценивание","👁 view · ✏️ create/edit · 🗑 delete · ✅ grade","👁 查看 · ✏️ 新建/修改 · 🗑 删除 · ✅ 评分")}</p>
      <div class="caps-grid">${sets(lim,c=>!bl.includes(c.cap))}</div>
-     <details class="caps-grant"${gl.length?' open':''}><summary><b>🛡 Admin bo‘limlarini ochish</b> <span class="muted small" data-gcnt></span></summary><p class="muted small">Odatda faqat admin ko‘radi. Belgilangan bo‘lim shu xodimga ham ochiladi. Xodimlar huquqi va tizim sozlamalari doim faqat adminda qoladi.</p><div class="caps-grid">${sets(gra,c=>gl.includes(c.cap))}<fieldset><legend>🛡 To‘lovlar</legend><label><input type="checkbox" data-pay ${access?.[u]?.pay==='allow'?'checked':''}> <span>💰 To‘lovlarni adminga o‘xshab ko‘rish va belgilash</span></label></fieldset></div></details>
-     <small class="muted">${t('limitHint')}. Server har bir amalda tekshiradi.${last?' · Oxirgi o‘zgarish: '+e(last.by||'')+', '+when(last.at):''}</small> <button>${t('save')}</button></form>`;
+     <details class="caps-grant"${gl.length?' open':''}><summary><b>🛡 ${Z("Admin bo‘limlarini ochish","Открыть разделы админа","Open admin sections","开放管理员板块")}</b> <span class="muted small" data-gcnt></span></summary><p class="muted small">${Z("Odatda faqat admin ko‘radi. Belgilangan bo‘lim shu xodimga ham ochiladi. Xodimlar huquqi va tizim sozlamalari doim faqat adminda qoladi.","Обычно видит только админ. Отмеченный раздел откроется и этому сотруднику. Права сотрудников всегда остаются только у админа.","Normally only the admin sees these. A ticked section opens to this staff member too. Staff permissions always stay with the admin only.","这些通常只有管理员可见。勾选的板块也会对该员工开放。员工权限设置始终只归管理员。")}</p><div class="caps-grid">${sets(gra,c=>gl.includes(c.cap))}<fieldset><legend>🛡 To‘lovlar</legend><label><input type="checkbox" data-pay ${access?.[u]?.pay==='allow'?'checked':''}> <span>💰 To‘lovlarni adminga o‘xshab ko‘rish va belgilash</span></label></fieldset></div></details>
+     <small class="muted">${t('limitHint')}. ${Z("Server har bir amalda tekshiradi.","Сервер проверяет каждое действие.","The server checks every action.","服务器会检查每一项操作。")}${last?' · '+Z("Oxirgi o‘zgarish:","Последнее изменение:","Last change:","最近修改：")+' '+e(last.by||'')+', '+when(last.at):''}</small> <button>${t('save')}</button></form>`;
     const f=item.querySelector('form'),boxes=[...f.querySelectorAll('input[name]')],L=boxes.filter(b=>b.dataset.k!=='grant'),G=boxes.filter(b=>b.dataset.k==='grant');
     const sync=()=>{for(const gb of f.querySelectorAll('[data-grp]')){const xs=boxes.filter(b=>b.dataset.g===gb.dataset.grp),n=xs.filter(b=>b.checked).length;gb.checked=n===xs.length;gb.indeterminate=n>0&&n<xs.length}
-     f.querySelector('[data-cnt]').textContent=L.filter(b=>b.checked).length+'/'+L.length+' ruxsat';f.querySelector('[data-gcnt]').textContent=G.filter(b=>b.checked).length?'('+G.filter(b=>b.checked).length+' ta ochilgan)':''};
+     f.querySelector('[data-cnt]').textContent=L.filter(b=>b.checked).length+'/'+L.length+' '+Z("ruxsat","разрешено","allowed","项允许");f.querySelector('[data-gcnt]').textContent=G.filter(b=>b.checked).length?'('+Z("ochilgan: ","открыто: ","opened: ","已开放：")+G.filter(b=>b.checked).length+')':''};
     f.addEventListener('change',ev=>{const g=ev.target.dataset.grp;if(g!=null)boxes.filter(b=>b.dataset.g===g).forEach(b=>b.checked=ev.target.checked);sync()});
     f.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{L.forEach(x=>x.checked=b.dataset.all==='1');sync();f.dispatchEvent(new Event('change',{bubbles:true}))});
     sync();
@@ -901,7 +902,7 @@ function start(){
  off=()=>{perms.off();r.off();n.off();a.off()};
 }
 const entry=document.getElementById('entry'),back=document.getElementById('return');
-const choose=(uz,ru,en,zh)=>({uz,ru,en,zh})[CI.lang]||uz;
+const choose=Z;
 const icons=[
  '<path d="M4 17V4h20v13H14M9 22v-3a4 4 0 0 0-8 0v3m9-9 6-5"/><circle cx="5" cy="11" r="2.5"/>',
  '<path d="m1 9 12-6 12 6-12 6L1 9Zm5 3v6q7 6 14 0v-6m4-2v8"/>',

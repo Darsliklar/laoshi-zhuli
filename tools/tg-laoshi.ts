@@ -698,6 +698,19 @@ async function lianjie(m: any) {
   await tg('sendMessage', { chat_id: chat, text: tx, parse_mode: 'HTML', reply_markup: { inline_keyboard: [[{ text: '🤖 Botga ulanish', url: `https://t.me/${bot}?start=kod` }]] } });
 }
 
+// ---------- /qollanma — laoshi qo'llanmalari (PDF, laoshi tilida; /qollanma uz | /qollanma zh)
+async function guide(chat: number, lang: string) {
+  const { data: t } = await sb.rpc('_tg_teacher', { p_chat: chat });
+  const zh = lang === 'zh', G = SITE + '/qollanma/';
+  if (!t) return tg('sendMessage', { chat_id: chat, text: zh ? '📘 使用指南仅供已绑定机器人的教师使用。请先在工作台 → 📲 Telegram 绑定。' : "📘 Qo'llanmalar laoshilar uchun. Avval Kabinet → 📲 Telegram orqali botga ulaning.", reply_markup: { inline_keyboard: [[{ text: zh ? '📘 打开指南页面' : "📘 Qo'llanmalar sahifasi", url: G }]] } });
+  const F = zh ? [['kabinet-zh.pdf', '🖥 <b>工作台 · 教师指南</b>'], ['telegram-zh.pdf', '🤖 <b>Telegram 机器人与 Zhuli 小程序 · 教师指南</b>']]
+    : [['kabinet-uz.pdf', "🖥 <b>Kabinet · laoshi qo'llanmasi</b>"], ['telegram-uz.pdf', "🤖 <b>Telegram bot va Zhuli mini ilovasi · qo'llanma</b>"]];
+  let ok = 0;
+  for (const [f, cap] of F) { const r = await tg('sendDocument', { chat_id: chat, document: G + f, caption: cap, parse_mode: 'HTML' }); if (r?.ok) ok++; }
+  return tg('sendMessage', { chat_id: chat, text: ok ? (zh ? '📘 以上是教师指南（PDF）。' : "📘 Yuqorida laoshi qo'llanmalari (PDF).") : (zh ? '⚠ PDF 暂时无法发送，请打开页面查看。' : "⚠ PDF yuborilmadi — sahifadan oching."),
+    reply_markup: { inline_keyboard: [[{ text: zh ? '🇺🇿 O‘zbekcha' : '🇨🇳 中文', callback_data: 'guide:' + (zh ? 'uz' : 'zh') }, { text: zh ? '🌐 指南页面' : '🌐 Sahifa', url: G }]] } });
+}
+
 // ---------- /laoshi — laoshi paneli (shaxsiy chat)
 type Ed = { chat: number; mid?: number };
 async function show(e: Ed, text: string, kb: unknown[][]) {
@@ -1022,6 +1035,7 @@ async function handle(u: any) {
     const chat = cq.message?.chat?.id, mid = cq.message?.message_id, d = String(cq.data || '');
     if (!/^lj:pr:/.test(d)) await tg('answerCallbackQuery', { callback_query_id: cq.id });
     if (!chat || cq.message.chat.type !== 'private') return;
+    if (d === 'guide:uz' || d === 'guide:zh') return guide(chat, d.slice(6));
     if(d.startsWith('lj:z:')&&cq.from?.id===chat){
       const oldButton=cq.message?.reply_markup?.inline_keyboard?.flat()?.find((b:any)=>/^lj:z:(reply|ack|done):/.test(b.callback_data||''));
       const old=oldButton?.callback_data?.split(':')[3];
@@ -1086,6 +1100,7 @@ async function handle(u: any) {
   }
   if (m.chat.type !== 'private') return;
   if(/^\/zhuli(?:@\w+)?$/.test(txt))return tg('sendMessage',{chat_id:chat,text:'Zhuli · 助理',reply_markup:{inline_keyboard:[[miniButton()]]}});
+  { const gm=txt.match(/^\/(qollanma|guide|zhinan)(?:@\w+)?(?:\s+(uz|zh))?$/i); if(gm) return guide(chat, gm[2]||(String(m.from?.language_code||'').toLowerCase().startsWith('zh')?'zh':'uz')); }
   // V2: only resolve identities from existing private Telegram bindings.
   if (/^\/kundalik(?:@\w+)?$/.test(txt)) {
     const {data:s}=await sb.rpc('_tg_me',{p_chat:chat});
@@ -1620,6 +1635,7 @@ export default async function handler(req: Request): Promise<Response> {
         { command: 'eslatma', description: '🔔 Eslatma vaqti' },
         { command: 'ota', description: '👨‍👩‍👧 Ota-onani ulash' },
         { command: 'laoshi', description: '👩‍🏫 Laoshi paneli' },
+        { command: 'qollanma', description: "📘 Laoshi qo'llanmasi (PDF) · 使用指南" },
         { command: 'stop', description: "🔕 Xabarlarni o'chirish" }] });
       return json({ ok: !!r.ok && !!groupCommands.ok });
     }
