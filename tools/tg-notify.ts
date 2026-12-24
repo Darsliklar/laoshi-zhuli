@@ -47,7 +47,11 @@ async function setup() {
   const me = await tg('getMe', {});
   if (!me.ok) return { ok: false, error: 'getMe', me };
   await setSecret('bot_username', me.result.username);
-  const wh = await tg('setWebhook', { url: SELF, secret_token: await hookSecret(), allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
+  // Webhook boshqa manzilda (masalan Cloudflare worker) bo'lsa — uni o'zgartirmaymiz, faqat holatini qaytaramiz.
+  const cur = await tg('getWebhookInfo', {});
+  const url = String(cur.result?.url || '');
+  if (url && url !== SELF) return { ok: true, bot: me.result.username, foreign: new URL(url).hostname, allowed: cur.result?.allowed_updates ?? null };
+  const wh = await tg('setWebhook', { url: SELF, secret_token: await hookSecret(), allowed_updates: ['message', 'callback_query', 'poll_answer'], drop_pending_updates: false });
   await setSecret('webhook_ok', wh.ok ? '1' : '0');
   const info = await tg('getWebhookInfo', {});
   return { ok: true, bot: me.result.username, webhook: wh, allowed: info.result?.allowed_updates ?? null, pending: info.result?.pending_update_count ?? null };
@@ -278,7 +282,7 @@ async function delegate(u: any) {
   const d = String(u.callback_query?.data || ''), m = u.message, txt = String(m?.text || '').trim();
   // tg-notify o'zi bajaradigan buyruqlardan boshqasi (va yangi a'zolar, lj: tugmalari) — tg-laoshi'ga
   const OWN = /^\/(start|stop|ulash|uzish|zuoye|ulanish|test)(?:@\w+)?(\s|$)/;
-  let go = (!!d && !/^(zy|zt|ls|ap|ar):/.test(d)) || !!m?.new_chat_members || (txt.startsWith('/') && !OWN.test(txt)) || (m?.chat?.type === 'private' && !!m?.reply_to_message);
+  let go = (!!d && !/^(zy|zt|ls|ap|ar|gk):/.test(d)) || !!m?.new_chat_members || (txt.startsWith('/') && !OWN.test(txt)) || (m?.chat?.type === 'private' && !!m?.reply_to_message);
   if (!go && m?.chat?.type === 'private' && !/^\/start/.test(txt)) {   // matn ham, fayl/rasm/ovoz ham (savol holatida)
     const { data: s } = await sb.from('tg_state').select('expires_at').eq('k', 'st:' + m.chat.id).maybeSingle();
     go = !!s && new Date(s.expires_at).getTime() > Date.now();
@@ -288,7 +292,36 @@ async function delegate(u: any) {
   return true;
 }
 
+// ✅ «Tanishdim» (gk:<post_id>) — guruh e'loni ostidagi tugma; kim bosgani Kabinetda (botga ulanmaganlar ham: id, ism, username)
+async function handleAck(cq: any) {
+  const id = String(cq.data).slice(3), chat = cq.message?.chat?.id, f = cq.from || {};
+  if (!/^[0-9a-f-]{36}$/.test(id) || !chat || f.is_bot) { await tg('answerCallbackQuery', { callback_query_id: cq.id }); return; }
+  const [{ data: gc }, { data: st }] = await Promise.all([
+    sb.from('group_chats').select('group_code').eq('chat_id', chat).maybeSingle(),
+    sb.from('student_tg').select('student_id').eq('chat_id', f.id).maybeSingle()]);
+  const name = [f.first_name, f.last_name].filter(Boolean).join(' ').slice(0, 120);
+  const { data: old } = await sb.from('gp_ack').select('at').eq('post_id', id).eq('user_id', f.id).maybeSingle();
+  if (!old) await sb.from('gp_ack').insert({ post_id: id, user_id: f.id, code: gc?.group_code ?? null, chat_id: chat, name, username: f.username ?? null, student_id: st?.student_id ?? null });
+  await tg('answerCallbackQuery', { callback_query_id: cq.id, text: old ? '✅ Siz allaqachon tanishgansiz' : '✅ Rahmat! Tanishganingiz qayd etildi' });
+  if (old) return;
+  const { count } = await sb.from('gp_ack').select('user_id', { count: 'exact', head: true }).eq('post_id', id);
+  const kb = (cq.message.reply_markup?.inline_keyboard || []).map((row: any[]) => row.map((b: any) => b.callback_data === cq.data ? { text: '✅ Tanishdim · ' + (count || 1), callback_data: cq.data } : b));
+  await tg('editMessageReplyMarkup', { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: kb } });
+}
+
+// 🗳 So'rovnoma ovozi (poll_answer) — Kabinetda kim nimaga ovoz bergani; ovozni qaytarib olsa o'chadi
+async function handlePollAnswer(pa: any) {
+  const u = pa.user; if (!u || u.is_bot || !pa.poll_id) return;
+  const { data: p } = await sb.from('tg_polls').select('id').eq('poll_id', String(pa.poll_id)).maybeSingle();
+  if (!p) return;
+  if (!pa.option_ids?.length) { await sb.from('tg_poll_votes').delete().eq('poll_id', String(pa.poll_id)).eq('user_id', u.id); return; }
+  const { data: st } = await sb.from('student_tg').select('student_id').eq('chat_id', u.id).maybeSingle();
+  await sb.from('tg_poll_votes').upsert({ poll_id: String(pa.poll_id), user_id: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(' ').slice(0, 120), username: u.username ?? null, student_id: st?.student_id ?? null, opts: pa.option_ids, at: new Date().toISOString() });
+}
+
 async function handleUpdate(u: any) {
+  if (u.poll_answer) return await handlePollAnswer(u.poll_answer);
+  if (u.callback_query && /^gk:/.test(String(u.callback_query.data || ''))) return await handleAck(u.callback_query);
   if (u.callback_query && /^wk:\d+:(send|skip)$/.test(String(u.callback_query.data || ''))) return await handleWk(u.callback_query);
   const join=u.message;
   const pair=String(join?.text||'').trim().match(/^\/kochir(?:@\w+)?\s+([a-f0-9]{32})$/i);
