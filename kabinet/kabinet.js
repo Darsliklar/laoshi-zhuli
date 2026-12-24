@@ -176,7 +176,8 @@ function home(q=''){
  const sections=list.filter(([id,name])=>matches(name+' '+id));
  if(q&&!top&&!sections.length)return '<p>'+e(t('empty'))+'</p>';
  const strip=(rows,heading)=>rows.length?`<section class="strip"><b>${heading}</b>${rows.map(([id,name,path])=>`<a data-link="${id}" href="../${path}">${e(name)}${badge(id)}</a>`).join('')}</section>`:'';
- return `<nav class="jump ${q?'':'default'}">${top}</nav>
+ const guide=`<a href="../qollanma/" target="_blank" rel="noopener">📘 ${({uz:'Qo‘llanma',ru:'Руководство',en:'Guide',zh:'使用指南'})[CI.lang]||'Qo‘llanma'}</a>`;
+ return `<nav class="jump ${q?'':'default'}">${top}${q?'':guide}</nav>
  ${q?'':strip(fav,'★ '+t('fav'))+strip(rec,'↻ '+t('recent'))}
  <div class="directory">${directory(sections)}</div>`;
 }
