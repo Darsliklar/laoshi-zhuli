@@ -441,14 +441,24 @@ CI.deviceGate = async (user, el) => {
   let tok, at;
   try{ const r = await user.getIdTokenResult(); tok = r.token; at = r.claims.auth_time; }catch(e){ return true; }
   const ck = 'ci.devok.' + user.uid + '.' + at;
-  try{ if(sessionStorage.getItem(ck)) return true; }catch(e){}
   let dev = '';
   try{ dev = localStorage.getItem('ci.dev') || ''; if(!/^[a-f0-9]{32}$/.test(dev)){ dev = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('ci.dev', dev); } }catch(e){ dev = '0'.repeat(32); }
   const ua = navigator.userAgent, label = (/Android|iPhone|iPad|Windows|Macintosh|Linux/.exec(ua)?.[0] || 'Web') + ' · ' + (/Edg/.test(ua) ? 'Edge' : /YaBrowser/.test(ua) ? 'Yandex' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'Web');
+  const pass = () => {
+    try{ sessionStorage.setItem(ck, '1'); }catch(e){}
+    // /sessiyalar orqali shu qurilma chiqarilsa — 3 daqiqada sahifa ham chiqadi
+    if(!CI._devWatch) CI._devWatch = setInterval(async () => {
+      if(CI.user !== user){ clearInterval(CI._devWatch); CI._devWatch = null; return; }
+      try{ const t2 = await user.getIdToken(); const x = await (await fetch(CI.SEC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: t2, dev, label, check: 1 }), signal: AbortSignal.timeout(10000) })).json();
+        if(x && x.kicked){ try{ sessionStorage.removeItem(ck); }catch(e){} await CI.auth.signOut(); } }catch(e){}
+    }, 180000);
+    return true;
+  };
+  try{ if(sessionStorage.getItem(ck)) return pass(); }catch(e){}
   let r;
   try{ r = await (await fetch(CI.SEC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: tok, dev, label, lang: (() => { try{ return localStorage.getItem('ci.lang') || ''; }catch(e){ return ''; } })() }), signal: AbortSignal.timeout(10000) })).json(); }
   catch(e){ return true; }
-  const pass = () => { try{ sessionStorage.setItem(ck, '1'); }catch(e){} return true; };
+  if(r && r.kicked){ try{ sessionStorage.removeItem(ck); }catch(e){} await CI.auth.signOut(); return false; }
   if(r && r.ok) return pass();
   if(!r || !r.pending) return true;
   el.innerHTML = `<div class="card narrow mt2 center" style="max-width:440px"><div style="font-size:46px">🔐</div>
