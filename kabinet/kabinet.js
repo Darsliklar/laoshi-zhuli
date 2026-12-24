@@ -137,6 +137,7 @@ function paintCounters(){
  if($('#hubPaused'))$('#hubPaused').hidden=role!=='admin'||!totals.paused;
  if($('#badgeError'))$('#badgeError').hidden=role!=='admin'||!badgesError;
  if($('#boardSub'))$('#boardSub').textContent=count()+' '+t('unread');
+ if($('#czN'))$('#czN').innerHTML=czNote(map.alerts[0]);
 }
 async function refreshCounters(force=false){
  paintCounters();
@@ -183,12 +184,15 @@ function home(q=''){
  <div class="directory">${directory(sections)}</div>`;
 }
 // 🎨 Bosh sahifa: salomlashish paneli va tezkor tugmalar
+function czNote(n){return n?`🔔 <a href="#alerts">${Z(n+' ta yangi bildirishnoma',n+' новых уведомлений',n+' new notifications','新通知 '+n+' 条')}</a>`:Z('✨ Yangi bildirishnoma yo‘q','✨ Новых уведомлений нет','✨ No new notifications','✨ 暂无新通知')}
 function czHero(){
  const h=new Date().getHours(),g=h<5?Z('Xayrli tun','Доброй ночи','Good night','晚上好'):h<11?Z('Xayrli tong','Доброе утро','Good morning','早上好'):h<17?Z('Xayrli kun','Добрый день','Good afternoon','下午好'):Z('Xayrli kech','Добрый вечер','Good evening','晚上好');
- const loc={uz:'uz-Latn-UZ',ru:'ru-RU',en:'en-GB',zh:'zh-CN'}[CI.lang]||'uz-Latn-UZ';let d=CI.dayKey();try{d=new Date().toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'})}catch(x){}
- const n=count(),nm=(CI.myName()||'').trim();
+ const now=new Date();let d=CI.dayKey();
+ if(CI.lang==='uz'||!CI.lang){const W=['yakshanba','dushanba','seshanba','chorshanba','payshanba','juma','shanba'],M=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];d=W[now.getDay()]+', '+now.getDate()+'-'+M[now.getMonth()]}
+ else try{d=now.toLocaleDateString({ru:'ru-RU',en:'en-GB',zh:'zh-CN'}[CI.lang],{weekday:'long',day:'numeric',month:'long'})}catch(x){}
+ const nm=(CI.myName()||'').trim();
  const q=[['../davomat/','✓',Z('Davomat','Посещаемость','Attendance','考勤')],['#tasks','📝',t('tasks')],['../ppt/','课','Make Easy PPT'],['../hsk-xotira/','记','HSK Xotira'],['../krossvord/','🧩',Z('Krossvord','Кроссворд','Crossword','填字游戏'),1],['../qollanma/','📘',Z('Qo‘llanma','Руководство','Guide','使用指南'),1]];
- return `<section class="hero2 cz-hero"><div><small>${e(d)} · ${t(role)}</small><h1>${e(g)}${nm?', '+e(nm):''}!</h1><p>${n?`🔔 <a href="#alerts">${Z(n+' ta yangi bildirishnoma',n+' новых уведомлений',n+' new notifications','新通知 '+n+' 条')}</a>`:Z('✨ Yangi bildirishnoma yo‘q','✨ Новых уведомлений нет','✨ No new notifications','✨ 暂无新通知')}</p><small id="badgeError" hidden>${t('unavailable')}</small></div>
+ return `<section class="hero2 cz-hero"><div><small>${e(d)} · ${t(role)}</small><h1>${e(g)}${nm?', '+e(nm):''}!</h1><p id="czN">${czNote(0)}</p><small id="badgeError" hidden>${t('unavailable')}</small></div>
  <nav class="cz-quick">${q.map(([u,i,l,nw])=>`<a href="${u}"${nw?' target="_blank" rel="noopener"':''}><span>${i}</span>${e(l)}</a>`).join('')}</nav></section>`;
 }
 function count(){return entries(notices).filter(([,x])=>!x.state&&!x.removed).length}
