@@ -36,7 +36,7 @@ H.toast = (m, k) => CI.toast(m, k);
 H.rpc = (fn, args) => CI.sbRpc(fn, args);
 
 /* ---------------------------------------------------------------- karkas */
-CI.requireTeacher(app, () => { G.listen(() => draw()); draw(); }, { onProfile: () => draw() });
+CI.requireTeacher(app, () => { G.listen(() => draw()); draw(); if(CI.loadCaps && !CI.isAdmin()) CI.loadCaps(true).then(() => draw()); }, { onProfile: () => draw() });
 document.addEventListener('ci:lang', () => { if(CI.user && CI.profile) draw(); });
 
 /* Botdagi «🗑 O'chirish joyi» havolasi: ?g=<guruh>&tm=<test> — shu guruh natijalari va test oynasi ochiladi */
@@ -49,7 +49,7 @@ H.go = tab => { if(SYS_MOVED[tab]){ location.assign(CI.root + 'kabinet/#settings
 /* Bo'limlar guruhlarga ajratilgan: yuqorida guruh, pastida uning bo'limlari */
 const SECTIONS = [
   { id: 'rep', tabs: ['res', 'month', 'lead', 'risk'] },
-  { id: 'adm', tabs: ['apps', 'dups', 'promo'], admin: true }
+  { id: 'adm', tabs: ['apps', 'dups', 'promo'], admin: true, caps: { apps: 'apps_view', dups: 'students_admin', promo: 'channel_view' } }
 
 ];
 const counter=k=>['sys','adm','apps','health'].includes(k)?'<span hidden data-report-count="'+k+'"></span>':'';
@@ -80,7 +80,8 @@ function draw(){
   if(SYS_MOVED[H.tab]){ const k = H.tab; CI.ls.set('hb.tab', 'res'); H.tab = 'res'; location.replace(CI.root + 'kabinet/#settings/' + SYS_MOVED[k]); return; }
   if(H.tab === 'tg' || H.tab === 'bot'){ CI.ls.set('hb.tab','res'); location.replace(CI.root + 'kabinet/#routes'+(H.tab==='bot'?'/auto':'')); return; }
   const admin = CI.isAdmin();
-  const secs = SECTIONS.filter(x => admin || !x.admin);
+  const okTab = (x, v) => admin || !x.caps || (CI.granted && CI.granted(x.caps[v]));
+  const secs = SECTIONS.map(x => x.admin && !admin ? Object.assign({}, x, { tabs: x.tabs.filter(v => okTab(x, v)) }) : x).filter(x => (admin || !x.admin || x.tabs.length));
   if(!secs.some(x => x.tabs.includes(H.tab)) || (H.tab === 'lead' && !admin)) H.tab = 'res';
   const cur = secs.find(x => x.tabs.includes(H.tab));
   app.innerHTML = CI.topbar({ title: t('hb.title'), sub: t('hb.sub'), right: CI.userMenu() }) +

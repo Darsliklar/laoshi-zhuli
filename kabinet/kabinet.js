@@ -161,7 +161,7 @@ function parseView(){
 function links(){
  const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.id==='kanal'?'kabinet/#kanal':m.path,m.icon]);
  return [...all,['qgen',t('qgenHub'),'laoshi/#qgen','复'],['library',t('libraryHub'),'laoshi/#library','典'],['month',t('monthHub'),'hisobot/?tab=month','月'],['risk',t('riskHub'),'hisobot/?tab=risk','!'],
- ...(role==='admin'?[['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
+ ...(role==='admin'?[['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['pay',t('paymentHub'),'davomat/?tab=pay','¥']]:[...(gr('channel_view')?[['promo',t('promoHub'),'hisobot/?tab=promo','券']]:[]),...(gr('students_admin')?[['dups',t('duplicatesHub'),'hisobot/?tab=dups','双']]:[]),...(gr('apps_view')?[['apps',t('apps'),'hisobot/?tab=apps&filter=all','申']]:[])]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['cards',t('cards'),'kartochka/','卡'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
 }
 function tiles(items){
  return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${`href="../${path}" data-link="${id}"`}>${e(name)}${['apps','health'].includes(id)?badge(id):''}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
@@ -169,7 +169,7 @@ function tiles(items){
 function home(q=''){
  const list=links(),find=id=>list.find(a=>a[0]===id),fav=get('fav').map(find).filter(Boolean);
  const rec=get('recent').filter(id=>!fav.some(p=>p[0]===id)).map(find).filter(Boolean);
- const quick=['board',...(can('diary',true)?['diary']:[]),...(role==='admin'?['settings']:[]),...(role!=='teacher'?['stats']:[]),'alerts'];
+ const quick=['board',...(can('diary',true)?['diary']:[]),...(role==='admin'||SETG.some(gr)?['settings']:[]),...(role!=='teacher'?['stats']:[]),'alerts'];
  const matches=s=>s.toLowerCase().includes(q.toLowerCase());
  const shortcuts=quick.filter(k=>matches(t(k)+(k==='settings'?t('sysSettings')+t('botHub')+t('tgAuto')+t('tgQueue')+t('roles')+t('health'):'')));
  const top=shortcuts.map(k=>`<a href="#${k}">${e(k==='settings'?'⚙ '+t('sysSettings'):t(k))}${badge(k==='settings'?'routes':k)}</a>`).join('');
@@ -279,13 +279,14 @@ async function botSwitch(){
   if(!confirm(off?'Bot xabarlarini YOQAMIZMI? Navbatda kutayotgan xabarlar ham yuboriladi.':'Bot xabarlarini PAUZA qilamizmi? Yangi xabarlar navbatda kutib turadi, yoqqaningizda yuboriladi.'))return;
   b.disabled=true;try{paint(await CI.sbRpc('t_zl_control',{p_pause:!off}));CI.toast&&CI.toast(off?'🤖 Bot yoqildi':'⏸ Bot pauzada','ok')}catch(e){CI.toast&&CI.toast(e.message,'err')}finally{b.disabled=false}};
 }
+const SETG=['bot_view','att_view','system_view','backup'],gr=c=>!!(CI.granted&&CI.granted(c));
 function render(){
  unwatch();unwatch=()=>{};
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
- const tick=++epoch,nav=['home','alerts',...(can('diary',true)?['diary']:[]),'board','tasks',...(role==='teacher'?[]:['stats']),...(role==='admin'?['kanal','settings']:[])];
- if(view==='roles'){view='settings';sTab='staff'} if(view==='routes'){if(role==='admin'){view='settings';sTab='bot'}else{view='home';setTimeout(()=>CI.mySettings&&CI.mySettings(),50)}}
+ const tick=++epoch,nav=['home','alerts',...(can('diary',true)?['diary']:[]),'board','tasks',...(role==='teacher'?[]:['stats']),...(role==='admin'?['kanal','settings']:[...(gr('channel_view')?['kanal']:[]),...(SETG.some(gr)?['settings']:[])])];
+ if(view==='roles'){view='settings';sTab='staff'} if(view==='routes'){if(role==='admin'||gr('bot_view')){view='settings';sTab='bot'}else{view='home';setTimeout(()=>CI.mySettings&&CI.mySettings(),50)}}
  if(view==='login'||view==='welcome'||view==='hub'||!nav.includes(view))view='home';
- if(role!=='admin')tgTab='mine';
+ if(role!=='admin'&&!gr('bot_view'))tgTab='mine';
  const hash='#'+view+(view==='settings'?'/'+sTab+(sTab==='bot'&&tgTab==='queue'?'/queue':sTab==='sys'?'/'+sysTab:''):'');
  if(location.hash!==hash)history.replaceState(null,'',hash);
  app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='settings'?'⚙ '+t('sysSettings'):t(k)}${badge(k==='settings'?'routes':k)}</a>`).join('')}${role==='admin'?'<a href="../hisobot/?tab=apps&filter=all">'+t('apps')+badge('apps')+'</a>':''}<a href="../laoshi/#qgen">🎲 ${t('qgenHub')}</a></aside>
@@ -295,7 +296,7 @@ function render(){
  ${actual==='admin'&&role!==actual?`<div class="preview-bar">👁 ${e(t('previewNow').replace('{r}',t(role)))} ${button('backAdmin','↩ '+t('backAdmin'))}</div>`:''}
  <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
  window.dispatchEvent(new Event('ci:visit'));
- if(role==='admin')botSwitch();
+ if(role==='admin'||gr('bot_manage'))botSwitch();
  { const on=app.querySelector('aside a.on'),as=app.querySelector('aside'); if(on&&as&&as.scrollWidth>as.clientWidth)as.scrollLeft=Math.max(0,on.offsetLeft-(as.clientWidth-on.offsetWidth)/2); }
  const box=$('#content');
  if(view==='home')box.innerHTML=home();
@@ -452,7 +453,9 @@ async function tasksView(box,tick){
   tl.querySelectorAll('[data-zt]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await CI.sbRpc('t_zt_send',{p_gid:tGid,p_test:b.dataset.zt});$('#status').textContent=t('tSent')+' · '+b.textContent}catch(err){alert(err.message)}b.disabled=false})}).catch(()=>{tl.textContent=t('error')});
 }
 async function settingsView(box,tick){
- const tabs=['staff','bot','apply','pause','sys'];
+ const tabs=['staff','bot','apply','pause','sys'].filter(k=>role==='admin'||({bot:gr('bot_view'),pause:gr('att_view'),sys:gr('system_view')||gr('backup')})[k]);
+ if(!tabs.length){box.textContent=t('empty');return}
+ if(!tabs.includes(sTab))sTab=tabs[0];
  box.innerHTML=`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-st="${k}" class="${k===sTab?'selected':''}">${t({staff:'sStaff',bot:'sBot',apply:'sApply',pause:'sPause',sys:'sSys'}[k])}${k==='bot'?badge('routes'):''}</button>`).join('')}</div><div id="st-body"></div>`;
  box.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{sTab=b.dataset.st;location.hash='settings/'+sTab});
  const body=$('#st-body');
@@ -468,9 +471,10 @@ async function settingsView(box,tick){
  await hbReady();
  if(tick!==epoch)return;
  if(sTab==='pause'){await loadOnce('../hisobot/pause.js?v=gs1');body.innerHTML='<div id="hb-body"></div>';return HB.drawPause($('#hb-body'))}
- await loadOnce('../hisobot/admin.js?v=pp1');
+ await loadOnce('../hisobot/admin.js?v=caps1');
  if(tick!==epoch)return;
- const sys=['health','limits','backup','audit'];
+ const sys=['health','limits','backup','audit'].filter(k=>role==='admin'||(k==='backup'?gr('backup'):gr('system_view')));
+ if(!sys.includes(sysTab))sysTab=sys[0];
  body.innerHTML=`<div class="line tg-tabs">${sys.map(k=>`<button type="button" data-sy="${k}" class="${k===sysTab?'selected':''}">${t({health:'sHealth',limits:'sLimits',backup:'sBackup',audit:'sAudit'}[k])}${k==='health'?badge('health'):''}</button>`).join('')}</div><div id="hb-body"></div>`;
  body.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{sysTab=b.dataset.sy;location.hash='settings/sys/'+sysTab});
  const fn={health:HB.drawHealth,limits:HB.drawLimits,backup:HB.drawBackup,audit:HB.drawAudit}[sysTab];
@@ -492,7 +496,7 @@ async function telegram(box,tick,adminOnly){
  if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=5';l.dataset.hb=1;document.head.appendChild(l)}
  await loadJs('../hisobot/bot.js?v=gs1');
  if(tick!==epoch)return;
- const tabs=adminOnly?['auto','queue']:role==='admin'?['mine','auto','queue']:['mine'];if(!tabs.includes(tgTab))tgTab=tabs[0];
+ const tabs=adminOnly?['auto','queue']:(role==='admin'||gr('bot_view'))?['mine','auto','queue']:['mine'];if(!tabs.includes(tgTab))tgTab=tabs[0];
  box.innerHTML='<div class="hub-links"><span id="hubPaused" hidden>⏸ '+t('pausedHub')+'</span><a href="#board">'+t('board')+badge('board')+'</a><a href="../laoshi/#groups">'+t('groups')+'</a>'+(role==='admin'?'<a href="#kanal">'+CI.t('mod.kanal.t')+'</a>':'')+'</div>'+(tabs.length>1?`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-tg="${k}" class="${k===tgTab?'selected':''}">${t({mine:'tgMine',auto:'tgAuto',queue:'tgQueue'}[k])}${k==='queue'?badge('routes'):''}</button>`).join('')}</div>`:'')+'<div id="hb-body"></div>';
  box.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{if(adminOnly){tgTab=b.dataset.tg;location.hash='settings/bot'+(tgTab==='queue'?'/queue':'')}else location.hash='routes/'+b.dataset.tg});
  paintCounters();
@@ -571,19 +575,24 @@ async function load(box,tick){
    const [limits,CP]=await Promise.all([CI.sbRpc('t_zl_limits',{}).catch(()=>null),CI.sbRpc('t_zl_caps',{}).catch(()=>null)]);
    if(tick!==epoch)return;
    if(!limits||!CP){error();return}
-   const caps=CP.caps||[],grps=[...new Set(caps.map(c=>c.grp))];window.__capL=Object.fromEntries(caps.map(c=>[c.cap,c.label]));
+   const caps=CP.caps||[],lim=caps.filter(c=>c.kind!=='grant'),gra=caps.filter(c=>c.kind==='grant'),GR=limits._granted||{};window.__capL=Object.fromEntries(caps.map(c=>[c.cap,c.label]));
    const when=d=>{try{return new Date(d).toLocaleString('uz-UZ',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(x){return ''}};
+   const ACT={view:'👁',edit:'✏️',delete:'🗑',grade:'✅'};
+   const sets=(list,on)=>[...new Set(list.map(c=>c.grp))].map(g=>`<fieldset><legend><label><input type="checkbox" data-grp="${e(g)}"> ${e(g)}</label></legend>${list.filter(c=>c.grp===g).map(c=>`<label title="${e(c.act||'')}"><input type="checkbox" name="${e(c.cap)}" data-k="${e(c.kind||'limit')}" data-g="${e(g)}" ${on(c)?'checked':''}> <span>${ACT[c.act]||'•'} ${e(c.label)}</span></label>`).join('')}</fieldset>`).join('');
    for(const item of box.querySelectorAll('[data-caps]')){
-    const u=item.dataset.caps,bl=limits[u]||[],last=(CP.log||[]).find(l=>l.uid===u);
+    const u=item.dataset.caps,bl=limits[u]||[],gl=GR[u]||[],last=(CP.log||[]).find(l=>l.uid===u);
     item.innerHTML=`<form class="caps-form"><div class="caps-top"><b>🔐 Nimalarga kira oladi</b> <span class="muted small" data-cnt></span><span class="caps-acts"><button type="button" class="sm" data-all="1">✅ Hammasini ochish</button><button type="button" class="sm" data-all="0">⛔ Hammasini yopish</button></span></div>
-     <div class="caps-grid">${grps.map(g=>`<fieldset><legend><label><input type="checkbox" data-grp="${e(g)}"> ${e(g)}</label></legend>${caps.filter(c=>c.grp===g).map(c=>`<label><input type="checkbox" name="${e(c.cap)}" data-g="${e(g)}" ${bl.includes(c.cap)?'':'checked'}> ${e(c.label)}</label>`).join('')}</fieldset>`).join('')}</div>
+     <p class="muted small">👁 ko‘rish · ✏️ yaratish/o‘zgartirish · 🗑 o‘chirish · ✅ baholash</p>
+     <div class="caps-grid">${sets(lim,c=>!bl.includes(c.cap))}</div>
+     <details class="caps-grant"${gl.length?' open':''}><summary><b>🛡 Admin bo‘limlarini ochish</b> <span class="muted small" data-gcnt></span></summary><p class="muted small">Odatda faqat admin ko‘radi. Belgilangan bo‘lim shu xodimga ham ochiladi. Xodimlar huquqi va tizim sozlamalari doim faqat adminda qoladi.</p><div class="caps-grid">${sets(gra,c=>gl.includes(c.cap))}</div></details>
      <small class="muted">${t('limitHint')}. Server har bir amalda tekshiradi.${last?' · Oxirgi o‘zgarish: '+e(last.by||'')+', '+when(last.at):''}</small> <button>${t('save')}</button></form>`;
-    const f=item.querySelector('form'),boxes=[...f.querySelectorAll('input[name]')];
-    const sync=()=>{for(const gb of f.querySelectorAll('[data-grp]')){const xs=boxes.filter(b=>b.dataset.g===gb.dataset.grp),n=xs.filter(b=>b.checked).length;gb.checked=n===xs.length;gb.indeterminate=n>0&&n<xs.length}f.querySelector('[data-cnt]').textContent=boxes.filter(b=>b.checked).length+'/'+boxes.length+' ruxsat'};
+    const f=item.querySelector('form'),boxes=[...f.querySelectorAll('input[name]')],L=boxes.filter(b=>b.dataset.k!=='grant'),G=boxes.filter(b=>b.dataset.k==='grant');
+    const sync=()=>{for(const gb of f.querySelectorAll('[data-grp]')){const xs=boxes.filter(b=>b.dataset.g===gb.dataset.grp),n=xs.filter(b=>b.checked).length;gb.checked=n===xs.length;gb.indeterminate=n>0&&n<xs.length}
+     f.querySelector('[data-cnt]').textContent=L.filter(b=>b.checked).length+'/'+L.length+' ruxsat';f.querySelector('[data-gcnt]').textContent=G.filter(b=>b.checked).length?'('+G.filter(b=>b.checked).length+' ta ochilgan)':''};
     f.addEventListener('change',ev=>{const g=ev.target.dataset.grp;if(g!=null)boxes.filter(b=>b.dataset.g===g).forEach(b=>b.checked=ev.target.checked);sync()});
-    f.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{boxes.forEach(x=>x.checked=b.dataset.all==='1');sync();f.dispatchEvent(new Event('change',{bubbles:true}))});
+    f.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{L.forEach(x=>x.checked=b.dataset.all==='1');sync();f.dispatchEvent(new Event('change',{bubbles:true}))});
     sync();
-    f.onsubmit=submit(async fd=>{await CI.sbRpc('t_zl_limits',{p_uid:u,p_blocked:boxes.filter(b=>!b.checked).map(b=>b.name)});CI.log('staff.limits',{note:u})});
+    f.onsubmit=submit(async fd=>{await CI.sbRpc('t_zl_limits',{p_uid:u,p_blocked:L.filter(b=>!b.checked).map(b=>b.name),p_granted:G.filter(b=>b.checked).map(b=>b.name)});CI.log('staff.limits',{note:u})});
    }
   }
   return;
@@ -860,7 +869,7 @@ function start(){
  hideEntry();reset();uid=CI.me();view=parseView();
  const perms=CI.db.ref('panelAccess/'+uid);access={};perms.on('value',s=>{access=s.val()||{};if(role)render()},error);
  const r=CI.db.ref('panelRoles/'+uid),n=CI.db.ref('inbox/'+uid).limitToLast(100);
- function apply(v){actual=role=CI.isAdmin()?'admin':(['director','moderator'].includes(v)?v:'teacher');render()}
+ function apply(v){actual=role=CI.isAdmin()?'admin':(['director','moderator'].includes(v)?v:'teacher');render();if(role!=='admin'&&CI.loadCaps)CI.loadCaps(true).then(()=>{if(role)render()})}
  r.on('value',s=>apply(s.val()),()=>apply('teacher'));
  n.on('value',s=>{notices=s.val()||{};paintCounters();inbox()},error);
  const a=CI.db.ref('announcements').limitToLast(100);

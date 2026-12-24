@@ -90,7 +90,7 @@ const editText = key => ({
 })[key][(LI[CI.lang]||1)-1];
 
 H.appEdit = id => {
-  if(!CI.isAdmin()) return;
+  if(!(CI.granted ? CI.granted('apps_edit') : CI.isAdmin())) return;
   const a=H.apps?.find(x=>x.id===id);
   if(!a)return;
   const fields=['name',...LK];
@@ -141,7 +141,7 @@ function appCard(a){
   const rows = LK.filter(k => a[k]).map(k => `<dt>${lbl(k)}</dt><dd>${k === 'phone' ? `<a href="tel:${esc(a.phone)}">${esc(a.phone)}</a>` : k === 'tg' ? `<a href="https://t.me/${esc(String(a.tg).replace(/^@/, ''))}" target="_blank">${esc(a.tg)}</a>` : k === 'lang' ? esc(String(a.lang).toUpperCase()) : esc(ansTr(k, a[k]))}</dd>`).join('');
   return `<div class="app-card" id="ap-${a.id}"><h3>#${a.id} ${esc(a.name)} ${CI.pill(stCls(a.status), esc(stName(a.status)))}</h3><div class="muted" style="font-size:12.5px">${fmt(a.created_at)}${a.handled_by ? ' · ' + esc(a.handled_by) + ' — ' + fmt(a.handled_at) : ''}</div>
     <dl>${a.test_level != null ? `<dt>🧪 ${T('tstRes')}</dt><dd><b>${esc(tLevel(a))}</b></dd>` : ''}${a.lt ? `<dt>📝 ${({uz:"Daraja o'tish testi",ru:'Тест уровня',en:'Level-up test',zh:'升级测试'})[CI.lang] || 'Daraja testi'}</dt><dd><b>${esc(a.lt.test)} · ${a.lt.auto}/${a.lt.auto_max}${a.lt.manual_max ? ' (+' + a.lt.manual_max + ' laoshi)' : ''} · ${a.lt.pct}%</b> <a href="../daraja-test/natijalar.html" target="_blank">↗</a></dd>` : ''}${rows}${a.admin_note ? `<dt>📌 ${T('adminNote')}</dt><dd>${esc(a.admin_note)}</dd>` : ''}</dl>
-    <div class="act no-print">${CI.isAdmin()?`<button class="btn-ghost btn-sm" onclick="HB.appEdit(${a.id})">✏️ ${editText('edit')}</button>`:''}${a.status !== 'enrolled' ? `<button class="btn-brand btn-sm" onclick="HB.appEnroll(${a.id})">➕ ${T('enroll')}</button>` : ''}
+    <div class="act no-print">${(CI.granted ? CI.granted('apps_edit') : CI.isAdmin())?`<button class="btn-ghost btn-sm" onclick="HB.appEdit(${a.id})">✏️ ${editText('edit')}</button>`:''}${a.status !== 'enrolled' ? `<button class="btn-brand btn-sm" onclick="HB.appEnroll(${a.id})">➕ ${T('enroll')}</button>` : ''}
       <select id="ap-s-${a.id}">${STS.map(x => `<option value="${x[0]}" ${x[0] === a.status ? 'selected' : ''}>${esc(stName(x[0]))}</option>`).join('')}</select>
       <input id="ap-n-${a.id}" placeholder="${esc(T('notePh'))}" value="${esc(a.admin_note || '')}" style="flex:1;min-width:180px">
       <button class="btn-p btn-sm" onclick="HB.appSave(${a.id})">${CI.t('c.save')}</button><button class="btn-ghost btn-sm" title="${esc(CI.t('c.delete'))}" onclick="HB.appDel(${a.id})">🗑</button></div></div>`;

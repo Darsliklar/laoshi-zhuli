@@ -23,6 +23,16 @@ CI.sbSession = async force => {
   pin = d.token; try{ sessionStorage.setItem('hb.pin', JSON.stringify({ u: CI.me(), p: d.token, at: Date.now() })); }catch(e){}
   return pin;
 };
+/* 🔐 Xodim huquqlari: t_zl_caps — granted (admin bo'limlari ochilgan) va blocked (yopilgan amallar) */
+CI._caps = null;
+CI.loadCaps = async (force) => {
+  if(CI._caps && !force) return CI._caps;
+  try { const r = await CI.sbRpc('t_zl_caps', {}); CI._caps = { g: new Set(r.granted || []), b: new Set(r.mine || []), admin: !!r.admin }; }
+  catch(e) { CI._caps = { g: new Set(), b: new Set(), admin: false }; }
+  return CI._caps;
+};
+CI.granted = cap => (CI.isAdmin && CI.isAdmin()) || !!(CI._caps && CI._caps.g.has(cap));
+CI.blocked = cap => !(CI.isAdmin && CI.isAdmin()) && !!(CI._caps && CI._caps.b.has(cap));
 CI.sbRpc = async (fn, args, retry) => {
   const p = await CI.sbSession(retry);
   const r = await fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: HDR, body: JSON.stringify(Object.assign({ p_pin: p }, args || {})) });
