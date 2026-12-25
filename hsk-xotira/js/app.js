@@ -372,7 +372,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron, cnname: vCnName, listen: vListen, lessons: vLessons, dars: vDars }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron, cnname: vCnName, listen: vListen, lessons: vLessons, dars: vDars, pinyin: vPinyin }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v); bindUiLang(v);
     window.scrollTo(0, 0);
   }
@@ -406,6 +406,7 @@
       '<div class="quick">' + dcCardHTML() + listenCardHTML() +
       '<div class="card-ui" data-q="online"><div class="ic" style="font-size:22px">👥</div><div><b>Onlayn o\'yin</b><div class="muted small">Poyga, ⚔️ duel yoki sinf viktorinasi</div></div></div>' +
       '<div class="card-ui" data-q="read"><div class="ic" style="font-size:22px">📖</div><div><b>O\'qish va tinglash</b><div class="muted small">Qisqa hikoyalar va dialoglar, savollar bilan</div></div></div>' +
+      ((window.HSK_PINYIN || []).length ? '<div class="card-ui" data-q="pinyin"><div class="ic" style="font-size:22px">🔤</div><div><b>Pinyin kursi</b><div class="muted small">' + (window.HSK_PINYIN || []).length + ' dars · tonlar, tovushlar, eshitish mashqlari</div></div></div>' : '') +
       '<div class="card-ui" data-act="chengyu"><div class="ic" style="font-size:22px">🀄</div><div><b>Chengyu o\'yini</b><div class="muted small">' + (window.HSK_CHENGYU || []).length + ' ta mashhur ibora va ularning hikoyasi</div></div></div>' +
       '<div class="card-ui" data-q="ch"><div class="ic" style="font-size:22px">🤝</div><div><b>Do\'stga chaqiruv</b><div class="muted small">10 savol — havolani yuboring, kim ko\'p topadi?</div></div></div>' +
       (zlList().length ? '<div class="card-ui" data-q="zt"><div class="ic" style="font-size:22px">📝</div><div><b>Dars testlari</b><div class="muted small">Laoshi Zhuli · ' + zlList().length + ' ta mavzu testi (HSK ' + Array.from(new Set(zlList().map((x) => x.level))).join(', ') + ')</div></div></div>' : '') +
@@ -3321,6 +3322,94 @@
     const chars = Array.from(t).map((c) => { const x = words.find((y) => y.hanzi === c); const cc = CH()[c]; return { c, py: x ? x.pinyin : cc ? cc[3] : '', uz: x ? (MN(x)) : compMeaning(c) }; });
     return { py: chars.map((x) => x.py).join(' '), uz: chars.map((x) => x.c + ': ' + (x.uz || '—')).join('; ') };
   }
+  /* ================= 🔤 Pinyin kursi (js/pinyin.js) ================= */
+  function pyState() { ST.pyDone = ST.pyDone || {}; return ST.pyDone; }
+  function pySay(t) { try { HSKAudio.speak(t, { force: true }); } catch (e) {} }
+  function pyQuiz(v, o) {
+    // o: { title, back, items: [{q, opts, ok, say}], n, mode }
+    const items = o.items; let i = 0, good = 0, busy = false; const missed = [];
+    const head = () => '<div class="game-head"><button class="icon-btn" id="pqX">' + IC.back + '</button><div class="title"><b>' + esc(o.title) + '</b><span>' + Math.min(i + 1, items.length) + ' / ' + items.length + ' · ✅ ' + good + '</span></div></div>' +
+      '<div class="xpbar-b" style="margin:6px 0 14px"><i style="width:' + Math.round((i / items.length) * 100) + '%"></i></div>';
+    const fin = () => {
+      const acc = Math.round((good / items.length) * 100), st = pyState(), k = o.n + ':' + o.mode;
+      st[k] = Math.max(st[k] || 0, acc); saveST();
+      addActivity({ games: 1, xp: good * 3 + 5 });
+      report({ kind: 'pinyin', level: 0, lessons: o.n ? [o.n] : [], score: good, acc: acc, pairs: good, missed: missed });
+      v.innerHTML = head() + '<div class="verdict ' + (acc >= 80 ? 'ok' : 'bad') + '">' + good + ' / ' + items.length + ' to\'g\'ri<small>' + (acc === 100 ? 'Barakalla! 太棒了！' : acc >= 80 ? 'Juda yaxshi! 加油！' : 'Darsni yana bir ko\'rib chiqing va qayta urinib ko\'ring') + '</small></div>' +
+        '<div class="row" style="gap:8px"><button class="btn primary lg" id="pqAgain" style="flex:1">🔁 Qayta</button><button class="btn lg" id="pqBack" style="flex:1">← Darsga</button></div>';
+      $('#pqX', v).onclick = $('#pqBack', v).onclick = () => go('pinyin', o.back);
+      $('#pqAgain', v).onclick = () => { if (o.again) o.again(); else render(); };
+    };
+    const draw = () => {
+      if (i >= items.length) { fin(); return; }
+      const it = items[i], order = shuffle(it.opts.map((_, j) => j));
+      v.innerHTML = head() + '<div class="card-ui rq" style="padding:18px">' +
+        (it.say ? '<button class="btn primary lg" id="pqSay" style="width:100%;margin-bottom:12px">🔊 Eshitish</button>' : '') +
+        '<b style="font-size:19px">' + esc(it.q) + '</b><div class="rq-o" style="margin-top:14px">' +
+        order.map((j) => '<button class="chip" data-o="' + j + '" style="font-size:18px;padding:10px 16px">' + esc(it.opts[j]) + '</button>').join('') + '</div></div><div id="pqFb" style="margin-top:10px"></div>';
+      $('#pqX', v).onclick = () => { HSKAudio.stop(); go('pinyin', o.back); };
+      if (it.say) { $('#pqSay', v).onclick = () => pySay(it.say); setTimeout(() => pySay(it.say), 250); }
+      busy = false;
+      $$('[data-o]', v).forEach((b) => (b.onclick = () => {
+        if (busy) return; busy = true;
+        const j = +b.dataset.o, right = j === it.ok;
+        $$('[data-o]', v).forEach((x) => { if (+x.dataset.o === it.ok) x.classList.add('right'); x.disabled = true; });
+        if (right) good++; else { b.classList.add('wrong'); if (it.say) missed.push(String(it.say).slice(0, 20)); }
+        $('#pqFb', v).innerHTML = '<div class="verdict ' + (right ? 'ok' : 'bad') + '" style="font-size:18px;padding:10px">' + (right ? '✅ To\'g\'ri!' : '❌ To\'g\'ri javob: ' + esc(it.opts[it.ok])) + '</div>' +
+          (right ? '' : '<button class="btn primary lg" id="pqNext" style="width:100%">Keyingisi →</button>');
+        const next = () => { i++; draw(); };
+        if (right) setTimeout(next, 800); else $('#pqNext', v).onclick = next;
+      }));
+    };
+    draw();
+  }
+  function pyItems(L, mode) {
+    const pick = (arr, k) => shuffle(arr).slice(0, k);
+    if (mode === 'test') return L.qs.map((q) => ({ q: q[0], opts: q[1], ok: q[2], key: q[0] }));
+    if (mode === 'listen') return pick(L.listen, 10).map((x) => ({ q: 'Qaysi biri eshitildi?', opts: [x[1]].concat(x[2]), ok: 0, say: x[0], key: x[0] }));
+    if (mode === 'words') return pick(L.words, 8).map((w, k) => {
+      const others = shuffle(L.words.filter((x) => x !== w));
+      if (k % 2 === 0) return { q: '«' + w[0] + '» ma\'nosi?', opts: [w[2]].concat(others.filter((x) => x[2] !== w[2]).slice(0, 2).map((x) => x[2])), ok: 0, say: w[0], key: w[0] };
+      return { q: '«' + w[2] + '» — pinyini?', opts: [w[1]].concat(others.filter((x) => x[1] !== w[1]).slice(0, 2).map((x) => x[1])), ok: 0, key: w[0] };
+    });
+    return [];
+  }
+  function vPinyin(v, arg) {
+    const PY = window.HSK_PINYIN || [], st = pyState();
+    const badge = (n, m) => st[n + ':' + m] != null ? ' · ' + st[n + ':' + m] + '%' : '';
+    if (arg === 'final') {
+      const all = [];
+      PY.forEach((L) => { shuffle(L.qs).slice(0, 3).forEach((q) => all.push({ q: q[0], opts: q[1], ok: q[2], key: q[0] })); pyItems(L, 'listen').slice(0, 2).forEach((x) => all.push(x)); });
+      pyQuiz(v, { title: '🏁 Yakuniy test', back: '', n: 0, mode: 'final', items: shuffle(all), again: () => vPinyin(v, 'final') });
+      return;
+    }
+    const m = /^(\d+)(?:-(test|listen|words))?$/.exec(arg || '');
+    const L = m && PY.find((x) => x.n === +m[1]);
+    if (!L) {
+      v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>🔤 Pinyin kursi · 拼音入门</h2></div>' +
+        '<p class="small muted">Xitoy tilini boshlaganlar uchun 6 ta dars: tovushlar, 4 ton, iyeroglif asoslari. Har darsda test, eshitish mashqi va so\'zlar bor. Darsliklar: Umidjon Narzullayev (吴敏俊).</p>' +
+        '<div class="vlist" style="margin-top:12px">' + PY.map((x) => '<div class="vrow" data-l="' + x.n + '" style="cursor:pointer"><div class="h" style="font-size:22px">' + x.n + '</div><div class="m"><div class="u">' + esc(x.title) + '</div><div class="e"><span class="han">' + esc(x.zh) + '</span> · ' + esc(x.py) + '</div><div class="tags">' +
+          (st[x.n + ':test'] != null ? '<span class="pill">📝 ' + st[x.n + ':test'] + '%</span>' : '') + (st[x.n + ':listen'] != null ? '<span class="pill">🎧 ' + st[x.n + ':listen'] + '%</span>' : '') + '</div></div><div class="acts">›</div></div>').join('') + '</div>' +
+        '<button class="btn primary lg" id="pyFinal" style="width:100%;margin-top:14px">🏁 Yakuniy test (barcha darslar)' + (st['0:final'] != null ? ' · ' + st['0:final'] + '%' : '') + '</button>';
+      $$('[data-l]', v).forEach((r) => (r.onclick = () => go('pinyin', r.dataset.l)));
+      $('#pyFinal', v).onclick = () => go('pinyin', 'final');
+      return;
+    }
+    if (m[2]) { const t = { test: '📝 Test', listen: '🎧 Eshitish mashqi', words: '🀄 So\'zlar mashqi' }[m[2]]; pyQuiz(v, { title: L.n + '-dars · ' + t, back: String(L.n), n: L.n, mode: m[2], items: shuffle(pyItems(L, m[2])), again: () => vPinyin(v, arg) }); return; }
+    const ex = (e) => '<button class="chip" data-say="' + esc(e[0]) + '" style="margin:3px"><span class="han" style="font-size:18px">' + esc(e[0]) + '</span> <b>' + esc(e[1]) + '</b> <span class="muted">' + esc(e[2]) + '</span></button>';
+    v.innerHTML = '<div class="game-head"><button class="icon-btn" id="pyX">' + IC.back + '</button><div class="title"><b>' + L.n + '-dars · ' + esc(L.title) + '</b><span class="han">' + esc(L.zh) + ' · ' + esc(L.py) + '</span></div></div>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0 14px"><button class="btn primary" data-go="test">📝 Test · ' + L.qs.length + badge(L.n, 'test') + '</button><button class="btn primary" data-go="listen">🎧 Eshitish' + badge(L.n, 'listen') + '</button><button class="btn" data-go="words">🀄 So\'zlar mashqi' + badge(L.n, 'words') + '</button></div>' +
+      L.pts.map((p) => '<div class="card-ui" style="display:block;margin-bottom:10px"><b style="font-size:16px">' + esc(p[0]) + '</b><p style="margin:6px 0">' + esc(p[1]) + '</p><div>' + p[2].map(ex).join('') + '</div></div>').join('') +
+      (L.tw ? '<div class="card-ui" style="display:block;margin-bottom:10px"><b>👅 Tez aytish · 绕口令</b><p class="han" style="font-size:20px;margin:6px 0">' + esc(L.tw[0]) + '</p><p><b>' + esc(L.tw[1]) + '</b></p><p class="small muted">' + esc(L.tw[2]) + '</p><button class="btn" data-say="' + esc(L.tw[0]) + '">🔊 Tinglash</button></div>' : '') +
+      '<div class="section-title"><h3>📚 Darsdagi so\'zlar</h3></div><div class="vlist">' + L.words.map((w) => '<div class="vrow" data-say="' + esc(w[0]) + '" style="cursor:pointer"><div class="h">' + esc(w[0]) + '</div><div class="m"><b>' + esc(w[1]) + '</b><div class="u">' + esc(w[2]) + '</div></div><div class="acts">🔊</div></div>').join('') + '</div>' +
+      '<div class="row" style="gap:8px;margin-top:14px">' + (L.n > 1 ? '<button class="btn" id="pyPrev" style="flex:1">← ' + (L.n - 1) + '-dars</button>' : '') + (PY.find((x) => x.n === L.n + 1) ? '<button class="btn" id="pyNext" style="flex:1">' + (L.n + 1) + '-dars →</button>' : '') + '</div>';
+    $('#pyX', v).onclick = () => go('pinyin');
+    $$('[data-say]', v).forEach((b) => (b.onclick = () => pySay(b.dataset.say)));
+    $$('[data-go]', v).forEach((b) => (b.onclick = () => go('pinyin', L.n + '-' + b.dataset.go)));
+    if ($('#pyPrev', v)) $('#pyPrev', v).onclick = () => go('pinyin', String(L.n - 1));
+    if ($('#pyNext', v)) $('#pyNext', v).onclick = () => go('pinyin', String(L.n + 1));
+  }
+
   function vRead(v, id) {
     const R = window.HSK_READ || [];
     if (!id) {
@@ -6224,7 +6313,7 @@
   }
   /* ▶ Hikoya: Spotify Wrapped uslubida — bir nechta katta slayd, bosib o'tiladi */
   const WDAY = ['', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba', 'yakshanba'];
-  const KINDN = { memory: 'Xotira kartalari', due: 'Takrorlash', write: 'Ieroglif yozish', tone: 'Ohanglar', speed: 'Tezlik', build: 'Gap tuzish', ztest: 'Dars testi', order: 'So\'z tartibi', speak: 'Talaffuz', fill: 'Bo\'sh joy', dict: 'Diktant', ch: 'Ieroglif', chain: 'Zanjir', family: 'So\'z oilasi', chengyu: 'Chengyu' };
+  const KINDN = { memory: 'Xotira kartalari', due: 'Takrorlash', write: 'Ieroglif yozish', tone: 'Ohanglar', speed: 'Tezlik', build: 'Gap tuzish', ztest: 'Dars testi', order: 'So\'z tartibi', speak: 'Talaffuz', fill: 'Bo\'sh joy', dict: 'Diktant', ch: 'Ieroglif', chain: 'Zanjir', family: 'So\'z oilasi', chengyu: 'Chengyu', pinyin: 'Pinyin kursi' };
   function wrapStory(W) {
     const name = (me() && me().name) || '';
     const S0 = [
