@@ -370,7 +370,7 @@ CI.requireTeacher = (el, ok, opts) => {
       if(!live||!online||!CI.profile||CI.profile.active===false)return;
       const page=(location.pathname.split('/').filter(Boolean).filter(x=>x!=='index.html').pop()||'home').slice(0,30)+(location.hash.match(/^#[a-z]{1,18}$/)?.[0]||'');
       tab.set({device,page,at:CI.serverNow()}).catch(()=>{});
-      if(page!==last){last=page;CI.db.ref('logs').push({at:CI.serverNow(),action:'page.view',byUid:id,note:page}).catch(()=>{})}
+      if(page!==last){last=page;CI.db.ref('logs').push({at:CI.serverNow(),action:'page.view',byUid:id,note:page}).catch(()=>{last=''})}
     };
     const connected=async snap=>{
       online=false;if(!snap.val())return;
@@ -471,14 +471,25 @@ CI.requireTeacher = (el, ok, opts) => {
   document.addEventListener('ci:lang', () => { if(!CI.user && CI.$('#a-go')) showLogin(); });
 };
 /* 🔐 Yangi qurilmadan kirish: tanish qurilma — darhol; notanish — Telegram'da «Siz kiryapsizmi? ✅/❌» kutiladi.
-   ❌ yoki 15 daqiqa javobsiz — server barcha sessiyalarni yopadi (staffCutoff). Server ishlamasa — kirish to'xtamaydi. */
+   ❌ yoki 15 daqiqa javobsiz — server barcha sessiyalarni yopadi (staffCutoff).
+   B-2: secCfg/gate yoqilgan bo'lsa, tasdiqni Firebase qoidalari va serverlar ham talab qiladi (secOk/<uid>/<auth_time>).
+   Tasdiq serveri javob bermasa: gate o'chiq yoki shu kirish oldin tasdiqlangan bo'lsa — sahifa ochiladi, aks holda qayta urinish so'raladi. */
 CI.SEC_URL = 'https://rest-osbot.narzullayevumidjon976.workers.dev/auth/device';
 CI.deviceGate = async (user, el) => {
-  if(CFG.emulator) return true;
+  if(CFG.emulator && !CFG.emulator.secUrl) return true;
+  const SEC = (CFG.emulator && CFG.emulator.secUrl) || CI.SEC_URL;
   const L = (uz, ru, en, zh) => ({ uz, ru, en, zh })[CI.lang] || uz;
   let tok, at;
   try{ const r = await user.getIdTokenResult(); tok = r.token; at = r.claims.auth_time; }catch(e){ return true; }
-  const ck = 'ci.devok.' + user.uid + '.' + at;
+  const ck = 'ci.devok2.' + user.uid + '.' + at;
+  const card = (ico, title, text, btn) => { el.innerHTML = `<div class="card narrow mt2 center" style="max-width:440px"><div style="font-size:46px">${ico}</div><h2 style="justify-content:center">${title}</h2><p class="muted">${text}</p>${btn || ''}<button class="btn-ghost mt" onclick="CI.logout()">${CI.t('auth.logout')}</button></div>`; return false; };
+  const noServer = async () => {
+    try{
+      if((await CI.db.ref('secCfg/gate').once('value')).val() !== true) return true;
+      if((await CI.db.ref('secOk/' + user.uid + '/' + at).once('value')).exists()) return true;
+    }catch(e){ return true; }   // eski qoidalar: gate hali yo'q
+    return card('📡', L('Tasdiq serveri javob bermadi', 'Сервер подтверждения не отвечает', 'Approval server is not responding', '验证服务器无响应'), L("Bir daqiqadan keyin qayta urinib ko'ring. Ma'lumotlaringiz joyida.", 'Попробуйте через минуту. Ваши данные на месте.', 'Try again in a minute. Your data is safe.', '请一分钟后重试，您的数据安全。'), `<button class="btn-brand mt" onclick="location.reload()">↻ ${L('Qayta urinish', 'Повторить', 'Try again', '重试')}</button> `);
+  };
   let dev = '';
   try{ dev = localStorage.getItem('ci.dev') || ''; if(!/^[a-f0-9]{32}$/.test(dev)){ dev = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('ci.dev', dev); } }catch(e){ dev = '0'.repeat(32); }
   const ua = navigator.userAgent, label = (/Android|iPhone|iPad|Windows|Macintosh|Linux/.exec(ua)?.[0] || 'Web') + ' · ' + (/Edg/.test(ua) ? 'Edge' : /YaBrowser/.test(ua) ? 'Yandex' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'Web');
@@ -487,24 +498,19 @@ CI.deviceGate = async (user, el) => {
     // /sessiyalar orqali shu qurilma chiqarilsa — 3 daqiqada sahifa ham chiqadi
     if(!CI._devWatch) CI._devWatch = setInterval(async () => {
       if(CI.user !== user){ clearInterval(CI._devWatch); CI._devWatch = null; return; }
-      try{ const t2 = await user.getIdToken(); const x = await (await fetch(CI.SEC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: t2, dev, label, check: 1 }), signal: AbortSignal.timeout(10000) })).json();
+      try{ const t2 = await user.getIdToken(); const x = await (await fetch(SEC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: t2, dev, label, check: 1 }), signal: AbortSignal.timeout(10000) })).json();
         if(x && x.kicked){ try{ sessionStorage.removeItem(ck); }catch(e){} await CI.auth.signOut(); } }catch(e){}
     }, 180000);
     return true;
   };
   try{ if(sessionStorage.getItem(ck)) return pass(); }catch(e){}
-  // 📲 Telegram'ga ulanmagan laoshi: adminga so'rov yuborilmaydi — avval kabinetiga kiradi, keyin botga ulanish taklif qilinadi
-  try{
-    if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js');
-    const st = await Promise.race([CI.sbRpc('t_tg_status', {}), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000))]);
-    if(st && st.linked === false){ CI._tgAsk = true; return true; }
-  }catch(e){}
   let r;
-  try{ r = await (await fetch(CI.SEC_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: tok, dev, label, lang: (() => { try{ return localStorage.getItem('ci.lang') || ''; }catch(e){ return ''; } })() }), signal: AbortSignal.timeout(10000) })).json(); }
-  catch(e){ return true; }
+  try{ r = await (await fetch(SEC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: tok, dev, label, lang: (() => { try{ return localStorage.getItem('ci.lang') || ''; }catch(e){ return ''; } })() }), signal: AbortSignal.timeout(10000) })).json(); }
+  catch(e){ return noServer(); }
   if(r && r.kicked){ try{ sessionStorage.removeItem(ck); }catch(e){} await CI.auth.signOut(); return false; }
-  if(r && r.ok) return pass();
-  if(!r || !r.pending) return true;
+  if(r && r.ok){ if(r.unlinked) CI._tgAsk = true; return pass(); }   // botga ulanmagan laoshi: kiradi, keyin ulanish taklif qilinadi
+  if(r && r.limited) return card('⏳', L("So'rovlar juda ko'p", 'Слишком много запросов', 'Too many requests', '请求过多'), CI.codeBlockedMsg(r.wait));
+  if(!r || !r.pending) return noServer();
   el.innerHTML = `<div class="card narrow mt2 center" style="max-width:440px"><div style="font-size:46px">🔐</div>
     <h2 style="justify-content:center">${L('Yangi qurilma', 'Новое устройство', 'New device', '新设备')}</h2>
     <p class="muted">${L("Telegram'dagi botga «Siz kiryapsizmi?» xabari yuborildi. <b>✅ Ha, menman</b> tugmasini bosing — sahifa o'zi ochiladi.", 'В Telegram-бот отправлено сообщение «Это вы?». Нажмите <b>✅</b> — страница откроется сама.', 'A “Is this you?” message was sent to your Telegram bot. Press <b>✅</b> and this page opens by itself.', '已向您的 Telegram 机器人发送“是您本人吗？”消息。点击 <b>✅</b> 后页面会自动打开。')}</p>
@@ -516,7 +522,7 @@ CI.deviceGate = async (user, el) => {
     if(CI.user !== user) return false;
     try{
       const tk = await user.getIdToken();
-      const s = await (await fetch(CI.SEC_URL + '?pid=' + encodeURIComponent(r.pending), { headers: { Authorization: 'Bearer ' + tk }, signal: AbortSignal.timeout(8000) })).json();
+      const s = await (await fetch(SEC + '?pid=' + encodeURIComponent(r.pending), { headers: { Authorization: 'Bearer ' + tk }, signal: AbortSignal.timeout(8000) })).json();
       if(s.ok) return pass();
       if(s.st === 'no' || s.st === 'timeout' || s.st === 'gone'){ await CI.auth.signOut(); return false; }
     }catch(e){}

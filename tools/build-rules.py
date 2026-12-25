@@ -250,11 +250,16 @@ R['staffOnline']={'.read':ADM,'$uid':{'$tab':{
  'device':{'.validate':'newData.isString() && newData.val().length <= 50'},
  'page':{'.validate':'newData.isString() && newData.val().length <= 50'},
  '$other':{'.validate':False}}}}
-def guard(tree):
+# 🔐 B-2: qurilma tasdig'i serverda. secCfg/gate === true bo'lsa, xodim faqat Worker tasdiqlagan kirish (secOk/<uid>/<auth_time>) bilan ishlaydi.
+# secOk va secCfg ni faqat server yozadi. Favqulodda holatda: Firebase konsolida secCfg/gate ni false qiling — hammasi avvalgidek ishlaydi.
+GATE = ("(root.child('secCfg/gate').val() !== true || !root.child('teachers/' + auth.uid).exists() "
+        "|| root.child('secOk/' + auth.uid + '/' + auth.token.auth_time).exists())")
+OPEN = {('teachers', '$uid', '.read'), ('staffOnline', '$uid', '$tab', '.write')}   # tasdiqdan oldin ham kerak: o'z profili va «onlayn» belgisi
+def guard(tree, path=()):
     for key, value in tree.items():
-        if isinstance(value,dict): guard(value)
+        if isinstance(value,dict): guard(value, path+(key,))
         elif key in ('.read','.write') and isinstance(value,str) and 'auth' in value:
-            tree[key]="(auth === null || !root.child('staffCutoff').child(auth.uid).exists() || auth.token.auth_time * 1000 > root.child('staffCutoff').child(auth.uid).val()) && ("+value+")"
+            tree[key]="(auth === null || !root.child('staffCutoff').child(auth.uid).exists() || auth.token.auth_time * 1000 > root.child('staffCutoff').child(auth.uid).val()) && "+("" if path+(key,) in OPEN else "(auth === null || "+GATE+") && ")+"("+value+")"
 # Personal organization never changes test visibility or ownership.
 R['taskShelf']={'$uid':{
  '.read':f"{T} && auth.uid === $uid",'.write':f"{T} && auth.uid === $uid",
@@ -270,6 +275,8 @@ R['taskShelf']={'$uid':{
 R['libraryShelf']={'.read':T,'$test':{'.write':ADM,'.validate':"root.child('tests').child($test).child('shared').val() === true && (newData.val() === 'general' || newData.val() === 'approved' || newData.val() === 'sample')"}}
 guard(R)
 R['staffCutoff']={'$uid':{'.read':'auth != null && auth.uid === $uid'}}
+R['secOk']={'$uid':{'.read':'auth != null && auth.uid === $uid'}}
+R['secCfg']={'gate':{'.read':'auth != null'}}
 out = os.path.join(os.path.dirname(__file__), '..', 'database.rules.json')
 with open(out, 'w', encoding='utf-8') as f:
     json.dump(rules, f, ensure_ascii=False, indent=2)

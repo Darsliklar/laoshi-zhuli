@@ -1987,12 +1987,32 @@
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     return firebase.auth();
   }
-  async function fbSession(user, zl) {
+  /* 🔐 B-2: yangi qurilma — Laoshi Zhuli dagi kabi Telegram'da tasdiqlanadi (server device_pending desa) */
+  async function deviceAsk(user) {
+    const U = 'https://rest-osbot.narzullayevumidjon976.workers.dev/auth/device';
+    let dev = ''; try { dev = localStorage.getItem('ci.dev') || ''; if (!/^[a-f0-9]{32}$/.test(dev)) { dev = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('ci.dev', dev); } } catch (e) { dev = '0'.repeat(32); }
+    const post = async () => (await fetch(U, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: await user.getIdToken(), dev, label: 'HSK Xotira · ' + (/Android|iPhone|iPad|Windows|Macintosh|Linux/.exec(navigator.userAgent) || ['Web'])[0] }), signal: AbortSignal.timeout(12000) })).json();
+    let r; try { r = await post(); } catch (e) { throw new Error("Tasdiq serveri javob bermadi. Bir daqiqadan keyin qayta urinib ko'ring."); }
+    if (r.ok) return;
+    if (r.limited) throw new Error("So'rovlar juda ko'p. " + Math.max(1, Math.ceil((r.wait || 900) / 60)) + " daqiqadan keyin qayta urinib ko'ring.");
+    if (!r.pending) throw new Error('Qurilma tasdiqlanmadi. Qayta kiring.');
+    const msg = "🔐 Yangi qurilma: Telegram botdagi «Siz kiryapsizmi?» xabarini tasdiqlang", au = $('#tAuto'); if (au) { au.classList.remove('hidden'); au.textContent = msg; } toast(msg, 'warn');
+    for (const t0 = Date.now(); Date.now() - t0 < 16 * 60e3;) {
+      await new Promise((res) => setTimeout(res, 4000));
+      let s = {}; try { s = await (await fetch(U + '?pid=' + encodeURIComponent(r.pending), { headers: { Authorization: 'Bearer ' + await user.getIdToken() }, signal: AbortSignal.timeout(8000) })).json(); } catch (e) { continue; }
+      if (s.ok) return;
+      if (['no', 'timeout', 'gone', 'undone'].includes(s.st)) break;
+    }
+    throw new Error('Qurilma tasdiqlanmadi. Qayta kiring.');
+  }
+  async function fbSession(user, zl, quiet) {
     const idToken = await user.getIdToken(true);
     await loadScript('js/vendor/supabase.js');
     if (!sbClient) sbClient = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-    const { data, error } = await sbClient.functions.invoke('teacher-auth', { body: { idToken, zl: !!zl } });
-    if (error) { let m = ''; try { m = (await error.context.json()).error; } catch (e) {} throw new Error(m === 'not_teacher' ? "Bu akkaunt Laoshi Zhuli'da o'qituvchi sifatida ro'yxatdan o'tmagan" : m === 'inactive' ? 'Akkauntingiz admin tomonidan to\'xtatilgan' : 'Kirib bo\'lmadi: ' + (m || error.message)); }
+    const call = async () => { const { data, error } = await sbClient.functions.invoke('teacher-auth', { body: { idToken, zl: !!zl } }); let m = ''; if (error) { try { m = (await error.context.json()).error; } catch (e) {} } return { data, error, m }; };
+    let { data, error, m } = await call();
+    if (m === 'device_pending' && !quiet) { await deviceAsk(user); ({ data, error, m } = await call()); }
+    if (error) { throw new Error(m === 'not_teacher' ? "Bu akkaunt Laoshi Zhuli'da o'qituvchi sifatida ro'yxatdan o'tmagan" : m === 'inactive' ? 'Akkauntingiz admin tomonidan to\'xtatilgan' : 'Kirib bo\'lmadi: ' + (m || error.message)); }
     TP.pin = data.token; TP.name = data.name; TP.role = data.role || ''; LS.set('hskm_tsync', Date.now()); TP.synced = data; if (!isStudentAuth()) AUTH.v = { type: 'teacher', at: Date.now() }; return data;
   }
   const FB_ERR = (e) => { const c = String(e && (e.code || e.message) || ''); return /wrong-password|user-not-found|invalid-credential|invalid-login/.test(c) ? "Email yoki parol noto'g'ri" : /too-many/.test(c) ? "Juda ko'p urinish, birozdan so'ng qayta urining" : /network/.test(c) ? "Internet bilan muammo" : /invalid-email/.test(c) ? 'Email noto\'g\'ri' : (e.message || c); };
@@ -4184,7 +4204,7 @@
       const auth = await fbAuth();
       const u = auth.currentUser || await new Promise((res) => { const un = auth.onAuthStateChanged((x) => { un(); res(x); }); });
       if (!u) { if (loud) { toast('Laoshi Zhuli sessiyasi tugagan — qayta kiring', 'warn'); TP.pin = ''; render(); } return; }
-      const d = await fbSession(u, loud);
+      const d = await fbSession(u, loud, !loud);
       if (loud) toast('✅ ' + (d.synced || 0) + ' ta guruh, ' + (d.students || 0) + " ta o'quvchi" + (d.tests && d.tests.imported ? ', ' + d.tests.imported + ' ta dars testi' : '') + " Laoshi Zhuli'dan olindi", 'ok');
       if (route().name === 'teacher') render();
     } catch (e) { if (loud) toast(e.message, 'bad'); }

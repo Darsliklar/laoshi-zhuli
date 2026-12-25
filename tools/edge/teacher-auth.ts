@@ -77,6 +77,10 @@ Deno.serve(async (req) => {
     const prof = await r.json();
     if (!prof) return json({ error: 'not_teacher' }, 403);
     if (prof.active === false) return json({ error: 'inactive' }, 403);
+    // 🔐 B-2: qurilma tasdig'i yoqilgan bo'lsa, tasdiqlanmagan kirishga sessiya berilmaydi. O'qib bo'lmasa ham berilmaydi.
+    const [gr0, ok0] = await Promise.all([fetch(`${FB_DB}/secCfg/gate.json${A}`), fetch(`${FB_DB}/secOk/${encodeURIComponent(uid)}/${Number(payload.auth_time) || 0}.json${A}`)]);
+    if (!gr0.ok || !ok0.ok) return json({ error: 'profile_unavailable' }, 502);
+    if ((await gr0.json()) === true && !(await ok0.json())) return json({ error: 'device_pending' }, 403);
     const token = Array.from(crypto.getRandomValues(new Uint8Array(32))).map((b) => b.toString(16).padStart(2, '0')).join('');
     const { data, error } = await withIp(sb.rpc('_fb_session', { p_uid: uid, p_email: String(payload.email || prof.email || ''), p_name: String(prof.name || ''), p_role: String(prof.role || 'teacher'), p_token: token }), req);
     if (error) { console.error('teacher-auth db', error.code); return json({ error: 'db' }, 500); }

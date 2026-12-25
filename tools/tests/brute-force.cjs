@@ -72,6 +72,21 @@ const count = (a, f) => a.filter(f).length, par = (n, f) => Promise.all(Array.fr
       await check(n + ': 6 xatodan keyin 1 soatga to\'xtaydi', async () => { for (let i = 0; i < 9; i++) await msg(t(i), id); const s = await said(); assert.equal(count(s, (x) => /Juda ko'p urinish/.test(x)), 3); });
     await check('parallel 60 xabar: ko\'pi bilan 6 urinish', async () => { await par(60, (i) => msg('/start WRNG' + (1000 + i), 705)); const s = await said(); assert.equal(count(s, (x) => /Kod topilmadi/.test(x)), 6); });
 
+    console.log('\n== Qurilma tasdig\'i (B-2): teacher-auth va tg-laoshi');
+    {
+      const kp = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }), b = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'), now = Math.floor(Date.now() / 1000);
+      const jwks = { keys: [{ ...kp.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' }] };
+      const tok = (sub, at) => { const x = b({ alg: 'RS256', kid: 'k1' }) + '.' + b({ sub, aud: 'laoshi-zhuli', iss: 'https://securetoken.google.com/laoshi-zhuli', iat: at, exp: now + 3600, auth_time: at }); return x + '.' + crypto.sign('RSA-SHA256', Buffer.from(x), kp.privateKey).toString('base64url'); };
+      const G = (gate) => ({ teachers: { adm: { role: 'admin', active: true, name: 'A' }, u1: { role: 'teacher', active: true, name: 'L' } }, secCfg: { gate }, secOk: { adm: { [now - 10]: { dh: 'x' } } } });
+      await d.pool.query("create or replace function _fb_session(p_uid text, p_email text, p_name text, p_role text, p_token text) returns json language sql as $$ select json_build_object('name', p_name) $$");
+      const ta = await edge('tools/edge/teacher-auth.ts', 9114, d.url); const each = (set) => Promise.all([ta, tl].map((x) => x.ctl({ set }))); await each({ jwks, fb: G(true) });
+      const sess = (at) => ta.post({ idToken: tok('adm', at) }), act = (at) => tl.post({ action: 'staffKey', uid: 'u1', idToken: tok('adm', at) });
+      await check("tasdiqlanmagan kirishga HSK Xotira sessiyasi berilmaydi (403), tasdiqlanganga beriladi", async () => { const x = await sess(now - 5); assert.equal(x.s, 403); assert.deepEqual(x.b, { error: 'device_pending' }); const y = await sess(now - 10); assert.equal(y.s, 200); assert.ok(y.b.token); });
+      await check("tasdiqlanmagan kirish bilan xodim kaliti (ID+PIN) yaratib bo'lmaydi, tasdiqlangan bilan bo'ladi", async () => { const x = await act(now - 5); assert.equal(x.s, 403); assert.equal(x.b.error, 'device_pending'); assert.notEqual((await act(now - 10)).b?.error, 'device_pending'); });
+      await check("gate o'chiq: ikkalasi avvalgidek", async () => { await each({ fb: G(null) }); assert.equal((await sess(now - 5)).s, 200); assert.notEqual((await act(now - 5)).b?.error, 'device_pending'); });
+      await tl.ctl({ set: { fb } });
+    }
+
     console.log('\n== Zaxira kodi (backup_load)');
     const load = async (c, ip) => { const k = await d.pool.connect(); try { await k.query('begin'); await k.query("select set_config('request.headers', $1, true)", [JSON.stringify(ip ? { 'cf-connecting-ip': ip } : {})]); const r = await k.query('select backup_load($1) v', [c]); await k.query('commit'); return r.rows[0].v; } catch (e) { await k.query('rollback'); return e.message; } finally { k.release(); } };
     await check('bitta tarmoq 10 xatodan keyin bloklanadi', async () => { const a = []; for (let i = 0; i < 12; i++) a.push(await load('XX' + i, '203.0.113.5')); assert.equal(count(a, (x) => x === null), 10); assert.equal(a[11], 'too_many_attempts'); });

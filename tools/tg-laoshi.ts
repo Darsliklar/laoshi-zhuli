@@ -46,6 +46,9 @@ async function fbToken() {
   refreshAt=Date.now()+3000000; return (fbTok = encodeURIComponent(tj.access_token));
 }
 const fbGet = async (p: string) => (await fetch(`${FB}/${p}.json?access_token=${await fbToken()}`)).json();
+// 🔐 B-2: secCfg/gate yoqilgan bo'lsa, faqat Worker tasdiqlagan kirish (secOk/<uid>/<auth_time>). Baza javob bermasa — ruxsat yo'q.
+const fbStrict = async (p: string) => { const r = await fetch(`${FB}/${p}.json?access_token=${await fbToken()}`); if (!r.ok) throw new Error('fb'); return r.json(); };
+const deviceOk = async (uid: string, at: number) => (await fbStrict('secCfg/gate')) !== true || !!(await fbStrict(`secOk/${uid}/${at || 0}`));
 const fbPatch = async (up: Record<string, unknown>) => {
   const r = await fetch(`${FB}/.json?access_token=${await fbToken()}`, { method: 'PATCH', body: JSON.stringify(up) });
   if (!r.ok) throw new Error('fb ' + r.status);
@@ -1484,6 +1487,7 @@ export default async function handler(req: Request): Promise<Response> {
         author=payload.sub;
         const cutoff=await fbGet('staffCutoff/'+author);
         if(cutoff!==null && !(typeof cutoff==='number' && Number(payload.auth_time)*1000>cutoff))return json({ok:false},401);
+        if(!await deviceOk(author,Number(payload.auth_time)))return json({ok:false,error:'device_pending'},403);
       }catch{return json({ok:false},401)}
     }else{
       const { data: ck } = await sb.from('app_secrets').select('v').eq('k', 'cron_key').maybeSingle();

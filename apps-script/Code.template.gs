@@ -105,6 +105,16 @@ function publicResult_(test, keys, r) {
 }
 
 /* ------------------------------------------------------------------ admin amallari */
+// 🔐 B-2: secCfg/gate yoqilgan bo'lsa, faqat Worker tasdiqlagan kirish. Token bundan oldin Google'da (accounts:lookup) tekshirilgan.
+function deviceOk_(tok, uid, idToken) {
+  if (dbGet_(tok, 'staffCutoff/' + uid) >= tokenTime_(idToken) * 1000) return false;
+  if (dbGet_(tok, 'secCfg/gate') !== true) return true;
+  return !!dbGet_(tok, 'secOk/' + uid + '/' + tokenTime_(idToken));
+}
+function tokenTime_(idToken) {
+  const p = String(idToken).split('.')[1] || '';
+  return Number(JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(p + '==='.slice((p.length + 3) % 4))).getDataAsString()).auth_time) || 0;
+}
 function adminAction_(body, kind) {
   const idToken = body.idToken, targetUid = body.targetUid;
   if (!idToken || !targetUid) return { ok: false, error: 'idToken va targetUid kerak' };
@@ -114,6 +124,7 @@ function adminAction_(body, kind) {
   const tok = getServiceAccountToken_();
   const caller = dbGet_(tok, 'teachers/' + callerUid);
   if (!caller || caller.role !== 'admin' || caller.active === false) return { ok: false, error: 'Faqat faol administrator bajara oladi.' };
+  if (!deviceOk_(tok, callerUid, idToken)) return { ok: false, error: "Bu qurilma hali tasdiqlanmagan. Telegram'dagi so'rovni tasdiqlang." };
   if (kind === 'reset') {
     const target = dbGet_(tok, 'teachers/' + targetUid);
     if (!target) return { ok: false, error: 'Bunday hisob bazada topilmadi.' };
@@ -139,6 +150,7 @@ function usage_(body) {
   const tok = getServiceAccountToken_();
   const caller = dbGet_(tok, 'teachers/' + lookup.users[0].localId);
   if (!caller || caller.role !== 'admin' || caller.active === false) return { ok: false, error: 'not_admin' };
+  if (!deviceOk_(tok, lookup.users[0].localId, body.idToken)) return { ok: false, error: 'device_pending' };
   const cache = CacheService.getScriptCache(), hit = cache.get('USAGE_V1');
   if (hit && !body.fresh) return JSON.parse(hit);
   const now = new Date(), month0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)), day1 = new Date(now.getTime() - 86400000);

@@ -10,13 +10,14 @@ globalThis.fetch = (async (inp: any, init: any = {}) => {
   const rq = inp instanceof Request ? inp : null, u = new URL(rq ? rq.url : String(inp)), m = init.method || rq?.method || 'GET';
   const H = new Headers(init.headers || rq?.headers); const body = init.body ?? (rq ? await rq.text() : null);
   S.out.push({ url: u.href.slice(0, 300), auth: H.has('authorization') });
+  if (u.hostname === 'www.googleapis.com') return J(S.jwks);   // Firebase ochiq kalitlari (soxta)
   if (u.hostname === 'oauth2.googleapis.com') return J({ access_token: 'SOXTA-MAXFIY-TOKEN' });
   if (u.hostname.endsWith('firebaseio.com')) {
     // haqiqiy tarmoq xatosi: Deno xabarida to'liq URL bo'ladi
     if (S.fail === 'net') return await real('http://127.0.0.1:59999' + u.pathname + u.search, { headers: H });
     await new Promise((r) => setTimeout(r, S.delay));
     const admin = /SOXTA-MAXFIY-TOKEN/.test(u.search + (H.get('authorization') || '')), p = decodeURIComponent(u.pathname.slice(1, -5));
-    if (/^(codes|roster|staffKeys|teachers)/.test(p) && !admin) return J({ error: 'Permission denied' }, 401);   // jonli qoidalar kabi
+    if (/^(codes|roster|staffKeys|teachers)/.test(p) && !admin && !/[?&]auth=/.test(u.search)) return J({ error: 'Permission denied' }, 401);   // jonli qoidalar kabi
     let v = S.fb; for (const k of p.split('/').filter(Boolean)) v = v?.[k]; return J(v ?? null);
   }
   if (u.hostname === 'api.telegram.org') { const b = JSON.parse(String(body || '{}')); S.tg.push({ m: u.pathname.split('/').pop(), chat: b.chat_id, text: b.text }); return J({ ok: true, result: {} }); }
