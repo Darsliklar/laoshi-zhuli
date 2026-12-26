@@ -442,7 +442,8 @@
       '<div class="card-ui" data-q="profile"><div class="ic">' + IC.user + '</div><div><b>Mening natijalarim</b><div class="muted small">' + ST.games + ' o\'yin · ' + (ST.totalMoves ? acc + '% aniqlik' : 'hali o\'ynalmagan') + ' · ' + Object.keys(ST.ach).length + '/' + ACH.length + ' yutuq</div></div></div>' +
       '<div class="card-ui" data-q="review"><div class="ic red">' + IC.target + '</div><div><b>Takrorlash</b><div class="muted small">' + (mist ? mist + ' ta so\'z takrorlashni kutmoqda' : 'Kartochkalar va Leitner qutilari') + '</div></div></div>' +
       '<div class="card-ui" data-q="vocab"><div class="ic green">' + IC.book + '</div><div><b>Lug\'at</b><div class="muted small">Qidirish, tinglash, tahrirlash</div></div></div>' +
-      '<a class="card-ui tg-card" href="' + TG_URL + '" target="_blank" rel="noopener"><div class="ic tg">✈️</div><div><b>Telegram kanalimiz</b><div class="muted small">@xiaogou_hsk — har kuni yangi so\'zlar va viktorina</div></div></a>' +
+      (p && p.group && !LS.get('hskm_ch_ok_' + sidOf(p), 0) ? '<div class="card-ui tg-card" data-q="chrw"><div class="ic tg">✈️</div><div><b>Telegram kanalimiz</b><div class="muted small">🎁 Obuna bo\'ling — +200 XP va nishon</div></div></div>' :
+      '<a class="card-ui tg-card" href="' + TG_URL + '" target="_blank" rel="noopener"><div class="ic tg">✈️</div><div><b>Telegram kanalimiz</b><div class="muted small">@xiaogou_hsk — har kuni yangi so\'zlar va viktorina</div></div></a>') +
       '</div>';
     const lv = $('#levels', v);
     LEVELS.forEach((Lv) => {
@@ -466,6 +467,7 @@
       lv.appendChild(b);
     });
     $$('[data-q]', v).forEach((c) => (c.onclick = () => go(c.dataset.q)));
+    $$('[data-q="chrw"]', v).forEach((c) => (c.onclick = () => { window.__chGo = 1; go('profile'); }));
     $$('[data-wrap]', v).forEach((c) => (c.onclick = () => { LS.set(c.dataset.k, 1); go('wrap', c.dataset.wrap); }));
     $('#hAv', v).onclick = () => go('profile');
     $('#hGo', v).onclick = () => {
@@ -572,6 +574,7 @@
       predSectionHTML() + groupCardHTML() + backupCardHTML() + '<div class="install cn-link" style="margin-top:14px;cursor:pointer" data-q="cnname"><div class="ic">🏮</div><div><b>' + (p.cn ? 'Xitoycha ismim: <span data-noi18n>' + esc(p.cn.s + p.cn.g) + '</span>' : 'Xitoycha ism tanlang') + '</b><div class="small muted">' + (p.cn ? esc(p.cn.sp + ' ' + p.cn.gp) + ' · kartani ulashing' : 'Qizlar va o\'g\'il bolalar uchun ma\'noli ismlar — haqiqiy ismingiz o\'zgarmaydi') + '</div></div><button class="btn sm' + (p.cn ? '' : ' primary') + '">' + (p.cn ? 'Ochish' : 'Tanlash') + '</button></div>' + '<div class="install wrap-link" style="margin-top:14px;cursor:pointer" data-q="wrap"><div class="ic">🎉</div><div><b>Mening yakun kartam</b><div class="small muted">Boshlaganimdan beri / shu oy / shu yil — chiroyli rasm, do\'stlarga ulashing</div></div><button class="btn sm primary">Ochish</button></div>' +
       '<div class="install gift-link" style="margin-top:10px;cursor:pointer" data-q="gifts"><div class="ic">🎁</div><div><b>Mening sovg\'alarim</b><div class="small muted">' + ((ST.giftLog || []).length ? ST.giftLog.length + ' ta sovg\'a · ' + (ST.badges || []).length + ' ta nishon' + (giftNew() ? ' · <b>' + giftNew() + ' yangi</b>' : '') : 'Ustozlardan kelgan sovg\'alar va nishonlar shu yerda') + '</div></div><button class="btn sm">Ochish</button></div>' + (p.group ? '<div class="install" style="margin-top:10px"><div class="ic">👪</div><div><b>Ota-onamga ko\'rsatish</b><div class="small muted">Qancha mashq qilganingiz, vazifalar va nishonlar — havola orqali</div></div><button class="btn sm" id="pParent">Ulashish</button></div>' : '') +
       (p.group ? '<div class="install stg-card" id="stgCard" style="margin-top:10px"><div class="ic">📲</div><div><b>Telegram bot</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
+      (p.group ? '<div class="install ch-card" id="chCard" style="margin-top:10px"><div class="ic">📣</div><div><b>Kanalga obuna sovg\'asi</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
       (p.group ? '<div class="install bd-card" id="bdCard" style="margin-top:10px"><div class="ic">🎂</div><div><b>Tug\'ilgan kunim</b><div class="small muted">Yuklanmoqda…</div></div></div>' : '') +
       '<div class="section-title"><h2>Yutuqlar</h2><span class="muted small">' + Object.keys(ST.ach).length + ' / ' + ACH.length + '</span></div>' +
       '<div class="ach">' + ACH.map(([id, ic, name, desc]) => '<div class="a' + (ST.ach[id] ? ' on' : '') + '" title="' + esc(desc) + '"><div class="ai">' + ic + '</div><b>' + esc(name) + '</b><span>' + esc(desc) + '</span></div>').join('') + '</div>' +
@@ -585,7 +588,8 @@
     $$('[data-q="wrap"]', v).forEach((c) => (c.onclick = () => go('wrap')));
     $$('[data-q="cnname"]', v).forEach((c) => (c.onclick = () => go('cnname')));
     const pp = $('#pParent', v); if (pp) pp.onclick = () => shareParent(() => sbRpc('parent_link_self', { p_sid: sidOf(p) }), p.name);
-    loadStgCard(v); loadBdCard(v);
+    loadStgCard(v); loadChCard(v); loadBdCard(v);
+    if (window.__chGo) { window.__chGo = 0; const cc = $('#chCard', v); if (cc) setTimeout(() => cc.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250); }
     if (isStudentAuth()) { $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); }; $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert))); return; }
     $$('[data-cert]', v).forEach((b) => (b.onclick = () => getCert(+b.dataset.cert)));
     $('#pEd', v).onclick = async () => { const np = await profileForm(p, false); if (!np) return; Object.assign(p, np); saveP(); render(); };
@@ -5786,6 +5790,30 @@
       const on = $('#stgOn', el); if (on) on.onclick = () => { toast('Telegram\'da «Start» ni bosing', 'ok'); tgWatch(p, () => { r.linked = true; if (document.body.contains(el)) draw(); }); setTimeout(async () => { try { r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); if (document.body.contains(el)) draw(); } catch (e) {} }, 15000); };
       const off = $('#stgOff', el); if (off) off.onclick = async () => { if (!(await confirmBox('Telegram botni uzish', 'Endi botga xabarlar kelmaydi. Keyin qayta ulashingiz mumkin.', 'Uzish', true))) return; try { await sbRpc('student_tg_set', { p_sid: sidOf(p), p_remind: null, p_unlink: true }); r = await sbRpc('student_tg_status', { p_sid: sidOf(p) }); draw(); } catch (e) { toast(e.message, 'bad'); } };
       const rem = $('#stgRem', el); if (rem) rem.onchange = async () => { try { await sbRpc('student_tg_set', { p_sid: sidOf(p), p_remind: rem.checked, p_unlink: false }); r.remind = rem.checked; toast(rem.checked ? '🔔 Eslatma yoqildi' : '🔕 Eslatma o\'chirildi', 'ok'); } catch (e) { rem.checked = !rem.checked; toast(e.message, 'bad'); } };
+    };
+    draw();
+  }
+
+  /* v1.38.15: @xiaogou_hsk kanaliga obuna uchun bir martalik +200 XP. A'zolikni bot tekshiradi (/kanal), mukofot — server: _channel_reward */
+  async function loadChCard(v) {
+    const el = $('#chCard', v), p = me(); if (!el || !p) return;
+    const get = () => sbRpc('student_channel_status', { p_sid: sidOf(p) });
+    let r; try { r = await get(); } catch (e) { el.remove(); return; }
+    if (!r || !r.bot || !document.body.contains(el)) { el.remove(); return; }
+    const draw = () => {
+      if (r.done) LS.set('hskm_ch_ok_' + sidOf(p), 1);
+      el.innerHTML = '<div class="ic">📣</div><div style="flex:1"><b>Kanalga obuna sovg\'asi' + (r.done ? ' ✅' : '') + '</b><div class="small muted">' +
+        (r.done ? 'Siz kanal do\'stisiz. Rahmat!' : r.linked ? '@xiaogou_hsk kanaliga obuna bo\'ling, bot tekshiradi va +200 XP beradi.' : 'Avval yuqoridagi «Telegram bot» ni ulang, keyin obuna uchun +200 XP oling.') + '</div></div>' +
+        (r.done || !r.linked ? '' : '<a class="btn primary sm" id="chGet" href="https://t.me/' + encodeURIComponent(r.bot) + '?start=kanal" target="_blank" rel="noopener">🎁 Olish</a>');
+      const b = $('#chGet', el);
+      if (b) b.onclick = () => {
+        toast('Telegram\'da «Start» ni bosing', 'ok'); let n = 0; clearInterval(loadChCard.t);
+        loadChCard.t = setInterval(async () => {
+          if (++n > 60 || me() !== p) { clearInterval(loadChCard.t); return; }
+          if (document.hidden) return;
+          try { const x = await get(); if (x && x.done) { clearInterval(loadChCard.t); r = x; if (document.body.contains(el)) draw(); else LS.set('hskm_ch_ok_' + sidOf(p), 1); checkGifts(true); } } catch (e) {}
+        }, 3000);
+      };
     };
     draw();
   }
