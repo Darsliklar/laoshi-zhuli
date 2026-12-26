@@ -28,7 +28,7 @@ body.dark .ci-bg::before{opacity:.05;filter:invert(1) hue-rotate(180deg)}
 #app header .ci-lang .on{background:var(--cz-g)}
 
 /* --- salomlashish paneli (bosh sahifa) --- */
-#app .hero2.cz-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end;margin:18px 0 22px;padding:26px 28px;border-radius:22px;color:#fff;
+#app .hero2.cz-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(290px,1fr) minmax(0,1.5fr);gap:18px;align-items:end;margin:18px 0 22px;padding:26px 28px;border-radius:22px;color:#fff;
  background:radial-gradient(circle at 92% 115%,transparent 88px,#ffffff1c 89px,transparent 91px,transparent 118px,#ffffff14 119px,transparent 121px),linear-gradient(115deg,#0a6d52,#087556 45%,#0e8c66);box-shadow:0 14px 34px #08755633}
 #app .cz-hero::after{content:'孔子学院';position:absolute;right:22px;top:6px;font:700 64px/1 "Noto Serif SC","Songti SC",serif;color:#ffffff12;letter-spacing:.1em;pointer-events:none;writing-mode:horizontal-tb}
 #app .cz-hero small{color:#dff3ea;opacity:1;font-size:13px;letter-spacing:.02em}

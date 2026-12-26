@@ -961,7 +961,7 @@ function entryText(){
  ];
  const urls=['#login','../laoshi/?portal','../ariza/'];
  entry.innerHTML=`<div class="entry-head"><img src="../shared/logo.svg" alt=""><b>${CI.esc(CI.t('inst.name'))}</b>${CI.langSwitcher()}</div>
- <div class="welcome"><div class="entry-art"></div><h1>Laoshi Zhuli</h1><p lang="zh">老师助理</p>
+ <div class="welcome"><div class="entry-art"></div><div class="entry-seal"></div><div class="entry-man"></div><h1>Laoshi Zhuli</h1><p lang="zh">老师助理</p>
  <nav class="choices">${labels.map(([title,hint],i)=>`<a href="${urls[i]}"><svg aria-hidden="true" viewBox="0 0 26 26">${icons[i]}</svg><span><b>${title}</b><small>${hint}</small></span><i>↗</i></a>`).join('')}</nav></div>`;
  back.textContent='← '+choose('Orqaga','Назад','Back','返回');
 }
