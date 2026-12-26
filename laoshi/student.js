@@ -386,6 +386,7 @@ function renderResult(res, hidden, key){
   else {
     const pass = res.percent >= 56;
     body = `<div class="stamp ${pass?'pass':''}"><b>${esc(res.grade ?? Math.round(res.percent))}</b><span>${res.grade != null ? t('st.grade') : '%'}</span></div>
+      ${window.LZ_CN ? LZ_CN.seal(res.percent) : ''}
       <h2 style="justify-content:center">${res.score} / ${res.maxScore}</h2>
       <p class="muted">${t('st.correctOf', {c: res.correct, n: res.total})} · ${res.percent}%</p>
       ${res.pending ? `<p class="note">${t('st.pendingWriting', {n: res.pending})}</p>` : ''}`;
@@ -464,7 +465,7 @@ S.portal = async gid => {
           const btn = o.x.status !== 'open' && st !== 'done' ? '' : `<a class="btn btn-sm ${st === 'done' ? 'btn-ghost' : 'btn-red'}" href="?t=${o.tid}">${st === 'done' ? t('pt.view') : st === 'new' ? t('st.start') : t('pt.continue')}</a>`;
           return `<div class="lrow"><div class="lrow-main"><div class="lrow-title">${esc(o.x.title)} ${pill}</div>
             <div class="lrow-sub">${L.qOrder(o.x).length} ${t('st.r.questions')}${o.res ? ` · <span class="pc ${pcCls(pctOf(o))}">${pctOf(o)}%</span> <b>${o.res.score}/${o.res.maxScore}</b>${o.res.grade != null ? ' · ' + esc(o.res.grade) : ''}` : st === 'done' ? ` · <span class="muted">🔒 ${t('pt.later')}</span>` : ''}
-            ${o.x.endAt ? ' · ⏰ ' + CI.fmtDT(o.x.endAt) : ''}</div></div><div class="lrow-act">${btn}</div></div>`; }).join('')}</div>
+            ${o.x.endAt ? ' · ⏰ ' + CI.fmtDT(o.x.endAt) : ''}</div></div><div class="lrow-act">${btn}</div></div>`; }).join('')}</div>${window.LZ_CN ? LZ_CN.card() : ''}
         <p class="center muted"><a href="#" onclick="CI.ls.del('${codeKey(g)}');CI.ls.del('ci.lastCode');location.reload();return false">${t('pt.logout')}</a></p>`;
       const host=document.createElement('div');
       host.className='card';

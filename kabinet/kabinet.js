@@ -222,7 +222,7 @@ function czHero(){
  const nm=(CI.myName()||'').trim();
  const q=[['../davomat/','✓',Z('Davomat','Посещаемость','Attendance','考勤')],['#tasks','📝',t('tasks')],['../ppt/','课','Make Easy PPT'],['../hsk-xotira/','记','HSK Xotira'],['../varaq/','🖨',Z('Tayyor vazifalar','Готовые задания','Worksheets','现成作业')],['../qollanma/','📘',Z('Qo‘llanma','Руководство','Guide','使用指南'),1]];
  return `<section class="hero2 cz-hero"><div><small>${e(d)} · ${t(role)}</small><h1>${e(g)}${nm?', '+e(nm):''}!</h1><p id="czN">${czNote(0)}</p><small id="badgeError" hidden>${t('unavailable')}</small></div>
- <nav class="cz-quick">${q.map(([u,i,l,nw])=>`<a href="${u}"${nw?' target="_blank" rel="noopener"':''}><span>${i}</span>${e(l)}</a>`).join('')}</nav></section>`;
+ <nav class="cz-quick">${q.map(([u,i,l,nw])=>`<a href="${u}"${nw?' target="_blank" rel="noopener"':''}><span>${i}</span>${e(l)}</a>`).join('')}</nav>${window.LZ_CN?LZ_CN.lan():''}</section>${window.LZ_CN?LZ_CN.card():''}`;
 }
 function count(){return entries(notices).filter(([,x])=>!x.state&&!x.removed).length}
 function error(){record('operation');if($('#status'))$('#status').textContent=t('error')}

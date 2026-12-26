@@ -77,3 +77,11 @@ body.dark #app .directory .line em{box-shadow:0 0 0 1px #ffffff2e,0 4px 10px #00
 #app .ts-row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--cz-line)}
 #app .ts-row .ts-t{flex:1 1 220px;min-width:0}#app .ts-row .ts-t small{display:block;color:var(--cz-soft)}
 #app .ts-row label{display:grid;gap:3px;font-size:12px;color:var(--cz-soft)}#app .ts-row input{font-size:14px}
+
+/* 🏮 Xitoycha naqsh: 祥云 bulutlar (salomlashish paneli) va 回纹 chizig'i (bo'lim sarlavhalari) */
+#app .cz-hero::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='110' fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 60h64a15 15 0 1 0-13-23a21 21 0 0 0-39-3a14 14 0 1 0 5 20M50 45a7 7 0 1 1 8 7M24 44a5 5 0 1 0 6 6'/%3E%3Cpath d='M122 100h70a14 14 0 1 0-12-21a19 19 0 0 0-36-3a13 13 0 1 0 5 18M168 86a6 6 0 1 1 7 6'/%3E%3C/svg%3E") 0 0/220px 110px;-webkit-mask:linear-gradient(90deg,transparent 25%,#000 75%);mask:linear-gradient(90deg,transparent 25%,#000 75%)}
+#app .cz-hero>div:first-child{position:relative;z-index:1}
+#app .cz-hero:has(.cn-lan)::after{content:none}
+#app .hub-group h2::after{content:'';flex:1;min-width:24px;height:12px;opacity:.42;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' fill='none' stroke='%23c9a45c' stroke-width='1.3'%3E%3Cpath d='M0 11H22V1H4V8H16V4H9'/%3E%3C/svg%3E") repeat-x;-webkit-mask:linear-gradient(90deg,#000,transparent 85%);mask:linear-gradient(90deg,#000,transparent 85%)}
+#app .cz-hero:has(.cn-lan){padding-right:158px}#app .cz-hero .cn-lan{right:26px}
+@media(max-width:900px){#app .cz-hero:has(.cn-lan){padding-right:20px}#app .cz-hero:has(.cn-lan)>div:first-child{padding-right:86px}#app .cz-hero .cn-lan{right:12px;gap:6px}#app .cz-hero .cn-lan svg{width:36px}}

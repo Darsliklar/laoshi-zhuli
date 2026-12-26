@@ -157,7 +157,7 @@ function student() {
       const right = s.type === 'match' ? V.AB[i.ans] : ['pick', 'quiz'].includes(s.type) ? '' : i.ans;
       if (!ok && right !== '') box.insertAdjacentHTML(s.type === 'match' ? 'beforeend' : 'beforeend', `<${s.type === 'match' || s.type === 'gap' ? 'span' : 'div'} class="sam"> ${s.type === 'build' || s.type === 'trans' ? Z('Namuna', 'Образец', 'Sample', '参考') + ': ' : '✔ '}<b>${e(right)}</b></${s.type === 'match' || s.type === 'gap' ? 'span' : 'div'}>`);
       if (s.type === 'pick') box.insertAdjacentHTML('beforeend', `<div class="sam"><b>${e(i.say)}</b> ${e(i.py)}</div>`); }));
-    app.querySelector('#sc').textContent = (n / all >= .8 ? '🎉 ' : '💪 ') + n + ' / ' + all; app.querySelector('#chk').textContent = '🔄 ' + Z('Qaytadan', 'Заново', 'Try again', '再做一遍'); scrollTo({ top: 0, behavior: 'smooth' });
+    app.querySelector('#sc').textContent = (n / all >= .8 ? '🎉 ' : '💪 ') + n + ' / ' + all; if (window.LZ_CN) app.querySelector('.st-top').insertAdjacentHTML('afterend', `<div class="card" style="text-align:center">${LZ_CN.seal(Math.round(n / all * 100))}</div>`); app.querySelector('#chk').textContent = '🔄 ' + Z('Qaytadan', 'Заново', 'Try again', '再做一遍'); scrollTo({ top: 0, behavior: 'smooth' });
   }
   function again() { run++; HSKAudio.stop(); student(); scrollTo(0, 0); }
 }
