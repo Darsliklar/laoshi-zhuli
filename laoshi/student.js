@@ -24,6 +24,15 @@ function page(inner, sub){
     <a href="${CI.root}index.html" class="flex" style="text-decoration:none;color:inherit"><img src="${CI.root}shared/logo.svg" width="36" height="36" alt="">
     <b style="font-family:var(--serif)">${sub || t('st.title')}</b></a>${CI.langSwitcher()}</div><div class="narrow" style="max-width:760px">${inner}</div>`;
 }
+/* 🏔 Kod kiritish sahifasining jonli foni (shared/scene.js) — kerak bo'lganda yuklanadi; test boshlangach olib tashlanadi */
+let sceneOn = false;
+function scene(on){
+  sceneOn = on;
+  if(!on) return window.LZ_SCENE && LZ_SCENE.hide();
+  if(window.LZ_SCENE) return LZ_SCENE.show(true);
+  if(document.getElementById('lz-scene-js')) return;
+  const s = document.createElement('script'); s.id = 'lz-scene-js'; s.src = CI.root + 'shared/scene.js?v=1'; s.onload = () => { if(sceneOn) LZ_SCENE.show(true); }; document.head.appendChild(s);
+}
 function fail(msg){ page(`<div class="card center"><div style="font-size:48px">⚠️</div><p style="font-size:16px">${msg}</p></div>`); }
 function shuffle(a){ a = a.slice(); for(let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 document.addEventListener('ci:lang', () => { if(S._redraw) S._redraw(); });
@@ -78,6 +87,7 @@ function identify(err){
   const intro = `<div class="card"><h2>${esc(x.title)}</h2>${x.desc ? `<p class="muted">${esc(x.desc)}</p>` : ''}${rulesList()}
     ${R.preview ? `<div class="note blue">👁 ${t('st.previewNote')}</div>` : ''}</div>`;
   if(gid && !R.preview){
+    scene(true);
     page(intro + `<div class="card"><label style="margin-top:0">${t('st.code')}</label>
       <input id="s-code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(CI.ls.get(codeKey(gid))||'')}"
         style="font-family:ui-monospace,monospace;font-size:24px;letter-spacing:4px;text-align:center;text-transform:uppercase">
@@ -99,7 +109,7 @@ async function byCode(code){
     const r0 = await CI.checkCode(code, gid);
     if(!r0) return identify(CI.codeBad(t('st.e.code')));
     const h = r0.h, r = { s: r0.s, n: r0.n };
-    CI.ls.set(codeKey(gid), code);
+    CI.ls.set(codeKey(gid), code); scene(false);
     // Oldingi urinishlarni topish
     const max = R.st.attempts > 0 ? R.st.attempts : 30; let last = null, n = 0;
     for(let i = 1; i <= max; i++){
@@ -410,6 +420,7 @@ S.portal = async gid => {
   CI.db.ref('.info/serverTimeOffset').on('value', s => { srvOff = s.val() || 0; });
   const draw = (err) => {
     S._redraw = () => draw(err);
+    scene(true);
     const saved = gid ? CI.ls.get(codeKey(gid)) : (CI.ls.get('ci.lastCode') || '');
     page(`<div class="card"><h2>🎒 ${t('pt.title')}</h2><p class="muted">${t('pt.hint')}</p>
       <label>${t('st.code')}</label><input id="p-code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(saved||'')}"
@@ -440,6 +451,7 @@ S.portal = async gid => {
       const lesN = s => { const m = String(s||'').match(/(\d{1,2})\s*[-–]?\s*dars/i); return m ? +m[1] : 999; };
       const doneRows = rows.filter(o => o.last && o.last.status === 'done').sort((a,b) => lesN(a.x.title) - lesN(b.x.title) || String(a.x.title).localeCompare(String(b.x.title), undefined, {numeric:true}));
       const pv = doneRows.map(pctOf).filter(p => p != null); const avgP = pv.length ? Math.round(pv.reduce((a,b) => a+b, 0) / pv.length) : null;
+      scene(false);
       const summary = doneRows.length ? `<div class="card"><h2>📊 ${t('pt.myRes')}</h2>
         <div class="pt-kpi"><div><b>${doneRows.length}/${rows.length}</b><small>${t('pt.solved')}</small></div><div><b class="pc ${pcCls(avgP)}">${avgP == null ? '—' : avgP + '%'}</b><small>${t('pt.avg')}</small></div></div>
         <div class="tbl mt"><table>${doneRows.map(o => { const p = pctOf(o); return `<tr><td>${esc(o.x.title)}</td><td style="text-align:right;white-space:nowrap">${p == null ? `<span class="muted" style="font-size:12.5px">🔒 ${t('pt.later')}</span>` : `<span class="pc ${pcCls(p)}">${p}%</span> <small class="muted">${o.res.score}/${o.res.maxScore}</small>`}</td><td style="width:1%"><a class="btn btn-ghost btn-xs" href="?t=${o.tid}">${t('pt.view')}</a></td></tr>`; }).join('')}</table></div></div>` : '';

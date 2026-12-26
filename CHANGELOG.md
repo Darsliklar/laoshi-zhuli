@@ -4,6 +4,7 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
+| Claude | 🏔 Jonli manzara (`shared/scene.js`): Kabinet kirishi, login va o‘quvchi kodi sahifasida tog‘lar, tuman, qushlar va Konfutsiy qimirlaydi; yozilganda javob beradi, «Kirish»da ta’zim qiladi, xatoda bosh chayqaydi. «Kamroq harakat» sozlamasida tinch turadi. Yuklanish ekranida bitta mo‘yqalam halqasi qoldi. `hills.svg`, `confucius.svg` shu faylga ko‘chdi. | Playwright: 4 o‘lcham, login, portal, 61 kadr/s; `project.cjs` |
 | Claude | ❓ Sahifadagi yo‘riqnoma (`shared/tour.js`, matnlar `shared/tour-data.js`): 15 sahifada «?» tugmasi, birinchi kirganda taklif, joyini yoritib ko‘rsatish, barcha sahifalar bo‘yicha qidiruv, 4 til. Faqat xodimlarga ko‘rinadi. | `tools/tests/tour.cjs`; Playwright: 28 ko‘rinish, telefon, rus va xitoy tili, o‘quvchi sahifalarida tugma yo‘qligi |
 | Claude | 🎨 Kabinet kirish sahifasi: Konfutsiy soyasi (`kabinet/confucius.svg`) va yumaloq institut muhri foydalanuvchi maketi bo‘yicha; bosh sahifadagi salomlashish matni siqilib qolmaydi. | Playwright: 13 o‘lcham |
 | Claude | 🖥 Kabinet kirish sahifasi, login oynasi va yuklanish ekrani: keng ekranda (yoki brauzer masshtabi kichraytirilganda) sarlavha va tugmalar pastga tushib, sahifa ekrandan uzun bo‘lib qolardi. Balandlik endi `--z` ga bo‘linadi, past ekranda ham hammasi sig‘adi. | Playwright: 13 o‘lcham (360×600 … 2880×1603), sahifa balandligi ekranga teng (740×360 dan tashqari); 2880×1603 da avval 2725 px edi |

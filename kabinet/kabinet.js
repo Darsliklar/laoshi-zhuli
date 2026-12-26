@@ -961,7 +961,7 @@ function entryText(){
  ];
  const urls=['#login','../laoshi/?portal','../ariza/'];
  entry.innerHTML=`<div class="entry-head"><img src="../shared/logo.svg" alt=""><b>${CI.esc(CI.t('inst.name'))}</b>${CI.langSwitcher()}</div>
- <div class="welcome"><div class="entry-art"></div><div class="entry-seal"></div><div class="entry-man"></div><h1>Laoshi Zhuli</h1><p lang="zh">老师助理</p>
+ <div class="welcome"><h1>Laoshi Zhuli</h1><p lang="zh">老师助理</p>
  <nav class="choices">${labels.map(([title,hint],i)=>`<a href="${urls[i]}"><svg aria-hidden="true" viewBox="0 0 26 26">${icons[i]}</svg><span><b>${title}</b><small>${hint}</small></span><i>↗</i></a>`).join('')}</nav></div>`;
  back.textContent='← '+choose('Orqaga','Назад','Back','返回');
 }
@@ -969,11 +969,11 @@ function showEntry(){
  if(CI.user)return;
  const login=location.hash==='#login';
  document.body.classList.toggle('at-entry',!login);
- entry.hidden=login;app.hidden=!login;back.hidden=!login;
+ entry.hidden=login;app.hidden=!login;back.hidden=!login;window.LZ_SCENE?.show(login);
  if(!login){const pass=$('#a-pass');if(pass)pass.value=''}
 }
 function hideEntry(){
- document.body.classList.remove('at-entry');entry.hidden=back.hidden=true;app.hidden=false;
+ document.body.classList.remove('at-entry');entry.hidden=back.hidden=true;app.hidden=false;window.LZ_SCENE?.hide();
 }
 function signedOut(){
  const wasSignedIn=!!uid||!!app.querySelector('[onclick*=logout]');
@@ -989,7 +989,7 @@ window.addEventListener('hashchange',()=>{if(!CI.user)showEntry()});
 document.addEventListener('ci:lang',()=>{if(!CI.user)entryText()});
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()});
 if(CI.initFirebase())CI.auth.onAuthStateChanged(user=>{
- if(user){app.innerHTML='<div class="lz-boot" role="status"><div class="lz-ring"><img src="../shared/logo.svg" alt=""></div><b>老师助理</b><span>Laoshi Zhuli · Kabinet</span><i></i></div>';hideEntry()}
+ if(user){app.innerHTML='<div class="lz-boot" role="status"><div class="lz-ring"><img src="../shared/logo.svg" alt=""></div><b>老师助理</b><span>Laoshi Zhuli · Kabinet</span></div>';hideEntry()}
 });
 CI.requireTeacher(app,start,{onProfile:start,onLogout:signedOut,brand:`<div class="login-brand"><img src="../shared/logo.svg" alt=""><b>老师助理 · Laoshi Zhuli</b><small>Samarqand Konfutsiy instituti · xodimlar kabineti</small></div>`});
 })();
