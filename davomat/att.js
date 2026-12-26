@@ -1,7 +1,8 @@
 /* ============================================================================
    DAVOMAT — laoshi paneli va o'quvchi sahifasi
    Baza:
-     attendance/{gid}/{k}/meta       {open, startedAt, ownerUid, lateMin, closeAt, topic, closedAt}   (hamma o'qiydi)
+     attendance/{gid}/{k}/meta       {open, startedAt, ownerUid, lateMin, closeAt, topic, closedAt, by}   (hamma o'qiydi)
+                                     by:'name' — o'quvchi ismini yozadi (edge funksiya att-name); bo'lmasa — shaxsiy kod (standart)
      attendance/{gid}/{k}/rec/{sid}  {st:'p'|'l'|'a'|'e', at, via:'qr'|'hand', n, h, tk, dev, by, note}
      attTokens/{gid}/{k}             {cur, prev, at}       — faqat laoshi o'qiydi; QR har 15 s da almashadi
      attTickets/{gid}/{k}/{tid}      {t, at}               — o'quvchi QR'ni ochganda oladigan 5 daqiqalik chipta
@@ -80,7 +81,7 @@ function attachLesson(){
   G.listenStudents(A.gid, () => { if(A.view === 'lesson') drawLesson(); });
   const base = 'attendance/' + A.gid + '/' + keyOf();
   const m = CI.db.ref(base + '/meta'), r = CI.db.ref(base + '/rec');
-  m.on('value', s => { A.meta = s.val(); A.loaded = true; drawLesson(); });
+  m.on('value', s => { A.meta = s.val(); A.loaded = true; drawLesson(); if(P) presDraw(); });
   r.on('value', s => { A.rec = s.val() || {}; drawLesson(); if(P) presDraw(); });
   A.refs.push(m, r); A.attachedFor = A.gid + '|' + keyOf();
   startPoll(base);
@@ -143,7 +144,7 @@ function drawLesson(){
             ${r.dev && devs[r.dev] > 1 ? `<div style="font-size:12px;color:var(--red)">⚠️ ${t('a.devWarn',{n:devs[r.dev]})}</div>`:''}</td>
           <td class="nowrap">${ST.map(st => `<button class="btn-xs ${r.st===st?'':'btn-ghost'}" style="${r.st===st?`background:${ST_FG[st]};color:#fff`:''};margin:1px"
              title="${esc(t('a.st.'+st))}" onclick="ATT.mark('${sid}','${st}')">${t('a.st.'+st+'1')} <span class="hide-sm">${t('a.st.'+st)}</span></button>`).join('')}</td>
-          <td class="muted nowrap" style="font-size:12.5px">${r.at ? CI.fmtHM(r.at) + ' · ' + (r.via==='qr'?'📱':'✋') : ''}</td>
+          <td class="muted nowrap" style="font-size:12.5px">${r.at ? CI.fmtHM(r.at) + ' · ' + (r.via==='qr' && r.nm ? `<span title="${esc(t('a.via.name'))}">✍️</span>` : r.via==='qr'?'📱':'✋') : ''}</td>
           <td class="nowrap"><button class="btn-ghost btn-xs" title="${esc(t('a.note'))}" onclick="ATT.note('${sid}')">📝</button>
             ${r.st ? `<button class="btn-ghost btn-xs" title="${esc(t('a.clear'))}" onclick="ATT.mark('${sid}',null)">⌫</button>` : ''}</td></tr>`; }).join('')}
     </table></div>`}
@@ -198,12 +199,16 @@ let P = null;   // {timer, tick, tok, left, wake}
 A.qrSetup = () => {
   const m = A.meta || {};
   CI.modal({ title: '📱 ' + t('a.qrStart'), html: `<p class="muted">${t('a.qrHint',{s:ROTATE})}</p>
+    <label>${t('a.by')}</label>
+    <div class="q-by">${['code','name'].map(v => `<label><input type="radio" name="q-by" value="${v}" ${(m.by === 'name' ? 'name' : 'code') === v ? 'checked' : ''}>
+      <span><b>${v === 'code' ? '🔑' : '✍️'} ${t('a.by.'+v)}</b><small class="muted">${t('a.by.'+v+'H')}</small></span></label>`).join('')}</div>
     <label>${t('a.topic')} <span class="muted">(${t('c.optional')})</span></label><input id="q-topic" value="${esc(m.topic||'')}">
     <div class="row"><div><label>${t('a.lateMin')}</label><input id="q-late" type="number" min="0" max="240" value="${m.lateMin != null ? m.lateMin : 10}"></div>
     <div><label>${t('a.closeMin')}</label><input id="q-close" type="number" min="0" max="600" value="0"></div></div>`,
     actions: [{label:t('c.cancel'), cls:'btn-ghost'}, {label:'▶ '+t('a.start'), cls:'btn-brand', fn: () => {
       const late = Math.max(0, +$('#q-late').value || 0), cl = Math.max(0, +$('#q-close').value || 0);
-      const extra = { open: true, lateMin: late, topic: $('#q-topic').value.trim() || null, closedAt: null,
+      const by = document.querySelector('input[name="q-by"]:checked');
+      const extra = { open: true, by: by && by.value === 'name' ? 'name' : null, lateMin: late, topic: $('#q-topic').value.trim() || null, closedAt: null,
         closeAt: cl ? Date.now() + cl*60000 : null, startedAt: (A.meta && A.meta.startedAt) || Date.now() };
       ensureMeta(extra).then(presOpen, e => CI.toast(CI.errMsg(e), 'err'));
     }}] });
@@ -217,7 +222,7 @@ function presOpen(){
     <button class="btn-ghost btn-sm" onclick="ATT.presHide()">✕ ${t('a.present.close')}</button>
     <button class="btn-red btn-sm" onclick="ATT.finish()">⏹ ${t('a.finish')}</button></div>
     <div class="ap-main"><div class="ap-qr"><div id="ap-qr"></div><div class="ap-bar"><i id="ap-bar"></i></div>
-      <div class="muted" id="ap-left"></div><div class="ap-scan">${t('a.present.scan')}</div></div>
+      <div class="muted" id="ap-left"></div><div class="ap-scan">${t('a.present.scan')}<div class="muted" id="ap-by" style="font-size:15px;font-weight:500"></div></div></div>
     <div class="ap-side"><div class="ap-count" id="ap-count"></div><div class="muted" id="ap-late"></div>
       <h3 class="mt2">${t('a.present.last')}</h3><div id="ap-list"></div><p class="muted mt2" style="font-size:12px">💡 ${t('a.wake')}</p></div></div>`;
   document.body.appendChild(el);
@@ -249,7 +254,7 @@ function presDraw(){
   const recs = Object.entries(A.rec).filter(([,r]) => r.st === 'p' || r.st === 'l');
   $('#ap-title').textContent = (G.groups[A.gid]||{}).name + ' · ' + CI.fmtKey(A.date);
   $('#ap-count').innerHTML = `<b>${recs.length}</b> / ${total}<div class="muted" style="font-size:14px">${t('a.present.count',{n:recs.length,total})}</div>`;
-  const m = A.meta || {}; $('#ap-late').textContent = m.lateMin ? t('a.present.late', {m: m.lateMin}) : '';
+  const m = A.meta || {}; $('#ap-by').textContent = t(m.by === 'name' ? 'a.present.byName' : 'a.present.byCode'); $('#ap-late').textContent = m.lateMin ? t('a.present.late', {m: m.lateMin}) : '';
   $('#ap-list').innerHTML = recs.sort((a,b) => (b[1].at||0) - (a[1].at||0)).slice(0, 14)
     .map(([sid,r]) => `<div class="ap-item"><span>${esc(r.n || '')}</span>${CI.pill(ST_CLS[r.st], t('a.st.'+r.st))}<span class="muted">${CI.fmtHM(r.at)}</span></div>`).join('');
 }
@@ -396,7 +401,9 @@ function studentPage(){
   if(!CI.fbReady){ app.innerHTML = CI.setupScreen(); return; }
   CI.initFirebase();
   const tkKey = 'att.tk.' + gid + '.' + k;
-  const codeKey = 'ci.code.' + gid;
+  const codeKey = 'ci.code.' + gid, nameKey = 'att.name.' + gid;
+  const NAME_URL = 'https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/att-name';
+  let byName = false;
   let ticket = null, meta = null, who = null, busy = false;
   const S = (inner) => {
     app.innerHTML = `<div class="ptop" style="display:flex;justify-content:space-between;align-items:center;padding:12px 0">
@@ -425,9 +432,56 @@ function studentPage(){
         style="font-family:ui-monospace,monospace;font-size:26px;letter-spacing:4px;text-align:center;text-transform:uppercase" value="${esc(CI.ls.get(codeKey)||'')}">
       <p class="muted mt">${t('s.codeHint')}</p>${err?`<div class="note red">${err}</div>`:''}
       <button class="btn-brand btn-block btn-lg mt" id="s-go">${t('s.send')}</button>
+      ${byName ? `<button class="btn-ghost btn-block mt" id="s-byname">✍️ ${t('s.byName')}</button>` : ''}
       <p class="muted mt" style="font-size:12px">${t('s.devNote')}</p>`);
+    if(byName) $('#s-byname').onclick = () => askName();
     const go = () => checkCode($('#s-code').value);
     $('#s-go').onclick = go; $('#s-code').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+  }
+  /* ✍️ Ism bilan: ismni server ro'yxat bilan solishtiradi (ro'yxat telefonga kelmaydi) va belgini ham server qo'yadi */
+  async function nameApi(body){
+    ticket = ticket || await getTicket();
+    const r = await fetch(NAME_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000),
+      body: JSON.stringify(Object.assign({ g: gid, k, tk: ticket, dev: CI.deviceId() }, body)) });
+    return r.json();
+  }
+  function nameErr(e){
+    if(e === 'expired'){ CI.ls.del(tkKey); ticket = null; return fail(t('s.expired')); }
+    if(e === 'closed') return fail(t('s.closed'));
+    if(e === 'code_only'){ byName = false; return askCode(); }
+    askName(t({ none: 's.nameNone', many: 's.nameMany', tries: 's.nameTries', device: 's.nameDevice' }[e] || 's.nameFail'));
+  }
+  function askName(err){
+    last = () => askName(err);
+    const typed = $('#s-name') ? $('#s-name').value : (askName.v || CI.ls.get(nameKey) || '');
+    S(`<label>${t('s.name')}</label><input id="s-name" maxlength="80" autocomplete="name" spellcheck="false" style="font-size:20px;text-align:center" value="${esc(typed)}">
+      <p class="muted mt">${t('s.nameHint')}</p>${err?`<div class="note red">${err}</div>`:''}
+      <button class="btn-brand btn-block btn-lg mt" id="s-go">${t('s.next')}</button>
+      <button class="btn-ghost btn-block mt" id="s-bycode">🔑 ${t('s.byCode')}</button>
+      <p class="muted mt" style="font-size:12px">${t('s.devNote')}</p>`);
+    const go = async () => {
+      const v = $('#s-name').value.trim(); if(busy) return; askName.v = v;
+      if(v.length < 2) return askName(t('s.nameNone'));
+      busy = true; S(`<p class="center muted">${t('s.wait')}</p>`);
+      let r; try{ r = await nameApi({ name: v }); }catch(e){ r = { error: /PERMISSION|expired/i.test((e.code||'') + e.message) ? 'expired' : 'net' }; }
+      busy = false; if(!r.ok) return nameErr(r.error);
+      CI.ls.set(nameKey, v); who = { name: r.n };
+      r.already ? done(r, true) : confirmName();
+    };
+    $('#s-go').onclick = go; $('#s-name').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+    $('#s-bycode').onclick = () => askCode();
+  }
+  function confirmName(){
+    last = confirmName;
+    S(`<div class="center"><div style="font-size:44px">🙋</div><h2 style="justify-content:center">${esc(t('s.isYou',{name:who.name}))}</h2></div>
+      <button class="btn-brand btn-block btn-lg mt" id="s-yes">✓ ${t('s.send')}</button>
+      <button class="btn-ghost btn-block mt" id="s-no">${t('s.notMeName')}</button>`);
+    $('#s-no').onclick = () => { CI.ls.del(nameKey); who = null; askName(); };
+    $('#s-yes').onclick = async () => {
+      if(busy) return; busy = true; S(`<p class="center muted">${t('s.wait')}</p>`);
+      let r; try{ r = await nameApi({ confirm: true }); }catch(e){ r = { error: 'net' }; }
+      busy = false; r.ok ? done(r, !!r.already) : nameErr(r.error);
+    };
   }
   async function checkCode(code){
     code = String(code||'').trim().toUpperCase(); if(code.length < 4) return askCode(t('s.badCode'));
@@ -482,14 +536,15 @@ function studentPage(){
   }
   // Boshlash: chiptani darhol olamiz (QR hali yangi paytda)
   S(`<p class="center muted">${t('s.wait')}</p>`);
-  getTicket().then(id => { ticket = id; }, () => {}).finally(() => {
+  Promise.all([getTicket().then(id => { ticket = id; }, () => {}),
+    CI.db.ref('attendance/' + gid + '/' + k + '/meta/by').once('value').then(s => { byName = s.val() === 'name'; }, () => {})]).finally(() => {
     const saved = CI.ls.get(codeKey);
     if(!ticket && !CI.ls.json(tkKey, null)){
       // Chipta olinmadi — QR eskirgan yoki dars yopiq. Kod bo'lsa, balki allaqachon belgilangandir.
       if(saved) return checkCodeThen(saved, () => fail(t('s.expired')));
       return fail(t('s.expired'));
     }
-    if(saved) checkCode(saved); else askCode();
+    if(saved) checkCode(saved); else byName ? askName() : askCode();
   });
   async function checkCodeThen(code, orElse){
     try{
