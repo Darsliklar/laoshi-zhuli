@@ -8,6 +8,7 @@
 | Qabul va hisobot | `ariza/`, `hisobot/` | Arizalar, qabul va tahlil |
 | Talaba | `hsk-xotira/`, `mini/` | Mashqlar, Doggy, Telegram Mini App |
 | Bot | `tools/tg-notify.ts`, `tools/tg-laoshi.ts` | Telegram yangilanishlari, navbat va laoshi buyruqlari |
+| Bot suhbatlari | `chat/`, `tools/tg-inbox.ts`, `tools/bot-inbox.sql` | Telegram → Cloudflare worker (`chinese-content-manager/worker/rest.js`) → `tg-notify` → `tg-laoshi`. Worker kelgan xabar nusxasini fonda `bot_msgs` ga yozadi, admin shu yerdan o‘qiydi va javob beradi |
 | Kanal | `kanal/`, `.github/workflows/kanal-publish.yml` | Kanal postlari uchun alohida rejalashtiruvchi |
 | Firebase | `database.rules.json`, `firebase.staging.json` | RTDB ruxsatlari va lokal emulyator |
 | Supabase | `tools/*.sql`, `tools/*.ts` | SQL funksiyalari va Edge Functions. Jonli versiyalarni joylashdan oldin solishtiring. |
