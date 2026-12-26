@@ -4,6 +4,7 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
+| Claude | 🐶 Kabinet kirish oynasi va o‘quvchi kodi sahifasida Doggy (`shared/doggy-login.js`): login yozilganda yozuvga qaraydi, parolda ko‘zini panjasi bilan yopadi, xatoda xafa bo‘ladi; parol qiymati o‘qilmaydi. Past ekranlarda oyna ixcham. `kartochka/`: darslarda «Hammasi» va qisqa yozuv («1–15-dars»). | Playwright: 8 o‘lcham, portal, HSK 1/4/6 hammasi; `project.cjs` |
 | Claude | 🔑 HSK Xotira: Kabinetdan kelgan laoshi o‘z sessiyasi bilan avtomatik kiradi (Pinyin kursi, yozish varag‘i), kirgandan keyin so‘ragan sahifasiga qaytadi; majburiy talaffuz mashqi laoshini ushlab turmaydi; «panel ko‘chdi» oynasi kirmaganlarni aylantirib yubormaydi. | Playwright: sessiya bor, yo‘q, o‘quvchi |
 | Claude | 🌐 Dialoglarga o‘zbekcha tarjima: HSK 1–4, 1203 gap, dars nomi va vaziyat (`ppt/dialogs/*.json`); HSK 4 matnlari «Tayyor vazifalar»ga ham ulandi (`varaq/h4.js`). Interfeysda tarjimasiz qolgan 118 matn ru/en/zh ga o‘girildi (`tools/tr/extra.tsv`, `add.py`). | Gaplar soni avtomatik solishtirildi; `varaq.cjs`; xitoycha ko‘rinish |
 | Claude | 🏔 Manzara fasl (24 节气) va Samarqand quyoshi vaqtiga qarab o‘zgaradi: qor, gulbarg, barg; tong, shom, oyli tun. Konfutsiy silueti qimirlamaydi. Sinash: `?sahna=winter,night`. | Playwright: 7 holat, telefon, portal |

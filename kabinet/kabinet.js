@@ -992,5 +992,6 @@ window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()});
 if(CI.initFirebase())CI.auth.onAuthStateChanged(user=>{
  if(user){app.innerHTML='<div class="lz-boot" role="status"><div class="lz-ring"><img src="../shared/logo.svg" alt=""></div><b>老师助理</b><span>Laoshi Zhuli · Kabinet</span></div>';hideEntry()}
 });
+window.LZ_DOG?.watch(app,'.login-card');
 CI.requireTeacher(app,start,{onProfile:start,onLogout:signedOut,brand:`<div class="login-brand"><img src="../shared/logo.svg" alt=""><b>老师助理 · Laoshi Zhuli</b><small>Samarqand Konfutsiy instituti · xodimlar kabineti</small></div>`});
 })();

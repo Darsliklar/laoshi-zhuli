@@ -26,12 +26,14 @@ function page(inner, sub){
 }
 /* 🏔 Kod kiritish sahifasining jonli foni (shared/scene.js) — kerak bo'lganda yuklanadi; test boshlangach olib tashlanadi */
 let sceneOn = false;
+function dog(){ const i = sceneOn && document.querySelector('#p-code,#s-code'); if(i && window.LZ_DOG) LZ_DOG.mount(i.closest('.card')); }
 function scene(on){
-  sceneOn = on;
+  sceneOn = on; if(on) setTimeout(dog, 0);
   if(!on) return window.LZ_SCENE && LZ_SCENE.hide();
   if(window.LZ_SCENE) return LZ_SCENE.show(true);
   if(document.getElementById('lz-scene-js')) return;
   const s = document.createElement('script'); s.id = 'lz-scene-js'; s.src = CI.root + 'shared/scene.js?v=2'; s.onload = () => { if(sceneOn) LZ_SCENE.show(true); }; document.head.appendChild(s);
+  const g = document.createElement('script'); g.src = CI.root + 'shared/doggy-login.js?v=1'; g.onload = dog; document.head.appendChild(g);
 }
 function fail(msg){ page(`<div class="card center"><div style="font-size:48px">⚠️</div><p style="font-size:16px">${msg}</p></div>`); }
 function shuffle(a){ a = a.slice(); for(let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }

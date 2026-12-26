@@ -144,7 +144,9 @@ function hzSize(hz, cols){
   return Math.round(n <= 1 ? base * 1.25 : n === 2 ? base : n === 3 ? base * .74 : n === 4 ? base * .6 : base * Math.max(.34, 2.3 / n));
 }
 const trHTML = w => S.tr === 'en' ? `<div class="tr">${esc(w.en)}</div>` : `<div class="tr">${esc(w.uz)}</div>${S.tr === 'uzen' && w.en ? `<div class="en">${esc(w.en)}</div>` : ''}`;
-const lsLabel = () => 'HSK ' + S.L + ' · ' + [...S.sel].sort((a, b) => a - b).map(n => n + '-dars').join(', ') + (partHz() ? ' (' + S.pt + '/' + ((window.HSK_PARTS || {})[S.L + '.' + [...S.sel][0]] || []).length + '-qism)' : '');
+// 1,2,3,5 → «1–3, 5-dars»
+const lsRange = () => { const a = [...S.sel].sort((x, y) => x - y), o = []; a.forEach(n => { const l = o[o.length - 1]; if(l && n === l[1] + 1) l[1] = n; else o.push([n, n]); }); return o.map(([x, y]) => x === y ? x : x + '–' + y).join(', ') + '-dars'; };
+const lsLabel = () => 'HSK ' + S.L + ' · ' + lsRange() + (partHz() ? ' (' + S.pt + '/' + ((window.HSK_PARTS || {})[S.L + '.' + [...S.sel][0]] || []).length + '-qism)' : '');
 
 function draw(){
   document.querySelectorAll('.k-cards').forEach(e => e.style.display = S.kind === 'cards' ? '' : 'none');
@@ -233,10 +235,13 @@ function drawDict(){
   document.title = 'Diktant · ' + lsLabel();
 }
 function drawLessons(){
-  $('#lss').innerHTML = lessonsOf(S.L).map(n => `<span data-n="${n}" class="${S.sel.has(n) ? 'on' : ''}">${n}</span>`).join('');
+  const all = lessonsOf(S.L);
+  $('#lss').innerHTML = `<span data-n="all" class="${all.length && all.every(n => S.sel.has(n)) ? 'on' : ''}"><b>Hammasi</b></span>` + all.map(n => `<span data-n="${n}" class="${S.sel.has(n) ? 'on' : ''}">${n}</span>`).join('');
 }
 $('#lss').addEventListener('click', e => {
-  const n = +(e.target.dataset || {}).n; if(!n) return;
+  const v = ((e.target.closest('span') || {}).dataset || {}).n;
+  if(v === 'all'){ const ls = lessonsOf(S.L), full = ls.every(n => S.sel.has(n)); S.pt = 0; S.sel = new Set(full ? ls.slice(0, 1) : ls); drawLessons(); $('#info').textContent = '⏳'; return setTimeout(draw, 30); }
+  const n = +v; if(!n) return;
   S.pt = 0; if(S.sel.has(n)){ if(S.sel.size > 1) S.sel.delete(n); } else S.sel.add(n);
   drawLessons(); draw();
 });
@@ -260,7 +265,7 @@ if(S.pt && window.HSK_PARTS_READY) window.HSK_PARTS_READY.then(() => draw());
 if(q.get('auto') === '1') (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => window.print(), 400));
 })();
 </script>
-<script src="../shared/autotr.js?v=2" defer></script>
+<script src="../shared/autotr.js?v=3" defer></script>
 <script src="../shared/tour.js?v=2" defer></script>
 </body>
 </html>
