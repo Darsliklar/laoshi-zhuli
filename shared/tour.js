@@ -7,7 +7,7 @@
   if (window.LZ_TOUR_ON) return; window.LZ_TOUR_ON = true;
   var qs = location.search;
   // O'quvchi sahifalari va boshqa sahifa ichiga joylangan ko'rinish — yo'riqnoma yo'q
-  if (/[?&](t|portal|embed|k)(=|&|$)/.test(qs)) return;
+  if (/[?&](t|portal|embed|k|o)(=|&|$)/.test(qs)) return;
   try { if (window.top !== window.self) return; } catch (e) { return; }
   var me = document.currentScript && document.currentScript.src;
   if (!me) return;
@@ -43,6 +43,7 @@
     else if (dir === 'daraja-test') k = /natijalar/.test(rel) && document.getElementById('ft') ? 'daraja' : '';
     else if (dir === 'hsk-xotira') k = !/^hsk-xotira\/$/.test(rel) ? '' : /^teacher/.test(h) || document.getElementById('lgT') ? 'hsk' : '';
     else if (dir === 'ppt') k = document.documentElement.classList.contains('lz-ok') ? 'ppt' : '';
+    else if (dir === 'varaq') k = document.querySelector('.vq') ? 'varaq' : '';
     else if (rel === dir + '/') k = dir;
     return T[k] ? k : '';
   }
@@ -184,7 +185,7 @@
     }
   }
   function start() {
-    if (!isStaff() && /^(hsk-xotira|krossvord|takror|kartochka)$/.test(dir)) return; // o'quvchi ham ochadigan sahifalar
+    if (!isStaff() && /^(hsk-xotira|krossvord|takror|kartochka|varaq)$/.test(dir)) return; // o'quvchi ham ochadigan sahifalar
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     var s = document.createElement('script'); s.src = ROOT + 'shared/tour-data.js?v=' + VER;
     s.onload = function () { tick(); setInterval(tick, 900); setTimeout(resume, 600); };

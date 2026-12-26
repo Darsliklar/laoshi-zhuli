@@ -13,6 +13,6 @@ for(const file of docs){
 assert.match(readFileSync('CLAUDE.md','utf8'),/^@AGENTS\.md$/m);
 for(const file of ['doska/homework.js','kabinet/kabinet.js','kabinet/group-post.js','kabinet/chat-options.js','shared/groups.js','shared/student-card.js','shared/app.js','shared/sb.js','tools/tests/kabinet.cjs'])
   execFileSync(process.execPath,['--check',file],{stdio:'inherit'});
-for(const suite of ['weak','telegram','group-post','student-card','student-phone','link','break','att-name','tour'])
+for(const suite of ['weak','telegram','group-post','student-card','student-phone','link','break','att-name','tour','varaq'])
   execFileSync(process.execPath,['tools/tests/'+suite+'.cjs'],{stdio:'inherit'});
 console.log('PASS shared docs, syntax, bot and scheduling');
