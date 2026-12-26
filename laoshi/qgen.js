@@ -8,7 +8,7 @@
 'use strict';
 const CI = window.CI, L = window.L, esc = CI.esc, $ = CI.$;
 const QG = L.qgen = {};
-const SRC = ['../hsk-xotira/js/data.js?v=qg1', '../hsk-xotira/js/examples.js?v=qg1', '../hsk-xotira/js/reading.js?v=qg1', 'bank-dialogs.js?v=qg1'];
+const SRC = ['../hsk-xotira/js/data.js?v=qg2', '../hsk-xotira/js/examples.js?v=qg1', '../hsk-xotira/js/reading.js?v=qg1', 'bank-dialogs.js?v=qg1'];
 
 /* --- tinglash matnini kodlash (javob ochiq ko'rinmasin) --- */
 QG.enc = s => '~' + btoa(unescape(encodeURIComponent([...String(s)].reverse().join(''))));

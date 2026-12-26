@@ -12,7 +12,7 @@
     return new Promise(function (res, rej) {
       if (window.HSK_BASE) return res(index(window.HSK_BASE));
       var s = document.createElement("script");
-      s.src = "../hsk-xotira/js/data.js?v=20261220";
+      s.src = "../hsk-xotira/js/data.js?v=20261226";
       s.onload = function () { window.HSK_BASE ? res(index(window.HSK_BASE)) : rej(new Error("HSK bazasi topilmadi")); };
       s.onerror = function () { rej(new Error("HSK bazasini yuklab bo'lmadi")); };
       document.head.appendChild(s);

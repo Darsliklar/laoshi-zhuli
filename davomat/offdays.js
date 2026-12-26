@@ -68,7 +68,7 @@ let D = null, F = null;
 const S = () => F;
 
 const loadBase = () => window.HSK_BASE ? Promise.resolve(window.HSK_BASE) : new Promise((ok, no) => {
-  const s = document.createElement('script'); s.src = '../hsk-xotira/js/data.js?v=20261220'; s.onload = () => ok(window.HSK_BASE); s.onerror = no; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = '../hsk-xotira/js/data.js?v=20261226'; s.onload = () => ok(window.HSK_BASE); s.onerror = no; document.head.appendChild(s);
 });
 function lessonsOf(L){
   const B = window.HSK_BASE; if(!B) return [];
