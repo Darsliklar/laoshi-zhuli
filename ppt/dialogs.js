@@ -81,11 +81,11 @@
       var texts = Array.isArray(L.texts) ? L.texts : (Array.isArray(L.lines) ? [{ text_number: 1, context: L.context, lines: L.lines }] : null);
       if (!texts) throw new Error((i + 1) + "-darsda \"texts\" yo'q");
       return {
-        lesson: L.lesson != null ? L.lesson : i + 1, title: String(L.title || ''),
+        lesson: L.lesson != null ? L.lesson : i + 1, title: String(L.title || ''), title_uz: String(L.title_uz || ''),
         texts: texts.map(function (T, j) {
           if (!Array.isArray(T.lines) || !T.lines.length) throw new Error((i + 1) + '-dars, ' + (j + 1) + "-matnda \"lines\" yo'q");
           return {
-            text_number: T.text_number != null ? T.text_number : j + 1, context: String(T.context || ''), context_pinyin: String(T.context_pinyin || ''),
+            text_number: T.text_number != null ? T.text_number : j + 1, context: String(T.context || ''), context_pinyin: String(T.context_pinyin || ''), context_uz: String(T.context_uz || ''),
             lines: T.lines.map(function (l) {
               if (!l || !l.text) throw new Error((i + 1) + "-darsda bo'sh gap bor");
               return { speaker: String(l.speaker || ''), text: String(l.text), pinyin: l.pinyin ? String(l.pinyin) : '', uz: l.uz ? String(l.uz) : '' };
@@ -189,9 +189,9 @@
     var hasUz = T.lines.some(function (l) { return l.uz; });
     box.innerHTML =
       '<div class="dl-head"><span class="dl-seal">' + esc((sources.filter(function (s) { return s.id === st.src; })[0] || {}).title || '') + '</span>' +
-      '<span class="dl-pos">' + (st.li + 1) + '-dars · 课文' + esc(T.text_number) + '</span></div>' +
-      '<h2 class="dl-title">第' + esc(L.lesson) + '课 · ' + esc(L.title) + '</h2>' +
-      (T.context ? '<div class="dl-ctx">' + esc(T.context) + (st.py ? '<div class="dl-ctx-py">' + esc(T.context_pinyin || pinyinOf(T.context)) + '</div>' : '') + '</div>' : '') +
+      '<span class="dl-pos">' + esc(L.lesson) + '-dars · 课文' + esc(T.text_number) + '</span></div>' +
+      '<h2 class="dl-title">第' + esc(L.lesson) + '课 · ' + esc(L.title) + '</h2>' + (st.uz && L.title_uz ? '<div class="dl-tuz notr">' + esc(L.title_uz) + '</div>' : '') +
+      (T.context ? '<div class="dl-ctx">' + esc(T.context) + (st.py ? '<div class="dl-ctx-py">' + esc(T.context_pinyin || pinyinOf(T.context)) + '</div>' : '') + (st.uz && T.context_uz ? '<div class="dl-ctx-py notr">' + esc(T.context_uz) + '</div>' : '') + '</div>' : '') +
       '<div id="dlgLines">' + T.lines.map(function (l, i) {
         var c = COLORS[Math.max(0, sp.indexOf(l.speaker)) % COLORS.length];
         var py = l.pinyin || pinyinOf(l.text);
@@ -200,7 +200,7 @@
           '<div class="dl-bubble" style="border-color:' + c + '">' +
             '<div class="dl-zh">' + esc(l.text) + '</div>' +
             (st.py && py ? '<div class="dl-py">' + esc(py) + '</div>' : '') +
-            (st.uz && l.uz ? '<div class="dl-uz">' + esc(l.uz) + '</div>' : '') +
+            (st.uz && l.uz ? '<div class="dl-uz notr">' + esc(l.uz) + '</div>' : '') +
           '</div>' +
           '<button type="button" class="dl-say" data-say="' + i + '" title="Shu gapni o\'qish">▶</button>' +
         '</div>';
@@ -294,7 +294,7 @@
       '.dl-bubble{flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-left:4px solid;border-radius:14px;padding:10px 14px;cursor:pointer;transition:transform .15s,box-shadow .15s}' +
       '.dl-bubble:hover{box-shadow:0 4px 14px rgba(0,0,0,.08)}' +
       '.dl-zh{font-family:"Noto Serif SC",serif;font-size:22px;line-height:1.5;color:var(--ink)}' +
-      '.dl-py{font-size:14px;color:var(--jade);margin-top:2px}.dl-uz{font-size:14px;color:var(--ink-soft);margin-top:4px}' +
+      '.dl-py{font-size:14px;color:var(--jade);margin-top:2px}.dl-uz{font-size:14px;color:var(--ink-soft);margin-top:4px}.dl-tuz{font-size:clamp(15px,1.4vw,24px);color:var(--ink-soft);margin:-8px 0 14px}' +
       '.dl-say{flex:none;width:34px;height:34px;margin-top:6px;border-radius:50%;border:0;background:var(--jade);color:#fff;cursor:pointer;font-size:13px}' +
       '.dl-line.now .dl-bubble{transform:scale(1.015);box-shadow:0 6px 22px rgba(0,0,0,.14);background:var(--paper-raised)}' +
       '.dl-line.now .dl-zh{color:var(--seal)}' +

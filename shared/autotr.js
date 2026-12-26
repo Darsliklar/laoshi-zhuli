@@ -8,7 +8,7 @@
   if (window.LZ_AUTOTR) return; window.LZ_AUTOTR = true;
   var me = document.currentScript && document.currentScript.src;
   var base = me ? new URL('tr/', me).href : '../shared/tr/';
-  var VER = '1';
+  var VER = '2';
   window.LZ_TR = window.LZ_TR || {};
   function lang() { try { var l = localStorage.getItem('ci.lang') || ''; return /^(ru|en|zh)$/.test(l) ? l : ''; } catch (e) { return ''; } }
   var cur = lang(); if (!cur) return;

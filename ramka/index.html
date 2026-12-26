@@ -973,11 +973,11 @@
 
       targetCtx.fillStyle = '#f7f4ee';
       targetCtx.font = `600 ${Math.round(Math.max(14, u * 6.5))}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-      targetCtx.fillText('Rasm yuklash', 0, u * 16);
+      targetCtx.fillText((window.LZ_tr || String)('Rasm yuklash'), 0, u * 16);
 
       targetCtx.fillStyle = 'rgba(255,255,255,0.65)';
       targetCtx.font = `400 ${Math.round(Math.max(11, u * 4.5))}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-      targetCtx.fillText('uchun shu yerga bosing', 0, u * 23);
+      targetCtx.fillText((window.LZ_tr || String)('uchun shu yerga bosing'), 0, u * 23);
       targetCtx.restore();
     }
 
@@ -1265,6 +1265,7 @@
       drawNameBadge(targetCtx);
     }
 
+    setTimeout(() => render(), 1500); // tanlangan til lug'ati yuklangach, rasmdagi yozuv ham yangilanadi
     function render() {
       drawScene(ctx, false);
     }
@@ -1684,6 +1685,6 @@
     // Boshlash
     currentFrame().then((u) => loadFrame(u));
   </script>
-<script src="../shared/autotr.js?v=1" defer></script>
+<script src="../shared/autotr.js?v=2" defer></script>
 </body>
 </html>

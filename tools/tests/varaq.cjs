@@ -1,7 +1,7 @@
 // 📄 Tayyor vazifalar (varaq/gen.js): har dars va hikoya uchun topshiriqlar to'g'ri tuzilishi, bir xil havola — bir xil varaq
 const path = require('path'), assert = require('assert'), ROOT = path.join(__dirname, '../..');
 globalThis.window = {};
-for (const f of ['hsk-xotira/js/data.js', 'hsk-xotira/js/examples.js', 'hsk-xotira/js/reading.js', 'laoshi/bank-dialogs.js']) require(path.join(ROOT, f));
+for (const f of ['hsk-xotira/js/data.js', 'hsk-xotira/js/examples.js', 'hsk-xotira/js/reading.js', 'laoshi/bank-dialogs.js', 'varaq/h4.js']) require(path.join(ROOT, f));
 const V = require(path.join(ROOT, 'varaq/gen.js')); let n = 0;
 function check(secs, at) {
   assert(secs.length, 'bo\'sh: ' + at);
@@ -17,7 +17,7 @@ function check(secs, at) {
     if (s.type === 'gap') assert.equal(new Set(s.box).size, s.items.filter(i => i.ans).length, at);
   }
 }
-for (const L of V.levels()) for (const l of V.lessons(L)) for (const seed of [1, 2, 3]) { const at = `HSK${L}/${l}#${seed} `, a = V.build({ L, n: l, seed }); check(a, at); assert.deepEqual(a, V.build({ L, n: l, seed })); if (L <= 3 && l <= 15) assert(['a', 'b', 'c'].every(k => a.some(s => s.skill === k)), at); }
+for (const L of V.levels()) for (const l of V.lessons(L)) for (const seed of [1, 2, 3]) { const at = `HSK${L}/${l}#${seed} `, a = V.build({ L, n: l, seed }); check(a, at); assert.deepEqual(a, V.build({ L, n: l, seed })); if (L <= 3 && l <= 15 || L === 4 && l <= 20) assert(['a', 'b', 'c'].every(k => a.some(s => s.skill === k)), at); }
 for (const s of V.stories()) for (const seed of [1, 2]) check(V.build({ r: s.id, seed }), s.id + ' ');
 assert.notDeepEqual(V.build({ L: 1, n: 3, seed: 1 }), V.build({ L: 1, n: 3, seed: 2 }));
 console.log('PASS ready worksheets: ' + n + ' sections, answers, stable links');

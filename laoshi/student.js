@@ -31,7 +31,7 @@ function scene(on){
   if(!on) return window.LZ_SCENE && LZ_SCENE.hide();
   if(window.LZ_SCENE) return LZ_SCENE.show(true);
   if(document.getElementById('lz-scene-js')) return;
-  const s = document.createElement('script'); s.id = 'lz-scene-js'; s.src = CI.root + 'shared/scene.js?v=1'; s.onload = () => { if(sceneOn) LZ_SCENE.show(true); }; document.head.appendChild(s);
+  const s = document.createElement('script'); s.id = 'lz-scene-js'; s.src = CI.root + 'shared/scene.js?v=2'; s.onload = () => { if(sceneOn) LZ_SCENE.show(true); }; document.head.appendChild(s);
 }
 function fail(msg){ page(`<div class="card center"><div style="font-size:48px">⚠️</div><p style="font-size:16px">${msg}</p></div>`); }
 function shuffle(a){ a = a.slice(); for(let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }

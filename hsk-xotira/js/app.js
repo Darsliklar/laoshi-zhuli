@@ -348,17 +348,43 @@
   $$('#nav button').forEach((b) => (b.onclick = () => go(b.dataset.go)));
 
   let lastRoute = '', npBusy = false;
+  /* 👩‍🏫 Kabinetdan kelgan xodim (ci.staff): Laoshi Zhuli sessiyasi bilan o'zi kiradi, o'quvchi kodi so'ralmaydi.
+     Sessiya bo'lmasa — oddiy kirish oynasi. Bir ochilishda bir marta uriniladi. */
+  let staffTry = 0;
+  function staffAuto() {
+    let st = ''; try { st = localStorage.getItem('ci.staff') || ''; } catch (e) {}
+    if (st !== '1' || staffTry === 2 || navigator.onLine === false) return false;
+    document.body.dataset.route = 'login';
+    $('#app').innerHTML = '<div class="view"><div class="empty">⏳ Laoshi hisobi tekshirilmoqda…<div id="tAuto" class="small muted" style="margin-top:8px"></div></div></div>';
+    if (staffTry) return true;
+    staffTry = 1;
+    (async () => {
+      try {
+        const auth = await fbAuth();
+        const u = auth.currentUser || await new Promise((res) => { const un = auth.onAuthStateChanged((x) => { un(); res(x); }); });
+        if (u) { await fbSession(u); try { sessionStorage.removeItem('hskm_after'); } catch (e) {} }
+      } catch (e) { toast(e.message, 'warn'); }
+      staffTry = 2; render();
+    })();
+    return true;
+  }
+  /* Kirishdan oldin ochmoqchi bo'lgan sahifaga qaytish */
+  function afterLogin() {
+    let a = ''; try { a = sessionStorage.getItem('hskm_after') || ''; sessionStorage.removeItem('hskm_after'); } catch (e) {}
+    if (a && a !== '#home' && a !== location.hash) location.hash = a; else render();
+  }
   function render() {
     const r = route();
     if (HW_TEST && ['hw', 'game', 'drill'].indexOf(r.name) < 0) { hwTestRestore(); HW_TEST = null; }
     if (!authed() && OPEN_ROUTES.indexOf(r.name) < 0) {
       if (r.name !== 'home') { try { sessionStorage.setItem('hskm_after', location.hash); } catch (e) {} }
+      if (staffAuto()) return;
       openModals.slice().forEach((m) => { try { m.close(); } catch (e) {} });
       lastRoute = 'login'; document.body.dataset.route = 'login'; document.body.classList.remove('in-game');
       const app0 = $('#app'); app0.innerHTML = ''; const v0 = document.createElement('div'); v0.className = 'view'; app0.appendChild(v0); vLogin(v0); window.scrollTo(0, 0); return;
     }
     document.body.classList.toggle('parent-mode', r.name === 'parent');
-    if (!P.active && r.name !== 'teacher' && r.name !== 'cert' && r.name !== 'parent' && r.name !== 'dc' && r.name !== 'dars') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
+    if (!P.active && !(TP.pin && ['pinyin', 'sheet'].indexOf(r.name) >= 0) && r.name !== 'teacher' && r.name !== 'cert' && r.name !== 'parent' && r.name !== 'dc' && r.name !== 'dars') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
     // Majburiy talaffuz mashqi: tugamaguncha boshqa bo'limlar yopiq (faqat mashq, sozlamalar, o'qituvchi paneli)
     { const gt = prGate(); if (gt && ['pron', 'settings', 'teacher', 'parent', 'cert', 'dars'].indexOf(r.name) < 0) { if (!prGate.warned || Date.now() - prGate.warned > 4000) { toast('🎤 Avval ustoz bergan majburiy talaffuz mashqini bajaring', 'warn'); prGate.warned = Date.now(); } go('pron', gt.code); return; } }
     if (r.name !== 'qd' && typeof QD !== 'undefined' && QD && QD.phase !== 'wait') qdLeave();
@@ -2020,7 +2046,7 @@
   const HW_KINDS = ['memory', 'speed', 'tone', 'write', 'build', 'speak', 'dict', 'chain', 'fill', 'order', 'family', 'chengyu'];
   async function vTeacher(v, code) {
     // Laoshi paneli endi Laoshi Zhuli → Kabinet → 📝 Vazifalar ichida (bu sahifa u yerda ?embed=1 bilan ochiladi)
-    if (!EMBED && !sessionStorage.getItem('hskm_tdirect')) {
+    if (!EMBED && TP.pin && !sessionStorage.getItem('hskm_tdirect')) {
       v.innerHTML = '<div class="card-ui" style="max-width:460px;margin:24px auto;text-align:center"><div style="font-size:46px">👩‍🏫</div><h2 style="margin:6px 0">Laoshi paneli ko\'chdi</h2>' +
         '<p class="small muted">Uyga vazifa, testlar, diktant, talaffuz, bellashuv va guruh sozlamalari endi bitta joyda — <b>Laoshi Zhuli → Kabinet → 📝 Vazifalar</b>.</p>' +
         '<a class="btn primary lg" style="width:100%;margin-top:10px" href="../kabinet/#tasks">📝 Vazifalarni ochish</a>' +
@@ -2044,14 +2070,14 @@
           if (route().name !== 'teacher') return;
           if (!u) return showForm();
           auto.textContent = '✅ ' + (u.email || '') + ' — kirilmoqda…';
-          try { await fbSession(u); render(); } catch (e) { auto.textContent = '⚠️ ' + e.message; showForm(); }
+          try { await fbSession(u); afterLogin(); } catch (e) { auto.textContent = '⚠️ ' + e.message; showForm(); }
         });
         form.onsubmit = async (ev) => {
           ev.preventDefault();
           const em = $('#tEmail', v).value.trim(), pw = $('#tPass', v).value, b = $('#tIn', v);
           if (!em || !pw) return toast('Email va parolni kiriting', 'warn');
           b.disabled = true;
-          try { const cr = await auth.signInWithEmailAndPassword(em, pw); await fbSession(cr.user); render(); }
+          try { const cr = await auth.signInWithEmailAndPassword(em, pw); await fbSession(cr.user); afterLogin(); }
           catch (e) { toast(e.code ? FB_ERR(e) : e.message, 'bad'); b.disabled = false; }
         };
         $('#tForgot', v).onclick = async (ev) => { ev.preventDefault(); const em = $('#tEmail', v).value.trim(); if (!em) return toast('Avval emailni yozing', 'warn'); try { await auth.sendPasswordResetEmail(em); toast('Parolni tiklash havolasi emailingizga yuborildi', 'ok'); } catch (e) { toast(FB_ERR(e), 'bad'); } };
@@ -4140,8 +4166,7 @@
       try {
         const p = await studentLogin(ci.value);
         toast('👋 Xush kelibsiz, ' + p.name + '!', 'ok');
-        let after = ''; try { after = sessionStorage.getItem('hskm_after') || ''; sessionStorage.removeItem('hskm_after'); } catch (e) {}
-        if (after && after !== '#home' && after !== location.hash) location.hash = after; else render();
+        afterLogin();
       } catch (e) { toast(e.message, 'bad'); b.disabled = false; b.textContent = 'Kirish'; ci.focus(); }
     };
     $('#lgT', v).onclick = () => go('teacher');

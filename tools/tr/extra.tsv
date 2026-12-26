@@ -1,0 +1,135 @@
+so'z, rasm va misollar — Daily Chinese with Doggy API'dan	слова, картинки и примеры — из API Daily Chinese with Doggy	words, pictures and examples — from the Daily Chinese with Doggy API	词语、图片和例句——来自 Daily Chinese with Doggy
+Dialoglar	Диалоги	Dialogues	对话
+HSK {n} dialoglari	Диалоги HSK {n}	HSK {n} dialogues	HSK {n} 对话
+HSK {n} 上 dialoglari	Диалоги HSK {n} 上	HSK {n}A dialogues	HSK {n} 上 对话
+HSK {n} 下 dialoglari	Диалоги HSK {n} 下	HSK {n}B dialogues	HSK {n} 下 对话
+{n}-dars · 课文{n}	Урок {n} · 课文{n}	Lesson {n} · 课文{n}	第{n}课 · 课文{n}
+Namuna	Образец	Sample	范例
+Tezlik	Скорость	Speed	语速
+o'zbekcha	узбекский	Uzbek	乌兹别克语
+Mening dialoglarim	Мои диалоги	My dialogues	我的对话
+JSON namunasi	Образец JSON	JSON sample	JSON 范例
+Gapni bosing — o'qiladi. ← → — oldingi/keyingi matn, Probel — hammasini o'qish/to'xtatish, F — katta ekran. "Rollarda o'qish"da tanlangan rol ovozsiz qoladi — o'sha gaplarni o'quvchi o'qiydi. O'z dialoglaringizni qo'shish: ⬇ Namuna faylidagidek JSON tayyorlang va ＋ JSON bilan yuklang.	Нажмите на фразу, и она прозвучит. ← → — предыдущий/следующий текст, пробел — читать всё/стоп, F — большой экран. В «чтении по ролям» выбранная роль молчит: эти фразы читает ученик. Свои диалоги: подготовьте JSON по образцу (⬇) и загрузите через ＋ JSON.	Click a sentence to hear it. ← → previous/next text, Space plays or stops all, F is full screen. In role reading the chosen role stays silent so the student reads it. To add your own dialogues, prepare a JSON like the ⬇ sample and upload it with ＋ JSON.	点击句子即可朗读。← → 上/下一篇，空格键朗读/停止全部，F 键全屏。“分角色朗读”中所选角色静音，由学员朗读。添加自己的对话：按 ⬇ 范例准备 JSON，用 ＋ JSON 上传。
+Dars	Урок	Lesson	课
+O'z JSON faylingizni qo'shing	Добавить свой JSON-файл	Add your own JSON file	添加自己的 JSON 文件
+O'quvchilarga Telegram orqali yuborish	Отправить ученикам в Telegram	Send to students via Telegram	通过 Telegram 发给学员
+Shu to'plamni o'chirish	Удалить этот набор	Delete this set	删除此对话集
+Rollarda o'qish: tanlangan rol ovozsiz qoladi	Чтение по ролям: выбранная роль молчит	Role reading: the chosen role stays silent	分角色朗读：所选角色静音
+Shu gapni o'qish	Прочитать эту фразу	Read this sentence	朗读此句
+Darslikdan so'zlar	Слова из учебника	Words from the textbook	教材词语
+Darslikdan: HSK darajasi va darsni tanlang	Из учебника: выберите уровень HSK и урок	From the textbook: choose the HSK level and lesson	从教材：选择 HSK 级别和课次
+Darslik	Учебник	Textbook	教材
+So'z qo'shish	Добавить слова	Add words	添加词语
+So'zlarni kiriting (/ , bo'sh joy yoki yangi qator bilan ajrating)	Введите слова (через /, пробел или с новой строки)	Enter words (separate with /, a space or a new line)	输入词语（用 /、空格或换行分隔）
+API'dan olish va qo'shish	Получить из API и добавить	Fetch from the API and add	从 API 获取并添加
+Yopish (Esc)	Закрыть (Esc)	Close (Esc)	关闭（Esc）
+Yopish	Закрыть	Close	关闭
+Chop etish	Печать	Print	打印
+Kartochkalar	Карточки	Cards	词卡
+Yozish daftari (田字格)	Прописи (田字格)	Writing sheets (田字格)	田字格练习本
+Diktant varag'i	Лист диктанта	Dictation sheet	听写纸
+Turi	Тип	Type	类型
+Daraja	Уровень	Level	级别
+Darslar	Уроки	Lessons	课次
+Varaqda	На листе	Per sheet	每页
+Ko'rsatish	Показывать	Show	显示
+Tartib	Порядок	Order	顺序
+Katak	Клетка	Cell	格子
+Katak turi	Вид клетки	Cell type	格子类型
+Namuna (kulrang)	Образец (серый)	Sample (grey)	描红（灰色）
+Qator	Строки	Rows	行数
+Guruh (ixtiyoriy)	Группа (необязательно)	Group (optional)	班级（可选）
+Tarjima	Перевод	Translation	翻译
+{n} ta	{n} шт.	{n}	{n} 个
+{n} ta (katta)	{n} (крупные)	{n} (large)	{n} 张（大）
+{n} ta (kichik)	{n} (мелкие)	{n} (small)	{n} 张（小）
+kichik ({n} mm)	мелкая ({n} мм)	small ({n} mm)	小（{n} 毫米）
+o'rta ({n} mm)	средняя ({n} мм)	medium ({n} mm)	中（{n} 毫米）
+katta ({n} mm)	крупная ({n} мм)	large ({n} mm)	大（{n} 毫米）
+yo'q	нет	none	无
+har belgiga {n} qator	{n} стр. на знак	{n} rows per character	每字 {n} 行
+pinyin + tarjima	пиньинь + перевод	pinyin + translation	拼音 + 翻译
+tarjima	перевод	translation	翻译
+aralash	вперемешку	mixed	打乱
+darslikdagidek	как в учебнике	as in the textbook	按教材顺序
+oddiy	обычная	plain	普通
+田 (xoch)	田 (крест)	田 (cross)	田字格
+米 (xoch + diagonal)	米 (крест и диагонали)	米 (cross and diagonals)	米字格
+Ikki tomonlama (old: ieroglif, orqa: tarjima)	Двусторонние (спереди иероглиф, сзади перевод)	Double-sided (character in front, translation on the back)	双面（正面汉字，背面翻译）
+Bir tomonlama (buklanadigan)	Односторонние (складываются)	Single-sided (foldable)	单面（可折叠）
+O'zbekcha	Узбекский	Uzbek	乌兹别克语
+O'zbekcha + English	Узбекский + английский	Uzbek + English	乌兹别克语 + 英语
+pinyin oldida ham	пиньинь и спереди	pinyin on the front too	正面也显示拼音
+javoblar varag'i	лист ответов	answer sheet	答案页
+ta so'z	слов	words	个词
+varaq A{n}	листов A{n}	A{n} sheets	张 A{n}
+Printerda	На принтере выберите	On the printer choose	打印机请选择
+«Ikki tomonlama — uzun qirra bo'yicha»	«Двусторонняя — по длинному краю»	“Double-sided, long edge”	“双面——长边翻转”
+(Long edge / 双面 长边翻转) ni tanlang. Printer ikki tomonlama bosmasa: avval toq varaqlarni, keyin qog'ozni aylantirib juft varaqlarni bosing. Chop etish oynasida	(Long edge / 双面 长边翻转). Если принтер не печатает с двух сторон: сначала нечётные листы, затем переверните бумагу и печатайте чётные. В окне печати	(Long edge / 双面 长边翻转). If the printer has no double-sided mode, print odd sheets first, then flip the paper and print even ones. In the print window set	（Long edge / 双面 长边翻转）。若打印机不支持双面：先打印奇数页，再翻面打印偶数页。打印窗口中设置
+Masshtab: {n}%	Масштаб: {n}%	Scale: {n}%	缩放：{n}%
+Hoshiyalar: yo'q	Поля: нет	Margins: none	页边距：无
+va	и	and	和
+bo'lsin.	.	.	。
+Old tomon	Лицевая сторона	Front	正面
+Orqa tomon	Оборот	Back	背面
+Old tomon · {n}/{n}	Лицевая сторона · {n}/{n}	Front · {n}/{n}	正面 · {n}/{n}
+Orqa tomon · {n}/{n}	Оборот · {n}/{n}	Back · {n}/{n}	背面 · {n}/{n}
+HSK {n} · {n}-dars	HSK {n} · урок {n}	HSK {n} · Lesson {n}	HSK {n} · 第{n}课
+Bu darsda so'z topilmadi	В этом уроке нет слов	No words in this lesson	本课没有词语
+Bu darsda so'z topilmadi. Boshqa darsni tanlang	В этом уроке нет слов. Выберите другой	No words in this lesson. Choose another	本课没有词语，请选择其他课
+ta so'z · har qatorda {n} katak: {n}-si namuna, keyingi {n} tasi ustidan yozish uchun kulrang. Chop etishda	слов · в строке {n} клеток: {n}-я — образец, следующие {n} серые, для обводки. При печати	words · {n} cells per row: cell {n} is the model, the next {n} are grey for tracing. When printing, set	个词 · 每行 {n} 格：第 {n} 格为范字，后 {n} 格为描红。打印时设置
+ta so'z · kataklar soni so'zdagi ieroglif soniga teng.	слов · число клеток равно числу иероглифов.	words · one cell for each character.	个词 · 格数与字数相同。
+ta so'z · kataklar soni so'zdagi ieroglif soniga teng. Javoblar alohida (oxirgi) sahifada — o'quvchilarga tarqatishda uni olib qoling.	слов · число клеток равно числу иероглифов. Ответы на отдельном (последнем) листе: не раздавайте его ученикам.	words · one cell for each character. Answers are on the separate last sheet; keep it when handing out.	个词 · 格数与字数相同。答案在最后一页，分发时请留下。
+Yangi Yilda Yangi Marralar	Новый год — новые вершины	New Year, New Goals	新年新目标
+@xiaogou_hsk • O'quvchilar uchun rasm ramkasi	@xiaogou_hsk • Фоторамка для учеников	@xiaogou_hsk • Photo frame for students	@xiaogou_hsk • 学员照片相框
+Ramka tayyorlanmoqda	Рамка готовится	Preparing the frame	相框准备中
+Ramka rasmi ochilmadi. Internetni tekshirib, sahifani yangilang yoki ramkani qo'lda tanlang	Рамка не открылась. Проверьте интернет и обновите страницу или выберите рамку вручную	The frame did not load. Check your connection and refresh, or choose a frame by hand	相框未能打开。请检查网络并刷新，或手动选择相框
+Ramkani qo'lda tanlash	Выбрать рамку вручную	Choose a frame by hand	手动选择相框
+O'zingizning rasmingizni yuklang	Загрузите своё фото	Upload your photo	上传您的照片
+Boshqa rasm yuklash	Загрузить другое фото	Upload another photo	上传另一张
+Telefon: {n} barmoq — surish, {n} barmoq — kattalashtirish (pinch) va aylantirish	Телефон: {n} палец — двигать, {n} пальца — увеличить и повернуть	Phone: {n} finger moves, {n} fingers zoom and rotate	手机：{n} 指移动，{n} 指缩放和旋转
+Ism yozish	Имя	Name	姓名
+O'quvchi ismi (masalan: Jasmina Karimova)	Имя ученика (например: Жасмина Каримова)	Student name (e.g. Jasmina Karimova)	学员姓名（如 Jasmina Karimova）
+Qo'shimcha yozuv — ixtiyoriy (masalan: HSK {n})	Доп. надпись — по желанию (например: HSK {n})	Extra text, optional (e.g. HSK {n})	附加文字——可选（如 HSK {n}）
+Uslub	Стиль	Style	样式
+Qizil lenta	Красная лента	Red ribbon	红丝带
+Oltin yozuv	Золотая надпись	Gold lettering	金色字
+Oq yorliq	Белая плашка	White label	白色标签
+Shrift	Шрифт	Font	字体
+Zamonaviy	Современный	Modern	现代
+Klassik	Классический	Classic	经典
+Qo'lyozma	Рукописный	Handwritten	手写
+Joylashuv	Расположение	Position	位置
+Chetda	С краю	Edge	边缘
+Ichida	Внутри	Inside	内部
+Yuqorida	Сверху	Top	上方
+Shrift o'lchami	Размер шрифта	Font size	字号
+Yuqori / past	Выше / ниже	Up / down	上 / 下
+Rasmni sozlash	Настройка фото	Adjust the photo	调整照片
+Kattalashtirish	Увеличить	Zoom in	放大
+Kichraytirish	Уменьшить	Zoom out	缩小
+Yonboshlatish (aylantirish)	Поворот	Rotate	旋转
+Markaz	По центру	Centre	居中
+Yonlamasiga teskari	Отразить по горизонтали	Flip horizontally	水平翻转
+Tik teskari	Отразить по вертикали	Flip vertically	垂直翻转
+Rasmni yuklab olish (PNG)	Скачать фото (PNG)	Download the photo (PNG)	下载图片（PNG）
+Ramka rasmini almashtirish	Сменить рамку	Change the frame	更换相框
+Tayyor! Agar fayl avtomatik saqlanmagan bo'lsa, rasmni bosib turing va	Готово! Если файл не сохранился сам, нажмите и удерживайте фото, затем выберите	Done! If the file did not save by itself, press and hold the photo and choose	完成！如未自动保存，请长按图片并选择
+«Saqlash»	«Сохранить»	“Save”	“保存”
+ni bosing.	.	.	。
+Ulashish / Saqlash	Поделиться / Сохранить	Share / Save	分享 / 保存
+Qayta yuklash	Скачать ещё раз	Download again	重新下载
+Tozalash	Очистить	Clear	清除
+Rasmni ochib bo'lmadi. Boshqa JPG/PNG rasm tanlab ko'ring	Не удалось открыть фото. Выберите другой JPG/PNG	The photo could not be opened. Try another JPG/PNG	无法打开图片，请换一张 JPG/PNG
+Dars boshida takrorlash	Повторение в начале урока	Warm-up review	课前复习
+Aralashtirish	Перемешать	Shuffle	打乱
+Avtomatik bot xabarlari	Автосообщения бота	Automatic bot messages	机器人自动消息
+IP / ism	IP / имя	IP / name	IP / 姓名
+tinglang · pinyin bilan o'qing · ovoz chiqarib takrorlang	слушайте · читайте с пиньинем · повторяйте вслух	listen · read with pinyin · repeat aloud	听 · 看拼音读 · 跟读
+Samarqand davlat chet tillari instituti qoshidagi Konfutsiy instituti	Институт Конфуция при Самаркандском государственном институте иностранных языков	Confucius Institute at Samarkand State Institute of Foreign Languages	撒马尔罕国立外国语学院孔子学院
+varaq A{n} · Printerda	листов A{n} · На принтере выберите	A{n} sheets · On the printer choose	张 A{n} · 打印机请选择
+masalan: HSK {n} ({n}:{n})	например: HSK {n} ({n}:{n})	e.g. HSK {n} ({n}:{n})	例如：HSK {n}（{n}:{n}）
+HSK {n} / HSK {n}上 · {n}–{n}-dars	HSK {n} / HSK {n}上 · уроки {n}–{n}	HSK {n} / HSK {n}上 · lessons {n}–{n}	HSK {n} / HSK {n}上 · 第{n}–{n}课
+HSK {n} / HSK {n}下 · {n}–{n}-dars	HSK {n} / HSK {n}下 · уроки {n}–{n}	HSK {n} / HSK {n}下 · lessons {n}–{n}	HSK {n} / HSK {n}下 · 第{n}–{n}课
+Rasm yuklash	Загрузить фото	Upload a photo	上传照片
+uchun shu yerga bosing	нажмите здесь	tap here	点击此处

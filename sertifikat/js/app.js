@@ -10,7 +10,7 @@
   const NAV_ICONS = { dashboard: 'dashboard', data: 'table', template: 'template', mapping: 'mapping', design: 'design', preview: 'preview', generate: 'generate', settings: 'settings' };
 
   const DEFAULT_SETTINGS = {
-    lang: 'uz', theme: 'system', defaultPage: 'A4-landscape', quality: 'standard',
+    lang: (() => { try { const l = localStorage.getItem('ci.lang'); return l === 'ru' ? 'ru' : l === 'en' || l === 'zh' ? 'en' : 'uz'; } catch (e) { return 'uz'; } })(), theme: 'system', defaultPage: 'A4-landscape', quality: 'standard',
     filename: '{{certificate_id}}_{{name}}', idFormat: '{{PREFIX}}-{{YEAR}}-{{NUMBER}}', dateFormat: 'dd.mm.yyyy', certLang: 'uz',
   };
 

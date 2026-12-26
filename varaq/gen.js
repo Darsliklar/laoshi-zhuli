@@ -24,15 +24,18 @@
   function seg(t) { const d = base().dict, out = []; let i = 0; while (i < t.length) { if (!han.test(t[i])) { if (/[A-Za-z0-9]/.test(t[i])) { let j = i; while (j < t.length && /[A-Za-z0-9]/.test(t[j])) j++; out.push(t.slice(i, j)); i = j; } else i++; continue; } let k = Math.min(4, t.length - i); while (k > 1 && !d.has(t.slice(i, i + k))) k--; out.push(t.slice(i, i + k)); i += k; } return out; }
   const plain = t => String(t).replace(/[^\u4e00-\u9fffA-Za-z0-9]/g, '');
   // Darsning misol gaplari: har so'zdan, takrorsiz
-  function sents(L, n, r) { const seen = new Set(), o = []; for (const w of mix(words(L, n), r)) for (const e of mix((W.HSK_EX || {})[w.hz] || [], r)) { const p = plain(e[0]); if (seen.has(p) || p.length < 4 || p.length > 17 || !e[2]) continue; seen.add(p); o.push({ zh: e[0], py: e[1], uz: e[2], w: w.hz }); break; } return o; }
+  function sents(L, n, r, extra) { const seen = new Set(), o = []; for (const w of mix(words(L, n), r)) for (const e of mix((W.HSK_EX || {})[w.hz] || [], r)) { const p = plain(e[0]); if (seen.has(p) || p.length < 4 || p.length > 17 || !e[2]) continue; seen.add(p); o.push({ zh: e[0], py: e[1], uz: e[2], w: w.hz }); break; }
+    // Misol gaplari yo'q darajada (HSK 4) — darsning ishlatilmay qolgan matnidagi qisqa gaplar
+    if (o.length < 4 && extra) for (const l of mix(extra.lines, r)) { const p = plain(l[1]); if (seen.has(p) || p.length < 4 || p.length > 26 || !l[3]) continue; seen.add(p); o.push({ zh: l[1], py: l[2], uz: l[3], w: '' }); }
+    return o; }
   const S = (id, skill, type, uz, zh, items, x) => Object.assign({ id, skill, type, uz, zh, items }, x || {});
   const AB = 'ABCDEFGH';
 
   function lesson(L, n, seed) {
-    const r = rng(L + '.' + n + '.' + seed), ws = words(L, n), out = [], pool = sents(L, n, r), D = mix(dialogs(L, n), r);
+    const r = rng(L + '.' + n + '.' + seed), ws = words(L, n), out = [], D = mix(dialogs(L, n), r), pool = sents(L, n, r, D[3]);
     let at = 0; const take = k => pool.slice(at, at += k);
     // ---- 👂 eshitish
-    const p1 = take(5);
+    const p1 = take(L > 3 ? 0 : 5);
     if (p1.length >= 4) { const uz = [...new Set(pool.map(x => x.uz))];
       out.push(S('a1', 'a', 'pick', 'Tinglang va to‘g‘ri tarjimani belgilang.', '听录音，选择正确的翻译。', p1.map(x => { const o = mix(uz.filter(u => u !== x.uz), r).slice(0, 2), all = mix([x.uz, ...o], r); return { say: x.zh, py: x.py, opts: all, ans: all.indexOf(x.uz) }; })));
     } else if (ws.length >= 6) { const q = mix(ws, r).slice(0, 8);
