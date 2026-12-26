@@ -234,6 +234,14 @@ addEventListener('keydown', e => {
   if(e.code === 'Space'){ e.preventDefault(); if(S.tab === 'wheel') S.spin(); else if(S.tab === 'timer') S.tmToggle(); }
 });
 document.addEventListener('ci:lang', draw);
+/* 📱 Telefon pult */
+const closeRes = () => { const e = document.querySelector('.big-result'); if(e) e.click(); };
+window.LZ_PULT_A = { page: 'asboblar',
+  state: () => ({ i: null, n: 0, acts: ['wheel', 'spin', 'teams', 'split', 'order', 'shuffle', 'pairs'], on: { wheel: S.tab === 'wheel', teams: S.tab === 'teams', order: S.tab === 'order' },
+    res: S.tab === 'wheel' ? (S.spinning ? '…' : S.result ? S.result.name : '') : S.tab === 'order' && S.order && !S.order.pairs ? S.order.list[S.cur].name : '' }),
+  next: () => { if(S.tab === 'order' && S.order) S.nextOrd(); else if(S.tab === 'wheel') window.LZ_PULT_A.act('spin'); },
+  prev: () => { closeRes(); if(S.tab === 'order' && S.order && !S.order.pairs){ S.cur = (S.cur - 1 + S.order.list.length) % S.order.list.length; drawStage(); } },
+  act: id => { closeRes(); if(id === 'wheel' || id === 'teams' || id === 'order') S.go(id); else if(id === 'spin'){ if(S.tab !== 'wheel') S.go('wheel'); S.spin(); } else if(id === 'split'){ if(S.tab !== 'teams') S.go('teams'); S.split(); } else if(id === 'shuffle' || id === 'pairs'){ if(S.tab !== 'order') S.go('order'); id === 'pairs' ? S.pairs() : S.shuffleOrder(); } } };
 
 /* ---------------------------------------------------------------- kirish (ixtiyoriy) */
 draw();

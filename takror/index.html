@@ -79,10 +79,15 @@ document.getElementById('bMix').onclick = () => { for (let k = W.length - 1; k >
 document.getElementById('bAll').onclick = () => { all = !all; document.getElementById('bAll').textContent = all ? '🃏 Kartochka' : '▦ Ro\'yxat'; draw(); };
 document.getElementById('bFs').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
 document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next(); } else if (e.key === 'ArrowLeft') prev(); else if (e.key.toLowerCase() === 's') say(); });
+window.LZ_PULT_A = { page: 'takror', next, prev,
+  state: () => { const f = (w) => w && ({ h: w.hz, p: w.py, u: w.uz }); return { i, n: W.length, cur: f(W[i]), next: f(W[i + 1]), step: all ? -1 : step, acts: ['say', 'skip', 'mix', 'all'], on: { all } }; },
+  go: (k) => { if (W[k]) { all = false; i = k; step = 0; draw(); } }, list: () => W.map((w) => [w.hz, w.py]),
+  act: (id) => ({ say, skip: document.getElementById('bNext').onclick, mix: document.getElementById('bMix').onclick, all: document.getElementById('bAll').onclick }[id] || (() => {}))() };
 draw();
 })();
 </script>
+<script src="../shared/pult.js?v=1" defer></script>
 <script src="../shared/autotr.js?v=3" defer></script>
-<script src="../shared/tour.js?v=3" defer></script>
+<script src="../shared/tour.js?v=4" defer></script>
 </body>
 </html>

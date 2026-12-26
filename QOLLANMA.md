@@ -305,6 +305,19 @@ erkin yozish rejimiga o'tadi va uni laoshi baholaydi.
 
 **Doska juda sekin ochiladi.** Fayl 30 MB, birinchi ochilishda yuklanadi, keyin brauzer keshlaydi.
 
+## 15a. Qog'oz test va telefon kamerasi (`qogoz/`)
+
+1. Kabinet → «Qog'oz testni kamera bilan tekshirish» → «＋ HSK varag'i». Darajani tanlang, to'g'ri javoblarni bosing yoki bittada yozing (`√×ACB…`). Zhuli'da tuzilgan variantli testlar ham ro'yxatda turadi.
+2. «🖨 Varaq»: har bir o'quvchiga ismi yozilgan varaq. Printerda A4, 100% masshtab.
+3. O'quvchilar kataklarni 2B qalam bilan to'liq bo'yaydi.
+4. Telefonda «📷 Tekshirish»: varaqni to'liq kadrga oling. Signal chiqsa, ball Natijalar jadvaliga yozilgan bo'ladi. Aniq ko'rinmagan katakni sahifa so'raydi. Yozma savollarni surat bo'yicha o'zingiz baholaysiz.
+
+Suratlar saqlanmaydi. Varaq chop etilgandan keyin testga savol qo'shilsa yoki olib tashlansa, eski varaq mos kelmaydi. HSK varag'i mashq uchun, rasmiy blank emas.
+
+## 15b. Telefon pult (`pult/`)
+
+Make Easy PPT, doska, «Tanlov va taymer» yoki takrorlash sahifasida «📱 Pult»ni bosing, QR kodni telefon bilan oching va telefonda chiqqan 3 xonali raqamni **kompyuterda** bosing. Boshqa raqamlar begona telefonlarniki. Kompyuter telefonni 12 soat eslab qoladi, «Unutish» tugmasi uzadi. To'liq ekranni telefondan yoqib bo'lmasa (brauzer qoidasi), kompyuterda bir marta bosing.
+
 ## 16. Telegram bot (@rest_osbot)
 
 Laoshi ko'p ishni telefondan, botda qiladi. Hammasi Laoshi Zhuli'ga yoziladi. To'liq rasmli qo'llanma (4 tilda): `hsk-xotira/qollanma/oqituvchi.html`.

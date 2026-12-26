@@ -152,6 +152,7 @@ function testRow(id, x, opts){
         {label:'⧉ ' + t('l.duplicate'), fn:`L.copyTest('${id}')`},
         qs.some(k => L.HANZI_TYPES.includes(x.questions[k].type)) ? {label:'🖥 ' + t('hz.present'), fn:`L.hz.present('${id}')`} : null,
         {label:'🖨 ' + t('l.printPaper'), fn:`L.printPaper('${id}')`},
+        qs.some(k => ['single','multi','tf'].includes(x.questions[k].type)) ? {label:'📷 ' + ({ru:'Бланк ответов и камера',en:'Answer sheet & camera',zh:'答题卡与摄像头批改'}[CI.lang] || 'Javob varag‘i va kamera'), fn:`window.open('../qogoz/#${id}','_blank')`} : null,
         CI.isAdmin() ? {label: x.shared ? '🚫 ' + t('l.unshare') : '🌐 ' + t('l.makeShared'), fn:`L.setShared('${id}', ${!x.shared})`} : null,
         {label:'🗑 ' + t('c.delete'), fn:`L.delTest('${id}')`, danger:true}
       ])}`}

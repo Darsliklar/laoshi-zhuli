@@ -1,0 +1,43 @@
+// 📷 Qog'oz test o'quvchisi (qogoz/sheet.js, qogoz/omr.js): sun'iy suratlar — qiyshiq, soyali, xira, egilgan, teskari
+const path = require('path'), assert = require('assert'); const S = require(path.join(__dirname, '../../qogoz/sheet.js')), O = require(path.join(__dirname, '../../qogoz/omr.js')), P = S.P;
+let sd = 7; const R = () => { sd = Math.imul(sd ^ sd >>> 15, 1 | sd); sd = sd + Math.imul(sd ^ sd >>> 7, 61 | sd) ^ sd; return ((sd ^ sd >>> 14) >>> 0) / 4294967296; }, rr = (a, b) => a + (b - a) * R();
+const specHSK = lv => { let n = 0; const o = []; S.HSK[lv].forEach(([sec, c, t]) => { for (let i = 0; i < c; i++) { n++; o.push({ id: 'q' + n, n, k: t === 'tf' ? 'tf' : typeof t === 'number' ? 'one' : 'man', o: t === 'tf' ? 2 : +t || 0, sec, abc: t === 'abc' }); } }); return o; };
+const K = 8;   // px/mm
+function paper(spec, L, id, marks, pencil) {
+  const w = P.w * K, h = P.h * K, d = new Uint8Array(w * h).fill(244);
+  const box = (cx, cy, bw, bh, v, a = 1) => { for (let y = Math.round((cy - bh / 2) * K); y < (cy + bh / 2) * K; y++) for (let x = Math.round((cx - bw / 2) * K); x < (cx + bw / 2) * K; x++) if (x >= 0 && y >= 0 && x < w && y < h) d[y * w + x] = d[y * w + x] * (1 - a) + v * a; };
+  P.mk.forEach(([x, y]) => box(x, y, P.m, P.m, 22)); S.bits(id.t, id.s).forEach((b, i) => { const [x, y] = S.bitPos(i); if (b) box(x, y, P.bit, P.bit, 22); });
+  L.rows.forEach(y => box(P.track, y, 3, 1.6, 22)); L.bars.forEach(b => box(102, b.y + 3, 162, 5.6, 205)); box(60, 30, 70, 10, 120, .4);
+  L.cells.forEach(c => { box(c.x + 3, c.y, 3.4, 1.6, 90, .5); c.b.forEach(([x, y]) => { box(x - P.bw / 2 + .2, y, .3, P.bh, 150); box(x + P.bw / 2 - .2, y, .3, P.bh, 150); box(x, y, 1.3, 1.6, 165, .55); }); });
+  L.man.forEach(m => box(m.x + m.w / 2, m.y + m.h, m.w, .25, 150));
+  L.cells.forEach(c => (marks[c.id] || []).forEach(j => { const [x, y] = c.b[j], v = pencil(); box(x + rr(-.5, .5), y + rr(-.3, .3), P.bw * rr(.72, 1), P.bh * rr(.68, 1), v, .93); }));
+  return { d, w, h };
+}
+function shoot(p, o) {   // o: {W,H,c:[4 burchak], curl, light, blur, noise}
+  const Hm = O.homography(o.c, [[0, 0], [P.w, 0], [P.w, P.h], [0, P.h]]), d = new Float32Array(o.W * o.H);
+  for (let y = 0; y < o.H; y++) for (let x = 0; x < o.W; x++) { const [u, v0] = O.at(Hm, x, y), v = v0 + o.curl * Math.sin(Math.PI * u / P.w), a = u * K | 0, b = v * K | 0; let z = a >= 0 && b >= 0 && a < p.w && b < p.h ? p.d[b * p.w + a] : 95 + 25 * Math.sin(x / 37) * Math.cos(y / 53); z *= 1 - o.light * (x / o.W * .7 + y / o.H * .3); d[y * o.W + x] = z; }
+  let s = d; for (let k = 0; k < o.blur; k++) { const t = new Float32Array(s.length); for (let y = 1; y < o.H - 1; y++) for (let x = 1; x < o.W - 1; x++) { const i = y * o.W + x; t[i] = (s[i] * 4 + (s[i - 1] + s[i + 1] + s[i - o.W] + s[i + o.W]) * 2 + s[i - o.W - 1] + s[i - o.W + 1] + s[i + o.W - 1] + s[i + o.W + 1]) / 16; } s = t; }
+  const out = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) out[i] = Math.max(0, Math.min(255, s[i] + (R() + R() + R() - 1.5) * o.noise)); return { d: out, w: o.W, h: o.H };
+}
+let shots = 0, missed = 0, cells = 0, wrong = 0, flagged = 0, ms = 0;
+const N = +process.env.N || 4;
+for (const lv of [1, 2, 3, 4, 5, 6]) for (let it = 0; it < N; it++) {
+  const spec = specHSK(lv), L = S.layout(spec), id = { t: S.tag('test' + lv, spec), s: it % 3 ? S.stag('stu' + it) : 0 }, marks = {}, truth = {};
+  L.cells.forEach(c => { if (R() < .06) return; const j = Math.floor(R() * c.b.length); marks[c.id] = [j]; truth[c.id] = c.k === 'tf' ? j === 0 : j; });
+  const base = rr(45, 105), p = paper(spec, L, id, marks, () => base + rr(-12, 18)), W = 1080, H = 1440, sc = rr(.8, .95), pw = W * sc, ph = pw * P.h / P.w > H * .97 ? H * .97 : pw * P.h / P.w, qw = ph * P.w / P.h, j = () => rr(-45, 45), x0 = (W - qw) / 2, y0 = (H - ph) / 2;
+  let c = [[x0 + j(), y0 + j()], [x0 + qw + j(), y0 + j()], [x0 + qw + j(), y0 + ph + j()], [x0 + j(), y0 + ph + j()]].map(([a, b]) => [Math.max(4, Math.min(W - 4, a)), Math.max(4, Math.min(H - 4, b))]);
+  const turn = it % 4 === 3; if (turn) c = [c[2], c[3], c[0], c[1]];   // teskari ushlangan
+  const g = shoot(p, { W, H, c, curl: rr(-1.6, 1.6), light: rr(0, .45), blur: Math.floor(rr(0, 3)), noise: rr(4, 22) });
+  shots++; const t0 = Date.now(), F = O.find(g); if (!F) { missed++; ms += Date.now() - t0; continue; }
+  assert.deepEqual(F.id, id); const q = O.quality(g, F, L), r = O.read(g, F, L); ms += Date.now() - t0;
+  if (process.env.V) console.log(lv, it, 'sifat', q.toFixed(2), 'shubha', r.doubt.length, turn ? 'teskari' : '');
+  L.cells.forEach(k => { cells++; if (r.doubt.includes(k.id)) { flagged++; return; } if (r.ans[k.id] !== truth[k.id]) { wrong++; if (process.env.V) console.log('  xato', k.id, r.ans[k.id], truth[k.id], r.dark[k.id].map(z => z.toFixed(2)).join(' ')); } });
+}
+// Ikki belgi, och belgi, ko'p javobli savol va varaqsiz kadr
+{ const spec = [{ id: 'a', n: 1, k: 'one', o: 4, sec: 'q' }, { id: 'b', n: 2, k: 'many', o: 4, sec: 'q' }, { id: 'c', n: 3, k: 'one', o: 4, sec: 'q' }, { id: 'd', n: 4, k: 'tf', o: 2, sec: 'q' }], L = S.layout(spec), id = { t: S.tag('x', spec), s: 0 };
+  const g = shoot(paper(spec, L, id, { a: [1, 3], b: [0, 2], d: [1] }, () => 60), { W: 1080, H: 1440, c: [[60, 40], [1010, 60], [1020, 1390], [50, 1400]], curl: 0, light: .1, blur: 1, noise: 6 }), F = O.find(g), r = O.read(g, F, L);
+  assert(r.doubt.includes('a')); assert.deepEqual(r.ans.b, [0, 2]); assert.deepEqual(r.blank, ['c']); assert.equal(r.ans.d, false);
+  const e = new Uint8Array(1080 * 1440); for (let i = 0; i < e.length; i++) e[i] = 90 + R() * 120; assert.equal(O.find({ d: e, w: 1080, h: 1440 }), null); }
+assert.equal(S.unbits(S.bits(5, 9)).s, 9); { const b = S.bits(5, 9); b[3] ^= 1; assert.equal(S.unbits(b), null); }
+console.log(`PASS paper scan: ${shots} shots, ${missed} not found, ${cells} cells, ${wrong} wrong, ${flagged} flagged, ${Math.round(ms / shots)} ms each`);
+assert(missed <= shots * .1 && wrong === 0 && flagged <= cells * .02);

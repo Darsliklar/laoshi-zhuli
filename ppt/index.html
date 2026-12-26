@@ -1670,6 +1670,31 @@
     if(!document.webkitFullscreenElement){ $("#app").classList.remove("present-mode"); $("#presentToolbar").classList.add("hidden"); }
   });
 
+  /* ---------------- 📱 Telefon pult (shared/pult.js) ---------------- */
+  function pultWord(w, full){
+    if(!w) return null;
+    var tr = w.tr || {}, o = { h:w.hanzi, p:w.pinyin, u:tr.uz || tr.en || "", r:tr.ru || "", e:tr.en || "" };
+    if(full) o.ex = (w.examples || []).slice(0,3).map(function(x){ return [x.zh, x.py, x.uz || x.en || "", x.ru || "", x.en || ""]; });
+    return o;
+  }
+  window.LZ_PULT_A = {
+    page: "ppt",
+    state: function(){ return { i:currentIndex, n:words.length, cur:pultWord(words[currentIndex], true), next:pultWord(words[currentIndex+1]),
+      acts:["say","write","anim","full"], on:{ full:$("#app").classList.contains("present-mode"), write:!$("#bigWriterOverlay").classList.contains("hidden") } }; },
+    next: function(){ $("#bigWriterOverlay").classList.add("hidden"); renderSlide(currentIndex+1, true); },
+    prev: function(){ $("#bigWriterOverlay").classList.add("hidden"); renderSlide(currentIndex-1, true); },
+    go: function(i){ if(i >= 0 && i < words.length){ $("#bigWriterOverlay").classList.add("hidden"); renderSlide(i, true); } },
+    list: function(){ return words.map(function(w){ return [w.hanzi, w.pinyin]; }); },
+    act: function(id, x){
+      var w = words[currentIndex], big = !$("#bigWriterOverlay").classList.contains("hidden"); if(!w) return;
+      if(id === "say") speak(w.hanzi);
+      else if(id === "ex" && w.examples && w.examples[x]) speak(w.examples[x].zh);
+      else if(id === "write"){ if(big) $("#bigWriterOverlay").classList.add("hidden"); else openBigWriter(w); }
+      else if(id === "anim"){ if(!big) openBigWriter(w); setTimeout(function(){ animateAll(bigCharWriters, w.hanzi); }, big ? 0 : 500); }
+      else if(id === "full") togglePresent();
+    }
+  };
+
   /* ---------------- Print / Save as PDF ---------------- */
   function buildPrintHtml(){
     var container = $("#printContainer");
@@ -1767,7 +1792,9 @@
   }, true);
 })();
 </script>
+<style>html:not(.lz-ok) #lzp-b{display:none!important}</style>
+<script src="../shared/pult.js?v=1" defer></script>
 <script src="../shared/autotr.js?v=3" defer></script>
-<script src="../shared/tour.js?v=3" defer></script>
+<script src="../shared/tour.js?v=4" defer></script>
 </body>
 </html>

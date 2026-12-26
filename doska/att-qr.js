@@ -91,6 +91,16 @@
     b.innerHTML = '<b>' + ic + '</b>' + label; b.onclick = function () { kind === 'ppt' ? pptToggle() : open(kind); };
     document.body.appendChild(b); return b;
   }
+  /* 📱 Telefon pult: doska slaydi, ustidagi Make Easy PPT yoki asboblar oynasi */
+  var pin = function () { return document.querySelector('.page-input input'); }, bkey = function (k) { dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); };
+  var inner = function (box) { try { return box.querySelector('iframe').contentWindow.LZ_PULT_A || null; } catch (e) { return null; } };
+  window.LZ_PULT_A = { page: 'doska',
+    sub: function () { return ov ? inner(ov) : pptShown() ? inner(ppt) : null; },
+    up: function (id) { return id === 'ppt' || id === 'tl' || id === 'att'; }, acts: function () { return ['ppt', 'tl', 'att']; },
+    state: function () { var i = pin(), o = i && i.parentNode.querySelector('.of'), n = o ? parseInt(o.textContent.replace(/\D/g, ''), 10) || 0 : 0; return { i: i ? (parseInt(i.value, 10) || 1) - 1 : null, n: n, acts: ['first', 'last', 'full', 'spot'], on: { ppt: pptShown(), tl: ovKind === 'tl', att: ovKind === 'att' } }; },
+    next: function () { bkey('PageDown'); }, prev: function () { bkey('PageUp'); },
+    go: function (n) { var i = pin(); if (!i) return; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, String(n + 1)); i.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(function () { i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }, 30); },
+    act: function (id) { if (id === 'ppt') pptToggle(); else if (id === 'tl' || id === 'att') { pptHide(); open(id); } else bkey({ first: 'Home', last: 'End', full: 'F5', spot: 's' }[id]); } };
   function add() {
     if (document.getElementById('lz-att')) return;
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
