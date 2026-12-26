@@ -1,5 +1,6 @@
-// ✍️ QR davomat — «ism bilan» rejimi: ismni ro'yxatdan topish va belgilash mantig'i (tarmoqsiz, sinovda ham ishlaydi).
-// Ro'yxat telefonga hech qachon yuborilmaydi: o'quvchi ismini yozadi, server faqat bitta mos ismni qaytaradi.
+// ✍️ QR davomat — «ism bilan» rejimi (yangi guruh uchun): o'quvchi ismini o'zi yozadi. Ro'yxatda bo'lmasa — guruhga qo'shiladi,
+// shaxsiy kod oladi va shu darsga belgilanadi; ro'yxatda bo'lsa «Bu sizmi?» deb so'raladi. Mantiq tarmoqsiz, sinovda ham ishlaydi.
+// Ro'yxat telefonga hech qachon yuborilmaydi; bor o'quvchining kodi ham qaytarilmaydi — kod faqat yangi qo'shilganga beriladi.
 const CYR: Record<string, string> = { а: 'a', б: 'b', в: 'v', г: 'g', ғ: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', қ: 'q', л: 'l', м: 'm', н: 'n', о: 'o', ў: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ҳ: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya' };
 const HAN = /\p{Script=Han}+/gu;
 
@@ -23,6 +24,31 @@ export function near(a: string, b: string): boolean {
   return x - i <= 1 && y - i <= 1;
 }
 
+/** To'liq bir xil ism (so'z tartibi, apostrof, kirill/lotin farqisiz) */
+export function sameName(a: string, b: string): boolean {
+  const x = nameKey(a), y = nameKey(b);
+  return x.han === y.han && x.lat.length === y.lat.length && x.lat.every((w) => y.lat.includes(w)) && !!(x.han || x.lat.length);
+}
+/** Ro'yxatga yoziladigan ism: ism va familiya (yoki kamida 2 iyeroglif), faqat harflar. Yaroqsiz bo'lsa ''. */
+export function cleanName(raw: unknown): string {
+  const n = String(raw ?? '').normalize('NFC').replace(/[‘’ʻʼ`´]/g, "'").replace(/\s+/g, ' ').trim();
+  if (n.length > 60 || !/^[\p{L}\p{M}'.()\- ]+$/u.test(n)) return '';
+  const words = n.split(/[ ()\-]+/).filter((w) => (w.match(/\p{L}/gu) || []).length > 1);
+  if ((n.match(/\p{Script=Han}/gu) || []).length < 2 && words.length < 2) return '';
+  return n.split(' ').map((w) => w.replace(/^\p{Ll}/u, (c) => c.toUpperCase())).join(' ');
+}
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', IDS = 'abcdefghjkmnpqrstuvwxyz23456789';
+const hex = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))));
+export const sha = async (t: string) => (await hex(t)).map((b) => b.toString(16).padStart(2, '0')).join('');
+/** Bo'sh kod: shared/groups.js freeCode qoidasi — guruhdagi kodlardan ≥3 belgida farq qiladi, tizimda band emas */
+async function freeCode(used: string[], db: Db): Promise<string> {
+  for (let i = 0, q = 0; i < 400 && q < 20; i++) {
+    const c = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => ALPHA[b % 32]).join('');
+    if (new Set(c).size < 3 || /(.)\1\1/.test(c) || used.some((o) => [...c].filter((x, j) => x !== o[j]).length < 3)) continue;
+    q++; if (await db.get('codes/' + await sha('code:' + c)) === null) return c;
+  }
+  throw new Error('code');
+}
 export type Match = { sid?: string; n?: string; many?: number };
 /** Aynan mos ismlar bo'lsa faqat o'shalar olinadi; bo'lmasa bitta harf xatosi kechiriladi. Bir nechta mos kelsa — tanlamaydi. */
 export function findName(list: Record<string, { name?: string } | null> | null, typed: string): Match {
@@ -49,14 +75,16 @@ export type Db = {
   get: (path: string) => Promise<any>;
   /** Faqat yozuv yo'q bo'lsa yozadi; allaqachon bor bo'lsa false */
   create: (path: string, value: unknown) => Promise<boolean>;
+  /** Bir nechta yo'lni birdan yozadi */
+  update: (paths: Record<string, unknown>) => Promise<void>;
   /** Chiptadagi urinishni hisoblaydi: {n, sid} */
   tryTicket: (key: string) => Promise<{ n: number; sid: string | null }>;
   setTicket: (key: string, sid: string) => Promise<void>;
 };
-export const MAX_TRIES = 8;
+export const MAX_TRIES = 8, MAX_NEW = 60;
 const ID = /^[A-Za-z0-9_-]{3,40}$/;
 
-/** {g, k, tk, dev, name} — ismni topadi; {g, k, tk, dev, confirm:true} — topilgan o'quvchini belgilaydi. */
+/** {g, k, tk, dev} va: {name} — ismni qidiradi; {confirm:true} — topilgan o'quvchini belgilaydi; {add:true, name} — yangi o'quvchi. */
 export async function attName(b: any, db: Db, now = Date.now()): Promise<Record<string, unknown>> {
   const { g, k, tk, dev } = b || {};
   if (![g, tk, dev].every((x) => typeof x === 'string' && ID.test(x)) || !/^\d{4}-\d\d-\d\d(_[2-4])?$/.test(String(k))) return { error: 'bad' };
@@ -67,28 +95,50 @@ export async function attName(b: any, db: Db, now = Date.now()): Promise<Record<
   if (!ticket || !(ticket.at > now - 300000)) return { error: 'expired' };
   const key = `${g}/${k}/${tk}`;
   const t = await db.tryTicket(key);
-  if (t.n > MAX_TRIES * 2) return { error: 'tries' };
+  if (t.n > MAX_TRIES * 2 || (b.confirm !== true && b.add !== true && t.n > MAX_TRIES)) return { error: 'tries' };
 
-  const list = await db.get('groupStudents/' + g);
+  const list: Record<string, any> = (await db.get('groupStudents/' + g)) || {};
+  const rec: Record<string, any> = (await db.get(base + '/rec')) || {};
+  const live = Object.fromEntries(Object.entries(list).filter(([, s]) => s && !s.frozen));
+  // Bitta telefondan faqat bitta o'quvchi (do'sti o'rniga belgilashni qiyinlashtiradi)
+  const other = (sid: string) => Object.entries(rec).some(([s, r]) => s !== sid && r && r.dev === dev && r.via === 'qr');
+  const st = meta.lateMin != null && now > (meta.startedAt || 0) + meta.lateMin * 60000 ? 'l' : 'p';
+
+  if (b.add === true) {
+    const d = await hex('att:' + key), sid = Array.from(d.slice(0, 10), (x) => IDS[x % IDS.length]).join('');   // chiptaga bog'liq: qayta so'rov ikkinchi o'quvchi yaratmaydi
+    if (list[sid] && rec[sid]?.dev === dev) return { ok: true, done: true, added: true, n: list[sid].name, st: rec[sid].st, at: rec[sid].at, code: list[sid].code };
+    const n = cleanName(b.name);
+    if (!n) return { error: 'full_name' };
+    const twin = Object.values(list).find((s) => s && sameName(String(s.name || ''), n));
+    if (twin) return { error: twin.frozen ? 'frozen' : 'same' };
+    if (other(sid)) return { error: 'device' };
+    if (Object.values(rec).filter((r) => r && r.nw).length >= MAX_NEW) return { error: 'full' };
+    if (!(await db.get('groups/' + g))) return { error: 'closed' };
+    const code = await freeCode(Object.values(list).map((s) => String(s?.code || '')), db);
+    await db.update({
+      [`groupStudents/${g}/${sid}`]: { name: n, code, addedAt: now, self: true },
+      [`roster/${g}/${await sha(g + ':' + code)}`]: { s: sid, n },
+      [`codes/${await sha('code:' + code)}`]: { g },
+      [`${base}/rec/${sid}`]: { st, at: now, via: 'qr', nm: true, nw: true, n, tk, dev },
+      [`logs/qr_${sid}`]: { at: now, action: 'group.students', byUid: '', byName: 'QR · ' + n, byEmail: '', targetName: String((await db.get(`groups/${g}/name`)) || ''), groupId: g, note: '+1 · QR · ' + n },
+    });
+    return { ok: true, done: true, added: true, n, st, at: now, code };
+  }
+
   let sid = t.sid, n = '';
   if (b.confirm === true) {
-    if (!sid || !list?.[sid]) return { error: 'expired' };
-    n = String(list[sid].name || '');
+    if (!sid || !live[sid]) return { error: 'expired' };
+    n = String(live[sid].name || '');
   } else {
-    if (t.n > MAX_TRIES) return { error: 'tries' };
-    const m = findName(list, String(b.name || '').slice(0, 80));
-    if (m.many) return { error: 'many' };
-    if (!m.sid) return { error: 'none' };
+    const m = findName(live, String(b.name || '').slice(0, 80)), fresh = cleanName(b.name);
+    if (m.many) return { many: true, new: fresh };
+    if (!m.sid) return fresh ? { new: fresh } : { error: 'full_name' };
     sid = m.sid; n = m.n!;
   }
-  const rec = (await db.get(base + '/rec')) || {};
   if (rec[sid]) return { ok: true, already: true, n, st: rec[sid].st, at: rec[sid].at };
-  // Bitta telefondan faqat bitta o'quvchi (ism rejimida do'sti o'rniga belgilashni qiyinlashtiradi)
-  if (Object.entries(rec).some(([s, r]: [string, any]) => s !== sid && r && r.dev === dev && r.via === 'qr')) return { error: 'device' };
-  if (b.confirm !== true) { await db.setTicket(key, sid); return { ok: true, n }; }
-  const st = meta.lateMin != null && now > (meta.startedAt || 0) + meta.lateMin * 60000 ? 'l' : 'p';
-  const row = { st, at: now, via: 'qr', nm: true, n, tk, dev };
-  if (await db.create(`${base}/rec/${sid}`, row)) return { ok: true, done: true, n, st, at: now };
+  if (other(sid)) return { error: 'device' };
+  if (b.confirm !== true) { await db.setTicket(key, sid); return { ok: true, n, new: sameName(n, String(b.name)) ? '' : cleanName(b.name) }; }
+  if (await db.create(`${base}/rec/${sid}`, { st, at: now, via: 'qr', nm: true, n, tk, dev })) return { ok: true, done: true, n, st, at: now };
   const ex = await db.get(`${base}/rec/${sid}`);
   return { ok: true, already: true, n, st: ex?.st, at: ex?.at };
 }

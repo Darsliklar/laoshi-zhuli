@@ -2,7 +2,7 @@
    DAVOMAT — laoshi paneli va o'quvchi sahifasi
    Baza:
      attendance/{gid}/{k}/meta       {open, startedAt, ownerUid, lateMin, closeAt, topic, closedAt, by}   (hamma o'qiydi)
-                                     by:'name' — o'quvchi ismini yozadi (edge funksiya att-name); bo'lmasa — shaxsiy kod (standart)
+                                     by:'name' — o'quvchi ismini o'zi yozadi, ro'yxatda bo'lmasa guruhga qo'shiladi va kod oladi (edge funksiya att-name; rec.nw); bo'lmasa — shaxsiy kod (standart)
      attendance/{gid}/{k}/rec/{sid}  {st:'p'|'l'|'a'|'e', at, via:'qr'|'hand', n, h, tk, dev, by, note}
      attTokens/{gid}/{k}             {cur, prev, at}       — faqat laoshi o'qiydi; QR har 15 s da almashadi
      attTickets/{gid}/{k}/{tid}      {t, at}               — o'quvchi QR'ni ochganda oladigan 5 daqiqalik chipta
@@ -78,7 +78,7 @@ A.setL = v => { A.lesson = v; attachLesson(); };
 function attachLesson(){
   detach(); A.meta = null; A.rec = {}; A.loaded = false;
   if(!A.gid || !G.groups[A.gid] || !G.canManage(G.groups[A.gid])){ drawLesson(); return; }
-  G.listenStudents(A.gid, () => { if(A.view === 'lesson') drawLesson(); });
+  G.listenStudents(A.gid, () => { if(A.view === 'lesson'){ drawLesson(); if(P) presDraw(); } });
   const base = 'attendance/' + A.gid + '/' + keyOf();
   const m = CI.db.ref(base + '/meta'), r = CI.db.ref(base + '/rec');
   m.on('value', s => { A.meta = s.val(); A.loaded = true; drawLesson(); if(P) presDraw(); });
@@ -140,7 +140,7 @@ function drawLesson(){
       <tr><th>#</th><th>${t('g.student')}</th><th>${t('c.status')}</th><th>${t('c.time')}</th><th></th></tr>
       ${students.map(([sid,s],i) => { const r = A.rec[sid] || {};
         return `<tr><td class="muted">${i+1}</td>
-          <td><b>${esc(s.name)}</b>${r.note?`<div class="muted" style="font-size:12px">📝 ${esc(r.note)}</div>`:''}
+          <td><b>${esc(s.name)}</b>${r.nw ? ` <button class="btn-ghost btn-xs" title="${esc(t('a.newT'))}" onclick="ATT.fixNew('${sid}')">🆕 ✏️</button>` : ''}${r.note?`<div class="muted" style="font-size:12px">📝 ${esc(r.note)}</div>`:''}
             ${r.dev && devs[r.dev] > 1 ? `<div style="font-size:12px;color:var(--red)">⚠️ ${t('a.devWarn',{n:devs[r.dev]})}</div>`:''}</td>
           <td class="nowrap">${ST.map(st => `<button class="btn-xs ${r.st===st?'':'btn-ghost'}" style="${r.st===st?`background:${ST_FG[st]};color:#fff`:''};margin:1px"
              title="${esc(t('a.st.'+st))}" onclick="ATT.mark('${sid}','${st}')">${t('a.st.'+st+'1')} <span class="hide-sm">${t('a.st.'+st)}</span></button>`).join('')}</td>
@@ -169,6 +169,18 @@ A.note = async sid => {
   const s = G.students[A.gid][sid];
   ensureMeta().then(() => CI.db.ref(recPath(sid)).update(Object.assign({ note: v.trim() || null, n: s.name }, r.st ? {} : { st: 'e', at: CI.serverNow(), via: 'hand', by: CI.me() })))
     .catch(e => CI.toast(CI.errMsg(e), 'err'));
+};
+/* 🆕 O'zini o'zi qo'shgan o'quvchi: ismini tuzatish yoki ro'yxatdan olib tashlash */
+A.fixNew = sid => {
+  const s = (G.students[A.gid] || {})[sid]; if(!s) return;
+  CI.modal({ title: '🆕 ' + esc(s.name), html: `<p class="muted">${t('a.newT')}</p><label>${t('g.student')}</label><input id="fx-n" maxlength="60" value="${esc(s.name)}">`,
+    actions: [{ label: '🗑 ' + t('a.newDel'), cls: 'btn-red', fn: async () => {
+      if(!(await CI.confirm(t('a.newDelQ', { name: s.name })))) return;
+      try{ await G.removeStudent(A.gid, sid); await CI.db.ref(recPath(sid)).remove(); }catch(e){ CI.toast(CI.errMsg(e), 'err'); }
+    } }, { label: t('c.save'), cls: 'btn-brand', fn: () => {
+      const v = $('#fx-n').value.trim(); if(v.length < 2 || v === s.name) return;
+      G.renameStudent(A.gid, sid, v).then(() => CI.db.ref(recPath(sid) + '/n').set(v)).catch(e => CI.toast(CI.errMsg(e), 'err'));
+    } }] });
 };
 A.allPresent = () => {
   const up = {}; const base = 'attendance/' + A.gid + '/' + keyOf() + '/rec/';
@@ -200,7 +212,7 @@ A.qrSetup = () => {
   const m = A.meta || {};
   CI.modal({ title: '📱 ' + t('a.qrStart'), html: `<p class="muted">${t('a.qrHint',{s:ROTATE})}</p>
     <label>${t('a.by')}</label>
-    <div class="q-by">${['code','name'].map(v => `<label><input type="radio" name="q-by" value="${v}" ${(m.by === 'name' ? 'name' : 'code') === v ? 'checked' : ''}>
+    <div class="q-by">${['code','name'].map(v => `<label><input type="radio" name="q-by" value="${v}" ${(m.by === 'name' || (!m.startedAt && G.students[A.gid] && !G.sortedStudents(A.gid).length) ? 'name' : 'code') === v ? 'checked' : ''}>
       <span><b>${v === 'code' ? '🔑' : '✍️'} ${t('a.by.'+v)}</b><small class="muted">${t('a.by.'+v+'H')}</small></span></label>`).join('')}</div>
     <label>${t('a.topic')} <span class="muted">(${t('c.optional')})</span></label><input id="q-topic" value="${esc(m.topic||'')}">
     <div class="row"><div><label>${t('a.lateMin')}</label><input id="q-late" type="number" min="0" max="240" value="${m.lateMin != null ? m.lateMin : 10}"></div>
@@ -256,7 +268,7 @@ function presDraw(){
   $('#ap-count').innerHTML = `<b>${recs.length}</b> / ${total}<div class="muted" style="font-size:14px">${t('a.present.count',{n:recs.length,total})}</div>`;
   const m = A.meta || {}; $('#ap-by').textContent = t(m.by === 'name' ? 'a.present.byName' : 'a.present.byCode'); $('#ap-late').textContent = m.lateMin ? t('a.present.late', {m: m.lateMin}) : '';
   $('#ap-list').innerHTML = recs.sort((a,b) => (b[1].at||0) - (a[1].at||0)).slice(0, 14)
-    .map(([sid,r]) => `<div class="ap-item"><span>${esc(r.n || '')}</span>${CI.pill(ST_CLS[r.st], t('a.st.'+r.st))}<span class="muted">${CI.fmtHM(r.at)}</span></div>`).join('');
+    .map(([sid,r]) => `<div class="ap-item"><span>${r.nw ? '🆕 ' : ''}${esc(r.n || '')}</span>${CI.pill(ST_CLS[r.st], t('a.st.'+r.st))}<span class="muted">${CI.fmtHM(r.at)}</span></div>`).join('');
 }
 A.presHide = () => presClose();
 function presClose(){
@@ -449,7 +461,7 @@ function studentPage(){
     if(e === 'expired'){ CI.ls.del(tkKey); ticket = null; return fail(t('s.expired')); }
     if(e === 'closed') return fail(t('s.closed'));
     if(e === 'code_only'){ byName = false; return askCode(); }
-    askName(t({ none: 's.nameNone', many: 's.nameMany', tries: 's.nameTries', device: 's.nameDevice' }[e] || 's.nameFail'));
+    askName(t({ full_name: 's.nameFull', same: 's.nameSame', frozen: 's.nameFrozen', tries: 's.nameTries', device: 's.nameDevice', full: 's.nameTries' }[e] || 's.nameFail'));
   }
   function askName(err){
     last = () => askName(err);
@@ -464,19 +476,39 @@ function studentPage(){
       if(v.length < 2) return askName(t('s.nameNone'));
       busy = true; S(`<p class="center muted">${t('s.wait')}</p>`);
       let r; try{ r = await nameApi({ name: v }); }catch(e){ r = { error: /PERMISSION|expired/i.test((e.code||'') + e.message) ? 'expired' : 'net' }; }
-      busy = false; if(!r.ok) return nameErr(r.error);
-      CI.ls.set(nameKey, v); who = { name: r.n };
-      r.already ? done(r, true) : confirmName();
+      busy = false; if(r.error) return nameErr(r.error);
+      if(r.many && !r.new) return askName(t('s.nameMany'));
+      CI.ls.set(nameKey, v);
+      if(!r.ok) return addNew(r.new, r.many);
+      who = { name: r.n };
+      r.already ? done(r, true) : confirmName(r.new);
     };
     $('#s-go').onclick = go; $('#s-name').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
     $('#s-bycode').onclick = () => askCode();
   }
-  function confirmName(){
-    last = confirmName;
+  /* Ro'yxatda yo'q: o'quvchi o'zini guruhga qo'shadi va shaxsiy kod oladi */
+  function addNew(n, many){
+    last = () => addNew(n, many);
+    S(`<div class="center"><div style="font-size:44px">🆕</div><h2 style="justify-content:center">${esc(n)}</h2>
+        <p>${t(many ? 's.newMany' : 's.newQ')}</p></div>
+      <button class="btn-brand btn-block btn-lg mt" id="s-add">✓ ${t('s.newYes')}</button>
+      <button class="btn-ghost btn-block mt" id="s-no">✏️ ${t('s.newEdit')}</button>
+      <button class="btn-ghost btn-block mt" id="s-bycode">🔑 ${t('s.byCode')}</button>`);
+    $('#s-no').onclick = () => askName(); $('#s-bycode').onclick = () => askCode();
+    $('#s-add').onclick = async () => {
+      if(busy) return; busy = true; S(`<p class="center muted">${t('s.wait')}</p>`);
+      let r; try{ r = await nameApi({ add: true, name: n }); }catch(e){ r = { error: 'net' }; }
+      busy = false; if(!r.ok) return nameErr(r.error);
+      who = { name: r.n }; if(r.code){ who.code = r.code; CI.ls.set(codeKey, r.code); }
+      done(r, false);
+    };
+  }
+  function confirmName(fresh){
+    last = () => confirmName(fresh);
     S(`<div class="center"><div style="font-size:44px">🙋</div><h2 style="justify-content:center">${esc(t('s.isYou',{name:who.name}))}</h2></div>
       <button class="btn-brand btn-block btn-lg mt" id="s-yes">✓ ${t('s.send')}</button>
       <button class="btn-ghost btn-block mt" id="s-no">${t('s.notMeName')}</button>`);
-    $('#s-no').onclick = () => { CI.ls.del(nameKey); who = null; askName(); };
+    $('#s-no').onclick = () => { CI.ls.del(nameKey); who = null; fresh ? addNew(fresh) : askName(t('s.nameFull')); };
     $('#s-yes').onclick = async () => {
       if(busy) return; busy = true; S(`<p class="center muted">${t('s.wait')}</p>`);
       let r; try{ r = await nameApi({ confirm: true }); }catch(e){ r = { error: 'net' }; }
@@ -532,7 +564,10 @@ function studentPage(){
     const ok = r.st === 'p' || r.st === 'l';
     S(`<div class="center"><div style="font-size:72px;line-height:1;color:${ST_FG[r.st]||'inherit'}">${ok?'✓':'•'}</div>
       <h2 style="justify-content:center;margin-top:10px">${already ? esc(t('s.already',{st:stName(r.st)})) : r.st==='l' ? t('s.okLate') : t('s.ok')}</h2>
-      <p style="font-size:18px"><b>${esc(who.name)}</b></p><p class="muted">${CI.fmtKey(k.split('_')[0])} · ${t('s.time')}: ${CI.fmtHM(r.at)}</p></div>`);
+      <p style="font-size:18px"><b>${esc(who.name)}</b></p><p class="muted">${CI.fmtKey(k.split('_')[0])} · ${t('s.time')}: ${CI.fmtHM(r.at)}</p></div>
+      ${r.added && who.code ? `<div class="note" style="text-align:center;margin-top:14px"><div>${t('s.newCode')}</div>
+        <div class="notr" style="font:700 32px ui-monospace,monospace;letter-spacing:5px;margin:6px 0;user-select:all">${esc(who.code)}</div>
+        <div class="muted" style="font-size:13px">${t('s.newCodeH')}</div></div>` : ''}`);
   }
   // Boshlash: chiptani darhol olamiz (QR hali yangi paytda)
   S(`<p class="center muted">${t('s.wait')}</p>`);

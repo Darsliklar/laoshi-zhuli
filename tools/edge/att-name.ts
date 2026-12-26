@@ -30,6 +30,10 @@ const db: Db = {
     if (!r.ok) throw new Error('fb ' + r.status);
     return true;
   },
+  async update(paths) {
+    const r = await fetch(`${FB_DB}/.json`, { method: 'PATCH', headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, body: JSON.stringify(paths) });
+    if (!r.ok) throw new Error('fb ' + r.status);
+  },
   async tryTicket(key) { const { data, error } = await sb.rpc('_att_name_try', { p_key: key }); if (error || !data) throw new Error('db'); return data; },
   async setTicket(key, sid) { const { error } = await sb.from('att_name_tries').update({ sid }).eq('key', key); if (error) throw new Error('db'); },
 };
