@@ -5816,7 +5816,9 @@
 
   /* ================= v1.19: TALAFFUZ MASHQLARI (laoshi guruhga beradi, o'quvchi ovoz yozadi, laoshi baholaydi) ================= */
   const prKey = () => { const p = me(); return p && p.group ? 'hskm_prgate_' + sidOf(p) : null; };
-  function prGate() { const k = prKey(); if (!k) return null; const g = LS.get(k, null); return g && g.code && g.left > 0 ? g : null; }
+  // Majburiy talaffuz mashqi faqat o'quvchini ushlab turadi: xodim qurilmasida (ci.staff) laoshi hamma bo'limni ocha oladi
+  const staffDev = () => { try { return localStorage.getItem('ci.staff') === '1'; } catch (e) { return false; } };
+  function prGate() { if (staffDev()) return null; const k = prKey(); if (!k) return null; const g = LS.get(k, null); return g && g.code && g.left > 0 ? g : null; }
   function prSetGate(list) {
     const k = prKey(); if (!k) return;
     const req = (list || []).find((t) => t.required && t.mine < t.n);
