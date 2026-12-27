@@ -8,6 +8,7 @@
 | Qabul va hisobot | `ariza/`, `hisobot/` | Arizalar, qabul va tahlil |
 | Talaba | `hsk-xotira/`, `mini/` | Mashqlar, Doggy, Telegram Mini App |
 | Bot | `tools/tg-notify.ts`, `tools/tg-laoshi.ts` | Telegram yangilanishlari, navbat va laoshi buyruqlari |
+| Doggy o‘yini | `tools/dgame.sql`, `umidjon-userbot/DoggyGames` | O‘yin sahifasi → worker `/dgame` → `dgame_*` funksiyalari (faqat service_role). Kirish: Telegram initData yoki `dgame_ticket_s` / `dgame_ticket_t` chiptasi. Natija brauzerdan keladi, shuning uchun faqat o‘yin reytingi |
 | Bot suhbatlari | `chat/`, `tools/tg-inbox.ts`, `tools/bot-inbox.sql` | Telegram → Cloudflare worker (`chinese-content-manager/worker/rest.js`) → `tg-notify` → `tg-laoshi`. Worker kelgan xabar nusxasini fonda `bot_msgs` ga yozadi, admin shu yerdan o‘qiydi va javob beradi |
 | Kanal | `kanal/`, `.github/workflows/kanal-publish.yml` | Kanal postlari uchun alohida rejalashtiruvchi |
 | Firebase | `database.rules.json`, `firebase.staging.json` | RTDB ruxsatlari va lokal emulyator |

@@ -4072,11 +4072,20 @@
 
 
   /* ================= v1.6: Kirish (Zhuli kodi / login), sovg'alar, nishonlar ================= */
-  /* 🏹 Doggy o'yinlari (o'zimizning boshqa saytimiz) shu yerdan ochilsa, kodni qayta so'ramasin: faqat o'sha manzilga ism va daraja aytiladi, kod yuborilmaydi */
+  /* 🏹 Doggy o'yinlari (o'zimizning boshqa saytimiz) shu yerdan ochilsa, kod so'ralmasin: faqat o'sha manzilga 3 daqiqalik bir martalik chipta beriladi, kod yuborilmaydi */
   const DGAMES = 'https://umidjon-userbot.github.io';
-  window.addEventListener('message', (e) => {
-    if (e.origin !== DGAMES || !e.data || e.data.t !== 'doggy-hi' || !e.source || !AUTH.v) return;
-    const p = me(); if (p) e.source.postMessage({ t: 'doggy-ok', n: p.name, lv: Math.max(1, Math.min(5, +p.target || 1)) }, DGAMES);
+  async function dgTicket() {
+    if (!AUTH.v) return null;
+    if (!isStudentAuth()) return TP.pin ? sbRpc('dgame_ticket_t', { p_pin: TP.pin }) : null;
+    const p = me(); if (!p || !p.zcode) return null;
+    try { if (p.ztok) return await sbRpc('dgame_ticket_s', { p_tok: p.ztok }); } catch (e) { if (!/bad_session/.test(e.raw || '')) throw e; }
+    const d = await studentAuth(p.zcode); if (d.sid !== p.sid) return null;   // eski sessiya tugagan bo'lsa — yangilanadi
+    p.ztok = d.token; saveP(); return sbRpc('dgame_ticket_s', { p_tok: d.token });
+  }
+  window.addEventListener('message', async (e) => {
+    if (e.origin !== DGAMES || !e.data || e.data.t !== 'doggy-hi' || !e.source) return;
+    const k = await dgTicket().catch(() => null);
+    e.source.postMessage(k ? { t: 'doggy-ok', k } : { t: 'doggy-no' }, DGAMES);
   });
   const AUTH = { get v() { return LS.get('hskm_auth', null); }, set v(x) { if (x) LS.set('hskm_auth', x); else { try { localStorage.removeItem('hskm_auth'); } catch (e) {} } } };
   const isStudentAuth = () => { const a = AUTH.v; return !!(a && a.type === 'student'); };

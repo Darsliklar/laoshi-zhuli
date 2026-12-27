@@ -107,9 +107,13 @@ const bucketIds={
  system:['health','backup','copy','limits','audit','archive','cert']
 };
 const Z=(uz,ru,en,zh)=>({uz,ru,en,zh})[CI.lang]||uz;
-// 🏹 Doggy o'yinlari Kabinetdan ochilsa, laoshidan kod so'ramasin (faqat o'sha manzilga ism aytiladi)
+// 🏹 Doggy o'yinlari Kabinetdan ochilsa: laoshi 3 daqiqalik bir martalik chipta bilan kiradi (faqat o'sha manzilga beriladi)
 const DGAMES='https://umidjon-userbot.github.io/DoggyGames/';
-window.addEventListener('message',e=>{if(e.origin===new URL(DGAMES).origin&&e.data&&e.data.t==='doggy-hi'&&e.source&&CI.user&&CI.profile)e.source.postMessage({t:'doggy-ok',n:CI.profile.name||''},e.origin)});
+window.addEventListener('message',async e=>{
+ if(e.origin!==new URL(DGAMES).origin||!e.data||e.data.t!=='doggy-hi'||!e.source||!CI.user||!CI.profile)return;
+ let k=null;try{if(!CI.sbRpc)await CI.loadScript(CI.root+'shared/sb.js');k=await CI.sbRpc('dgame_ticket_t',{})}catch{}
+ e.source.postMessage(k?{t:'doggy-ok',k}:{t:'doggy-no'},e.origin);
+});
 // To'liq manzil (boshqa sayt) o'zicha va yangi oynada, qolgani shu sayt ichida
 const linkTo=p=>/^https:/.test(p)?`href="${p}" target="_blank" rel="${p.startsWith(DGAMES)?'opener':'noopener'}"`:`href="../${p}"`;
 function directory(list){
@@ -544,7 +548,7 @@ async function telegram(box,tick,adminOnly){
  if(!CI.G)CI.G={groups:{}};
  CI.G.groups=groups&&Object.keys(groups).length?groups:(await read('groups')||{});
  if(!document.querySelector('link[data-hb]')){const l=document.createElement('link');l.rel='stylesheet';l.href='../hisobot/hisobot.css?v=5';l.dataset.hb=1;document.head.appendChild(l)}
- await loadJs('../hisobot/bot.js?v=gs1');
+ await loadJs('../hisobot/bot.js?v=dg1');
  if(tick!==epoch)return;
  const tabs=adminOnly?['auto','queue']:(role==='admin'||gr('bot_view'))?['mine','auto','queue']:['mine'];if(!tabs.includes(tgTab))tgTab=tabs[0];
  box.innerHTML='<div class="hub-links"><span id="hubPaused" hidden>⏸ '+t('pausedHub')+'</span><a href="#board">'+t('board')+badge('board')+'</a><a href="../laoshi/#groups">'+t('groups')+'</a>'+(role==='admin'?'<a href="#kanal">'+CI.t('mod.kanal.t')+'</a>':'')+'</div>'+(tabs.length>1?`<div class="line tg-tabs">${tabs.map(k=>`<button type="button" data-tg="${k}" class="${k===tgTab?'selected':''}">${t({mine:'tgMine',auto:'tgAuto',queue:'tgQueue'}[k])}${k==='queue'?badge('routes'):''}</button>`).join('')}</div>`:'')+'<div id="hb-body"></div>';
