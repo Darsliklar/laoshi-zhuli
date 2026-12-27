@@ -107,8 +107,11 @@ const bucketIds={
  system:['health','backup','copy','limits','audit','archive','cert']
 };
 const Z=(uz,ru,en,zh)=>({uz,ru,en,zh})[CI.lang]||uz;
+// 🏹 Doggy o'yinlari Kabinetdan ochilsa, laoshidan kod so'ramasin (faqat o'sha manzilga ism aytiladi)
+const DGAMES='https://umidjon-userbot.github.io/DoggyGames/';
+window.addEventListener('message',e=>{if(e.origin===new URL(DGAMES).origin&&e.data&&e.data.t==='doggy-hi'&&e.source&&CI.user&&CI.profile)e.source.postMessage({t:'doggy-ok',n:CI.profile.name||''},e.origin)});
 // To'liq manzil (boshqa sayt) o'zicha va yangi oynada, qolgani shu sayt ichida
-const linkTo=p=>/^https:/.test(p)?`href="${p}" target="_blank" rel="noopener"`:`href="../${p}"`;
+const linkTo=p=>/^https:/.test(p)?`href="${p}" target="_blank" rel="${p.startsWith(DGAMES)?'opener':'noopener'}"`:`href="../${p}"`;
 function directory(list){
  return entries(bucketIds).map(([label,ids])=>{
    const group=ids.map(id=>list.find(x=>x[0]===id)).filter(Boolean);
@@ -182,7 +185,7 @@ function home(q=''){
  if(q&&!top&&!sections.length)return '<p>'+e(t('empty'))+'</p>';
  const strip=(rows,heading)=>rows.length?`<section class="strip"><b>${heading}</b>${rows.map(([id,name,path])=>`<a data-link="${id}" ${linkTo(path)}>${e(name)}${badge(id)}</a>`).join('')}</section>`:'';
  const guide=`<a href="../qollanma/" target="_blank" rel="noopener">📘 ${({uz:'Qo‘llanma',ru:'Руководство',en:'Guide',zh:'使用指南'})[CI.lang]||'Qo‘llanma'}</a>`;
- return `<nav class="jump ${q?'':'default'}">${top}${q?'':guide+`<a href="../krossvord/" target="_blank" rel="noopener">🧩 ${Z('Krossvord','Кроссворд','Crossword','填字游戏')}</a><a href="https://umidjon-userbot.github.io/DoggyGames/" target="_blank" rel="noopener">🏹 ${Z('Doggy o‘yinlari','Игры Doggy','Doggy games','Doggy 小游戏')}</a>`}</nav>
+ return `<nav class="jump ${q?'':'default'}">${top}${q?'':guide+`<a href="../krossvord/" target="_blank" rel="noopener">🧩 ${Z('Krossvord','Кроссворд','Crossword','填字游戏')}</a><a href="${DGAMES}" target="_blank" rel="opener">🏹 ${Z('Doggy o‘yinlari','Игры Doggy','Doggy games','Doggy 小游戏')}</a>`}</nav>
  ${q?'':strip(fav,'★ '+t('fav'))+strip(rec,'↻ '+t('recent'))}
  <div class="directory">${directory(sections)}</div>`;
 }

@@ -431,7 +431,7 @@
       '<div class="section-title"><h2>Tezkor</h2></div>' +
       '<div class="quick">' + dcCardHTML() + listenCardHTML() +
       '<div class="card-ui" data-q="online"><div class="ic" style="font-size:22px">👥</div><div><b>Onlayn o\'yin</b><div class="muted small">Poyga, ⚔️ duel yoki sinf viktorinasi</div></div></div>' +
-      '<a class="card-ui" href="https://umidjon-userbot.github.io/DoggyGames/" target="_blank" rel="noopener"><div class="ic" style="font-size:22px">🏹</div><div><b>Doggy o\'yinlari</b><div class="muted small">Zerikdingizmi? Xitoy afsonalari asosida 10 ta o\'yin, HSK 1–5</div></div></a>' +
+      '<a class="card-ui" href="https://umidjon-userbot.github.io/DoggyGames/" target="_blank" rel="opener"><div class="ic" style="font-size:22px">🏹</div><div><b>Doggy o\'yinlari</b><div class="muted small">Zerikdingizmi? Xitoy afsonalari asosida 10 ta o\'yin, HSK 1–5</div></div></a>' +
       '<div class="card-ui" data-q="read"><div class="ic" style="font-size:22px">📖</div><div><b>O\'qish va tinglash</b><div class="muted small">Qisqa hikoyalar va dialoglar, savollar bilan</div></div></div>' +
       ((window.HSK_PINYIN || []).length ? '<div class="card-ui" data-q="pinyin"><div class="ic" style="font-size:22px">🔤</div><div><b>Pinyin kursi</b><div class="muted small">' + (window.HSK_PINYIN || []).length + ' dars · tonlar, tovushlar, eshitish mashqlari</div></div></div>' : '') +
       '<div class="card-ui" data-act="chengyu"><div class="ic" style="font-size:22px">🀄</div><div><b>Chengyu o\'yini</b><div class="muted small">' + (window.HSK_CHENGYU || []).length + ' ta mashhur ibora va ularning hikoyasi</div></div></div>' +
@@ -4072,6 +4072,12 @@
 
 
   /* ================= v1.6: Kirish (Zhuli kodi / login), sovg'alar, nishonlar ================= */
+  /* 🏹 Doggy o'yinlari (o'zimizning boshqa saytimiz) shu yerdan ochilsa, kodni qayta so'ramasin: faqat o'sha manzilga ism va daraja aytiladi, kod yuborilmaydi */
+  const DGAMES = 'https://umidjon-userbot.github.io';
+  window.addEventListener('message', (e) => {
+    if (e.origin !== DGAMES || !e.data || e.data.t !== 'doggy-hi' || !e.source || !AUTH.v) return;
+    const p = me(); if (p) e.source.postMessage({ t: 'doggy-ok', n: p.name, lv: Math.max(1, Math.min(5, +p.target || 1)) }, DGAMES);
+  });
   const AUTH = { get v() { return LS.get('hskm_auth', null); }, set v(x) { if (x) LS.set('hskm_auth', x); else { try { localStorage.removeItem('hskm_auth'); } catch (e) {} } } };
   const isStudentAuth = () => { const a = AUTH.v; return !!(a && a.type === 'student'); };
   function authed() {
