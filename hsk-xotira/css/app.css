@@ -453,7 +453,7 @@ body.in-game{overscroll-behavior:none}
 .tg-line{display:flex;gap:10px;align-items:center;margin-top:14px;padding:10px 12px;border-radius:14px;background:#e8f4fd;color:#1b6fa8;text-decoration:none;font-size:13.5px}
 [data-theme="dark"] .tg-line{background:#11283a;color:#7cc4f5}
 .tg-ic{font-size:20px}
-.tg-card{text-decoration:none;color:inherit}
+.tg-card,a.card-ui{text-decoration:none;color:inherit}
 .quick .ic.tg{background:#e8f4fd;color:#229ed9;font-size:22px}
 [data-theme="dark"] .quick .ic.tg{background:#11283a}
 .install.remind{border-color:var(--warn);background:var(--warn-soft)}
