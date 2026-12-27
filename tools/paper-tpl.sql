@@ -10,7 +10,7 @@ revoke all on public.paper_tpl from public, anon, authenticated;
 create or replace function public._paper_tpl_ok(b jsonb) returns boolean language sql immutable set search_path = public as $$
   select coalesce(jsonb_typeof(b) = 'object' and (b->>'lv') ~ '^[0-6]$' and jsonb_typeof(b->'rows') = 'array' and jsonb_array_length(b->'rows') between 1 and 40
     and not exists (select 1 from jsonb_array_elements(case when jsonb_typeof(b->'rows') = 'array' then b->'rows' else '[]' end) r
-      where jsonb_typeof(r) <> 'array' or jsonb_array_length(r) <> 3 or coalesce(r->>0, '') !~ '^[lrwq]$' or coalesce(r->>1, '') !~ '^([1-9]\d?|100)$' or coalesce(r->>2, '') !~ '^(tf|dc|ord|abc|line|m?([2-9]|10))$'), false);
+      where jsonb_typeof(r) <> 'array' or jsonb_array_length(r) <> 3 or coalesce(r->>0, '') !~ '^[lrwq]$' or coalesce(r->>1, '') !~ '^([1-9]\d?|100)$' or coalesce(r->>2, '') !~ '^(tf|dc|ord|abc|line|gz|m?([2-9]|10))$'), false);
 $$;
 create or replace function public.t_paper_tpl_list(p_pin text) returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare t uuid := _teacher(p_pin);

@@ -61,22 +61,27 @@ function find(g) {
     // Qog'oz sal egilgan bo'lsa: yuqori va pastki yarmi alohida
     const up = homography([mk[0], mk[1], P.mk[5], P.mk[4]], [pts[0], pts[1], mid[1], mid[0]]), dn = homography([P.mk[4], P.mk[5], mk[2], mk[3]], [mid[0], mid[1], pts[2], pts[3]]); if (!up || !dn) continue;
     const f = sm.f, M = (x, y) => { const a = at(y < P.mk[4][1] ? up : dn, x, y); return [a[0] * f, a[1] * f]; };
-    const v = []; for (let i = 0; i < 48; i++) { const [x, y] = S.bitPos(i); v.push(mean(g, M, x, y, 1.5, 1.5, 4, 4)); }
-    const wh = mean(g, M, P.bitX + 36, P.bitY - 2.2, 60, 1.2, 20, 2), bl = med(P.mk.slice(0, 4).map(([x, y]) => mean(g, M, x, y, 4, 4, 5, 5))), th = (wh + bl) / 2; if (wh - bl < 45) continue;
-    const id = S.unbits(v.map(z => z < th ? 1 : 0)); if (id) return { M, id, white: wh, black: bl, corners: pts.map(p => [p[0] * f, p[1] * f]) };
+    for (let ver = 0; ver < 2; ver++) {
+    const v = []; for (let i = 0; i < 48; i++) { const [x, y] = S.bitPos(i, ver); v.push(mean(g, M, x, y, 1.5, 1.5, 4, 4)); }
+    const wh = mean(g, M, P.bitX + 36, S.BY[ver] - 2.2, 60, 1.2, 20, 2), bl = med(P.mk.slice(0, 4).map(([x, y]) => mean(g, M, x, y, 4, 4, 5, 5))), th = (wh + bl) / 2; if (wh - bl < 45) continue;
+    const id = S.unbits(v.map(z => z < th ? 1 : 0)); if (id) return { M, id, ver, white: wh, black: bl, corners: pts.map(p => [p[0] * f, p[1] * f]) };
+    }
   }
   return null;
 }
 /* Yon chiziqlar bo'yicha aniqlik: qatorlar joyida bo'lsa 1 ga yaqin */
-function quality(g, F, L) { let ok = 0; const R = L.rows; R.forEach(y => { const a = mean(g, F.M, P.track, y, 2.6, 1, 5, 2), b = mean(g, F.M, P.track, y + P.row / 2, 2.6, .8, 5, 2); if (b - a > (F.white - F.black) * .3) ok++; }); return R.length ? ok / R.length : 1; }
+function quality(g, F, L) { let ok = 0; const R = L.rows; R.forEach(y => { const a = mean(g, F.M, P.track, y, 2.6, 1, 5, 2), b = mean(g, F.M, P.track, y + (L.rh || P.row) / 2, 2.6, .8, 5, 2); if (b - a > (F.white - F.black) * .3) ok++; }); return R.length ? ok / R.length : 1; }
 
 /* Kataklar → javoblar: {ans:{id:idx|bool|[idx]}, doubt:[id], blank:[id], dark:{id:[…]}} */
 function read(g, F, L) {
-  const span = Math.max(40, F.white - F.black), DY = [-1.5, -1, -.5, 0, .5, 1, 1.5];
+  const span = Math.max(40, F.white - F.black), DY = [-1.5, -1, -.5, 0, .5, 1, 1.5], RH = L.rh || P.row;
   // Qog'oz egilsa qator 1–2 mm siljiydi: har katak o'z atrofida tik yo'nalishda qidiriladi; oq fon — qatorlar orasi
-  const D = L.cells.map(c => { const W = c.b.map(([x, y]) => Math.max(...[-1, 1].flatMap(k => [-.9, 0, .9].map(e => mean(g, F.M, x, y + k * P.row / 2 + e, P.bw, .7, 6, 2))))), wh = med(W);
+  const D0 = L.cells.map(c => { const W = c.b.map(([x, y]) => Math.max(...[-1, 1].flatMap(k => [-.9, 0, .9].map(e => mean(g, F.M, x, y + k * RH / 2 + e, P.bw, .7, 6, 2))))), wh = med(W);
     const T = DY.map(e => c.b.map(([x, y]) => Math.max(0, (wh - mean(g, F.M, x, y + e, P.bw * .74, P.bh * .6, 9, 5)) / Math.min(span, Math.max(40, wh - F.black)))));
-    const best = T.reduce((q, r) => Math.max(...r) > Math.max(...q) ? r : q); return best; });
+    let e = 0; T.forEach((r, i) => { if (Math.max(...r) > Math.max(...T[e])) e = i; }); return { T, e, m: Math.max(...T[e]) }; });
+  // Qator qancha siljigani aniq bo'yalgan qo'shnilardan olinadi: bo'sh savolga yuqori/pastdagi belgi soyasi tushib qolmasin
+  const sure = D0.map((q, i) => ({ ...q, c: L.cells[i] })).filter(q => q.m > .55);
+  const D = D0.map((q, i) => { const c = L.cells[i], N = sure.filter(z => z.c !== c).map(z => [Math.hypot((z.c.x - c.x) * .5, z.c.y - c.y), DY[z.e]]).sort((a, b) => a[0] - b[0]).slice(0, 7); if (N.length < 3) return q.T[q.e]; const o = med(N.map(z => z[1])); let b = null; q.T.forEach((r, k) => { if (Math.abs(DY[k] - o) <= .55 && (!b || Math.max(...r) > Math.max(...b))) b = r; }); return b || q.T[q.e]; });
   // Bo'sh katakdagi bosma harfning o'zi beradigan qoralik (varaq bo'yicha o'rtacha) ayiriladi
   const base = med(D.flatMap(r => { const s = [...r].sort((a, b) => a - b); return s.slice(0, Math.max(1, s.length - 1)); }));
   const ans = {}, doubt = [], blank = [], dark = {};

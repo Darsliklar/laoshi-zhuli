@@ -308,6 +308,7 @@ erkin yozish rejimiga o'tadi va uni laoshi baholaydi.
 ## 15a. Qog'oz test va telefon kamerasi (`qogoz/`)
 
 1. Kabinet → «Qog'oz testni kamera bilan tekshirish» → «＋ Varaq». HSK darajasini yoki o'z shabloningizni tanlang, to'g'ri javoblarni bosing yoki bittada yozing (`√×ACB…`, bir nechta javob: `(AC)`). «✏️ Varaq tuzilishi»da istalgan joyga savol qo'shasiz: √ ×, 对 错, A B C, A–F, A–J, bir nechta javob, tartib, yozma qator. «💾 Shablon qilib saqlash» tuzilishni keyingi safarga qoldiradi.
+   HSK 1–6 da ko'rinish ikki xil: «Rasmiydagidek» (rasmiy 答题卡 joylashuvi, HSK 4–6 da ikki betli, insho uchun 格子) va «Ixcham» (bir bet). Tuzilishni o'zgartirsangiz (masalan, yangi HSK uchun), varaq ixcham ko'rinishda chiqadi. Ikki betlini duplex chop eting, tekshirishda oldi betidan keyin darrov orqasini ko'rsating.
 2. «🖨 Varaq»: har bir o'quvchiga ismi yozilgan varaq. Printerda A4, 100% masshtab.
 3. O'quvchilar kataklarni 2B qalam bilan to'liq bo'yaydi.
 4. Telefonda «📷 Tekshirish»: varaqni to'liq kadrga oling. Signal chiqsa, ball Natijalar jadvaliga yozilgan bo'ladi. Aniq ko'rinmagan katakni sahifa so'raydi. Yozma savollarni surat bo'yicha o'zingiz baholaysiz.

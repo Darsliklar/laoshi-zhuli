@@ -26,24 +26,24 @@ function specOf(test, order) {
     if (q.type === 'tf') return { id, n, k: 'tf', o: 2, sec };
     if (q.type === 'single' || q.type === 'multi') { const o = (q.options || []).length; if (o >= 2 && o <= 10) return { id, n, k: q.type === 'single' ? 'one' : 'many', o, sec }; }
     if (q.ord) return { id, n, k: 'ord', o: 3, sec };
-    return { id, n, k: 'man', o: 0, sec, abc: !!q.abc };
+    return { id, n, k: 'man', o: 0, sec, abc: !!q.abc, ...(q.gz ? { gz: 1 } : {}) };
   });
 }
 /* Joylashuv: { cells:[{id,n,k,b:[[x,y],…] (katak markazi)}], man:[{id,n,x,y,w,h}], bars:[{y,sec}], nums, rows:[y…], over:[sig'magan qo'lda savollar] } */
 function layout(spec) {
   const G = []; let g = null;
-  spec.forEach(s => { const t = s.k === 'man' ? (s.abc ? 'abc' : 'line') : s.o + (s.k === 'many' ? 'm' : s.k === 'ord' ? 'x' : ''); if (!g || g.t !== t || g.sec !== s.sec || g.it.length >= (t === 'abc' ? 2 : t === 'line' ? 1 : 5)) G.push(g = { t, sec: s.sec, it: [] }); g.it.push(s); });
-  const W = P.R - P.L, wOf = q => q.t === 'line' ? W : q.t === 'abc' ? 31 : q.it[0].k === 'ord' ? P.num + 9 * P.px + 2 * P.og + P.gap : P.num + q.it[0].o * P.px + P.gap;
+  spec.forEach(s => { const t = s.k === 'man' ? (s.gz ? 'gz' : s.abc ? 'abc' : 'line') : s.o + (s.k === 'many' ? 'm' : s.k === 'ord' ? 'x' : ''); if (!g || g.t !== t || g.sec !== s.sec || g.it.length >= (t === 'abc' ? 2 : t === 'line' || t === 'gz' ? 1 : 5)) G.push(g = { t, sec: s.sec, it: [] }); g.it.push(s); });
+  const W = P.R - P.L, wOf = q => q.t === 'line' || q.t === 'gz' ? W : q.t === 'abc' ? 31 : q.it[0].k === 'ord' ? P.num + 9 * P.px + 2 * P.og + P.gap : P.num + q.it[0].o * P.px + P.gap;
   const out = { cells: [], man: [], bars: [], rows: [], over: [] };
   let y = 76, x = P.L, h = 0, sec = null; const bottom = 279;
   const nl = () => { if (h) { y += h; h = 0; } x = P.L; };
   G.forEach(q => {
     if (q.sec !== sec) { nl(); if (sec) y += 1; sec = q.sec; out.bars.push({ y, sec }); y += 8.4; }
-    const w = wOf(q), man = q.t === 'line' || q.t === 'abc', hh = q.t === 'line' ? 7.4 : q.t === 'abc' ? 15.5 : q.it.length * P.row + 3.4;
+    const w = wOf(q), man = q.t === 'line' || q.t === 'abc' || q.t === 'gz', hh = q.t === 'gz' ? 48.5 : q.t === 'line' ? 7.4 : q.t === 'abc' ? 15.5 : q.it.length * P.row + 3.4;
     if (x > P.L && (x + w - P.gap > P.R + .5)) nl();
     if (y + hh > bottom + 3) { if (man) { q.it.forEach(s => out.over.push(s)); return; } out.full = true; }
     q.it.forEach((s, i) => {
-      if (man) return out.man.push({ id: s.id, n: s.n, abc: s.abc, x, y: y + (q.t === 'abc' ? i * 7.2 : 0), w: q.t === 'line' ? W : 28, h: q.t === 'line' ? 6.8 : 6.6 });
+      if (man) return out.man.push({ id: s.id, n: s.n, abc: s.abc, x, y: y + (q.t === 'abc' ? i * 7.2 : 0), w: q.t === 'abc' ? 28 : W, h: q.t === 'gz' ? 47 : q.t === 'line' ? 6.8 : 6.6, ...(q.t === 'gz' ? { gz: 1 } : {}) });
       const cy = y + P.row / 2 + i * P.row; if (!out.rows.includes(cy)) out.rows.push(cy);
       // tartiblash (排列): bitta savol = 3 ta kichik katak guruhi, id_0..id_2
       if (s.k === 'ord') { for (let g = 0; g < 3; g++) { const x0 = x + g * (3 * P.px + P.og); out.cells.push({ id: s.id + '_' + g, q: s.id, g, n: s.n, k: 'one', x: x0, y: cy, b: Array.from({ length: 3 }, (_, j) => [x0 + P.num + P.bw / 2 + j * P.px, cy]) }); } return; }
@@ -66,8 +66,9 @@ const stag = sid => sid ? (hash('s|' + sid) & 0xfffff) || 1 : 0;
 const chk = (a, b) => (hash(a + '.' + b + '#lz') >>> 5) & 0xff;
 const bits = (a, b) => { const o = []; const put = (v, n) => { for (let i = n - 1; i >= 0; i--) o.push(v >>> i & 1); }; put(a, 20); put(b, 20); put(chk(a, b), 8); return o; };
 function unbits(o) { const get = (s, n) => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + o[s + i]; return v; }; const a = get(0, 20), b = get(20, 20); return get(40, 8) === chk(a, b) && a ? { t: a, s: b } : null; }
-const bitPos = i => [P.bitX + (i % P.bitN) * P.bit + P.bit / 2, P.bitY + Math.floor(i / P.bitN) * P.bit + P.bit / 2];
+const BY = [P.bitY, 280.6];   // kod belgisi: 0 — ixcham varaqda yuqorida, 1 — rasmiy ko'rinishda pastda
+const bitPos = (i, v = 0) => [P.bitX + (i % P.bitN) * P.bit + P.bit / 2, BY[v] + Math.floor(i / P.bitN) * P.bit + P.bit / 2];
 
-root.QSheet = { P, pack, NUM, no5, numOf, HSK, LET, hash, specOf, layout, tag, stag, bits, unbits, bitPos };
+root.QSheet = { P, BY, pack, NUM, no5, numOf, HSK, LET, hash, specOf, layout, tag, stag, bits, unbits, bitPos };
 if (typeof module !== 'undefined') module.exports = root.QSheet;
 })(typeof window !== 'undefined' ? window : globalThis);
