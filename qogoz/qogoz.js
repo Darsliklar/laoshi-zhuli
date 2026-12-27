@@ -13,9 +13,9 @@ const roster = tid => { const x = S.tests[tid]; if (isEx(x)) return Object.entri
 const who5 = s => s.no ? Q.no5(s.no) + ' · ' + s.name : s.name;
 const list = () => Object.entries(S.tests).filter(([, x]) => x.ownerUid === CI.me() || CI.isAdmin() && x.paper).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
 const order = x => (x.order && x.order.length ? x.order.filter(id => x.questions && x.questions[id]) : Object.keys(x.questions || {}).sort());
-const IC = {}; /* of — rasmiy ko'rinish (2 bet); tuzilish standart HSK'dan farq qilsa ixcham varaq */
-const RS = window.QRas, isOf = p => !!(p && p.st === 'of' && p.lv && RS.fits(p.lv, p.rows));
-const mk = (tid, x) => { const sp = Q.specOf(x, order(x)), of = isOf(x.paper), L = of ? RS.layout(x.paper.lv, sp) : Q.layout(sp); return { x, sp, L, of, t: Q.tag(tid, sp), t2: L.back ? Q.tag(tid + '#2', sp) : 0, auto: sp.filter(s => s.k !== 'man').length, man: sp.filter(s => s.k === 'man') }; };
+const IC = {}; /* Varaq ko'rinishi (paper.st): of — standart HSK rasmiy joylashuvda; fl — o'sha blanka, tuzilishi qo'lda; ix — ixcham. Eski 'of' + o'zgargan tuzilish ixcham chop etilgan */
+const RS = window.QRas, look = p => p && p.st === 'fl' ? 'fl' : p && p.st === 'of' && p.lv && RS.fits(p.lv, p.rows) ? 'of' : 'ix', stOf = E => E.st === 'ix' ? 'ix' : E.lv && RS.fits(E.lv, outRows(E)) ? 'of' : 'fl';
+const mk = (tid, x) => { const sp = Q.specOf(x, order(x)), lk = look(x.paper), of = lk !== 'ix', L = lk === 'of' ? RS.layout(x.paper.lv, sp) : of ? RS.flow(x.paper.lv, sp) : Q.layout(sp), tg = lk === 'fl' ? tid + '|' + x.paper.rows.map(r => r.join()).join(';') : tid; return { x, sp, L, of, t: Q.tag(tg, sp), t2: L.back ? Q.tag(tg + '#2', sp) : 0, auto: sp.filter(s => s.k !== 'man').length, man: sp.filter(s => s.k === 'man') }; };
 const info = tid => { const x = S.tests[tid]; return IC[tid] && IC[tid].x === x ? IC[tid] : IC[tid] = mk(tid, x); };
 const gname = gid => (G.groups[gid] || {}).name || '';
 const ap = t => t.replace(/‘/g, "'");   // sarlavha shriftida ‘ keng chiqadi
@@ -46,7 +46,7 @@ async function editKey(tid, toExam) {
   const x = S.tests[tid]; S.view = 'edit'; app.innerHTML = '<p class="muted center mt2">⏳</p>';
   try {
     delete S.keys[tid]; const K = await keysOf(tid), A = K.answers || {}, rows = toRows(x.paper.rows), ids = order(x); let n = 0; rows.forEach(r => { for (let i = 0; i < r.c; i++) { const a = A[ids[n++]] || {}, v = isOrd(r.t) ? (a.accepted || [])[0] : a.c; if (v != null && optN(r.t)) r.k[i] = v; } });
-    const ex = K.exam; S.E = { id: toExam ? null : tid, lv: x.paper.lv, st: x.paper.st || 'ix', title: x.title, gid: x.groupId || '', rows, open: !x.paper.lv, pin: K.pin, old: JSON.stringify(x.paper.rows.map(r => r.map(String))),
+    const ex = K.exam; S.E = { id: toExam ? null : tid, lv: x.paper.lv, st: toExam || look(x.paper) !== 'ix' ? 'of' : 'ix', title: x.title, gid: x.groupId || '', rows, open: !x.paper.lv, pin: K.pin, old: JSON.stringify(x.paper.rows.map(r => r.map(String))),
       exam: toExam ? { ...blank(1, 1).exam, gids: x.groupId ? [x.groupId] : [] } : isEx(x) ? { date: ex.date || '', time: ex.time || '', rooms: ex.rooms || '', kd: ex.kd || '', gj: ex.gj || '', pass: ex.pass || 60, gids: ex.gids || [], guests: Object.values(ex.list || {}).filter(c => !c.gid).map(c => c.name).join('\n'), mix: false } : null };
     if (toExam) S.E.old = null; edit(); loadTpl();
   } catch (e) { fail(e); home(); }
@@ -57,7 +57,7 @@ function build(E) {
   it.forEach(q => { const k = 'q' + String(q.n).padStart(3, '0'), n = optN(q.t), tf = isTf(q.t); ord.push(k); qs[k] = { type: tf ? 'tf' : isOrd(q.t) ? 'text' : isMany(q.t) ? 'multi' : n ? 'single' : 'text', text: String(q.n), sec: q.sec, points: Math.round(1e4 / cnt[q.sec]) / 100, ...(isOrd(q.t) ? { ord: true } : {}), ...(tf || !n || isOrd(q.t) ? {} : { options: Array.from({ length: n }, (_, j) => Q.LET[j]) }), ...(q.t === 'abc' ? { abc: true } : {}), ...(q.t === 'gz' ? { gz: true } : {}), ...(q.t === 'dc' ? { dc: true } : {}) }; keys[k] = isOrd(q.t) ? { accepted: [q.v || '—'] } : n ? { c: has(q.v) ? q.v : null } : { accepted: ['—'] }; });
   return { qs, keys, ord, secs };
 }
-const draft = E => { const b = build(E); return { title: E.title || '…', groupId: E.gid || null, order: b.ord, questions: b.qs, paper: { lv: E.lv, sec: b.secs, rows: outRows(E), st: E.st, ...(E.exam ? { exam: { code: E.id ? S.tests[E.id].paper.exam.code : 'M' + E.lv + '-00000', date: E.exam.date } } : {}) } }; };
+const draft = E => { const b = build(E); return { title: E.title || '…', groupId: E.gid || null, order: b.ord, questions: b.qs, paper: { lv: E.lv, sec: b.secs, rows: outRows(E), st: stOf(E), ...(E.exam ? { exam: { code: E.id ? S.tests[E.id].paper.exam.code : 'M' + E.lv + '-00000', date: E.exam.date } } : {}) } }; };
 function keep() { const E = S.E, v = id => { const e = $(id); return e ? e.value : null; }; if (!E || !$('#qz-t')) return; E.title = v('#qz-t'); if ($('#qz-g')) E.gid = v('#qz-g'); if (E.exam) { Object.assign(E.exam, { date: v('#qz-xd'), time: v('#qz-xt'), rooms: v('#qz-xr'), pass: +v('#qz-xp') || 60, guests: v('#qz-xg') }); if ($('#qz-xk')) Object.assign(E.exam, { kd: v('#qz-xk').trim(), gj: v('#qz-xn').trim() }); const m = $('#qz-xm'); if (m) E.exam.mix = m.checked; } }
 async function loadTpl(force) { if (S.tpl && !force) return; try { S.tpl = await CI.sbRpc('t_paper_tpl_list', {}) || []; } catch (e) { S.tpl = null; } if (S.view === 'edit') { keep(); edit(); } }
 function edit() {
@@ -67,7 +67,7 @@ function edit() {
   <div class="qz-cam"><div>
   <div class="card"><label>${Z('Shablon', 'Шаблон', 'Template', '模板')}</label><div class="qz-lv">${[1, 2, 3, 4, 5, 6].map(l => `<button data-lv="${l}" class="${E.lv === l && !E.tpl ? 'on' : ''}">HSK ${l}</button>`).join('')}<button data-lv="0" class="${E.lv === 0 && !E.tpl ? 'on' : ''}">${Z('Bo‘sh', 'Пустой', 'Blank', '空白')}</button></div>
    ${S.tpl && S.tpl.length ? `<div class="qz-tp" id="qz-tpl">${S.tpl.map(p => `<span class="${E.tpl === p.id ? 'on' : ''}"><button data-tp="${p.id}">${esc(p.name)}${p.by ? ` <small>${esc(p.by)}</small>` : p.shared ? ' <small>👥</small>' : ''}</button>${p.mine ? `<button data-tpx="${p.id}" aria-label="${Z('O‘chirish', 'Удалить', 'Delete', '删除')}">✕</button>` : ''}</span>`).join('')}</div>` : ''}
-   ${E.lv ? `<label>${Z('Ko‘rinishi', 'Вид', 'Layout', '版式')}</label><div class="qz-lv" id="qz-of"><button data-of="of" class="${I.of ? 'on' : ''}" ${RS.fits(E.lv, outRows(E)) ? '' : 'disabled'}>${Z('Rasmiydagidek', 'Как официальный', 'Like the official one', '仿官方版式')}</button><button data-of="ix" class="${I.of ? '' : 'on'}">${Z('Ixcham', 'Компактный', 'Compact', '紧凑版')}</button></div>${E.st === 'of' && !I.of ? `<p class="lead">${Z('Tuzilish o‘zgargani uchun varaq ixcham ko‘rinishda chiqadi.', 'Структура изменена, поэтому бланк будет компактным.', 'The structure was changed, so the compact layout is used.', '结构已更改，将使用紧凑版式。')}</p>` : ''}` : ''}
+   <label>${Z('Ko‘rinishi', 'Вид', 'Layout', '版式')}</label><div class="qz-lv" id="qz-of"><button data-of="of" class="${I.of ? 'on' : ''}">${Z('Rasmiydagidek', 'Как официальный', 'Like the official one', '仿官方版式')}</button><button data-of="ix" class="${I.of ? '' : 'on'}">${Z('Ixcham', 'Компактный', 'Compact', '紧凑版')}</button></div>
    <label>${Z('Nomi', 'Название', 'Name', '名称')}</label><input id="qz-t" maxlength="120" value="${esc(E.title)}" placeholder="HSK ${E.lv || ''} · H${E.lv || 1}1001">
    ${E.exam ? X().form(E) : `<label>${Z('Guruh', 'Группа', 'Group', '班级')}</label><select id="qz-g"><option value="">${Z('Tanlanmagan', 'Не выбрана', 'Not chosen', '未选择')}</option>${G.mine().map(([id, g]) => `<option value="${id}" ${E.gid === id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>`}</div>
   <div class="card"><button class="qz-fold" data-a="fold" aria-expanded="${E.open}" id="qz-struct"><b>✏️ ${Z('Varaq tuzilishi', 'Структура бланка', 'Sheet structure', '答题卡结构')}</b><small>${it.length} ${Z('ta savol', 'вопр.', 'questions', '题')} · ${E.open ? '▲' : '▼'}</small></button>
@@ -80,7 +80,7 @@ function edit() {
    ${it.some(q => !optN(q.t)) ? `<p class="lead mt">✍️ ${Z('Yozma savollar varaqda bo‘ladi, ularni surat bo‘yicha o‘zingiz baholaysiz.', 'Письменные задания будут на бланке, их вы оцените сами по снимку.', 'Written questions are on the sheet; you mark those yourself from the picture.', '书写题在答题卡上，由您根据照片评分。')}</p>` : ''}
    ${E.rows.some(r => r.t === 'abc') ? `<div class="note">排列 · ${Z('Tartiblash savollarini o‘quvchi qo‘lda yozadi, siz baholaysiz. Katakli qilsangiz, kamera o‘zi tekshiradi.', 'Задания на порядок ученик пишет от руки, а оцениваете вы. С ячейками их проверит камера.', 'Ordering answers are handwritten and marked by you. With boxes, the camera checks them.', '排序题由学生手写、您来批改。改为填涂后可自动批改。')} <button class="btn-ghost btn-sm" data-a="ord" id="qz-ord">${Z('Katakli qilish', 'Сделать ячейками', 'Use boxes', '改为填涂')}</button></div>` : ''}
    <div class="qz-row"><button class="btn-brand btn-lg" data-a="save">${Z('Saqlash', 'Сохранить', 'Save', '保存')}</button></div></div></div>
-  <div class="qz-stick">${I.L.full ? `<div class="note red">${Z('Savollar bitta varaqqa sig‘madi. Kamaytiring.', 'Вопросы не помещаются на лист. Уменьшите их число.', 'The questions do not fit on one sheet. Reduce them.', '题目超出一页，请减少题量。')}</div>` : ''}<div class="qz-pv">${svgs(I, null).join('')}</div></div></div></div>`;
+  <div class="qz-stick">${I.L.full ? `<div class="note red">${Z('Savollar bitta varaqqa sig‘madi. Kamaytiring.', 'Вопросы не помещаются на лист. Уменьшите их число.', 'The questions do not fit on one sheet. Reduce them.', '题目超出一页，请减少题量。')}${I.of && !Q.layout(I.sp).full ? ' ' + Z('Yoki «Ixcham» ko‘rinishni tanlang.', 'Или выберите вид «Компактный».', 'Or choose the compact layout.', '或选择“紧凑版”。') : ''}</div>` : ''}<div class="qz-pv">${svgs(I, null).join('')}</div></div></div></div>`;
   scrollTo(0, y);
 }
 const lab = (dc, tf, j) => dc ? (j ? '错' : '对') : tf ? (j ? '✗' : '✓') : Q.LET[j];
@@ -101,14 +101,14 @@ async function save() {
   if (miss.length) return CI.toast(Z('Javobi belgilanmagan: ', 'Нет ответа: ', 'No answer set: ', '未设置答案：') + miss.slice(0, 8).map(q => q.n).join(', ') + (miss.length > 8 ? '…' : ''), 'err');
   try {
     if (E.exam && !await X().check(E)) return;
-    if (E.id && (E.old !== JSON.stringify(outRows(E).map(r => r.map(String))) || !!isOf(S.tests[E.id].paper) !== !!isOf({ lv: E.lv, st: E.st, rows: outRows(E) }))) {   // tuzilish o'zgargan: eski varaqlar mos kelmaydi
+    if (E.id && (E.old !== JSON.stringify(outRows(E).map(r => r.map(String))) || look(S.tests[E.id].paper) !== stOf(E))) {   // tuzilish o'zgargan: eski varaqlar mos kelmaydi
       const used = (await CI.db.ref('sessions/' + E.id).once('value')).exists();
       if (!await CI.confirm(used ? Z('Bu varaq bo‘yicha natijalar bor. O‘zgargan tuzilish yangi varaq sifatida saqlanadi, eskisi joyida qoladi.', 'По этому бланку уже есть результаты. Изменённая структура сохранится как новый бланк, старый останется.', 'This sheet already has results. The changed structure will be saved as a new sheet; the old one stays.', '此答题卡已有成绩。更改后的结构将另存为新答题卡，原答题卡保留。') : Z('Tuzilish o‘zgardi: oldin chop etilgan varaqlarni kamera tanimaydi. Davom etamizmi?', 'Структура изменилась: ранее напечатанные бланки камера не узнает. Продолжить?', 'The structure changed: sheets printed earlier will not be recognised. Continue?', '结构已更改，之前打印的答题卡将无法识别。是否继续？'))) return;
       if (used) { E.id = null; E.old = null; }
     }
     const { qs, keys, ord, secs } = build(E), old = E.id ? S.tests[E.id] : null, oldK = E.id ? (delete S.keys[E.id], await keysOf(E.id)) : {}, ex = E.exam ? await X().make(E, oldK.exam) : null, id = E.id || (ex ? QSir.tidOf(ex.code) : CI.rid(10));
     const doc = { title: E.title, desc: null, groupId: ex ? null : E.gid || null, status: 'closed', startAt: null, endAt: null, settings: { timeLimit: 0, attempts: 0, shuffleQ: false, shuffleOpt: false, onLeave: 'off', unlockCode: false, showScore: ex ? 'never' : 'now', showAnswers: 'never', maxScore: E.lv ? secs * 100 : 100, partial: false, zmissOff: true }, order: ord, questions: qs,
-      paper: { lv: E.lv, sec: secs, rows: outRows(E), st: E.st, ...(ex ? { exam: { code: ex.code, date: ex.date, time: ex.time, at: ex.at || null } } : {}) }, pub: (old && old.pub) || null, ownerUid: old ? old.ownerUid : CI.me(), ownerName: old ? old.ownerName || '' : CI.myName(), createdAt: old ? old.createdAt : Date.now(), updatedAt: Date.now() };
+      paper: { lv: E.lv, sec: secs, rows: outRows(E), st: stOf(E), ...(ex ? { exam: { code: ex.code, date: ex.date, time: ex.time, at: ex.at || null } } : {}) }, pub: (old && old.pub) || null, ownerUid: old ? old.ownerUid : CI.me(), ownerName: old ? old.ownerName || '' : CI.myName(), createdAt: old ? old.createdAt : Date.now(), updatedAt: Date.now() };
     await CI.db.ref().update({ ['tests/' + id]: doc, ['testKeys/' + id]: { answers: keys, pin: E.pin || String(1e5 + crypto.getRandomValues(new Uint32Array(1))[0] % 9e5), ...(ex ? { exam: ex } : {}) } });
     CI.log(E.id ? 'test.edit' : 'test.create', { targetName: E.title, testId: id }); S.tests[id] = JSON.parse(JSON.stringify(doc)); delete S.keys[id]; await keysOf(id);
     if (E.id) await regrade(id); CI.toast(Z('Saqlandi', 'Сохранено', 'Saved', '已保存'), 'ok'); ex ? X().hub(id) : printView(id);
@@ -124,7 +124,7 @@ async function editClick(d, b) {
   const E = S.E, redo = () => { edit(); return true; };
   if (d.lv != null) { keep(); E.lv = +d.lv; E.tpl = null; E.st = 'of'; E.rows = E.lv ? toRows(Q.HSK[E.lv]) : [{ s: 'q', c: 10, t: '4', k: [] }]; E.open = !E.lv; return redo(); }
   if (d.of) { keep(); E.st = d.of; return redo(); }
-  if (d.tp) { const p = S.tpl.find(q => q.id === d.tp); keep(); E.lv = +p.body.lv; E.st = 'ix'; E.rows = toRows(p.body.rows); E.tpl = p.id; E.open = true; return redo(); }
+  if (d.tp) { const p = S.tpl.find(q => q.id === d.tp); keep(); E.lv = +p.body.lv; E.st = 'of'; E.rows = toRows(p.body.rows); E.tpl = p.id; E.open = true; return redo(); }
   if (d.tpx) { const p = S.tpl.find(q => q.id === d.tpx); if (!await CI.confirm(Z('Shablon o‘chirilsinmi: ', 'Удалить шаблон: ', 'Delete template: ', '删除模板：') + esc(p.name) + '?', { danger: true })) return true; keep(); await CI.sbRpc('t_paper_tpl_del', { p_id: p.id }).catch(fail); await loadTpl(true); return true; }
   if (d.a === 'ord') { keep(); E.rows.forEach(r => { if (r.t === 'abc') { r.t = 'ord'; r.k = []; } }); E.tpl = null; return redo(); }
   if (d.a === 'fold') { keep(); E.open = !E.open; return redo(); } if (d.a === 'tpsave') { saveTpl(); return true; }
@@ -145,7 +145,7 @@ const grade = (x, K, s) => { const y = { ...x, settings: { ...(x.settings || {})
 /* ================================================================ CHOP ETISH */
 const T = (x, y, s, t, o = '') => `<text x="${x}" y="${y}" font-size="${s}" ${o}>${esc(t)}</text>`;
 /* Varaqning hamma betlari: [oldi, orqasi?] */
-const svgs = (I, st) => { if (!I.of) return [svgOf(I, st)]; const e = isEx(I.x) ? I.x.paper.exam : null; return RS.svg({ L: I.L, t: I.t, t2: I.t2, title: I.x.title, code: e ? '考试代码 ' + e.code : '', lab: (c, j) => c.k === 'tf' ? '√×'[j] : Q.LET[j] }, st); };
+const svgs = (I, st) => { if (!I.of) return [svgOf(I, st)]; const e = isEx(I.x) ? I.x.paper.exam : null; return RS.svg({ L: I.L, t: I.t, t2: I.t2, title: I.x.title, code: e ? '考试代码 ' + e.code : '', lab: (c, j) => c.k === 'tf' ? ((I.x.questions[c.id] || {}).dc ? '对错' : '√×')[j] : Q.LET[j] }, st); };
 const svg = (tid, st) => svgs(info(tid), st).join('');
 function svgOf({ x, L, t }, st) {
   const EX = isEx(x) && x.paper.exam, lv = x.paper && x.paper.lv, C = COL[lv] || '#3b6f62', H = 'font-family="Noto Serif SC,Songti SC,SimSun,serif"', B = 'font-weight="700"', M = 'text-anchor="middle"', out = [], a = s => out.push(s);
@@ -237,6 +237,7 @@ function loop() {
 function analyse(im, w, h) {
   const g = O.gray(im.data, w, h), F = O.find(g); if (!F) return null; const tid = byTag(F.id.t); if (!tid) return { F, bad: Z('Bu varaq sizning testlaringizga mos kelmadi (test keyin o‘zgartirilgan bo‘lishi mumkin)', 'Бланк не подходит к вашим тестам (возможно, тест изменён)', 'This sheet matches none of your tests (the test may have been edited)', '答题卡与您的测试不匹配（测试可能已修改）') };
   const I = info(tid); if (I.t2 && F.id.t === I.t2) return { F, tid, I, back: true, g, no: 1, R: { ans: {}, doubt: [] }, sig: 'orqa' + n2 };
+  if (F.ver !== (I.L.v || 0)) return { F, bad: Z('Varaq oldingi ko‘rinishda chop etilgan, test esa keyin o‘zgargan', 'Бланк напечатан в прежнем виде, а тест потом изменили', 'This sheet was printed in an earlier layout; the test was changed later', '此答题卡为旧版式，测试之后已修改') };
   const q = O.quality(g, F, I.L); if (q < .8) return { F, bad: Z('Varaq egilgan yoki xira. Tekis qo‘yib, yaqinroq tuting', 'Бланк согнут или размыт. Положите ровно, поднесите ближе', 'Sheet is bent or blurry. Lay it flat and move closer', '答题卡弯曲或模糊，请放平并靠近') };
   const R = O.read(g, F, I.L), no = isEx(I.x) && !F.id.s ? Q.numOf(O.read(g, F, { cells: I.L.num || Q.NUM, rh: I.L.rh })) : 0; return { F, tid, I, R, g, no, sig: JSON.stringify(R.ans) + R.doubt.length + '.' + no };
 }
@@ -332,7 +333,7 @@ addEventListener('pagehide', stop); document.addEventListener('visibilitychange'
 window.QZ = { gradeAll: regrade, stopCam: stop, S, Z, $, app, SEC, top, fail, info, order, gname, isEx, roster, who5, keysOf, grade, watch, stop, svgs, home, scan, printView, editKey, manOf: tid => info(tid).man };
 
 /* ================================================================ BOSHLASH */
-document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.qz-w')) i.classList.toggle('t', i.naturalHeight / i.naturalWidth > .13); }, true);   // insho kataklari to'liq, qatorlar past bo'yli
+document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.qz-w')) { const w = i.naturalWidth, r = i.naturalHeight / w; i.classList.toggle('t', w > 500 && r > .13); i.classList.toggle('s', w <= 500 && r > .3); } }, true);   // insho kataklari to'liq, qatorlar past bo'yli, kichik kataklar (排列, bitta ieroglif) o'rtacha
 let refs = [];
 CI.initFirebase();
 CI.requireTeacher(app, () => {

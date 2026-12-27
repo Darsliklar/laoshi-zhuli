@@ -22,18 +22,21 @@ function shoot(p, o) {   // o: {W,H,c:[4 burchak], curl, light, blur, noise}
 }
 let shots = 0, missed = 0, cells = 0, wrong = 0, flagged = 0, ms = 0;
 const N = +process.env.N || 4;
-for (const of of [0, 1]) for (const lv of [1, 2, 3, 4, 5, 6]) for (let it = 0; it < N; it++) {
-  const spec = specHSK(lv); if (of && lv === 4 && it % 2) spec.forEach(s => { if (s.abc) { s.k = 'ord'; s.o = 3; s.abc = false; } });
-  const L = of ? QR.layout(lv, spec) : S.layout(spec), id = { t: S.tag('test' + lv, spec), s: it % 3 ? S.stag('stu' + it) : 0 }, marks = {}, truth = {};
-  L.cells.forEach(c => { if (R() < .06) return; const j = Math.floor(R() * c.b.length); marks[c.id] = [j]; truth[c.id] = c.k === 'tf' ? j === 0 : j; });
+// Qo'lda tuzilgan blankalar (QRas.flow)
+const FL = [[0, [['q', 10, '4']]], [0, [['q', 60, '4'], ['q', 2, 'gz']]], [4, [['l', 10, 'tf'], ['l', 4, 'dc'], ['l', 35, '4'], ['r', 10, '6'], ['r', 10, 'ord'], ['r', 22, '4'], ['w', 15, 'line']]], [3, [['l', 7, 'dc'], ['l', 8, '10'], ['r', 9, 'm5'], ['r', 10, 'abc'], ['w', 5, 'line']]], [1, [['l', 5, 'tf'], ['l', 12, '3'], ['r', 6, '6']]], [6, [['l', 50, '4'], ['r', 53, '5'], ['w', 3, 'line']]]];
+const specRows = rows => { const o = []; rows.forEach(([sec, c, t]) => { const n = t === 'tf' || t === 'dc' ? 2 : t === 'ord' ? 3 : +t.replace('m', '') || 0, k = n === 0 ? 'man' : t === 'tf' || t === 'dc' ? 'tf' : t === 'ord' ? 'ord' : t[0] === 'm' ? 'many' : 'one'; for (let i = 0; i < c; i++) o.push({ id: 'q' + (o.length + 1), n: o.length + 1, k, o: n, sec, abc: t === 'abc', ...(t === 'gz' ? { gz: 1 } : {}) }); }); return o; };
+for (const of of [0, 1, 2]) for (const lv of [1, 2, 3, 4, 5, 6]) for (let it = 0; it < N; it++) {
+  const spec = of === 2 ? specRows(FL[lv - 1][1]) : specHSK(lv); if (of === 1 && lv === 4 && it % 2) spec.forEach(s => { if (s.abc) { s.k = 'ord'; s.o = 3; s.abc = false; } });
+  const L = of === 2 ? QR.flow(FL[lv - 1][0], spec) : of ? QR.layout(lv, spec) : S.layout(spec), id = { t: S.tag('test' + lv, spec), s: it % 3 ? S.stag('stu' + it) : 0 }, marks = {}, truth = {};
+  L.cells.forEach(c => { if (R() < .06) return; const j = Math.floor(R() * c.b.length); if (c.k === 'many') { const m = c.b.map((_, z) => z).filter(z => z === j || R() < .3); marks[c.id] = m; truth[c.id] = m; return; } marks[c.id] = [j]; truth[c.id] = c.k === 'tf' ? j === 0 : j; });
   const base = rr(45, 105), p = paper(spec, L, id, marks, () => base + rr(-12, 18)), W = 1080, H = 1440, sc = rr(.8, .95), pw = W * sc, ph = pw * P.h / P.w > H * .97 ? H * .97 : pw * P.h / P.w, qw = ph * P.w / P.h, j = () => rr(-45, 45), x0 = (W - qw) / 2, y0 = (H - ph) / 2;
   let c = [[x0 + j(), y0 + j()], [x0 + qw + j(), y0 + j()], [x0 + qw + j(), y0 + ph + j()], [x0 + j(), y0 + ph + j()]].map(([a, b]) => [Math.max(4, Math.min(W - 4, a)), Math.max(4, Math.min(H - 4, b))]);
   const turn = it % 4 === 3; if (turn) c = [c[2], c[3], c[0], c[1]];   // teskari ushlangan
   const g = shoot(p, { W, H, c, curl: rr(-1.6, 1.6), light: rr(0, .45), blur: Math.floor(rr(0, 3)), noise: rr(4, 22) });
   shots++; const t0 = Date.now(), F = O.find(g); if (!F) { missed++; ms += Date.now() - t0; continue; }
-  assert.deepEqual(F.id, id); assert.equal(F.ver, of); const q = O.quality(g, F, L), r = O.read(g, F, L); ms += Date.now() - t0;
+  assert.deepEqual(F.id, id); assert.equal(F.ver, of ? 1 : 0); const q = O.quality(g, F, L), r = O.read(g, F, L); ms += Date.now() - t0;
   if (process.env.V) console.log(lv, it, 'sifat', q.toFixed(2), 'shubha', r.doubt.length, turn ? 'teskari' : '');
-  L.cells.forEach(k => { cells++; if (r.doubt.includes(k.id)) { flagged++; return; } if (r.ans[k.id] !== truth[k.id]) { wrong++; if (process.env.V) console.log('  xato', k.id, r.ans[k.id], truth[k.id], r.dark[k.id].map(z => z.toFixed(2)).join(' ')); } });
+  L.cells.forEach(k => { cells++; if (r.doubt.includes(k.id)) { flagged++; return; } if (String(r.ans[k.id]) !== String(truth[k.id])) { wrong++; if (process.env.V) console.log('  xato', k.id, r.ans[k.id], truth[k.id], r.dark[k.id].map(z => z.toFixed(2)).join(' ')); } });
 }
 // Ikki belgi, och belgi, ko'p javobli savol va varaqsiz kadr
 { const spec = [{ id: 'a', n: 1, k: 'one', o: 4, sec: 'q' }, { id: 'b', n: 2, k: 'many', o: 4, sec: 'q' }, { id: 'c', n: 3, k: 'one', o: 4, sec: 'q' }, { id: 'd', n: 4, k: 'tf', o: 2, sec: 'q' }], L = S.layout(spec), id = { t: S.tag('x', spec), s: 0 };
