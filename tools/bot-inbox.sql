@@ -36,6 +36,19 @@ begin
   return true;
 end $$;
 
+-- Botning darhol bergan javobi (worker, tg-notify, tg-laoshi). Ro'yxat tartibini o'zgartirmaydi; kodlar, havola kalitlari va yashirin matn saqlanmaydi
+create or replace function public._bot_auto(p_chat bigint, p_msg bigint, p_text text) returns void language plpgsql security definer set search_path to 'public' as $$
+declare t text := coalesce(p_text, '');
+begin
+  if p_chat is null or p_chat <= 0 or p_msg is null or t = '' or not exists(select 1 from bot_chats c where c.chat_id = p_chat) or exists(select 1 from _tg_admin_chats() a where a = p_chat) then return; end if;
+  t := regexp_replace(t, '<tg-spoiler>.*?</tg-spoiler>', '••••••', 'g');
+  t := regexp_replace(t, '<[^>]*>', '', 'g');
+  t := replace(replace(replace(t, '&lt;', '<'), '&gt;', '>'), '&amp;', '&');
+  t := regexp_replace(t, '(https?://[^\s?#]+)[?#]\S+', '\1…', 'g');
+  t := regexp_replace(t, '\m(?!HSK)([A-Z]{6}|(?=[A-Z0-9]*[0-9])(?=[A-Z0-9]*[A-Z])[A-Z0-9]{5,12})\M', '••••••', 'g');
+  insert into bot_msgs(chat_id, msg_id, dir, svc, text) values (p_chat, p_msg, 'out', true, left(t, 1500)) on conflict do nothing;
+end $$;
+
 -- Admin yozgan suhbat 24 soat ochiq: shu vaqtda oddiy matnga lug'at yoki «kod xato» javobi chiqmaydi (worker so'raydi)
 create or replace function public._bot_open(p_chat bigint) returns boolean language sql stable security definer set search_path to 'public' as $$
   select exists(select 1 from bot_chats where chat_id = p_chat and open_until > now());
@@ -65,7 +78,7 @@ $$;
 -- Bitta suhbat: kelgan + javoblar + avtomatik navbatdagi xabarlar (oxirgi 30 kun)
 create or replace function public._bot_thread(p_chat bigint, p_before timestamptz default null) returns jsonb language sql stable security definer set search_path to 'public' as $$
   select coalesce(jsonb_agg(to_jsonb(z) order by z.at, z.k), '[]') from (select * from (
-    select 'm' || m.id k, m.msg_id::text mid, m.dir, m.kind, m.svc, m.from_id::text "from", m.from_name name, m.text, m.file - 'id' file, m.reply_to::text reply, m.at, m.gone, false auto,
+    select 'm' || m.id k, m.msg_id::text mid, m.dir, m.kind, m.svc, m.from_id::text "from", m.from_name name, m.text, m.file - 'id' file, m.reply_to::text reply, m.at, m.gone, m.dir = 'out' and m.by_t is null auto,
       m.dir = 'in' and exists(select 1 from tg_links t where t.chat_id = m.from_id) staff, (select t.name from teachers t where t.id = m.by_t) author
       from bot_msgs m where m.chat_id = p_chat
     union all
@@ -129,7 +142,7 @@ create or replace function public._bot_clean() returns void language sql securit
 $$;
 
 do $$ declare f record; begin
-  for f in select oid::regprocedure p from pg_proc where pronamespace = 'public'::regnamespace and proname in ('_bot_tap','_bot_open','_bot_who','_bot_list','_bot_thread','_bot_group','_bot_people','_bot_target','_bot_sent','_bot_read','_bot_clean') loop
+  for f in select oid::regprocedure p from pg_proc where pronamespace = 'public'::regnamespace and proname in ('_bot_tap','_bot_auto','_bot_open','_bot_who','_bot_list','_bot_thread','_bot_group','_bot_people','_bot_target','_bot_sent','_bot_read','_bot_clean') loop
     execute 'revoke all on function ' || f.p || ' from public, anon, authenticated'; execute 'grant execute on function ' || f.p || ' to service_role';
   end loop;
 end $$;

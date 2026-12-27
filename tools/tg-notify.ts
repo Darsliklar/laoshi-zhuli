@@ -44,9 +44,19 @@ async function fbGet(p: string) {
   return await r.json();
 }
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
+// 💬 Suhbatlar: foydalanuvchi xabariga bergan javobimiz ham ko'rinsin. LIVE — hozir xabari qayta ishlanayotgan shaxsiy chatlar.
+const LIVE = new Map<number, number>();
+const liveOf = (u: any) => { const c = u?.message?.chat ?? u?.callback_query?.message?.chat; return c?.type === 'private' ? Number(c.id) : 0; };
+async function live(u: any, f: () => Promise<unknown>) {
+  const c = liveOf(u); if (!c) return await f();
+  LIVE.set(c, (LIVE.get(c) ?? 0) + 1);
+  try { return await f(); } finally { const n = (LIVE.get(c) ?? 1) - 1; if (n > 0) LIVE.set(c, n); else LIVE.delete(c); }
+}
 async function tg(method: string, body: Record<string, unknown>) {
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  return await r.json();
+  const j = await r.json();
+  if (j?.ok && method === 'sendMessage' && LIVE.has(Number(body.chat_id))) { try { await sb.rpc('_bot_auto', { p_chat: Number(body.chat_id), p_msg: j.result?.message_id, p_text: body.protect_content ? '🔒 (maxfiy xabar)' : String(body.text ?? '') }); } catch (_) { /* jurnal botni to'xtatmasin */ } }
+  return j;
 }
 async function tgFile(method: string, field: string, fields: Record<string, string>, data: Uint8Array, filename: string, mime: string) {
   const fd = new FormData();
@@ -659,7 +669,7 @@ Deno.serve(async (req) => {
     const hdr = req.headers.get('x-telegram-bot-api-secret-token');
     if (hdr !== null) {
       if (hdr !== (await hookSecret())) return json({ ok: false }, 401);
-      await handleUpdate(await req.json());
+      const u = await req.json(); await live(u, () => handleUpdate(u));
       return json({ ok: true });
     }
     const body = await req.json().catch(() => ({}));

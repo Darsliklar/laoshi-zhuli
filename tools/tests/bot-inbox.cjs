@@ -36,6 +36,11 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
   const T = await q('select _bot_thread(11)'); assert.equal(T.length, 4); assert.equal(T[0].text, 'Eslatma 1 < 2'); assert.equal(T.filter(x => x.auto).length, 1); assert.equal(T[3].author, 'Admin');
   assert.equal(await q('select _bot_target(11)'), true); assert.equal(await q('select _bot_target(77)'), false); assert.equal(await q('select _bot_target(-5)'), false); assert.equal((await q("select _bot_people('aziz')")).length, 1);
   assert.equal(await q("select has_table_privilege('anon','bot_msgs','select') or has_table_privilege('authenticated','bot_chats','select') or has_function_privilege('anon','_bot_list()','execute') or has_function_privilege('authenticated','_bot_tap(jsonb)','execute')"), false);
+  // botning darhol javobi: avto belgisi bilan, ro'yxatni surmaydi, kod va kalitlar yashirin
+  const before = JSON.stringify((await q('select _bot_list()')).find(x => x.id === '11')), au = (c, m, t) => db.query('select _bot_auto($1,$2,$3)', [c, m, t]);
+  await au(11, 50, "<b>Salom</b> kod QWERTY, 7AB1CD, HSK1 HSK 3-A https://t.me/b?start=p_abc12345 <tg-spoiler>sir</tg-spoiler> 你好"); await au(11, 50, 'takror'); await au(900, 1, 'admin'); await au(-100, 9, 'guruh'); await au(12345, 1, 'yozmagan odam');
+  const Z = (await q('select _bot_thread(11)')).filter(x => x.mid === '50'); assert.equal(Z.length, 1); assert(Z[0].auto && Z[0].svc && Z[0].dir === 'out'); assert.equal(Z[0].text, 'Salom kod ••••••, ••••••, HSK1 HSK 3-A https://t.me/b… •••••• 你好');
+  assert.equal(JSON.stringify((await q('select _bot_list()')).find(x => x.id === '11')), before); assert.equal(Number(await q("select count(*) from bot_msgs where dir='out' and by_t is null")), 1); assert.equal((await q('select _bot_thread(11)')).find(x => x.author === 'Admin').auto, false); await db.exec("delete from bot_msgs where msg_id=50");
   await db.exec("update bot_msgs set at=now()-interval '40 days'; select _bot_clean()"); assert.equal(Number(await q('select count(*) from bot_msgs where chat_id<0')), 0); assert.equal(Number(await q('select count(*) from bot_msgs where chat_id>0')), 4);
   console.log('PASS bot inbox: tap, list, thread, group state, targets, privileges, retention');
 })().catch(e => { console.error('FAIL bot inbox:', e.message); process.exit(1); });

@@ -25,9 +25,19 @@ const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: 
 const h = (x: unknown) => String(x ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c] as string));
 const sha = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, '0')).join('');
 
+// 💬 Suhbatlar: foydalanuvchi xabariga bergan javobimiz ham ko'rinsin. LIVE — hozir xabari qayta ishlanayotgan shaxsiy chatlar.
+const LIVE = new Map<number, number>();
+const liveOf = (u: any) => { const c = u?.message?.chat ?? u?.callback_query?.message?.chat; return c?.type === 'private' ? Number(c.id) : 0; };
+async function live(u: any, f: () => Promise<unknown>) {
+  const c = liveOf(u); if (!c) return await f();
+  LIVE.set(c, (LIVE.get(c) ?? 0) + 1);
+  try { return await f(); } finally { const n = (LIVE.get(c) ?? 1) - 1; if (n > 0) LIVE.set(c, n); else LIVE.delete(c); }
+}
 async function tg(method: string, body: Record<string, unknown>) {
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  return await r.json();
+  const j = await r.json();
+  if (j?.ok && method === 'sendMessage' && LIVE.has(Number(body.chat_id))) { try { await sb.rpc('_bot_auto', { p_chat: Number(body.chat_id), p_msg: j.result?.message_id, p_text: body.protect_content ? '🔒 (maxfiy xabar)' : String(body.text ?? '') }); } catch (_) { /* jurnal botni to'xtatmasin */ } }
+  return j;
 }
 // 🔐 Xato matnida URL bo'lishi mumkin: Firebase tokeni va bot tokeni jurnalga ham, javobga ham tushmasin
 const safeErr = (e: unknown) => String(e).replace(/access_token=[^&\s)"']+/g, 'access_token=***').replace(/bot\d+:[\w-]+/g, 'bot***').slice(0, 300);
@@ -1669,7 +1679,7 @@ export default async function handler(req: Request): Promise<Response> {
     if (body.action === 'parents') return json({ ok: true, ...(await parentsMonth()) });
     if (body.action === 'journal') return json({ ok: true, ...(await journal()) });
     if (body.action === 'pay') { const r = await payRemind(); await sb.from('app_secrets').upsert({ k: 'pay_remind_last', v: JSON.stringify({ at: new Date().toISOString(), ...r }) }); return json({ ok: true, ...r }); }
-    await handle(body.update || {});
+    await live(body.update, () => handle(body.update || {}));
     return json({ ok: true });
   } catch (e) {
     try { await sb.from('app_secrets').upsert({ k: 'tg_laoshi_err', v: JSON.stringify({ at: new Date().toISOString(), error: safeErr(e) }) }); } catch (_) { /* */ }
