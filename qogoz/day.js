@@ -80,5 +80,5 @@ const full = () => { if (document.fullscreenElement) document.exitFullscreen().c
 app.addEventListener('input', e => { if (e.target.id === 'dr-q') { door.q = e.target.value.trim(); doorDraw(); } if (e.target.dataset.sm != null && R) { R.st[+e.target.dataset.sm][1] = Math.max(1, Math.min(180, +e.target.value || 1)); $('#sc-sum').textContent = R.st.reduce((a, s) => a + +s[1], 0); } });
 app.addEventListener('change', e => { if (e.target.id === 'sc-f') pick(e.target.files[0]); });
 addEventListener('beforeunload', e => { if (S.view === 'screen' && R && R.run) e.preventDefault(); });
-window.QD = { screen, openDoor, doorDraw, leave, click, stages, inn, get R() { return R; } };
+window.QD = { NM, screen, openDoor, doorDraw, leave, click, stages, inn, get R() { return R; } };
 })();

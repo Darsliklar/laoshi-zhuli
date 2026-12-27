@@ -164,7 +164,7 @@ function svgOf({ x, L, t }, st) {
   (EX ? [...how.split(/(?<=[.。，])\s*/).filter(Boolean), noMk] : [how, noMk]).slice(0, 3).forEach((l, i) => a(T(21, EX ? 40.6 + i * 4 : 42 + i * 4.6, EX ? 2.7 : 2.9, l, 'fill="#333"')));
   if (EX) { [...'考生序号'].forEach((c, i) => a(T(116.5, 42 + i * 4.7, 3.7, c, `${M} ${H}`))); const no = st && st.no ? Q.no5(st.no) : ''; Q.NUM.forEach((c, r) => { a(`<rect x="120" y="${(c.y - 2.05).toFixed(2)}" width="6.4" height="4.1" fill="none" stroke="${C}" stroke-width=".25"/>`); if (no) a(T(123.2, (c.y + 1.3).toFixed(2), 3.8, no[r], `${M} ${B}`)); c.b.forEach(([u, v], j) => a(box(u, v, String(j), no && +no[r] === j))); }); }
   Q.bits(t, st ? Q.stag(st.sid) : 0).forEach((b, i) => { if (b) { const [u, v] = Q.bitPos(i); a(`<rect x="${u - P.bit / 2 - .02}" y="${v - P.bit / 2 - .02}" width="${P.bit + .04}" height="${P.bit + .04}" fill="#000"/>`); } });
-  a(T(97, 58, 2.6, t.toString(36).toUpperCase() + (st && !EX ? ' · ' + Q.stag(st.sid).toString(36).toUpperCase() : ''), 'fill="#777"'));
+  a(T(97, 58, 2.6, t.toString(36).toUpperCase() + (st && !EX ? ' · ' + Q.stag(st.sid).toString(36).toUpperCase() : '') + (st && st.rs ? ' · [' + st.rs + ']' : ''), 'fill="#777"'));
   a(`<rect x="21" y="63" width="162" height="8.6" fill="none" stroke="${C}" stroke-width=".35"/>`); a(T(25, 68.6, 3.7, '注意　请用 2B 铅笔这样写：', H)); a(`<rect x="75.5" y="66" width="4.4" height="2.5" fill="#000"/>`);
   a(T(86, 68.5, 2.8, Z('to‘g‘ri', 'верно', 'right', '正确'), 'fill="#333"')); [[104, 'M-1.4 0l1 1 2-2.2'], [116, 'M-1.2-1.1l2.4 2.2M1.2-1.1l-2.4 2.2'], [128, 'M0-1.3a1.6 1.3 0 1 0 .01 0']].forEach(([u, d]) => a(`<g transform="translate(${u} 67.3)" fill="none"><path d="M-1.5-1.3h-.7v2.6h.7M1.5-1.3h.7v2.6h-.7" stroke="${C}" stroke-width=".22"/><path d="${d}" stroke="#222" stroke-width=".4"/></g>`)); a(T(134, 68.5, 2.8, Z('noto‘g‘ri', 'неверно', 'wrong', '错误'), 'fill="#333"'));
   L.bars.forEach(b => { a(`<rect x="21" y="${b.y}" width="162" height="6" fill="${C}" opacity=".22"/>`); a(T(102, b.y + 4.3, 3.7, SEC()[b.sec][0], `${M} ${H}`)); });
@@ -192,6 +192,7 @@ async function printView(tid) {
    : `<div class="qz-row"><button class="btn-brand btn-lg" data-a="doprint" ${L.full ? 'disabled' : ''}>🖨 ${Z('Chop etish', 'Печать', 'Print', '打印')}</button><button class="btn-p btn-lg" data-a="scan" data-t="${tid}">📷 ${Z('Tekshirish', 'Проверить', 'Check', '批改')}</button></div>`}
    <p class="lead mt">${Z('Printerda A4 va 100% masshtabni tanlang.', 'В печати выберите A4 и масштаб 100%.', 'Choose A4 and 100% scale in the print window.', '打印时请选择 A4 和 100% 缩放。')}${x.paper ? '' : ' ' + Z('Savollar varag‘ini Testlar bo‘limidan chop etasiz.', 'Лист с вопросами печатается в разделе «Тесты».', 'Print the question paper from the Tests section.', '试题卷请在“测试”中打印。')}</p>${phoneQr(tid)}</div><div class="qz-pv">${svg(tid, named && st.length ? { sid: st[0][0], name: st[0][1].name, no: st[0][1].no } : null)}</div></div></div>`;
 }
+const printed = (tid, n) => { const pr = { at: Date.now(), n }; if ((S.keys[tid] || {}).exam) S.keys[tid].exam.pr = pr; CI.db.ref('testKeys/' + tid + '/exam/pr').set(pr).catch(() => {}); };
 /* part: f — faqat oldi betlar, b — faqat orqa betlar (hammasi bir xil, ismsiz: qog'oz tartibi adashsa ham natija boshqa odamga o'tib ketmaydi), bo'sh — hammasi ketma-ket */
 function doPrint(part) {
   const by = Object.fromEntries(isEx(S.tests[S.tid]) ? roster(S.tid) : S.pg ? G.sortedStudents(S.pg) : []), o = [...app.querySelectorAll('[data-st]:checked')].map(c => ({ sid: c.dataset.st, name: by[c.dataset.st].name, no: by[c.dataset.st].no })), n = Math.max(0, Math.min(120, +$('#qz-b').value || 0)); for (let i = 0; i < n; i++) o.push(null);
@@ -200,7 +201,7 @@ function doPrint(part) {
   document.getElementById('print').innerHTML = part === 'b' ? svgs(I, null)[1].repeat(o.length) : o.map(s => part === 'f' ? svgs(I, s)[0] : svgs(I, s).join('')).join('');
   document.title = [e ? e.code : x.title.replace(/[^\p{L}\d]+/gu, '_').slice(0, 40), { f: 'oldi', b: 'orqa' }[part] || 'varaq'].join('_');   // PDF qilib saqlansa — fayl nomi
   if (part === 'f') { S.pf = tid; const [a, b] = app.querySelectorAll('#qz-prt button'), i = $('#qz-prt i'); a.className = 'btn-ghost'; b.className = 'btn-brand'; i.textContent = '✓'; }
-  if (e && part !== 'b') { const pr = { at: Date.now(), n: o.length }; if ((S.keys[tid] || {}).exam) S.keys[tid].exam.pr = pr; CI.db.ref('testKeys/' + tid + '/exam/pr').set(pr).catch(() => {}); }
+  if (e && part !== 'b') printed(tid, o.length);
   setTimeout(() => { window.print(); document.title = was; }, 150);
 }
 
@@ -213,7 +214,7 @@ let AC; const beep = (f, d = .12) => { try { AC = AC || new (window.AudioContext
 /* Varaqdagi belgi qaysi testniki ekanini o'zi topadi */
 const byTag = t => { if (S.tid && S.tests[S.tid] && (info(S.tid).t === t || info(S.tid).t2 === t)) return S.tid; const e = list().find(([id]) => { const i = info(id); return i.auto && (i.t === t || i.t2 === t); }); return e ? e[0] : null; };
 async function watch(tid) {   // shu testning natijalari
-  if (S.tid === tid && S.off) return; unwatch(); S.tid = tid; S.ses = {}; S.res = {}; await keysOf(tid); const x = S.tests[tid]; if (x.groupId) S.gid = x.groupId; if (S.gid && !G.students[S.gid]) await G.loadStudents(S.gid).catch(() => {});
+  if (S.tid === tid && S.off) return; unwatch(); S.tid = tid; S.ses = {}; S.res = {}; await keysOf(tid); const x = S.tests[tid]; if (isEx(x)) await window.QN.load(tid); if (x.groupId) S.gid = x.groupId; if (S.gid && !G.students[S.gid]) await G.loadStudents(S.gid).catch(() => {});
   const a = CI.db.ref('sessions/' + tid), b = CI.db.ref('results/' + tid), up2 = () => X().redraw() || side(), f1 = s => { S.ses = s.val() || {}; up2(); }, f2 = s => { S.res = s.val() || {}; up2(); }; const c = isEx(x) ? CI.db.ref('testKeys/' + tid + '/exam/list') : null, f3 = s => { const e = (S.keys[tid] || {}).exam; if (e && s.val()) { e.list = s.val(); up2(); } }; a.on('value', f1, () => {}); b.on('value', f2, () => {}); if (c) c.on('value', f3, () => {}); S.off = () => { a.off('value', f1); b.off('value', f2); if (c) c.off('value', f3); }; title();
 }
 async function scan(tid, all) {
@@ -260,11 +261,11 @@ function analyse(im, w, h) {
 let n2 = 0;   // har saqlangan betdan keyin oshadi: keyingi orqa bet yangi hisoblanadi
 async function acceptBack(z) {
   await watch(z.tid); const L = S.last && S.last.tid === z.tid ? S.last : null, R = roster(z.tid), f = z.F.id.s ? R.find(([sid]) => Q.stag(sid) === z.F.id.s) : L && !L.back ? [L.sid, { name: L.name, no: L.no }] : null;
-  const H = { z, back: true, ans: {}, fix: [], ov: {}, imgs: shots(z, z.I.L.back.man), who: f ? { sid: f[0], name: f[1].name, no: f[1].no } : null }; z.img = null; z.g = null; z.F = { id: z.F.id };
+  const H = { z, back: true, ans: {}, fix: [], ov: {}, imgs: shots(z, z.I.L.back.man), full: isEx(z.I.x) ? window.QN.grab(z) : null, who: f ? { sid: f[0], name: f[1].name, no: f[1].no } : null }; z.img = null; z.g = null; z.F = { id: z.F.id };
   if (H.who) return saveBack(H); beep(420, .2); S.hold = H; panel();
 }
 async function saveBack(H) {
-  n2++; const tid = H.z.tid; if (isEx(H.z.I.x)) await X().keepImg(tid, H.who.sid, H.imgs, 1); if (S.last && S.last.tid === tid && S.last.sid === H.who.sid) { S.last.back = true; Object.entries(H.imgs).forEach(([k, v]) => { S.last.H['c' + k] = [S.last.H['c' + k], v].flat().filter(Boolean); }); }
+  n2++; const tid = H.z.tid; if (isEx(H.z.I.x)) { await X().keepImg(tid, H.who.sid, H.imgs, 1); await window.QN.saveBack(H); } if (S.last && S.last.tid === tid && S.last.sid === H.who.sid) { S.last.back = true; Object.entries(H.imgs).forEach(([k, v]) => { S.last.H['c' + k] = [S.last.H['c' + k], v].flat().filter(Boolean); }); }
   S.hold = null; up(); beep(660); setTimeout(() => beep(880, .16), 110); if (navigator.vibrate) navigator.vibrate(60); CI.toast('✓ ' + Z('Orqa bet', 'Оборот', 'Back side', '背面') + ': ' + esc(H.who.name), 'ok'); side();
 }
 const shots = (z, man) => Object.fromEntries(man.map(m => [m.id, crop(z, m.x, m.y - (z.I.of ? 0 : 1), m.w, m.h + 1.2, m.abc || m.box ? 9 : m.h > 100 ? 5 : m.h > 40 ? 6 : 7)]));
@@ -277,7 +278,7 @@ async function accept(z) {
   await watch(z.tid); const ex = isEx(z.I.x), gid = z.I.x.groupId || S.gid; let who = null;
   if (ex) { const e = roster(z.tid).find(([sid, c]) => z.F.id.s ? Q.stag(sid) === z.F.id.s : c.no === z.no); if (e) who = { sid: e[0], gid: e[1].gid || null, name: e[1].name, no: e[1].no }; }
   else if (z.F.id.s) { const pool = gid ? [gid] : G.mine().map(([id]) => id); for (const g of pool) { if (!G.students[g]) await G.loadStudents(g).catch(() => {}); const e = Object.keys(G.students[g] || {}).find(sid => Q.stag(sid) === z.F.id.s); if (e) { who = { sid: e, gid: g, name: G.students[g][e].name }; S.gid = g; break; } } }
-  const H = { z, who, ans: { ...z.R.ans }, fix: z.R.doubt.slice(), ov: {}, unk: !!z.F.id.s && !who, miss: headMiss(z.g, z.F, z.I.L) };
+  const H = { z, who, ans: { ...z.R.ans }, fix: z.R.doubt.slice(), ov: {}, unk: !!z.F.id.s && !who, miss: headMiss(z.g, z.F, z.I.L), full: ex ? window.QN.grab(z) : null };
   if (ex && !who) H.num = z.I.L.num ? crop(z, z.I.L.num[0].b[0][0] - 24, z.I.L.num[0].y - 2.4, 80, 21, 6) : crop(z, P.nx - 13, P.ny - 3, 62, P.row * 5 + 1.6, 6);
   if (who) { const p = Object.entries(S.ses).find(([, s]) => s.studentId === who.sid && s.paper); if (p) { const A = p[1].answers || {}, N = Q.pack(z.I.L, H.ans), J = JSON.stringify, df = z.I.sp.filter(q => q.k !== 'man' && J((A[q.id] || {}).v ?? (A[q.id] || {}).text) !== J((N[q.id] || {}).v ?? (N[q.id] || {}).text)).length; if (df > 3) H.dup = p[0]; } }   // boshqa varaq shu odam nomi bilan
   z.I.L.cells.forEach(c => { if (H.fix.includes(c.id)) H['c' + c.id] = crop(z, c.x, c.y - 2.4, P.num + c.b.length * P.px + 1, 4.8, 9); }); Object.entries(shots(z, z.I.L.man)).forEach(([k, v]) => H['c' + k] = v); z.img = null; z.g = null; z.F = { id: z.F.id };
@@ -290,17 +291,17 @@ async function commit(H) {
   const { tid, I } = H.z, x = I.x, K = await keysOf(tid), mine = paperSid(H.who.sid), prev = mine.find(([, s]) => s.paper), att = prev ? prev[1].attempt : mine.reduce((a, [, s]) => Math.max(a, +s.attempt || 0), 0) + 1, id = H.who.sid + '-' + att, answers = Q.pack(I.L, H.ans); const ov = { ...(prev && prev[1].review && prev[1].review.overrides || {}), ...H.ov };
   const ses = { name: H.who.name, status: 'done', attempt: att, startedAt: CI.serverNow(), finishedAt: CI.serverNow(), violations: 0, order: order(x), studentId: H.who.sid, gid: H.who.gid || null, paper: true, answers: Object.keys(answers).length ? answers : null, review: Object.keys(ov).length ? { overrides: ov, at: Date.now(), by: CI.myName() } : null };
   const res = grade(x, K, ses); await CI.db.ref().update({ ['sessions/' + tid + '/' + id]: ses, ['results/' + tid + '/' + id]: res });
-  if (!prev) CI.log('test.paper', { targetName: H.who.name, testId: tid, note: x.title }); if (isEx(x) && I.man.length) X().keepImg(tid, H.who.sid, Object.fromEntries(I.man.filter(m => H['c' + m.id]).map(m => [m.id, H['c' + m.id]]))); S.ses[id] = ses; S.res[id] = res; if (S.last && S.last.tid === tid && I.L.back && !S.last.back && S.last.sid !== H.who.sid) CI.toast('⚠️ ' + Z('Orqa beti olinmadi: ', 'Нет оборота: ', 'Back side missing: ', '缺背面：') + esc(S.last.name), 'err', 5000); n2++; S.last = { tid, sid: H.who.sid, id, name: H.who.name, no: H.who.no, res, H, again: !!prev }; S.hold = null; up(); beep(880); setTimeout(() => beep(1175, .16), 110); if (navigator.vibrate) navigator.vibrate(60); side();
+  if (isEx(x)) await window.QN.save(H, res, K); if (!prev) CI.log('test.paper', { targetName: H.who.name, testId: tid, note: x.title }); if (isEx(x) && I.man.length) X().keepImg(tid, H.who.sid, Object.fromEntries(I.man.filter(m => H['c' + m.id]).map(m => [m.id, H['c' + m.id]]))); S.ses[id] = ses; S.res[id] = res; if (S.last && S.last.tid === tid && I.L.back && !S.last.back && S.last.sid !== H.who.sid) CI.toast('⚠️ ' + Z('Orqa beti olinmadi: ', 'Нет оборота: ', 'Back side missing: ', '缺背面：') + esc(S.last.name), 'err', 5000); n2++; S.last = { tid, sid: H.who.sid, id, name: H.who.name, no: H.who.no, res, H, again: !!prev }; S.hold = null; up(); beep(880); setTimeout(() => beep(1175, .16), 110); if (navigator.vibrate) navigator.vibrate(60); side();
 }
 const secScore = (x, r) => { const o = {}; if (!x.paper) return null; Object.entries(x.questions).forEach(([id, q]) => { const a = o[q.sec] = o[q.sec] || [0, 0], v = r.verdicts[id]; a[1]++; a[0] += v === 'correct' ? 1 : typeof v === 'number' ? v : 0; }); return Object.entries(o).map(([s, [a, b]]) => `<span>${SEC()[s][1]}: <b>${Math.round(a / b * 100)}</b></span>`).join(''); };
 const title = () => { const t = $('#qz-ti'); if (!t) return; const x = S.tid && S.tests[S.tid]; t.innerHTML = x ? `<b>${esc(x.title)}</b><p class="lead" style="margin:4px 0 0">${esc(isEx(x) ? x.paper.exam.code : gname(x.groupId || S.gid))} · <a href="../laoshi/#live/${S.tid}">${Z('to‘liq jadval', 'вся таблица', 'full results', '完整成绩表')} →</a></p>` : `<p class="lead" style="margin:0">${Z('Istalgan varaqni ko‘rsating, testni o‘zi topadi.', 'Покажите любой бланк, тест определится сам.', 'Show any sheet; the test is found automatically.', '出示任意答题卡，会自动识别测试。')}</p>`; t.innerHTML += phoneQr(S.tid); };
 const phoneQr = tid => innerWidth < 820 ? '' : `<div class="qz-qr">${CI.qrSvg(CI.here() + (tid ? '#' + tid : ''), { size: 118 })}<p class="lead">${Z('Telefonda tekshirish uchun shu kodni skanerlang va laoshi hisobingiz bilan kiring.', 'Чтобы проверять телефоном, отсканируйте код и войдите под своим аккаунтом.', 'To check with your phone, scan this code and sign in with your teacher account.', '用手机批改：扫码后用教师账号登录。')}</p></div>`;
 function side() {
   if (S.hold) return; const b = $('#qz-side'); if (!b) return; const x = S.tid && S.tests[S.tid]; if (!x) { b.hidden = true; return; } b.hidden = false;
-  const st = roster(S.tid), res = {}; Object.entries(S.ses).forEach(([id, s]) => { if (S.res[id] && s.studentId && (!res[s.studentId] || s.paper)) res[s.studentId] = [id, S.res[id], s]; });
+  const st = roster(S.tid), res = {}, nx = isEx(x) ? window.QN.bar(S.tid) : ''; Object.entries(S.ses).forEach(([id, s]) => { if (S.res[id] && s.studentId && (!res[s.studentId] || s.paper)) res[s.studentId] = [id, S.res[id], s]; });
   const L = S.last, n = st.filter(([s]) => res[s]).length, man = info(S.tid).man;
   b.innerHTML = `${L ? `<div class="qz-big"><div class="sc">${L.res.score}<small style="font-size:18px;color:#7a857f">/${L.res.maxScore}</small></div><div><b>${esc(L.no ? Q.no5(L.no) + ' · ' + L.name : L.name)}</b><br><span class="muted">${L.res.correct} / ${L.res.total}${L.again ? ' · ' + Z('yangilandi', 'обновлено', 'updated', '已更新') : ''}</span></div>${window.LZ_CN ? LZ_CN.seal(L.res.percent) : ''}</div>${info(S.tid).L.back && !L.back ? `<div class="note">🔄 ${Z('Endi shu varaqning orqa betini ko‘rsating (yozma javoblar surati uchun).', 'Теперь покажите оборот этого бланка (для снимка письменных ответов).', 'Now show the back of this sheet (to capture the written answers).', '请出示这张答题卡的背面（用于拍摄书写答案）。')}</div>` : ''}${L.H.miss && L.H.miss.length ? `<div class="note">✏️ ${Z('Varaqda to‘ldirilmagan', 'Не заполнено на бланке', 'Not filled in', '未填涂')}: <b>${L.H.miss.join(', ')}</b></div>` : ''}${secScore(x, L.res) ? `<div class="qz-sec">${secScore(x, L.res)}</div>` : ''}${man.length ? `<button class="btn-ghost btn-sm" data-a="man">✍️ ${Z('Yozma javoblarni baholash', 'Оценить письменные ответы', 'Mark written answers', '批改书写题')}</button>` : ''}<hr style="border:0;border-top:1px solid #ece8dd;margin:14px 0">` : ''}
-   <h2 style="font-size:17px">${Z('Tekshirildi', 'Проверено', 'Checked', '已批改')}: ${n}${st.length ? ' / ' + st.length : ''}</h2><div class="qz-ls">${st.map(([sid, s]) => `<div class="qz-s ${res[sid] ? '' : 'no'} ${L && L.sid === sid ? 'new' : ''}"><span>${esc(who5(s))}</span>${res[sid] ? `<b>${res[sid][1].score}</b>` : '—'}</div>`).join('') || `<p class="lead">${Z('Natijalar shu yerda chiqadi.', 'Результаты появятся здесь.', 'Results will appear here.', '成绩会显示在这里。')}</p>`}</div>`;
+   <h2 style="font-size:17px">${Z('Tekshirildi', 'Проверено', 'Checked', '已批改')}: ${n}${st.length ? ' / ' + st.length : ''}</h2><div class="qz-ls">${st.map(([sid, s]) => `<div class="qz-s ${res[sid] ? '' : 'no'} ${L && L.sid === sid ? 'new' : ''}"><span>${esc(who5(s))}</span>${res[sid] ? `<b>${res[sid][1].score}</b>` : '—'}</div>`).join('') || `<p class="lead">${Z('Natijalar shu yerda chiqadi.', 'Результаты появятся здесь.', 'Results will appear here.', '成绩会显示在这里。')}</p>`}</div>${nx ? `<div class="qz-row">${nx}</div>` : ''}`;
 }
 /* Shubhali katak, ismsiz varaq yoki yozma javoblar */
 function panel() {
@@ -331,7 +332,7 @@ app.addEventListener('click', async ev => {
   if (d.a === 'ok' && H.back && H.who) { b.disabled = true; return saveBack(H).catch(fail); }
   if (d.a === 'ok') { if (!H.who) return CI.toast(Z('O‘quvchini tanlang.', 'Выберите ученика.', 'Choose the student.', '请选择学生。'), 'err'); b.disabled = true; try { await commit(H); title(); } catch (e) { fail(e); b.disabled = false; } return; }
   if (d.a === 'skip') { S.hold = null; up(); if (!H.lock && cam) cam.lastTag = null; return side(); }
-  if (d.a === 'man') { S.hold = { ...S.last.H, lock: true, num: null, dup: null, ov: { ...((S.ses[S.last.id] || {}).review || {}).overrides || {} } }; return panel(); }
+  if (d.a === 'man') { S.hold = { ...S.last.H, full: null, lock: true, num: null, dup: null, ov: { ...((S.ses[S.last.id] || {}).review || {}).overrides || {} } }; return panel(); }
   if (d.a === 'torch') { cam.torch = !cam.torch; cam.stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: cam.torch }] }).catch(() => {}); }
 });
 app.addEventListener('change', async ev => {
@@ -345,7 +346,7 @@ app.addEventListener('change', async ev => {
 app.addEventListener('input', ev => { if (ev.target.id === 'qz-q') { S.q = ev.target.value; const p = ev.target.selectionStart; home(); const i = $('#qz-q'); i.focus(); i.setSelectionRange(p, p); } });
 addEventListener('pagehide', stop); document.addEventListener('visibilitychange', () => { if (!document.hidden && S.view === 'scan' && cam && cam.stream && cam.stream.getVideoTracks()[0].readyState === 'ended') scan(S.tid, !S.only); });
 
-window.QZ = { isCl, clMsg, gradeAll: regrade, stopCam: stop, S, Z, $, app, SEC, top, fail, info, order, gname, isEx, roster, who5, keysOf, grade, watch, stop, svgs, home, scan, printView, editKey, manOf: tid => info(tid).man };
+window.QZ = { printed, refresh: () => X().redraw() || side(), isCl, clMsg, gradeAll: regrade, stopCam: stop, S, Z, $, app, SEC, top, fail, info, order, gname, isEx, roster, who5, keysOf, grade, watch, stop, svgs, home, scan, printView, editKey, manOf: tid => info(tid).man };
 
 /* ================================================================ BOSHLASH */
 document.addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.qz-w')) { const w = i.naturalWidth, r = i.naturalHeight / w; i.classList.toggle('t', w > 500 && r > .13); i.classList.toggle('s', w <= 500 && r > .3); } }, true);   // insho kataklari to'liq, qatorlar past bo'yli, kichik kataklar (排列, bitta ieroglif) o'rtacha

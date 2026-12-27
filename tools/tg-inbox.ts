@@ -57,10 +57,34 @@ const chatId = (v: unknown) => { const n = Number(v); return Number.isSafeIntege
 let me: any = null;
 const FILES = /^(image\/(jpeg|png|webp|gif)|audio\/(ogg|mpeg|mp4|aac|x-m4a|wav)|video\/mp4)$/;
 
+/* 📸 Mashq imtihoni varaqlarining nusxasi: laoshi o'zining zip faylini faqat O'Z chatiga oladi. Fayl hech qayerda saqlanmaydi. */
+const ZIP_MAX = 20 * 1024 * 1024, ZT = new Map<string, number[]>();
+async function selfZip(req: Request): Promise<Response> {
+  if (Number(req.headers.get('content-length') || 0) > ZIP_MAX + 65536) return no('big', 413);
+  let f: FormData; try { f = await req.formData(); } catch (_) { return no('form'); }
+  const pin = f.get('pin'), z = f.get('file'), cap = String(f.get('caption') || '').slice(0, 300);
+  if (!TOKEN || typeof pin !== 'string' || pin.length !== 64) return no('auth', 401);
+  const { data: t, error } = await sb.rpc('_teacher', { p_pin: pin });
+  if (error || !t) return no('auth', 401);
+  if (!(z instanceof File) || !/^[\w-]{1,60}\.zip$/.test(z.name) || z.size < 22) return no('invalid');
+  if (z.size > ZIP_MAX) return no('big', 413);
+  const h = new Uint8Array(await z.slice(0, 4).arrayBuffer());
+  if (h[0] !== 0x50 || h[1] !== 0x4b || h[2] !== 3 || h[3] !== 4) return no('invalid');
+  const now = Date.now(), past = (ZT.get(t) || []).filter((x) => now - x < 600e3);
+  if (past.length >= 15) return no('fast', 429);
+  const { data: l } = await sb.from('tg_links').select('chat_id').eq('teacher_id', t).not('chat_id', 'is', null).limit(1).maybeSingle();
+  if (!l?.chat_id) return no('unlinked', 409);
+  ZT.set(t, [...past, now]);
+  const o = new FormData(); o.set('chat_id', String(l.chat_id)); o.set('caption', cap); o.set('document', z, z.name);
+  const r = await (await fetch(`https://api.telegram.org/bot${TOKEN}/sendDocument`, { method: 'POST', body: o })).json();
+  return r.ok ? json({ ok: true }) : no(r.error_code === 403 ? 'unlinked' : 'telegram', 502);
+}
+
 export default async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ ok: true, service: 'tg-inbox' });
   try {
+    if ((req.headers.get('content-type') || '').startsWith('multipart/form-data')) return await selfZip(req);
     const raw = await req.text();
     if (raw.length > 20000) return no('big', 413);
     let b: any; try { b = JSON.parse(raw); } catch (_) { return no('json'); }
