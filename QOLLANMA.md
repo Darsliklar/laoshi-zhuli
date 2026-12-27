@@ -312,14 +312,18 @@ erkin yozish rejimiga o'tadi va uni laoshi baholaydi.
 3. O'quvchilar kataklarni 2B qalam bilan to'liq bo'yaydi.
 4. Telefonda «📷 Tekshirish»: varaqni to'liq kadrga oling. Signal chiqsa, ball Natijalar jadvaliga yozilgan bo'ladi. Aniq ko'rinmagan katakni sahifa so'raydi. Yozma savollarni surat bo'yicha o'zingiz baholaysiz.
 
-Suratlar saqlanmaydi. Varaq chop etilgandan keyin testga savol qo'shilsa yoki olib tashlansa, eski varaq mos kelmaydi. HSK varag'i mashq uchun, rasmiy blank emas.
+Varaq surati saqlanmaydi. Mashq imtihonida faqat yozma javob qatorlari skanerlagan qurilmaning o'zida turadi, natija e'lon qilinganda yoki 30 kunda o'chadi. Varaq chop etilgandan keyin testga savol qo'shilsa yoki olib tashlansa, eski varaq mos kelmaydi. HSK varag'i mashq uchun, rasmiy blank emas.
 
 ### Mashq HSK imtihoni (kod va raqam bilan)
 
 1. Kabinet → «Mashq HSK imtihoni». Daraja, sana, xonalar, guruhlar va mehmonlarni tanlab saqlang. Tizim imtihon kodini (`M4-38215`), har kimga 考生序号 va natija parolini beradi. Berilgan raqam keyin o'zgarmaydi.
 2. «🎫 Ruxsatnoma»ni chop eting yoki botdan yuboring (admin). «📋 Imzo ro'yxati» har xona uchun alohida chiqadi.
-3. «🖨 Javob varag'i»: hamma uchun bir xil varaq, o'quvchi raqamini o'zi bo'yaydi. Kamera uni raqamidan taniydi. Raqam noto'g'ri yoki takror bo'lsa, sahifa sizdan so'raydi.
-4. Yozma javoblarni «✍️» bilan baholang va «📢 E'lon qilish»ni bosing. O'quvchi `natija/` sahifasida kod, raqam va parol bilan faqat o'z natijasini ko'radi. O'tish chegarasi 60%.
+3. Imtihon kuni: «🚪 Qabul»da kelganlarni belgilang (Android Chrome'da ruxsatnoma QRini skanerlash ham bor). «🖥 Imtihon ekrani»ni proyektorga chiqaring: bo'limlar rasmiy HSK vaqti bilan o'zi almashadi, MP3 tanlansa tinglash audio bilan birga tugaydi.
+4. «🖨 Javob varag'i»: hamma uchun bir xil varaq, o'quvchi raqamini o'zi bo'yaydi. Kamera uni raqamidan taniydi. Raqam noto'g'ri yoki takror bo'lsa, sahifa sizdan so'raydi.
+5. Yozma javoblarni «✍️» bilan baholang (skanerlagan qurilmada javobning surati ham chiqadi) va «📢 E'lon qilish»ni bosing. O'quvchi `natija/` sahifasida kod, raqam va parol bilan faqat o'z natijasini ko'radi. O'tish chegarasi 60%, imtihon sozlamasida o'zgaradi.
+6. «📊 Savollar tahlili»: eng qiyin savollar, ko'p tanlangan xato javob, guruhlar taqqosi. «🧾 Natija varag'i»: telefoni yo'qlarga qog'ozda.
+
+HSK 4 dagi 排列 savollarini kamera tekshirishi uchun muharrirda «Katakli qilish»ni bosing.
 
 Ballni e'londan keyin o'zgartirsangiz, «Qayta e'lon qilish»ni bosing. Ruxsatnoma va natija mashq uchun, rasmiy HSK hujjati emas.
 

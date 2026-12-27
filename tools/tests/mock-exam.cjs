@@ -9,6 +9,9 @@ const S = require(path.join(ROOT, 'qogoz/sheet.js')), O = require(path.join(ROOT
   for (const n of [1, 27, 10305, 99999]) assert.equal(rd([...S.no5(n)].map(c => [+c])), n); assert.equal(rd([[0], [0], [0], [1, 4], [2]]), 0); assert.equal(rd([[0], [0], [], [1], [2]]), 0);
   // raqam kataklari belgi (ID) va javob maydoniga tegmaydi
   assert(S.NUM[0].b[9][0] + P.bw / 2 < P.R && S.NUM[0].x + 2 > P.bitX + P.bitN * P.bit && S.NUM[4].y + P.row / 2 < 62);
+  // tartiblash: bitta savol = 3 katak guruhi → 'BAC'
+  { const sp = S.specOf({ questions: { a: { type: 'text', ord: true, sec: 'r' }, b: { type: 'single', options: ['1', '2'], sec: 'r' }, c: { type: 'text', sec: 'r' } }, paper: { sec: 1 } }, ['a', 'b', 'c']), L = S.layout(sp); assert.deepEqual(sp.map(q => q.k), ['ord', 'one', 'man']); assert.equal(L.cells.length, 4); assert.deepEqual(S.pack(L, { a_0: 1, a_1: 0, a_2: 2, b: 1 }), { a: { text: 'BAC' }, b: { v: 1 } }); assert.deepEqual(S.pack(L, { a_2: 2 }), { a: { text: '??C' } });
+    const h4 = []; for (let i = 0; i < 100; i++) h4.push({ id: 'q' + i, n: i + 1, sec: i < 45 ? 'l' : i < 85 ? 'r' : 'w', k: i < 10 ? 'tf' : i >= 85 ? 'man' : i >= 55 && i < 65 ? 'ord' : 'one', o: i < 10 ? 2 : i >= 45 && i < 55 ? 6 : i >= 55 && i < 65 ? 3 : 4 }); const H = S.layout(h4); assert(!H.full); H.cells.forEach(c => c.b.forEach(([x, y]) => assert(x + P.bw / 2 <= P.R + .6 && y < 282))); }
   // shifr
   assert.equal(K.normCode(' m4 38215'), 'M4-38215'); assert.equal(K.normCode('m938215'), ''); assert.equal(K.tidOf('M4-38215'), 'mk4-38215');
   const pw = K.newPw(); assert(/^[A-HJ-NP-Z2-9]{8}$/.test(pw)); const a = await K.derive('M4-38215', 12, pw), b = await K.derive('m438215', '00012', pw.toLowerCase()), c = await K.derive('M4-38215', 13, pw);
@@ -19,7 +22,7 @@ const S = require(path.join(ROOT, 'qogoz/sheet.js')), O = require(path.join(ROOT
     create function _teacher(p_pin text) returns uuid language plpgsql as $$begin if p_pin not in ('1','2') then raise exception 'bad_session'; end if; return ('00000000-0000-0000-0000-00000000000' || p_pin)::uuid; end$$;`);
   await db.exec(fs.readFileSync(path.join(ROOT, 'tools/paper-tpl.sql'), 'utf8')); const q = async (x, y) => Object.values((await db.query(x, y)).rows[0])[0];
   const B = rows => JSON.stringify({ lv: 4, rows }), save = (p, id, n, body, sh) => q('select t_paper_tpl_save($1,$2,$3,$4::jsonb,$5)', [p, id, n, body, sh]);
-  const id = await save('1', null, ' Mening ', B([['l', 10, 'tf'], ['r', 5, 'dc'], ['r', 5, 'm4'], ['w', 3, 'line']]), false);
+  const id = await save('1', null, ' Mening ', B([['l', 10, 'tf'], ['r', 5, 'dc'], ['r', 5, 'ord'], ['r', 5, 'm4'], ['w', 3, 'line']]), false);
   assert.equal((await q("select t_paper_tpl_list('2')")).length, 0); await save('1', id, 'Mening', B([['l', 9, '3']]), true); const L = await q("select t_paper_tpl_list('2')"); assert.equal(L[0].by, 'A'); assert.equal(L[0].mine, false); assert.equal(L[0].body.rows[0][1], 9);
   await assert.rejects(save('2', id, 'x', B([['l', 9, '3']]), true), /no_access/); assert.equal(await q('select t_paper_tpl_del($1,$2)', ['2', id]), false);
   for (const bad of [B([]), B([['z', 5, '3']]), B([['l', 0, '3']]), B([['l', 5, '11']]), B([['l', 5]]), '{"lv":4}', '{"lv":4,"rows":7}', '[]', B('x')]) await assert.rejects(save('1', null, 'x', bad, false), /invalid/, bad);
