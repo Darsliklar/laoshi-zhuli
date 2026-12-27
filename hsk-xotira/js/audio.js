@@ -1,9 +1,11 @@
-/* Talaffuz: Google (onlayn), Youdao (onlayn) va brauzerning o'z ovozlari (Web Speech API).
+/* Talaffuz: Chrome'dagi «Google 普通话（中国大陆）», Google (onlayn), Youdao (onlayn) va brauzerning o'z ovozlari (Web Speech API).
+   Tanlov «Google» bo'lsa: Chrome Google ovozi → Google onlayn (ikki manzil) → qurilma ovozi.
    "Avto" rejimi: internet bo'lsa Google → Youdao → brauzer; internet bo'lmasa keshdagi
    Google ovozi (ilova serverda ochilgan bo'lsa) → brauzer ovozi. */
 (function () {
   const SOURCES = {
     google: { name: 'Google (onlayn)', url: (t) => 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=1&q=' + encodeURIComponent(t) },
+    google2: { name: 'Google (onlayn)', url: (t) => 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=zh-CN&q=' + encodeURIComponent(t) },
     youdao: { name: 'Youdao (onlayn)', url: (t) => 'https://dict.youdao.com/dictvoice?le=zh&audio=' + encodeURIComponent(t) }
   };
   let current = null, getSettings = () => ({}), voices = [], token = 0;
@@ -19,6 +21,8 @@
     try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); document.dispatchEvent(new Event('hsk-voices')); }); } catch (e) {}
   }
   const isZh = (v) => /^(zh|cmn)/i.test(v.lang) || /chinese|mandarin|中文|普通话|國語|国语/i.test(v.name);
+
+  const googleVoice = () => (hasTTS ? (voices.length ? voices : loadVoices()).find((v) => /google/i.test(v.name) && /^(zh|cmn)[-_](CN|Hans)/i.test(v.lang)) : null);
 
   function clean(text) {
     return String(text || '').replace(/……|…|\.\.\./g, '，').replace(/[()（）]/g, ' ').trim();
@@ -48,7 +52,7 @@
     });
   }
 
-  function speakBrowser(text, rate, voiceURI) {
+  function speakBrowser(text, rate, voiceURI, strict) {
     return new Promise((resolve, reject) => {
       if (!hasTTS) return reject(new Error('Brauzerda nutq sintezi yo\'q'));
       if (!voices.length) loadVoices();
@@ -62,7 +66,7 @@
       u.onerror = (e) => { if (!started) reject(new Error(e.error || 'tts')); };
       try { speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { return reject(e); }
       // Ba'zi brauzerlar onstart bermaydi — gapirayotgan bo'lsa muvaffaqiyat deb hisoblaymiz
-      setTimeout(() => { if (!started) { if (speechSynthesis.speaking) resolve(); else reject(new Error('tts-timeout')); } }, 2500);
+      setTimeout(() => { if (!started) { if (speechSynthesis.speaking && !strict) resolve(); else { if (strict) speechSynthesis.cancel(); reject(new Error('tts-timeout')); } } }, 2500);
     });
   }
 
@@ -70,9 +74,11 @@
     const swActive = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
     const online = navigator.onLine !== false;
     if (src === 'browser') return ['browser'];
-    if (src === 'google' || src === 'youdao') return online || swActive ? [src, 'browser'] : ['browser'];
+    const gv = online && googleVoice() ? ['chrome'] : [];
+    if (src === 'google') return online || swActive ? [...gv, 'google', 'google2', 'browser'] : ['browser'];
+    if (src === 'youdao') return online || swActive ? [src, 'browser'] : ['browser'];
     // auto
-    if (online) return ['google', 'youdao', 'browser'];
+    if (online) return [...gv, 'google', 'google2', 'youdao', 'browser'];
     return swActive ? ['google', 'browser'] : ['browser'];
   }
 
@@ -102,10 +108,11 @@
       for (const src of chain) {
         if (my !== token) return null;
         try {
+          if (src === 'chrome') { await speakBrowser(t, s.rate, googleVoice().voiceURI, true); Audio_.lastUsed = 'google'; return 'google'; }
           if (src === 'browser') await speakBrowser(t, s.rate, s.voiceURI);
           else await playUrl(SOURCES[src].url(t), s.rate, my);
-          Audio_.lastUsed = src;
-          return src;
+          Audio_.lastUsed = src === 'google2' ? 'google' : src;
+          return Audio_.lastUsed;
         } catch (e) {
           if (e && e.message === 'cancelled') return null;
         }

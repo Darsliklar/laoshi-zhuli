@@ -19,13 +19,7 @@ function markSyl(syl, tone){
 }
 HZ.toMarks = s => String(s||'').replace(/([a-zA-ZüÜ:]+)([1-5])/g, (_, a, b) => markSyl(a, +b));
 HZ.isHan = s => { const c = [...String(s||'').replace(/\s/g,'')]; return c.length > 0 && c.every(x => /\p{Script=Han}/u.test(x)); };
-HZ.speak = (text, rate) => {
-  if(!('speechSynthesis' in window) || !text) return false;
-  const s = speechSynthesis; s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = rate || 0.8;
-  const v = s.getVoices().find(x => /^zh(-|_)?cn/i.test(x.lang)) || s.getVoices().find(x => /^zh/i.test(x.lang)); if(v) u.voice = v;
-  s.speak(u); return true;
-};
-if('speechSynthesis' in window) speechSynthesis.getVoices();
+HZ.speak = (text, rate) => { if(!text || !window.LZ_OVOZ) return false; LZ_OVOZ.say(text, { rate: rate || 0.8 }); return true; };
 
 /* ---------------------------------------------------------------- HanziWriter yuklash */
 let hwP = null; const charCache = {};

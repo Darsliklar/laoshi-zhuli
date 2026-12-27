@@ -112,10 +112,7 @@
       (l ? '<b lang="zh-CN">' + (l.leap ? '闰' : '') + MN[l.m - 1] + '月' + dName(l.d) + '</b><span>' + gz(l.y) + '年' + (LG() === 'zh' ? ' · ' + ANZ[a] + '年' : ' · ' + { uz: AN[a][0] + ' yili', ru: 'год ' + AN[a][1], en: 'Year of the ' + AN[a][2] }[LG()]) + '</span>' : '') +
       up.map(function (n) { return '<span class="fs">' + n.f[4] + ' ' + fname(n.f) + ' — <em>' + Z(n.n + ' kun', n.n + ' дн.', n.n + (n.n === 1 ? ' day' : ' days'), n.n + ' 天') + '</em></span>'; }).join('') + '</div>';
   }
-  function say(s) {
-    var url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=0.8&q=' + encodeURIComponent(s), own = function () { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(s); u.lang = 'zh-CN'; u.rate = .8; speechSynthesis.speak(u); };
-    var a = new Audio(), L = [url, 'https://dict.youdao.com/dictvoice?le=zh&audio=' + encodeURIComponent(s)], go = function () { var u = L.shift(), once = false, f = function () { if (once) return; once = true; go(); }; if (!u) return own(); a.onerror = f; a.src = u; a.play().catch(f); }; go();
-  }
+  function say(s) { if (window.LZ_OVOZ) LZ_OVOZ.say(s, { rate: .85 }); }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-cn]'); if (!b) return; e.preventDefault(); if (b.dataset.cn === 'say') return say(quote()[0]); off++; var c = b.closest('.lzcn'); c.innerHTML = inner(); var n = c.querySelector('[data-cn=next]'); if (n) n.focus({ preventScroll: true }); });
   window.LZ_CN = {
     card: function () { return '<section class="lzcn notr">' + inner() + '</section>'; }, lan: function () { return lan(false); },

@@ -47,6 +47,7 @@
   <header><img src="../shared/logo.svg" alt=""><div><b>🎧 Darslik dialoglari</b><small>tinglang · pinyin bilan o'qing · ovoz chiqarib takrorlang</small></div></header>
   <div id="app"><div class="gate"><p>Yuklanmoqda…</p></div></div>
 </div>
+<script src="../shared/ovoz.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -89,18 +90,8 @@ async function loadSrc(id) {
   const s = sources.find((x) => x.id === id) || sources[0];
   const r = await fetch('../ppt/dialogs/' + s.file + '?v=' + Date.now().toString().slice(0, -6)); cache[s.id] = await r.json(); st.src = s.id; return cache[s.id];
 }
-let zhV = [];
-function voices() { zhV = (speechSynthesis.getVoices() || []).filter((v) => /^zh(-|_)?(CN|cn)?/i.test(v.lang) || /chinese|普通话|中文/i.test(v.name)); }
-if ('speechSynthesis' in window) { voices(); speechSynthesis.onvoiceschanged = voices; }
 let token = 0;
-function speak(text, si) {
-  return new Promise((res) => {
-    if (!('speechSynthesis' in window)) return res();
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; u.rate = st.rate; u.pitch = PITCH[si % PITCH.length];
-    const pref = zhV.find((v) => /Google 普通话|Tingting|Ting-Ting|Xiaoxiao/i.test(v.name)) || zhV[0]; if (pref) u.voice = pref;
-    u.onend = res; u.onerror = res; speechSynthesis.speak(u);
-  });
-}
+const speak = (text, si) => LZ_OVOZ.say(text, { rate: st.rate, pitch: PITCH[si % PITCH.length] });   // rollar ohang balandligi bilan farqlanadi
 function draw() {
   const L = data[st.li] || data[0], T = (L.texts || [])[st.ti] || L.texts[0];
   const spk = []; T.lines.forEach((l) => { if (!spk.includes(l.speaker)) spk.push(l.speaker); });
@@ -120,9 +111,9 @@ function draw() {
   document.getElementById('cPy').onchange = (e) => { st.py = e.target.checked; document.getElementById('cd').classList.toggle('nopy', !st.py); keep(); };
   const rt = document.getElementById('rt'); rt.oninput = () => { st.rate = +rt.value; rt.nextElementSibling.textContent = st.rate + 'x'; keep(); };
   const mark = (i) => app.querySelectorAll('.bub').forEach((b) => b.classList.toggle('on', +b.dataset.i === i));
-  app.querySelectorAll('.bub').forEach((b) => (b.onclick = async () => { speechSynthesis.cancel(); token++; const i = +b.dataset.i, l = T.lines[i]; mark(i); await speak(l.text, spk.indexOf(l.speaker)); mark(-1); }));
+  app.querySelectorAll('.bub').forEach((b) => (b.onclick = async () => { LZ_OVOZ.stop(); token++; const i = +b.dataset.i, l = T.lines[i]; mark(i); await speak(l.text, spk.indexOf(l.speaker)); mark(-1); }));
   document.getElementById('bAll').onclick = async (e) => {
-    const my = ++token; speechSynthesis.cancel();
+    const my = ++token; LZ_OVOZ.stop();
     if (e.currentTarget.dataset.p) { delete e.currentTarget.dataset.p; e.currentTarget.textContent = '▶ Hammasini tinglash'; mark(-1); return; }
     e.currentTarget.dataset.p = 1; e.currentTarget.textContent = '■ To\'xtatish'; const btn = e.currentTarget;
     for (let i = 0; i < T.lines.length && my === token; i++) { mark(i); await speak(T.lines[i].text, spk.indexOf(T.lines[i].speaker)); await new Promise((r) => setTimeout(r, 350)); }

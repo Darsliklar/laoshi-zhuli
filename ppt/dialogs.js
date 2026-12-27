@@ -131,8 +131,13 @@
     return { v: zhVoices.length ? zhVoices[i % zhVoices.length] : null, p: PITCH[i % PITCH.length] };
   }
   function say(text, speaker, T, onend) {
-    if (!('speechSynthesis' in window)) { toast("Bu brauzerda ovoz yo'q"); onend && onend(); return; }
-    var u = new SpeechSynthesisUtterance(text.replace(/[（(][^）)]*[）)]/g, ''));
+    text = text.replace(/[（(][^）)]*[）)]/g, '');
+    if (!st.voice || !('speechSynthesis' in window)) {   // standart: hamma rol Google 普通话, ohang balandligi bilan farqlanadi
+      LZ_OVOZ.say(text, { rate: st.rate, pitch: PITCH[Math.max(0, speakersOf(T).indexOf(speaker)) % PITCH.length] }).then(function () { onend && onend(); });
+      return;
+    }
+    LZ_OVOZ.stop();
+    var u = new SpeechSynthesisUtterance(text);
     var vp = voiceFor(speaker, T);
     u.lang = 'zh-CN'; if (vp.v) u.voice = vp.v; u.pitch = vp.p; u.rate = st.rate;
     var done = false; var fin = function () { if (done) return; done = true; onend && onend(); };
@@ -141,7 +146,7 @@
   }
   function stop() {
     playToken++; playing = false; playIdx = -1;
-    try { speechSynthesis.cancel(); } catch (e) {}
+    LZ_OVOZ.stop();
     mark(); setPlayBtn();
   }
   function playFrom(i) {
@@ -384,8 +389,8 @@
 
     function fillVoices() {
       refreshVoices();
-      $('#dlgVoice').innerHTML = '<option value="">Ovoz: avtomatik (har rolga boshqa)</option>' +
-        zhVoices.map(function (v) { return '<option value="' + esc(v.name) + '"' + (v.name === st.voice ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('');
+      $('#dlgVoice').innerHTML = '<option value="">Ovoz: Google 普通话</option><option value="*"' + (st.voice === '*' ? ' selected' : '') + '>Har rolga boshqa ovoz</option>' +
+        zhVoices.filter(function (v) { return !/^Google .*普通话/.test(v.name); }).map(function (v) { return '<option value="' + esc(v.name) + '"' + (v.name === st.voice ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('');
     }
     fillVoices(); if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = fillVoices;
 

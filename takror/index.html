@@ -39,6 +39,7 @@
 <main id="main"></main>
 <div class="dots" id="dots"></div>
 <footer><button id="bPrev">‹ Oldingi</button><button class="pri" id="bShow">👁 Ochish</button><button id="bSay">🔊</button><button id="bNext">Keyingi ›</button></footer>
+<script src="../shared/ovoz.js?v=1"></script>
 <script src="../hsk-xotira/js/data.js?v=20261226"></script>
 <script>
 (function(){
@@ -69,7 +70,7 @@ function draw(){
 }
 function next(){ if (all) return; if (step < 2) step++; else if (i < W.length - 1) { i++; step = 0; } draw(); }
 function prev(){ if (all) return; if (step > 0) step = 0; else if (i > 0) { i--; step = 0; } draw(); }
-function say(){ const w = W[i]; if (!w || !('speechSynthesis' in window)) return; const u = new SpeechSynthesisUtterance(w.hz); u.lang = 'zh-CN'; u.rate = .8; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+function say(){ const w = W[i]; if (w) LZ_OVOZ.say(w.hz, { rate: .8 }); }
 main.onclick = next;
 document.getElementById('bNext').onclick = () => { if (all) return; if (i < W.length - 1) { i++; step = 0; draw(); } };
 document.getElementById('bPrev').onclick = prev;

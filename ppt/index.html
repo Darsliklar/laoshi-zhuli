@@ -1038,7 +1038,6 @@
     if(!("speechSynthesis" in window)) return;
     var hadVoices = zhVoices.length > 0;
     zhVoices = window.speechSynthesis.getVoices().filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf("zh") === 0; });
-    if(!selectedVoiceName && zhVoices[0]) selectedVoiceName = zhVoices[0].name;
     if(!hadVoices && zhVoices.length && words.length){ renderSlide(currentIndex, false); }
   }
   if("speechSynthesis" in window){
@@ -1046,8 +1045,9 @@
     window.speechSynthesis.onvoiceschanged = refreshVoices;
   }
   function speak(text){
-    if(!("speechSynthesis" in window)){ showToast("Speech synthesis isn't supported in this browser."); return; }
-    window.speechSynthesis.cancel();
+    // Standart ovoz: Google 普通话 (shared/ovoz.js); ro'yxatdan boshqasi tanlansa, o'sha
+    if(!zhVoices.some(function(v){ return v.name === selectedVoiceName; })){ LZ_OVOZ.say(text, { rate: currentRate }); return; }
+    LZ_OVOZ.stop();
     var u = new SpeechSynthesisUtterance(text);
     u.lang = "zh-CN";
     u.rate = currentRate;
@@ -1198,7 +1198,7 @@
     }
 
     var voiceOptions = zhVoices.length ?
-      '<select class="voice-select" id="voiceSelect">' + zhVoices.map(function(v){
+      '<select class="voice-select" id="voiceSelect"><option value="">Google 普通话</option>' + zhVoices.filter(function(v){ return !/^Google .*普通话/.test(v.name); }).map(function(v){
         var sel = (v.name === selectedVoiceName) ? ' selected' : '';
         return '<option value="'+escapeHtml(v.name)+'"'+sel+'>'+escapeHtml(v.name)+'</option>';
       }).join('') + '</select>' : '';
@@ -1240,7 +1240,7 @@
     $("#editWordBtn").addEventListener("click", function(){ openWordForm(w); });
     var vSel = $("#voiceSelect");
     if(vSel){
-      if(selectedVoiceName){ vSel.value = selectedVoiceName; }
+      vSel.value = selectedVoiceName; if(vSel.selectedIndex < 0) vSel.value = '';
       vSel.addEventListener("change", function(e){
         selectedVoiceName = e.target.value;
         saveVoicePref(selectedVoiceName);
@@ -1766,9 +1766,9 @@
 
 })();
 </script>
-<script src="gate.js?v=20261223a"></script>
+<script src="../shared/ovoz.js?v=1"></script><script src="gate.js?v=20261223a"></script>
 <script src="lessons.js?v=20261226"></script>
-<script src="dialogs.js?v=20261226"></script>
+<script src="dialogs.js?v=20261227"></script>
 <script>
 /* Laoshi Zhuli: doska (TeachBoard) ichida ochilganda (?embed=1) — "Doskaga qaytish" tugmasi va Alt+P.
    Sahifa yopilmaydi, faqat yashiriladi — shuning uchun slaydlar, tanlangan so'z va holat o'zgarmaydi. */

@@ -172,44 +172,12 @@ QG.lv = l => { S.levels = S.levels.includes(l) ? S.levels.filter(x => x !== l) :
 QG.les = v => { S.lessons = v; S.res = null; };
 QG.cnt = (k, v) => { S.counts[k] = Math.max(0, Math.min(50, +v || 0)); };
 
-/* 🔊 Ovoz: Google (onlayn, putonghua) → Youdao → brauzer ovozi */
-const VOICE = [t => 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=0.8&q=' + encodeURIComponent(t),
-  t => 'https://dict.youdao.com/dictvoice?le=zh&audio=' + encodeURIComponent(t)];
-let cur = null;
-function playUrl(url){
-  return new Promise((ok, bad) => {
-    const a = new Audio(); a.preload = 'auto'; a.referrerPolicy = 'no-referrer';
-    let done = false; const fin = (y, e) => { if(done) return; done = true; clearTimeout(tm); y ? ok() : bad(e || new Error('audio')); };
-    const tm = setTimeout(() => fin(false, new Error('timeout')), 6000);
-    a.addEventListener('playing', () => fin(true)); a.addEventListener('error', () => fin(false));
-    a.src = url; cur = a; const p = a.play(); if(p && p.catch) p.catch(e => fin(false, e));
-  });
-}
-// Uzun matn (dars dialogi) gap-gapga bo'linib ketma-ket o'qiladi (Google 200 belgidan ko'pini o'qimaydi)
+/* 🔊 Ovoz: shared/ovoz.js (Google 普通话) — uzun matn (dars dialogi) o'zi bo'lib o'qiladi */
 let playTok = 0;
-const sayChunks = text => {
-  const out = []; let c = '';
-  for(const p of String(text).split(/(?<=[。！？!?；;\n])/)){
-    if(c && (c + p).length > 170){ out.push(c); c = ''; }
-    c += p;
-    while(c.length > 170){ out.push(c.slice(0, 170)); c = c.slice(170); }
-  }
-  if(c.trim()) out.push(c);
-  return out;
-};
-const waitEnd = a => new Promise(res => { if(!a || a.ended){ res(); return; } const f = () => res(); a.addEventListener('ended', f, { once: true }); a.addEventListener('pause', f, { once: true }); a.addEventListener('error', f, { once: true }); });
 QG.play = async enc => {
   const text = QG.dec(enc).slice(0, 3000); if(!text) return;
-  const my = ++playTok;
-  try { if(cur){ cur.pause(); cur = null; } } catch {}
-  try { if('speechSynthesis' in window) speechSynthesis.cancel(); } catch {}
-  for(const part of sayChunks(text)){
-    if(my !== playTok) return;
-    let ok = false;
-    for(const u of VOICE){ try { await playUrl(u(part)); ok = true; break; } catch { /* keyingisi */ } }
-    if(!ok){ if(my === playTok && !(L.hz && L.hz.speak(text, 0.75))) CI.toast('Ovozni ijro etib bo\'lmadi — internetni tekshiring', 'warn'); return; }
-    await waitEnd(cur);
-  }
+  const my = ++playTok, ok = await LZ_OVOZ.say(text, { rate: 0.85 });
+  if(!ok && my === playTok) CI.toast('Ovozni ijro etib bo\'lmadi — internetni tekshiring', 'warn');
 };
 
 /* o'quvchi va muharrir uchun: 🔊 tugmasi */

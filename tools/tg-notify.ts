@@ -625,8 +625,8 @@ async function dc(kind: 'morning' | 'evening') {
 // ---- 🎧 Kunlik tinglash ----
 async function ttsMp3(text: string): Promise<Uint8Array | null> {
   const srcs = [
-    'https://dict.youdao.com/dictvoice?le=zh&audio=' + encodeURIComponent(text),
     ...(text.length <= 190 ? ['https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=0.9&q=' + encodeURIComponent(text)] : []),
+    'https://dict.youdao.com/dictvoice?le=zh&audio=' + encodeURIComponent(text),
   ];
   for (const u of srcs) {
     try {

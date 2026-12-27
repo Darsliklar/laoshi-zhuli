@@ -10,7 +10,7 @@ const stages = x => { const o = [['i', 5]], M = MIN[x.paper.lv] || MIN[0], seen 
 const save = () => { try { localStorage.setItem(LS(S.tid), JSON.stringify(R)); } catch (e) {} };
 const tone = (f, t, d) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const o = AC.createOscillator(), g = AC.createGain(), a = AC.currentTime + t; o.frequency.value = f; g.gain.setValueAtTime(.25, a); g.gain.exponentialRampToValueAtTime(.001, a + d); o.connect(g); g.connect(AC.destination); o.start(a); o.stop(a + d); } catch (e) {} };
 const bell = () => { tone(1318, 0, 1.5); tone(988, .5, 1.8); };
-const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'zh-CN'; u.rate = .85; speechSynthesis.speak(u); } catch (e) {} };
+const say = t => { LZ_OVOZ.say(t, { rate: .85 }); };
 const cur = () => R.i < 0 ? null : R.st[R.i] || ['z', 0];
 const byAud = () => { const c = cur(); return !!(aud && c && c[0] === 'l' && aud.duration > 0); };
 const left = () => byAud() ? Math.max(0, (aud.duration - aud.currentTime) * 1000) : R.run ? Math.max(0, R.end - Date.now()) : R.left;
@@ -35,7 +35,7 @@ async function screen(tid) {
   try { await C.watch(tid); } catch (e) { return fail(e); } S.view = 'screen'; S.tid = tid; const x = S.tests[tid]; R = load(tid); if (!R || !R.st) R = { st: stages(x), i: -1, run: false, left: 0, end: 0 };
   clearInterval(tick); tick = setInterval(step, 250); try { wl = await navigator.wakeLock.request('screen'); } catch (e) {} paint();
 }
-function leave() { clearInterval(tick); if (door.st) { door.st.getTracks().forEach(t => t.stop()); door.st = null; } clearTimeout(door.to); if (S.view === 'screen') { if (aud) aud.pause(); if (R && R.run && cur() && cur()[0] === 'l' && aud) { R.left = left(); R.run = false; save(); } R = null; if (wl) wl.release().catch(() => {}); wl = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); try { speechSynthesis.cancel(); } catch (e) {} } return true; }
+function leave() { clearInterval(tick); if (door.st) { door.st.getTracks().forEach(t => t.stop()); door.st = null; } clearTimeout(door.to); if (S.view === 'screen') { if (aud) aud.pause(); if (R && R.run && cur() && cur()[0] === 'l' && aud) { R.left = left(); R.run = false; save(); } R = null; if (wl) wl.release().catch(() => {}); wl = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); try { LZ_OVOZ.stop(); } catch (e) {} } return true; }
 function paint() {
   const tid = S.tid, x = S.tests[tid], e = S.keys[tid].exam, c = cur(), N = NM(), b = (k, t, cl = '', at = '') => `<button data-x="${k}" class="${cl}" ${at}>${t}</button>`;
   if (!c) { app.innerHTML = `<div class="qz notr">${top(Z('Imtihon ekrani', 'Экран экзамена', 'Exam screen', '考试大屏'))}<button class="btn-ghost btn-sm" data-a="hub" data-t="${tid}" style="margin:0 0 12px">← ${Z('Imtihon', 'Экзамен', 'Exam', '考试')}</button><div class="card"><h2>${esc(x.title)}</h2><p class="lead">${Z('Vaqtlar rasmiy HSK tartibida. Kerak bo‘lsa, daqiqasini o‘zgartiring. Bo‘limlar o‘zi almashadi.', 'Время как на официальном HSK. При необходимости измените минуты. Разделы сменяются сами.', 'Timings follow the official HSK. Change the minutes if needed. Sections move on by themselves.', '时间与官方 HSK 一致，可按需修改分钟数。各部分自动切换。')}</p>
