@@ -181,7 +181,7 @@ L.copyTest = async id => {
   if(!keys){ try{ keys = (await CI.db.ref('libKeys/' + id).once('value')).val(); }catch(e){} }
   const nid = CI.rid(10);
   const copy = JSON.parse(JSON.stringify(src));
-  delete copy.shared; delete copy.updatedBy;
+  delete copy.shared; delete copy.updatedBy; delete copy.pub; if(copy.paper) delete copy.paper.exam;   // 🎓 imtihon kodi va e'lon qilingan natija nusxaga o'tmaydi
   Object.assign(copy, { title: src.title + (src.ownerUid === CI.me() ? ' (2)' : ''), ownerUid: CI.me(), ownerName: CI.myName(),
     createdAt: Date.now(), updatedAt: Date.now(), status: 'draft', sourceId: id, groupId: null });
   const up = { ['tests/' + nid]: copy, ['testKeys/' + nid]: { answers: (keys && keys.answers) || {}, pin: L.newPin() } };

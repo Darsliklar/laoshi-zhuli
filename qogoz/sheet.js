@@ -3,7 +3,8 @@
 (function (root) {
 'use strict';
 const P = { w: 210, h: 297, m: 7, mk: [[12, 12], [198, 12], [198, 285], [12, 285], [12, 148.5], [198, 148.5]],   // burchaklar soat yo'nalishida, keyin o'rtadagilar
-  L: 21, R: 183, bw: 3.9, bh: 2.5, px: 5.35, row: 4.4, num: 7.2, gap: 3.6, bit: 3, bitX: 22, bitY: 53, bitN: 24, track: 187.2 };
+  L: 21, R: 183, bw: 3.9, bh: 2.5, px: 5.35, row: 4.4, num: 7.2, gap: 3.6, bit: 3, bitX: 22, bitY: 53, bitN: 24, track: 187.2,
+  nx: 132, ny: 40.2, np: 5.05 };   // 考生序号: 5 xona × 0–9
 
 /* 32 bitli FNV-1a */
 const hash = s => { let h = 0x811c9dc5; for (const c of unescape(encodeURIComponent(String(s)))) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b) >>> 0; return (h ^ h >>> 13) >>> 0; };
@@ -49,6 +50,11 @@ function layout(spec) {
   });
   nl(); out.end = y; return out;
 }
+/* 考生序号 kataklari: har qatorda bitta raqam. omr.read() ga {cells:NUM} qilib beriladi */
+const NUM = Array.from({ length: 5 }, (_, i) => ({ id: 'd' + i, n: i, k: 'one', x: P.nx - 11, y: P.ny + i * P.row, b: Array.from({ length: 10 }, (_, j) => [P.nx + j * P.np, P.ny + i * P.row]) }));
+const no5 = n => String(n).padStart(5, '0');
+/* O'qilgan kataklar → raqam yoki 0 (bo'sh / noaniq / to'liq emas) */
+const numOf = r => { let s = ''; for (let i = 0; i < 5; i++) { const v = r.ans['d' + i]; if (v == null || r.doubt.includes('d' + i)) return 0; s += v; } return +s; };
 /* Varaq belgisi: 48 bit = test (20) + o'quvchi (20, 0 = ismsiz) + nazorat (8) */
 const tag = (tid, spec) => hash(tid + '|' + spec.map(s => s.k[0] + s.o).join('')) & 0xfffff;
 const stag = sid => sid ? (hash('s|' + sid) & 0xfffff) || 1 : 0;
@@ -57,6 +63,6 @@ const bits = (a, b) => { const o = []; const put = (v, n) => { for (let i = n - 
 function unbits(o) { const get = (s, n) => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + o[s + i]; return v; }; const a = get(0, 20), b = get(20, 20); return get(40, 8) === chk(a, b) && a ? { t: a, s: b } : null; }
 const bitPos = i => [P.bitX + (i % P.bitN) * P.bit + P.bit / 2, P.bitY + Math.floor(i / P.bitN) * P.bit + P.bit / 2];
 
-root.QSheet = { P, HSK, LET, hash, specOf, layout, tag, stag, bits, unbits, bitPos };
+root.QSheet = { P, NUM, no5, numOf, HSK, LET, hash, specOf, layout, tag, stag, bits, unbits, bitPos };
 if (typeof module !== 'undefined') module.exports = root.QSheet;
 })(typeof window !== 'undefined' ? window : globalThis);

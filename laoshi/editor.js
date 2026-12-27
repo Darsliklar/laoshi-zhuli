@@ -32,6 +32,7 @@ E.render = async () => {
           CI.db.ref('sessions/' + id).limitToFirst(1).once('value')]);
         if(!tt.exists()){ L.app.innerHTML = L.shell(`<div class="note red">${t('l.notFound')}</div>`); return; }
         const x = tt.val(), k = kk.val() || {};
+        if(x.paper){ location.href = '../qogoz/#k-' + id; return; }   // 📷 qog'oz varaq o'z muharririda ochiladi
         S.test = { title: x.title, desc: x.desc || '', groupId: x.groupId || '', status: x.status || 'draft', startAt: x.startAt || null, endAt: x.endAt || null,
           settings: Object.assign({}, BASE, x.settings || {}), order: L.qOrder(x), questions: JSON.parse(JSON.stringify(x.questions || {})),
           ownerUid: x.ownerUid, ownerName: x.ownerName, createdAt: x.createdAt, shared: x.shared || null, sourceId: x.sourceId || null };

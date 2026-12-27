@@ -307,12 +307,21 @@ erkin yozish rejimiga o'tadi va uni laoshi baholaydi.
 
 ## 15a. Qog'oz test va telefon kamerasi (`qogoz/`)
 
-1. Kabinet → «Qog'oz testni kamera bilan tekshirish» → «＋ HSK varag'i». Darajani tanlang, to'g'ri javoblarni bosing yoki bittada yozing (`√×ACB…`). Zhuli'da tuzilgan variantli testlar ham ro'yxatda turadi.
+1. Kabinet → «Qog'oz testni kamera bilan tekshirish» → «＋ Varaq». HSK darajasini yoki o'z shabloningizni tanlang, to'g'ri javoblarni bosing yoki bittada yozing (`√×ACB…`, bir nechta javob: `(AC)`). «✏️ Varaq tuzilishi»da istalgan joyga savol qo'shasiz: √ ×, 对 错, A B C, A–F, A–J, bir nechta javob, tartib, yozma qator. «💾 Shablon qilib saqlash» tuzilishni keyingi safarga qoldiradi.
 2. «🖨 Varaq»: har bir o'quvchiga ismi yozilgan varaq. Printerda A4, 100% masshtab.
 3. O'quvchilar kataklarni 2B qalam bilan to'liq bo'yaydi.
 4. Telefonda «📷 Tekshirish»: varaqni to'liq kadrga oling. Signal chiqsa, ball Natijalar jadvaliga yozilgan bo'ladi. Aniq ko'rinmagan katakni sahifa so'raydi. Yozma savollarni surat bo'yicha o'zingiz baholaysiz.
 
 Suratlar saqlanmaydi. Varaq chop etilgandan keyin testga savol qo'shilsa yoki olib tashlansa, eski varaq mos kelmaydi. HSK varag'i mashq uchun, rasmiy blank emas.
+
+### Mashq HSK imtihoni (kod va raqam bilan)
+
+1. Kabinet → «Mashq HSK imtihoni». Daraja, sana, xonalar, guruhlar va mehmonlarni tanlab saqlang. Tizim imtihon kodini (`M4-38215`), har kimga 考生序号 va natija parolini beradi. Berilgan raqam keyin o'zgarmaydi.
+2. «🎫 Ruxsatnoma»ni chop eting yoki botdan yuboring (admin). «📋 Imzo ro'yxati» har xona uchun alohida chiqadi.
+3. «🖨 Javob varag'i»: hamma uchun bir xil varaq, o'quvchi raqamini o'zi bo'yaydi. Kamera uni raqamidan taniydi. Raqam noto'g'ri yoki takror bo'lsa, sahifa sizdan so'raydi.
+4. Yozma javoblarni «✍️» bilan baholang va «📢 E'lon qilish»ni bosing. O'quvchi `natija/` sahifasida kod, raqam va parol bilan faqat o'z natijasini ko'radi. O'tish chegarasi 60%.
+
+Ballni e'londan keyin o'zgartirsangiz, «Qayta e'lon qilish»ni bosing. Ruxsatnoma va natija mashq uchun, rasmiy HSK hujjati emas.
 
 ## 15b. Telefon pult (`pult/`)
 

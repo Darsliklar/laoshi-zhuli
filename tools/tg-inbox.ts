@@ -96,6 +96,28 @@ export default async function handler(req: Request): Promise<Response> {
       try { await rpc('_bot_sent', { p_t: t, p_chat: chat, p_msg: r.result.message_id, p_text: text, p_reply: reply > 0 ? reply : null }); } catch (_) { console.error('bot_sent'); return json({ ok: true, saved: false }); }
       return json({ ok: true, saved: true });
     }
+    // 🎓 Mashq imtihoni (qogoz/): ruxsatnoma yoki natija havolasi. Har kimga faqat o'ziniki, o'quvchi Zhuli IDsi bo'yicha topiladi.
+    if (b.op === 'exam') {
+      const id = (v: unknown) => typeof v === 'string' && /^[\w-]{1,60}$/.test(v), check = Array.isArray(b.check);
+      const L = check ? b.check : b.items;
+      if (!Array.isArray(L) || !L.length || L.length > (check ? 400 : 25) || !L.every((x: any) => check ? id(x) : id(x?.sid) && x.t && typeof x.t === 'object')) return no('invalid');
+      const sids: string[] = check ? L : L.map((x: any) => x.sid), to = new Map<string, { chat: number; lang: string }>();
+      const { data: st, error } = await sb.from('students').select('zhuli_sid, frozen_at, groups!students_group_code_fkey(lang), student_tg!student_tg_student_id_fkey(chat_id, blocked_at)').in('zhuli_sid', sids).is('frozen_at', null);
+      if (error) throw new Error('students');
+      for (const x of (st || []) as any[]) { const g = [].concat(x.student_tg || [])[0] as any; if (g?.chat_id && !g.blocked_at) to.set(x.zhuli_sid, { chat: Number(g.chat_id), lang: ([].concat(x.groups || [])[0] as any)?.lang || 'uz' }); }
+      if (check) return json({ ok: true, on: sids.filter((s) => to.has(s)) });
+      const h = new Date(Date.now() + 5 * 3600e3).getUTCHours();
+      if (h >= 22 || h < 7) return no('quiet', 409);
+      const sent: string[] = [];
+      for (const x of L) {
+        const a = to.get(x.sid), text = String(a ? x.t[a.lang] || x.t.uz || '' : '').trim();
+        if (!a || !text || text.length > 900) continue;
+        const r = await tg('sendMessage', { chat_id: a.chat, text, link_preview_options: { is_disabled: true }, protect_content: true });
+        if (r.ok) sent.push(x.sid); else if (r.error_code === 429) break;
+        await new Promise((f) => setTimeout(f, 60));
+      }
+      return json({ ok: true, sent });
+    }
     if (b.op === 'del' && chat) {
       const { data: x } = await sb.from('bot_msgs').select('id').eq('chat_id', chat).eq('msg_id', chatId(b.mid)).eq('dir', 'out').not('by_t', 'is', null).maybeSingle();
       if (!x) return no('invalid', 404);

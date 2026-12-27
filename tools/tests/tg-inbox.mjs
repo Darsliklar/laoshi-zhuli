@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import {createHmac} from 'node:crypto';
 const T='00000000-0000-0000-0000-000000000001',PIN='a'.repeat(64),env={TG_BOT_TOKEN:'9:TOK',SUPABASE_URL:'x',SUPABASE_SERVICE_ROLE_KEY:'y'};globalThis.Deno={env:{get:k=>env[k]}};
-let admin=true,quiet=false,sent=[],out=[],tgok=true;const chain=(rows)=>{const c={};for(const k of['select','eq','gt','not','limit','update'])c[k]=()=>c;c.maybeSingle=async()=>({data:rows[0]||null});c.then=(r)=>r({data:rows});return c};
+let admin=true,quiet=false,sent=[],out=[],tgok=true;const chain=(rows)=>{const c={};for(const k of['select','eq','gt','not','limit','update','in','is'])c[k]=()=>c;c.maybeSingle=async()=>({data:rows[0]||null});c.then=(r)=>r({data:rows});return c};
 globalThis.SBX={from:t=>t==='tg_links'?chain([{teacher_id:T}]):chain(out),rpc:async(f,a)=>{if(f==='_teacher')return a.p_pin===PIN?{data:T}:{error:{}};if(f==='_is_admin')return{data:admin};if(f==='_bot_target')return{data:a.p_chat!==77};if(f==='_bot_group')return{data:{quiet}};if(f==='_bot_sent'){sent.push(a);return{data:null}}return{data:[]}}};
 globalThis.fetch=async(u,o)=>{assert(String(u).startsWith('https://api.telegram.org/'));return new Response(JSON.stringify(tgok?{ok:true,result:{message_id:5}}:{ok:false,error_code:403}))};
 const M=await import(process.argv[2]);const go=async(b,h)=>{const r=await M.default(new Request('https://f',{method:'POST',body:typeof b==='string'?b:JSON.stringify(b)}));return[r.status,await r.json().catch(()=>null)]};
@@ -15,5 +15,9 @@ assert.equal((await go({op:'send',s,chat:'77',text:'x'}))[0],403);assert.equal((
 quiet=true;assert.equal((await go({op:'send',s,chat:'-100',text:'x'}))[1].reason,'quiet');assert.equal((await go({op:'send',s,chat:'-100',text:'x',force:true}))[0],200);
 out=[{chat_id:11,text:'salom',at:new Date().toISOString()}];assert.equal((await go({op:'send',s,chat:'11',text:'salom'}))[1].reason,'dup');out=Array(20).fill({chat_id:1,text:'q',at:new Date().toISOString()});assert.equal((await go({op:'send',s,chat:'11',text:'z'}))[0],429);out=[];
 tgok=false;assert.equal((await go({op:'send',s,chat:'11',text:'z'}))[1].reason,'blocked');
-admin=false;for(const op of['sync','send','login','file'])assert.equal((await go({op,s,chat:'11',text:'x'}))[0],401);
+{ tgok=true;const real=Date.now,noon=real()-(real()+5*36e5)%864e5+12*36e5;Date.now=()=>noon;const s2=(await go({op:'login',pin:PIN}))[1].s,ex=b=>go({op:'exam',s:s2,...b}),got=[],f0=globalThis.fetch;globalThis.fetch=async(u,o)=>{got.push(JSON.parse(o.body));return f0(u,o)};
+out=[{zhuli_sid:'a',student_tg:{chat_id:11},groups:{lang:'ru'}},{zhuli_sid:'b',student_tg:[{chat_id:12,blocked_at:'x'}],groups:{lang:'uz'}},{zhuli_sid:'c',student_tg:null,groups:null}];
+assert.deepEqual((await ex({check:['a','b','c','z']}))[1].on,['a']);const it=x=>({sid:x,t:{uz:'uz '+x,ru:'ru '+x}});assert.deepEqual((await ex({items:[it('a'),it('b'),it('z')]}))[1].sent,['a']);assert.equal(got.length,1);assert.equal(got[0].chat_id,11);assert.equal(got[0].text,'ru a');
+for(const b of [{},{items:[]},{items:Array(26).fill(it('a'))},{items:[{sid:'a;b',t:{}}]},{check:['a b']}])assert.equal((await ex(b))[0],400);Date.now=()=>noon+11*36e5;const s3=(await go({op:'login',pin:PIN}))[1].s;assert.equal((await go({op:'exam',s:s3,items:[it('a')]}))[1].reason,'quiet');Date.now=real;globalThis.fetch=f0;out=[]; }
+admin=false;for(const op of['sync','send','login','file','exam'])assert.equal((await go({op,s,chat:'11',text:'x'}))[0],401);
 console.log('PASS tg-inbox: imzo, sessiya, admin, manzil, jim vaqt, takror, chegara');
