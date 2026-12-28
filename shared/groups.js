@@ -229,7 +229,7 @@ G.moveStudent = async (gid, sid, to) => {
   const used = new Set(Object.values(G.students[to] || {}).map(x => x.code));
   if(used.has(code)) code = await uniqueCode(to);
   const up = {
-    ['groupStudents/' + to + '/' + sid]: Object.assign({ name: s.name, code, addedAt: Date.now(), movedFrom: gid, movedAt: Date.now() }, s.bday ? { bday: s.bday } : {}),
+    ['groupStudents/' + to + '/' + sid]: Object.assign({ name: s.name, code, addedAt: Date.now(), movedFrom: gid, movedAt: Date.now() }, s.bday ? { bday: s.bday } : {}, s.since ? { since: s.since } : {}),
     ['roster/' + to + '/' + (await CI.codeHash(to, code))]: { s: sid, n: s.name },
     ['codes/' + (await CI.codeIdx(code))]: { g: to },
     ['groupStudents/' + gid + '/' + sid]: null,
@@ -334,7 +334,7 @@ function groupCard(gid, g){
           {label:'✏️ '+t('c.rename'), fn:`CI.G.uiRename('${gid}')`},
           {label:'⬆️ '+t('g.up'), fn:`CI.G.uiPromote('${gid}')`},
           {label:t('g.cert'), fn:`CI.G.uiCerts('${gid}')`},
-          {label:Lz("📄 Ma'lumotnoma (o'qiyotgani haqida)",'📄 Справка об обучении','📄 Enrolment certificate','📄 在读证明'), fn:`CI.G.uiLetter('${gid}')`},
+          {label:Lz('📊 Qachondan beri keladi, davomat %','📊 С какого дня ходит, посещаемость %','📊 Since when, attendance %','📊 学习时长与出勤率'), fn:`CI.G.uiSince('${gid}')`},
           {label:'📝 '+t('g.note'), fn:`CI.G.uiNote('${gid}')`},
           g.ownerUid===CI.me()||CI.isAdmin() ? {label:'🤝 '+t('g.members'), fn:`CI.G.uiMembers('${gid}')`} : null,
           {label:(g.archived?'📤 '+t('g.unarchive'):'📦 '+t('g.archive')), fn:`CI.G.setField('${gid}','archived',${g.archived?'null':'true'})`},
@@ -521,43 +521,49 @@ G.uiCerts = async (gid, level) => {
   catch(e){ box().innerHTML = `<div class="note red">${esc(CI.errMsg(e))}</div>`; }
 };
 
-/* 📄 Ma'lumotnoma (在读证明): sertifikat/malumotnoma.html?id=… — uch tilda, QR bilan tekshiriladi, imzo va muhr joyi bo'sh.
-   Beruvchi — admin yoki «🛡 Sertifikatlar» huquqi bor xodim (server: tools/study-letters.sql) */
-G.uiLetter = async gid => {
+/* 📊 Kim qachondan beri keladi va davomati necha foiz. Sana: laoshi yozgan `since`, bo'lmasa tizimga qo'shilgan kun va birinchi kelgan darsning ertarog'i.
+   Boshqa guruhdan o'tgan bo'lsa, o'sha guruhdagi davomati ham qo'shiladi. Foiz jurnaldagidek: (keldi + kechikdi) / (keldi + kechikdi + kelmadi), sababli hisobga kirmaydi. */
+G.sinceStats = async gid => {
+  await G.loadStudents(gid);
+  const list = G.sortedStudents(gid), ids = [...new Set([gid, ...list.map(([, s]) => s.movedFrom).filter(Boolean)])], att = {};
+  await Promise.all(ids.map(async g => { const r = CI.db.ref('attendance/' + g).once('value').then(x => x.val() || {}); att[g] = g === gid ? await r : await r.catch(() => ({})); }));
+  return list.map(([sid, s]) => {
+    let came = 0, all = 0, first = s.addedAt ? CI.dayKey(new Date(s.addedAt)) : '';
+    for(const g of new Set([gid, s.movedFrom].filter(Boolean))) for(const [k, v] of Object.entries(att[g] || {})){
+      const st = v && v.rec && v.rec[sid] && v.rec[sid].st; if(!st || st === 'e') continue;
+      all++; if(st === 'p' || st === 'l'){ came++; const d = k.slice(0, 10); if(!first || d < first) first = d; }
+    }
+    return { sid, name: s.name || '', frozen: !!s.frozen, manual: !!s.since, since: s.since || first, came, all, pct: all ? Math.round(came * 100 / all) : null };
+  });
+};
+G.howLong = (from, to) => {
+  const a = String(from).split('-').map(Number), b = String(to || CI.dayKey()).split('-').map(Number);
+  let m = (b[0] - a[0]) * 12 + b[1] - a[1]; if(b[2] < a[2]) m--;
+  if(m < 1){ const d = Math.max(0, Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 864e5)); return Lz(d + ' kun', d + ' дн.', d + (d === 1 ? ' day' : ' days'), d + ' 天'); }
+  const y = Math.floor(m / 12), r = m % 12;
+  return [y ? Lz(y + ' yil', y + ' г.', y + (y === 1 ? ' year' : ' years'), y + ' 年') : '', r ? Lz(r + ' oy', r + ' мес.', r + (r === 1 ? ' month' : ' months'), r + ' 个月') : ''].filter(Boolean).join(' ');
+};
+G.uiSince = async gid => {
   const g = G.groups[gid]; if(!g) return;
-  const sb = async (fn, a) => { if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js'); return CI.sbRpc(fn, a || {}); };
-  const url = id => CI.root + 'sertifikat/malumotnoma.html?id=' + id, day = v => String(v || '').split('-').reverse().join('.');
-  const m = CI.modal({ title: Lz("📄 Ma'lumotnoma", '📄 Справка об обучении', '📄 Enrolment certificate', '📄 在读证明') + ' · ' + esc(g.name), wide: true, html: `<p class="muted">${t('c.loading')}</p>` });
-  const box = m.el.querySelector('.m-body');
-  const err = x => { const c = String(x && x.message || x); return /no_access/.test(c) ? Lz("Ma'lumotnoma berish huquqi yo'q. Admin sozlamalarda «🛡 Sertifikatlar» ruxsatini berishi mumkin.", 'Нет права выдавать справки. Админ может дать право «🛡 Сертификаты» в настройках.', 'You cannot issue certificates. An admin can grant the “🛡 Certificates” right in settings.', '您没有开具证明的权限，管理员可在设置中授予“🛡 证书”权限。')
-    : /not_studying/.test(c) ? Lz("Bu o'quvchi yoki guruh hozir faol emas, ma'lumotnoma berilmaydi.", 'Ученик или группа сейчас не активны, справка не выдаётся.', 'This student or group is not active now, so no certificate can be issued.', '该学生或班级目前不在读，无法开具证明。')
-    : /not_found/.test(c) ? Lz('Guruh serverda topilmadi. Guruhga bir marta kirib, qayta urining.', 'Группа не найдена на сервере. Откройте группу и попробуйте снова.', 'The group was not found on the server. Open the group once and try again.', '服务器上未找到该班级，请先打开班级再试。')
-    : /invalid/.test(c) ? Lz("Ism va sanani tekshiring: sana kelajakda bo'lmasin.", 'Проверьте имя и дату: дата не может быть в будущем.', 'Check the name and date: the date cannot be in the future.', '请检查姓名和日期，日期不能是将来。') : CI.errMsg(x); };
-  let list;
-  try{ await G.loadStudents(gid); list = await sb('t_letter_list'); }catch(x){ box.innerHTML = `<div class="note red">${esc(err(x))}</div>`; return; }
-  const S = G.sortedStudents(gid).filter(([, s]) => !s.frozen), uzb = /o.?zbek|uzbek|узбек|乌兹别克/i.test(g.name), hsk = /hsk\s*-?\s*[1-6]/i.test(g.name);
-  if(!S.length){ box.innerHTML = `<p class="muted">${t('g.noStudents')}</p>`; return; }
-  const iso = v => { const d = new Date(+v || Date.now()); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
-  box.innerHTML = `<form id="gl"><div class="row">
-      <div><label>${t('g.student')}</label><select name="sid">${S.map(([k, s]) => `<option value="${esc(k)}">${esc(s.name)}</option>`).join('')}</select></div>
-      <div><label>${Lz("Hujjatdagi to'liq ism (lotincha, pasportdagidek)", 'Полное имя в документе (латиницей, как в паспорте)', 'Full name on the document (Latin letters, as in the passport)', '证明上的全名（拉丁字母，与护照一致）')}</label><input name="name" maxlength="80" minlength="3" required></div></div>
-    <div class="row"><div><label>${Lz('Kurs', 'Курс', 'Course', '课程')}</label><select name="c">${[1, 2, 3, 4, 5, 6].map(x => `<option value="zh${x}" ${!uzb && hsk && G.levelOf(g.name) === x ? 'selected' : ''}>${Lz('Xitoy tili', 'Китайский', 'Chinese', '中文')} · HSK ${x}</option>`).join('')}<option value="zh" ${!uzb && !hsk ? 'selected' : ''}>${Lz('Xitoy tili (darajasiz)', 'Китайский (без уровня)', 'Chinese (no level)', '中文（不写级别）')}</option><option value="uz" ${uzb ? 'selected' : ''}>${Lz("O'zbek tili", 'Узбекский', 'Uzbek', '乌兹别克语')}</option></select></div>
-      <div><label>${Lz('Qachondan beri o\'qiydi', 'Учится с', 'Studying since', '开始学习日期')}</label><input type="date" name="since" required max="${iso()}"></div>
-      <div><label>${Lz('Amal qilish muddati', 'Срок действия', 'Valid for', '有效期')}</label><select name="d"><option value="30">${Lz('1 oy', '1 месяц', '1 month', '1 个月')}</option><option value="90">${Lz('3 oy', '3 месяца', '3 months', '3 个月')}</option></select></div></div>
-    <p class="muted small">${Lz("Sana — o'quvchi tizimga qo'shilgan kun. Oldinroq boshlagan bo'lsa, to'g'rilang.", 'Дата — день добавления в систему. Если ученик начал раньше, исправьте.', 'The date is when the student was added to the system. Correct it if they started earlier.', '日期默认为录入系统的日期，如更早入学请修改。')}</p>
-    <button class="btn-brand">📄 ${Lz('Tayyorlash', 'Создать', 'Create', '生成证明')}</button></form><div id="gl-l"></div>`;
-  const f = box.querySelector('#gl');
-  // form.name — DOM xossasi bilan chalkashmasin: maydonlar elements orqali olinadi
-  const F = f.elements, fill = () => { const s = G.students[gid][F.namedItem('sid').value] || {}; F.namedItem('name').value = s.name || ''; F.namedItem('since').value = iso(s.addedAt); };
-  const draw = () => { const q = box.querySelector('#gl-l'); if(!q) return; q.innerHTML = list.length ? `<h3 class="mt">${Lz('Berilganlar', 'Выданные', 'Issued', '已开具')}</h3><div class="tbl"><table>${list.map(r => `<tr style="${r.revoked ? 'opacity:.55' : ''}"><td class="nowrap">№ ${esc(r.no)}</td><td>${esc(r.name)}<div class="muted small">${esc(r.gname)}</div></td><td class="nowrap">${day(r.issued_at)}</td><td class="nowrap" style="text-align:right">${r.revoked ? Lz('bekor qilingan', 'отменена', 'cancelled', '已作废') : `<a class="btn-ghost btn-xs" target="_blank" rel="noopener" href="${esc(url(r.id))}">🖨 ${t('g.certOpen')}</a> <button type="button" class="btn-ghost btn-xs" data-rv="${esc(r.id)}">🚫 ${Lz('Bekor qilish', 'Отменить', 'Cancel', '作废')}</button>`}</td></tr>`).join('')}</table></div>` : '';
-    q.querySelectorAll('[data-rv]').forEach(b => b.onclick = async () => { if(!await CI.confirm(Lz("Bekor qilinsinmi? QR tekshirilganda «bekor qilingan» chiqadi.", 'Отменить? При проверке QR будет «отменено».', 'Cancel it? The QR check will show “cancelled”.', '确定作废吗？扫码验证时将显示“已作废”。'), { danger: true })) return;
-      try{ await sb('t_letter_revoke', { p_id: b.dataset.rv }); CI.log('group.letterRevoke', { groupId: gid }); list = await sb('t_letter_list'); draw(); }catch(x){ CI.toast(err(x), 'err'); } }); };
-  F.namedItem('sid').onchange = fill; fill(); draw();
-  f.onsubmit = async ev => { ev.preventDefault(); const b = f.querySelector('.btn-brand'), c = F.namedItem('c').value, w = window.open('', '_blank'); b.disabled = true;
-    try{ const r = await sb('t_letter_issue', { p_zgid: gid, p_sid: F.namedItem('sid').value, p_name: F.namedItem('name').value, p_course: c.slice(0, 2), p_level: +c.slice(2) || null, p_since: F.namedItem('since').value, p_days: +F.namedItem('d').value });
-      CI.log('group.letter', { targetName: F.namedItem('name').value, groupId: gid, note: r.no }); if(w){ w.opener = null; w.location.href = url(r.id); }
-      CI.toast('№ ' + r.no + ' ✓', 'ok'); list = await sb('t_letter_list').catch(() => list); draw(); }
-    catch(x){ if(w) w.close(); CI.toast(err(x), 'err'); } b.disabled = false; };
+  const m = CI.modal({ title: '📊 ' + esc(g.name), wide: true, html: `<p class="muted">${t('c.loading')}</p>` }), box = m.el.querySelector('.m-body'), dm = v => v.split('-').reverse().join('.');
+  let edit = '';
+  const draw = async () => {
+    let L; try{ L = await G.sinceStats(gid); }catch(x){ box.innerHTML = `<div class="note red">${esc(CI.errMsg(x))}</div>`; return; }
+    if(!L.length){ box.innerHTML = `<p class="muted">${t('g.noStudents')}</p>`; return; }
+    box.innerHTML = `<div class="tbl"><table><tr><th>${t('g.student')}</th><th>${Lz('Davomat', 'Посещ.', 'Attendance', '出勤率')}</th><th>${Lz('Qachondan beri', 'С какого дня', 'Since', '开始日期')}</th></tr>
+      ${L.map((r, i) => `<tr style="${r.frozen ? 'opacity:.55' : ''}"><td><span class="muted">${i + 1}.</span> ${r.frozen ? '🧊 ' : ''}${esc(r.name)}</td>
+        <td class="nowrap">${r.pct == null ? '—' : `<b style="color:${r.pct >= 80 ? 'var(--ok,#0b7a4b)' : r.pct >= 60 ? '#a86a00' : '#c0392b'}">${r.pct}%</b> <div class="muted small">${r.came}/${r.all}</div>`}</td>
+        <td class="nowrap">${edit === r.sid ? `<input type="date" id="gs-d" value="${esc(r.since)}" max="${CI.dayKey()}" style="width:112px;padding:6px 4px;font-size:13px"><br><button class="btn-p btn-xs" style="margin-top:6px" data-ok="${esc(r.sid)}">✓</button> <button class="btn-ghost btn-xs" data-no>✕</button>` : `${r.since ? `<span style="display:inline-block;vertical-align:middle">${esc(dm(r.since))}<br><span class="muted small">${G.howLong(r.since)}</span></span>` : '—'} <button class="btn-ghost btn-xs" data-ed="${esc(r.sid)}" title="${Lz("Sanani to'g'rilash", 'Исправить дату', 'Correct the date', '修改日期')}" aria-label="${Lz("Sanani to'g'rilash", 'Исправить дату', 'Correct the date', '修改日期')}">✏️</button>`}</td></tr>`).join('')}</table></div>
+      <p class="muted small mt">${Lz("Sana avtomatik qo'yiladi. Oldinroq boshlagan bo'lsa, ✏️ bilan to'g'rilang. Davomat: kelgan darslar / belgilangan darslar, sababli kunlar hisobga kirmaydi.", 'Дата ставится автоматически. Если ученик начал раньше, исправьте её через ✏️. Посещаемость: посещённые / отмеченные уроки, уважительные пропуски не считаются.', 'The date is set automatically. If the student started earlier, correct it with ✏️. Attendance: lessons attended / lessons marked; excused days are not counted.', '日期自动填写，如更早入学请点 ✏️ 修改。出勤率：出席课次 / 已登记课次，请假不计入。')}</p>`;
+    box.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { edit = b.dataset.ed; draw(); });
+    const no = box.querySelector('[data-no]'); if(no) no.onclick = () => { edit = ''; draw(); };
+    const ok = box.querySelector('[data-ok]'); if(ok) ok.onclick = async () => {
+      const v = box.querySelector('#gs-d').value; if(v && (v > CI.dayKey() || v < '2005-01-01')) return CI.toast(Lz("Sana noto'g'ri", 'Неверная дата', 'Wrong date', '日期不正确'), 'warn');
+      ok.disabled = true;
+      try{ await CI.db.ref('groupStudents/' + gid + '/' + ok.dataset.ok + '/since').set(v || null); edit = ''; CI.toast(t('c.saved'), 'ok'); draw(); }catch(x){ ok.disabled = false; CI.toast(CI.errMsg(x), 'err'); }
+    };
+  };
+  draw();
 };
 
 /* Bir o'quvchining ikki yozuvini birlashtirish (keep qoladi, drop o'chadi). Natijalar results/{tid}/{sid}-n — qayta nomlanadi;
@@ -590,6 +596,7 @@ G.mergeStudents = async (gid, keep, drop, onStep) => {
   }catch(e){ console.warn('merge pay', e.message); } }
   let sx = null;
   try{ if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js'); sx = await CI.sbRpc('t_merge_students', { p_keep_zsid: keep, p_drop_zsid: drop }); }catch(e){ console.warn('merge sb', e.message); sx = { error: e.message }; }
+  if(S[drop].since && (!S[keep].since || S[drop].since < S[keep].since)) await CI.db.ref('groupStudents/' + gid + '/' + keep + '/since').set(S[drop].since).catch(() => {});
   if(!S[keep].bday && S[drop].bday) await CI.db.ref('groupStudents/' + gid + '/' + keep + '/bday').set(S[drop].bday).catch(() => {});
   await G.removeStudent(gid, drop);
   CI.log('group.studentMerge', { targetName: S[keep].name, groupId: gid, note: drop + ' → ' + keep });
