@@ -355,6 +355,8 @@ Laoshi ko'p ishni telefondan, botda qiladi. Hammasi Laoshi Zhuli'ga yoziladi. To
 
 **Saytda:** Hisobotlar → «📲 Telegram» — laoshining o'z Telegrami, guruh chatini ulash (`/ulash KOD` guruhga yoziladi) va 4 ta avtomatik xabar kaliti. Admin hammasini «🤖 Bot va avtomatika» da boshqaradi.
 
+**🤖 Guruhlarni botga ulash.** Admin botga shaxsiy chatda `/guruhlar` yozadi: qaysi guruhda bot admin emas, nechta o'quvchi ulangan, egasi va laoshisi kim ekani chiqadi. Guruh tugmasi bosilsa, o'sha guruhga «Botga ulanish» tugmali xabar ketadi.
+
 **🏹 Doggy sarguzashtlari (o'yin).** Botda yoki guruh chatida `/oyin`, yoki HSK Xotira → «Doggy o'yinlari», laoshilar uchun Kabinet → «Dars materiallari». Kod so'ralmaydi. O'quvchi bo'lmaganlar kanalga obuna bo'lsa o'ynaydi.
 - HSK 1 va 2 hammaga ochiq, o'quvchining o'z guruhi darajasi ham ochiq. HSK 3: 2500 ball va HSK 2 da 10 ta bosqich; HSK 4: 7000 ball va HSK 3 da 15 ta; HSK 5: 14 000 ball va HSK 4 da 20 ta. Bosqich — bitta dars va bitta o'yin, O'rta yoki Qiyin darajada 80% aniqlik bilan yutilgan. Kuniga ko'pi bilan 3000 ball.
 - Suyakcha g'alaba uchun beriladi va do'konda libos, aksessuarlarga sarflanadi. Ayrim buyumlar faqat yutuq yoki laoshi sovg'asi.
