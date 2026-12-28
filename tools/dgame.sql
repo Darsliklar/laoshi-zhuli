@@ -87,6 +87,7 @@ begin
     'owned',case when p.kind='t' then (select json_agg(id order by ord) from dgame_items) else to_json(array_append(array_remove(p.owned,'s0'),'s0')) end,
     'worn',p.worn,'gifts',gf,
     'good',(select count(*) from dgame_good where player=p_id),
+    'stages',(select coalesce(json_object_agg(level,a),'{}') from (select level,json_agg(lesson*10+game) a from dgame_good where player=p_id group by level) q),   -- yaxshi o'tilgan bosqichlar: dars*10+o'yin
     'next',case when nx is null then null else json_build_object('lvl',nx,'points',nd[1],'good',nd[2],'have',(select count(*) from dgame_good where player=p_id and level=nx-1)) end,
     'items',(select json_agg(json_build_object('id',id,'slot',slot,'name',name,'price',price,'how',how) order by ord) from dgame_items));
 end $$;
@@ -159,7 +160,7 @@ begin update dgame_players set seen_at=now() where id=p.id; return json_build_ob
 
 -- Raund natijasi. Ballni server hisoblaydi: 100 × bajarilgan qism × aniqlik × qiyinlik, g'alabaga ×1,5
 create or replace function public.dgame_round(p_tok text,p_level int,p_lesson int,p_game int,p_grade int,p_hits int,p_tries int,p_won boolean) returns json language plpgsql security definer set search_path to 'public' as $$
-declare p dgame_players:=_dgame_who(p_tok); goal int; acc numeric; pts int; b int:=0; today int; l int; nl int; nd int[]; opened int; won_items text[]:='{}'; tot int; w boolean;
+declare p dgame_players:=_dgame_who(p_tok); goal int; acc numeric; pts int; b int:=0; today int; l int; nl int; nd int[]; opened int; won_items text[]:='{}'; tot int; w boolean; rep int; pct int;
 begin
   if p.kind='t' then return json_build_object('ok',true,'points',0,'bones',0,'state',_dgame_state(p.id)); end if;
   select * into p from dgame_players where id=p.id for update;
@@ -171,6 +172,10 @@ begin
   p_hits:=least(goal,greatest(0,coalesce(p_hits,0))); p_tries:=greatest(p_hits,coalesce(p_tries,0),1); w:=coalesce(p_won,false) and p_hits=goal;
   acc:=p_hits::numeric/p_tries;
   pts:=round(100*p_hits::numeric/goal*acc*(array[0.5,1,1.5])[p_grade+1]*case when w then 1.5 else 1 end);
+  -- Bitta bosqich (daraja, dars, o'yin) bir kunda qayta yutilsa: 1–2-marta to'liq, 3-marta 50%, 4-marta 25%, keyin 10%. Yutqazilgan raund sanalmaydi
+  select count(*)+1 into rep from dgame_rounds where player=p.id and level=p_level and lesson=p_lesson and game=p_game and won and (at at time zone 'Asia/Tashkent')::date=_dgame_day();
+  pct:=case when rep<=2 then 100 when rep=3 then 50 when rep=4 then 25 else 10 end;
+  pts:=ceil(pts*pct/100.0);
   select coalesce(sum(points),0) into today from dgame_rounds where player=p.id and (at at time zone 'Asia/Tashkent')::date=_dgame_day();
   pts:=greatest(0,least(pts,3000-today));   -- kunlik chegara
   if w and today<3000 then
@@ -190,7 +195,7 @@ begin
   update dgame_players set points=p.points,bones=bones+b,lvl=greatest(lvl,nl),owned=owned||won_items,last_round=now(),
     bonus_day=case when w then _dgame_day() else bonus_day end where id=p.id;
   if random()<0.01 then delete from dgame_rounds where at<now()-interval '120 days'; end if;
-  return json_build_object('ok',true,'points',pts,'bones',b,'opened',opened,'won',to_json(won_items),'state',_dgame_state(p.id));
+  return json_build_object('ok',true,'points',pts,'bones',b,'rep',rep,'pct',pct,'opened',opened,'won',to_json(won_items),'state',_dgame_state(p.id));
 end $$;
 
 create or replace function public.dgame_buy(p_tok text,p_item text) returns json language plpgsql security definer set search_path to 'public' as $$

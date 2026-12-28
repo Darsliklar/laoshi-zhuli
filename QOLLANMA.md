@@ -359,6 +359,7 @@ Laoshi ko'p ishni telefondan, botda qiladi. Hammasi Laoshi Zhuli'ga yoziladi. To
 
 **🏹 Doggy sarguzashtlari (o'yin).** Botda yoki guruh chatida `/oyin`, yoki HSK Xotira → «Doggy o'yinlari», laoshilar uchun Kabinet → «Dars materiallari». Kod so'ralmaydi. O'quvchi bo'lmaganlar kanalga obuna bo'lsa o'ynaydi.
 - HSK 1 va 2 hammaga ochiq, o'quvchining o'z guruhi darajasi ham ochiq. HSK 3: 2500 ball va HSK 2 da 10 ta bosqich; HSK 4: 7000 ball va HSK 3 da 15 ta; HSK 5: 14 000 ball va HSK 4 da 20 ta. Bosqich — bitta dars va bitta o'yin, O'rta yoki Qiyin darajada 80% aniqlik bilan yutilgan. Kuniga ko'pi bilan 3000 ball.
+- G'alabadan keyin «Keyingi bosqich» tugmasi hali o'tilmagan o'yinni taklif qiladi. Bitta bosqich bir kunda qayta yutilsa, 3-martadan ball kamayadi: 50%, 25%, keyin 10%. Ertasi kuni yana to'liq.
 - Suyakcha g'alaba uchun beriladi va do'konda libos, aksessuarlarga sarflanadi. Ayrim buyumlar faqat yutuq yoki laoshi sovg'asi.
 - Laoshiga hamma daraja va buyum ochiq. Sovg'a: o'yin ichida Do'kon → «🎁 O'quvchiga sovg'a berish».
 - Guruhda `/oyin` Telegram O'yinini chiqaradi (BotFather'dagi qisqa nomi `doggy`): tugma o'yinni darrov ochadi, kimdir rekordini yangilasa, Telegram'ning o'zi guruhga bir qator yozadi (08:00–22:00).

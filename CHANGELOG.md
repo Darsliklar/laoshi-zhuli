@@ -4,6 +4,7 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
+| Claude | 🧭 Doggy o‘yini: g‘alabadan keyin «Keyingi bosqich» tugmasi hali o‘tilmagan o‘yin yoki darsni taklif qiladi; bitta bosqich bir kunda qayta yutilsa ball kamayadi (1–2-marta to‘liq, keyin 50%, 25%, 10%), ertasi kuni yangidan. Suyakcha o‘zgarmadi. `_dgame_state` ga `stages`, `dgame_round` ga `rep`, `pct` qo‘shildi. | `dgame.cjs`, `dg8` Playwright (10 ta o‘yin ketma-ket), `project.cjs` |
 | Claude | 🤖 Bot: `/guruhlar` (admin, shaxsiy chat) — har guruhda bot adminmi, nechta o‘quvchi ulangan, Telegram egasi va laoshisi; tugma guruhga «Botga ulanish» xabarini yuboradi va egasi bilan laoshini belgilab, botni admin qilishni so‘raydi (guruhga 5 daqiqada bitta) (worker). | `ug.mjs` simulyatori. Haqiqiy guruhda foydalanuvchi sinaydi |
 | Claude | 🎮 Guruhda `/oyin` — Telegram O‘yini (`sendGame`, qisqa nomi `doggy`): guruhdan to‘g‘ridan-to‘g‘ri ochiladi, rekord `setGameScore` bilan yoziladi va Telegram o‘zi bir qatorli xabar chiqaradi. Kirish: shifrlangan 15 daqiqalik `?g=`. Tun, pauza va `dgame` kalitiga bo‘ysunadi. | Worker simulyatori, Playwright. Haqiqiy guruhda foydalanuvchi sinaydi |
 | Claude | 🏹 `/oyin` guruh chatida ham ishlaydi: botga havola tugmasi, daqiqada bitta javob, ovozsiz (worker). | Worker simulyatori. Haqiqiy guruhda foydalanuvchi sinaydi |

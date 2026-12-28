@@ -41,12 +41,17 @@ const fs = require('fs'), path = require('path'), assert = require('assert');
   // Raund va darajalar
   const A = tok('7'); r = await round(A, {}); assert.equal(r.points, 150); assert.equal(r.bones, 2 + 1 + 3); r = await round(A, { ls: 2, n: 20 }); assert.equal(r.points, 75); assert.equal(r.bones, 2);
   assert.equal((await q('select dgame_round($1,1,1,2,1,10,10,true)', [A])).err, 'fast'); assert.equal((await round(A, { lv: 3 })).err, 'locked'); await bad(round(A, { lv: 9 }), /bad_round/); await bad(round(A, { g: 12 }), /bad_round/);
-  assert.equal((await round(A, { h: 5000, n: 1, gr: 2 })).points, 225, 'oshirib yuborilgan natija chegaralanadi'); assert.equal((await round(A, { h: 3, n: 9 })).points, 10);
+  assert.equal((await round(A, { ls: 3, h: 5000, n: 1, gr: 2 })).points, 225, 'oshirib yuborilgan natija chegaralanadi'); assert.equal((await round(A, { h: 3, n: 9 })).points, 10);
   assert.equal((await round(A, { h: 3, n: 3 })).bones, 0, 'to\'liq bajarilmagan raund g\'alaba emas');
   let pts = 0; for (let i = 0; i < 30; i++) { r = await round(A, { lv: 2, ls: i % 9 + 1, gr: 2 }); pts = r.state.points; } assert.equal(pts, 3000, 'kunlik chegara'); assert.equal((await round(A, {})).bones, 0);
   assert.equal(r.state.lvl, 2, 'ball yetadi, lekin 9 ta bosqich'); assert.equal(r.state.next.have, 9); r = await round(A, { lv: 2, ls: 10, gr: 0 }); assert.equal(r.state.next.have, 9, 'Oson hisobga kirmaydi');
   r = await round(A, { lv: 2, ls: 10, gr: 1 }); assert.equal(r.opened, 3); assert.equal(r.state.lvl, 3); assert(r.state.owned.includes('medal')); assert.equal(r.state.next.lvl, 4); assert.equal(r.state.next.have, 0);
   await db.exec("update dgame_players set points=13900 where id='s:s2'; update dgame_rounds set at=now()-interval '3 days'"); for (let i = 1; i <= 15; i++) r = await round(A, { lv: 3, ls: i }); assert.equal(r.opened, 4, 'bittalab ochiladi'); assert.equal(r.state.lvl, 4); assert(r.state.owned.includes('crown'));
+  // Bir bosqichni qayta-qayta o'ynash
+  const R = tok('6'), rp = []; for (let i = 0; i < 6; i++) { r = await round(R, { ls: 7, g: 5, h: 15, n: 15 }); rp.push(r.points); } assert.deepEqual(rp, [150, 150, 75, 38, 15, 15]); assert.equal(r.pct, 10); assert.equal(r.rep, 6);
+  assert.equal((await round(R, { ls: 7, g: 6 })).points, 150, 'boshqa o\'yin — to\'liq ball'); assert.equal((await round(R, { ls: 8, g: 5, h: 15, n: 15 })).pct, 100); assert.deepEqual(r.state.stages, { 1: [75] });
+  await round(R, { ls: 9, h: 3, n: 9, w: false }); await round(R, { ls: 9, h: 3, n: 9, w: false }); await round(R, { ls: 9, h: 3, n: 9, w: false }); assert.equal((await round(R, { ls: 9 })).pct, 100, 'yutqazilgan raund sanalmaydi');
+  await db.exec("update dgame_rounds set at=now()-interval '1 day' where player='s:s3'"); assert.equal((await round(R, { ls: 7, g: 5, h: 15, n: 15 })).pct, 100, 'ertasi kuni yangidan'); await db.exec("delete from dgame_rounds where player='s:s3'");
   // Do'kon
   const B = tok('2'), buy = (t, i) => q('select dgame_buy($1,$2)', [t, i]); r = await buy(B, 'wings'); assert.equal(r.state.bones, 30); assert.equal((await buy(B, 'wings')).state.bones, 30, 'ikki marta to\'lanmaydi');
   assert.equal((await buy(B, 'tiger')).lack, 30); assert.equal((await buy(B, 'dragon')).err, 'gift'); assert.equal((await buy(B, 'crown')).err, 'win'); await bad(buy(B, 'zzz'), /bad_item/);
