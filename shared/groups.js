@@ -9,6 +9,7 @@
 (function(){
 'use strict';
 const CI = window.CI, t = (k,v) => CI.t(k,v), esc = CI.esc;
+const Lz = (uz,ru,en,zh) => ({uz,ru,en,zh})[CI.lang] || uz;
 const G = CI.G = { groups:{}, students:{}, teachers:{}, loaded:false, subs:[], open:null };
 
 CI.add({
@@ -333,6 +334,7 @@ function groupCard(gid, g){
           {label:'✏️ '+t('c.rename'), fn:`CI.G.uiRename('${gid}')`},
           {label:'⬆️ '+t('g.up'), fn:`CI.G.uiPromote('${gid}')`},
           {label:t('g.cert'), fn:`CI.G.uiCerts('${gid}')`},
+          {label:Lz("📄 Ma'lumotnoma (o'qiyotgani haqida)",'📄 Справка об обучении','📄 Enrolment certificate','📄 在读证明'), fn:`CI.G.uiLetter('${gid}')`},
           {label:'📝 '+t('g.note'), fn:`CI.G.uiNote('${gid}')`},
           g.ownerUid===CI.me()||CI.isAdmin() ? {label:'🤝 '+t('g.members'), fn:`CI.G.uiMembers('${gid}')`} : null,
           {label:(g.archived?'📤 '+t('g.unarchive'):'📦 '+t('g.archive')), fn:`CI.G.setField('${gid}','archived',${g.archived?'null':'true'})`},
@@ -517,6 +519,45 @@ G.uiCerts = async (gid, level) => {
     Object.entries(issued).forEach(([k, c]) => { if(!rows.some(r => r.sid === k)) rows.push({ sid: k, name: c.name, att: c.att, test: c.test, n: 0, on: false }); });
     draw(); }
   catch(e){ box().innerHTML = `<div class="note red">${esc(CI.errMsg(e))}</div>`; }
+};
+
+/* 📄 Ma'lumotnoma (在读证明): sertifikat/malumotnoma.html?id=… — uch tilda, QR bilan tekshiriladi, imzo va muhr joyi bo'sh.
+   Beruvchi — admin yoki «🛡 Sertifikatlar» huquqi bor xodim (server: tools/study-letters.sql) */
+G.uiLetter = async gid => {
+  const g = G.groups[gid]; if(!g) return;
+  const sb = async (fn, a) => { if(!CI.sbRpc) await CI.loadScript(CI.root + 'shared/sb.js'); return CI.sbRpc(fn, a || {}); };
+  const url = id => CI.root + 'sertifikat/malumotnoma.html?id=' + id, day = v => String(v || '').split('-').reverse().join('.');
+  const m = CI.modal({ title: Lz("📄 Ma'lumotnoma", '📄 Справка об обучении', '📄 Enrolment certificate', '📄 在读证明') + ' · ' + esc(g.name), wide: true, html: `<p class="muted">${t('c.loading')}</p>` });
+  const box = m.el.querySelector('.m-body');
+  const err = x => { const c = String(x && x.message || x); return /no_access/.test(c) ? Lz("Ma'lumotnoma berish huquqi yo'q. Admin sozlamalarda «🛡 Sertifikatlar» ruxsatini berishi mumkin.", 'Нет права выдавать справки. Админ может дать право «🛡 Сертификаты» в настройках.', 'You cannot issue certificates. An admin can grant the “🛡 Certificates” right in settings.', '您没有开具证明的权限，管理员可在设置中授予“🛡 证书”权限。')
+    : /not_studying/.test(c) ? Lz("Bu o'quvchi yoki guruh hozir faol emas, ma'lumotnoma berilmaydi.", 'Ученик или группа сейчас не активны, справка не выдаётся.', 'This student or group is not active now, so no certificate can be issued.', '该学生或班级目前不在读，无法开具证明。')
+    : /not_found/.test(c) ? Lz('Guruh serverda topilmadi. Guruhga bir marta kirib, qayta urining.', 'Группа не найдена на сервере. Откройте группу и попробуйте снова.', 'The group was not found on the server. Open the group once and try again.', '服务器上未找到该班级，请先打开班级再试。')
+    : /invalid/.test(c) ? Lz("Ism va sanani tekshiring: sana kelajakda bo'lmasin.", 'Проверьте имя и дату: дата не может быть в будущем.', 'Check the name and date: the date cannot be in the future.', '请检查姓名和日期，日期不能是将来。') : CI.errMsg(x); };
+  let list;
+  try{ await G.loadStudents(gid); list = await sb('t_letter_list'); }catch(x){ box.innerHTML = `<div class="note red">${esc(err(x))}</div>`; return; }
+  const S = G.sortedStudents(gid).filter(([, s]) => !s.frozen), uzb = /o.?zbek|uzbek|узбек|乌兹别克/i.test(g.name), hsk = /hsk\s*-?\s*[1-6]/i.test(g.name);
+  if(!S.length){ box.innerHTML = `<p class="muted">${t('g.noStudents')}</p>`; return; }
+  const iso = v => { const d = new Date(+v || Date.now()); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  box.innerHTML = `<form id="gl"><div class="row">
+      <div><label>${t('g.student')}</label><select name="sid">${S.map(([k, s]) => `<option value="${esc(k)}">${esc(s.name)}</option>`).join('')}</select></div>
+      <div><label>${Lz("Hujjatdagi to'liq ism (lotincha, pasportdagidek)", 'Полное имя в документе (латиницей, как в паспорте)', 'Full name on the document (Latin letters, as in the passport)', '证明上的全名（拉丁字母，与护照一致）')}</label><input name="name" maxlength="80" minlength="3" required></div></div>
+    <div class="row"><div><label>${Lz('Kurs', 'Курс', 'Course', '课程')}</label><select name="c">${[1, 2, 3, 4, 5, 6].map(x => `<option value="zh${x}" ${!uzb && hsk && G.levelOf(g.name) === x ? 'selected' : ''}>${Lz('Xitoy tili', 'Китайский', 'Chinese', '中文')} · HSK ${x}</option>`).join('')}<option value="zh" ${!uzb && !hsk ? 'selected' : ''}>${Lz('Xitoy tili (darajasiz)', 'Китайский (без уровня)', 'Chinese (no level)', '中文（不写级别）')}</option><option value="uz" ${uzb ? 'selected' : ''}>${Lz("O'zbek tili", 'Узбекский', 'Uzbek', '乌兹别克语')}</option></select></div>
+      <div><label>${Lz('Qachondan beri o\'qiydi', 'Учится с', 'Studying since', '开始学习日期')}</label><input type="date" name="since" required max="${iso()}"></div>
+      <div><label>${Lz('Amal qilish muddati', 'Срок действия', 'Valid for', '有效期')}</label><select name="d"><option value="30">${Lz('1 oy', '1 месяц', '1 month', '1 个月')}</option><option value="90">${Lz('3 oy', '3 месяца', '3 months', '3 个月')}</option></select></div></div>
+    <p class="muted small">${Lz("Sana — o'quvchi tizimga qo'shilgan kun. Oldinroq boshlagan bo'lsa, to'g'rilang.", 'Дата — день добавления в систему. Если ученик начал раньше, исправьте.', 'The date is when the student was added to the system. Correct it if they started earlier.', '日期默认为录入系统的日期，如更早入学请修改。')}</p>
+    <button class="btn-brand">📄 ${Lz('Tayyorlash', 'Создать', 'Create', '生成证明')}</button></form><div id="gl-l"></div>`;
+  const f = box.querySelector('#gl');
+  // form.name — DOM xossasi bilan chalkashmasin: maydonlar elements orqali olinadi
+  const F = f.elements, fill = () => { const s = G.students[gid][F.namedItem('sid').value] || {}; F.namedItem('name').value = s.name || ''; F.namedItem('since').value = iso(s.addedAt); };
+  const draw = () => { const q = box.querySelector('#gl-l'); if(!q) return; q.innerHTML = list.length ? `<h3 class="mt">${Lz('Berilganlar', 'Выданные', 'Issued', '已开具')}</h3><div class="tbl"><table>${list.map(r => `<tr style="${r.revoked ? 'opacity:.55' : ''}"><td class="nowrap">№ ${esc(r.no)}</td><td>${esc(r.name)}<div class="muted small">${esc(r.gname)}</div></td><td class="nowrap">${day(r.issued_at)}</td><td class="nowrap" style="text-align:right">${r.revoked ? Lz('bekor qilingan', 'отменена', 'cancelled', '已作废') : `<a class="btn-ghost btn-xs" target="_blank" rel="noopener" href="${esc(url(r.id))}">🖨 ${t('g.certOpen')}</a> <button type="button" class="btn-ghost btn-xs" data-rv="${esc(r.id)}">🚫 ${Lz('Bekor qilish', 'Отменить', 'Cancel', '作废')}</button>`}</td></tr>`).join('')}</table></div>` : '';
+    q.querySelectorAll('[data-rv]').forEach(b => b.onclick = async () => { if(!await CI.confirm(Lz("Bekor qilinsinmi? QR tekshirilganda «bekor qilingan» chiqadi.", 'Отменить? При проверке QR будет «отменено».', 'Cancel it? The QR check will show “cancelled”.', '确定作废吗？扫码验证时将显示“已作废”。'), { danger: true })) return;
+      try{ await sb('t_letter_revoke', { p_id: b.dataset.rv }); CI.log('group.letterRevoke', { groupId: gid }); list = await sb('t_letter_list'); draw(); }catch(x){ CI.toast(err(x), 'err'); } }); };
+  F.namedItem('sid').onchange = fill; fill(); draw();
+  f.onsubmit = async ev => { ev.preventDefault(); const b = f.querySelector('.btn-brand'), c = F.namedItem('c').value, w = window.open('', '_blank'); b.disabled = true;
+    try{ const r = await sb('t_letter_issue', { p_zgid: gid, p_sid: F.namedItem('sid').value, p_name: F.namedItem('name').value, p_course: c.slice(0, 2), p_level: +c.slice(2) || null, p_since: F.namedItem('since').value, p_days: +F.namedItem('d').value });
+      CI.log('group.letter', { targetName: F.namedItem('name').value, groupId: gid, note: r.no }); if(w){ w.opener = null; w.location.href = url(r.id); }
+      CI.toast('№ ' + r.no + ' ✓', 'ok'); list = await sb('t_letter_list').catch(() => list); draw(); }
+    catch(x){ if(w) w.close(); CI.toast(err(x), 'err'); } b.disabled = false; };
 };
 
 /* Bir o'quvchining ikki yozuvini birlashtirish (keep qoladi, drop o'chadi). Natijalar results/{tid}/{sid}-n — qayta nomlanadi;

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8"><script src="../shared/frame-guard.js?v=1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma'lumotnoma · 在读证明</title><link rel="icon" href="../shared/logo.svg">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<script src="lib/qrcode.js"></script>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9ece9; font-family: 'Noto Sans', 'Noto Sans SC', sans-serif; color: #1d2a26; }
+  .st { max-width: 210mm; margin: 14px auto 0; padding: 12px 16px; border-radius: 12px; font-weight: 600; font-size: 15px; line-height: 1.45; background: #dff3e8; color: #0b5b3f; }
+  .st small { display: block; font-weight: 400; }
+  .st.bad { background: #fbe3df; color: #8f2317; } .st.old { background: #fbf0d4; color: #6d4c00; }
+  .bar { display: flex; gap: 10px; justify-content: center; padding: 12px; flex-wrap: wrap; }
+  .bar[hidden] { display: none; }
+  .bar button { font: 600 15px 'Noto Sans', sans-serif; padding: 10px 18px; border-radius: 10px; border: 0; cursor: pointer; background: #087556; color: #fff; }
+  .bar button.ghost { background: #fff; color: #0b5b46; border: 1px solid #c4d5cc; }
+  .wrap { padding: 0 12px 24px; }
+  .scale { overflow: hidden; }
+  .a4 { width: 210mm; height: 297mm; background: #fff; position: relative; overflow: hidden; margin: 0 auto; padding: 16mm 20mm 14mm; transform-origin: top left; box-shadow: 0 6px 30px rgba(0,0,0,.14); display: flex; flex-direction: column; }
+  .hd { display: flex; align-items: center; gap: 6mm; border-bottom: .7mm solid #087556; padding-bottom: 5mm; }
+  .hd img { width: 21mm; height: 21mm; }
+  .hd b { display: block; font-size: 4.3mm; line-height: 1.35; } .hd span { display: block; font-size: 3.5mm; color: #4d5a55; line-height: 1.45; }
+  .no { display: flex; justify-content: space-between; font-size: 3.7mm; margin-top: 5mm; }
+  h1 { text-align: center; margin: 6mm 0 1mm; font: 700 8mm/1.2 'Noto Serif', 'Noto Sans', serif; letter-spacing: 1mm; }
+  .sub { text-align: center; font-size: 4.6mm; color: #4d5a55; }
+  .p { margin: 5.5mm 0 0; font-size: 4mm; line-height: 1.6; text-align: justify; }
+  .p.zh { text-align: left; font-size: 4.2mm; line-height: 1.75; }
+  .p + .p { padding-top: 5.5mm; border-top: .2mm solid #d6dfda; }
+  .note { margin-top: 5mm; font-size: 3.2mm; line-height: 1.55; color: #4d5a55; }
+  .ft { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; }
+  .sig { font-size: 3.7mm; line-height: 1.5; } .sig .ln { width: 78mm; border-bottom: .3mm solid #1d2a26; height: 15mm; margin-bottom: 1.5mm; }
+  .mo { width: 34mm; height: 34mm; border: .3mm dashed #a9b8b0; border-radius: 50%; display: grid; place-items: center; text-align: center; font-size: 3mm; color: #7c8a83; line-height: 1.4; }
+  .qr { text-align: center; font-size: 2.9mm; line-height: 1.4; color: #4d5a55; } .qr div { width: 27mm; height: 27mm; margin: 0 auto 1mm; } .qr svg { width: 100%; height: 100%; display: block; }
+  .rev { position: absolute; top: 44%; left: 0; right: 0; text-align: center; font: 700 17mm/1.1 'Noto Sans', sans-serif; color: #c0392b99; transform: rotate(-18deg); }
+  .msg { text-align: center; padding: 60px 20px; font-size: 18px; }
+  @media print { body { background: #fff; } .bar, .st { display: none; } .wrap { padding: 0; } .scale { height: auto !important; width: auto !important; overflow: visible; } .a4 { box-shadow: none; transform: none !important; margin: 0; } }
+</style>
+</head>
+<body>
+<div id="st"></div>
+<div class="bar" id="bar" hidden>
+  <button onclick="window.print()">🖨 Chop etish / PDF · 打印</button>
+  <button class="ghost" onclick="share()">🔗 Ulashish · 分享</button>
+</div>
+<div class="wrap" id="wrap"><div class="msg">⏳ Yuklanmoqda… · 加载中…</div></div>
+<script>
+(function(){
+'use strict';
+const SB = 'https://tpxxsijbrgmtjjynzkqs.supabase.co', SBK = 'sb_publishable_9EhZ28gunFg3RWcOyOmkIg_j5jPHttj';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id = (new URLSearchParams(location.search).get('id') || '').trim(), wrap = document.getElementById('wrap'), st = document.getElementById('st');
+const url = location.origin + location.pathname + '?id=' + id;
+const UM = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'], EM = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const UD = ['','dushanba','seshanba','chorshanba','payshanba','juma','shanba','yakshanba'], ED = ['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'], ZD = ['','一','二','三','四','五','六','日'], ZN = ['','一','二','三','四','五','六'];
+const dt = v => String(v || '').split('-').map(Number);
+const uz = v => { const [y, m, d] = dt(v); return `${y}-yil ${d}-${UM[m - 1]}`; }, zh = v => { const [y, m, d] = dt(v); return `${y}年${m}月${d}日`; }, en = v => { const [y, m, d] = dt(v); return `${d} ${EM[m - 1]} ${y}`; };
+window.share = () => { if(navigator.share) navigator.share({ title: document.title, url }).catch(() => {}); else navigator.clipboard.writeText(url).then(() => alert('Havola nusxalandi · 链接已复制')); };
+function fit(){ const a = document.querySelector('.a4'); if(!a) return; const k = Math.min(1, (innerWidth - 24) / a.offsetWidth), s = a.parentElement; a.style.transform = k < 1 ? 'scale(' + k + ')' : ''; s.style.height = k < 1 ? a.offsetHeight * k + 'px' : ''; }
+const msg = t => { wrap.innerHTML = '<div class="msg">' + t + '</div>'; };
+function draw(d){
+  const days = ((d.sched && d.sched.days) || []).map(x => +x || 7).filter(x => x >= 1 && x <= 7).sort((a, b) => a - b), tm = d.sched && /^\d\d:\d\d$/.test(d.sched.time || '') ? d.sched.time : '';
+  const n = esc(d.name), zl = d.course === 'zh', lv = zl && d.level;
+  const sU = days.length ? ` Mashg'ulotlar haftasiga ${days.length} marta (${days.map(x => UD[x]).join(', ')})${tm ? `, soat ${tm} da` : ''} o'tiladi.` : '';
+  const sZ = days.length ? `每周上课${days.length}次（周${days.map(x => ZD[x]).join('、')}${tm ? `，${tm}` : ''}）。` : '';
+  const sE = days.length ? ` Classes are held ${days.length === 1 ? 'once' : days.length === 2 ? 'twice' : days.length + ' times'} a week (${days.map(x => ED[x]).join(', ')})${tm ? ` at ${tm}` : ''}.` : '';
+  st.className = 'st ' + (d.revoked ? 'bad' : d.expired ? 'old' : '');
+  st.innerHTML = d.revoked ? '❌ Bu ma\'lumotnoma bekor qilingan · 此证明已作废 · This certificate has been cancelled' : d.expired ? `⌛ Muddati tugagan (${uz(d.until)}) · 已过有效期 · Expired<small>Yangi ma'lumotnomani institutdan so'rang.</small>` : `✅ Institut bergan, amal qiladi · 证明有效 · Valid until ${en(d.until)}<small>Qog'ozdagi ism, raqam va sana shu sahifadagiga mos kelishi kerak. · 纸质证明须与本页内容一致。</small>`;
+  wrap.innerHTML = `<div class="scale"><div class="a4">
+    ${d.revoked ? '<div class="rev">BEKOR QILINGAN<br>作废</div>' : ''}
+    <div class="hd"><img src="../shared/logo.svg" alt=""><div><b>Samarqand davlat chet tillari instituti qoshidagi Konfutsiy instituti</b><b>撒马尔罕国立外国语学院孔子学院</b><span>Confucius Institute at Samarkand State Institute of Foreign Languages</span></div></div>
+    <div class="no"><span>№ ${esc(d.no)}</span><span>${uz(d.issued_at)} · ${zh(d.issued_at)}</span></div>
+    <h1>MA'LUMOTNOMA</h1><div class="sub">在读证明 · Certificate of Enrolment</div>
+    <p class="p" lang="uz">Ushbu ma'lumotnoma <b>${n}</b>ga shu haqda beriladiki, u ${uz(d.since)}dan buyon Samarqand davlat chet tillari instituti qoshidagi Konfutsiy institutining ${zl ? 'xitoy tili' : 'o\'zbek tili'} kursida${lv ? ` (<b>HSK ${lv}</b> darajasi)` : ''} tahsil olmoqda.${sU} Ma'lumotnoma so'ralgan joyga taqdim etish uchun berildi.</p>
+    <p class="p zh" lang="zh">兹证明 <b>${n}</b> 自${zh(d.since)}起在撒马尔罕国立外国语学院孔子学院学习${zl ? '中文' : '乌兹别克语'}课程${lv ? `（<b>HSK ${ZN[lv]}级</b>）` : ''}，目前在读。${sZ}特此证明。</p>
+    <p class="p" lang="en">This is to certify that <b>${n}</b> has been studying in the ${zl ? 'Chinese' : 'Uzbek'} language course${lv ? ` (<b>HSK level ${lv}</b>)` : ''} at the Confucius Institute at Samarkand State Institute of Foreign Languages since ${en(d.since)} and is currently enrolled.${sE} This certificate is issued for presentation upon request.</p>
+    <div class="note">Amal qilish muddati: ${uz(d.until)}gacha · 有效期至：${zh(d.until)} · Valid until: ${en(d.until)}<br>Imzo va muhrsiz haqiqiy emas · 未签字盖章无效 · Not valid without signature and seal</div>
+    <div class="ft"><div class="sig"><div class="ln"></div>Direktor · 院长 · Director</div><div class="mo">M.O'.<br>盖章</div><div class="qr"><div id="qr"></div>Tekshirish · 扫码验证</div></div>
+  </div></div>`;
+  try{ const q = qrcode(0, 'M'); q.addData(url); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); }catch(e){}
+  document.getElementById('bar').hidden = d.revoked; document.title = "Ma'lumotnoma " + String(d.no).replace('/', '-') + ' · ' + d.name; fit();
+}
+addEventListener('resize', fit);
+if(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) msg('Ma\'lumotnoma topilmadi · 未找到该证明');
+else fetch(SB + '/rest/v1/rpc/study_letter', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SBK, Authorization: 'Bearer ' + SBK }, body: JSON.stringify({ p_id: id }) })
+  .then(r => { if(!r.ok) throw 0; return r.json(); }).then(d => d && d.name ? draw(d) : msg('Ma\'lumotnoma topilmadi · 未找到该证明'))
+  .catch(() => msg('Internet aloqasini tekshirib, sahifani yangilang · 请检查网络后刷新'));
+})();
+</script>
+</body>
+</html>

@@ -36,7 +36,7 @@
   function key() {
     var T = window.LZ_TOUR; if (!T) return '';
     var h = location.hash.slice(1), k = '';
-    if (dir === 'kabinet') { if (!document.querySelector('#app aside')) return ''; k = 'kabinet/' + h.split('/').slice(0, h.indexOf('settings') === 0 ? 2 : 1).join('/'); if (k === 'kabinet/' ) k = 'kabinet/home'; }
+    if (dir === 'kabinet') { if (!document.querySelector('#app aside')) return ''; k = 'kabinet/' + h.split('/').slice(0, h.indexOf('settings') === 0 ? 2 : 1).join('/'); if (k === 'kabinet/' ) k = 'kabinet/home'; if (k === 'kabinet/home' && document.querySelector('#app .sm-grid')) k = 'kabinet/simple'; }
     else if (dir === 'laoshi') { if (!tab()) return ''; k = 'laoshi/' + tab(); if (!T[k]) k = 'laoshi/tests'; }
     else if (dir === 'davomat') { if (!tab()) return ''; k = 'davomat/lesson'; }
     else if (dir === 'hisobot') { if (!tab()) return ''; k = 'hisobot/' + tab(); if (!T[k]) k = 'hisobot/res'; }
@@ -121,7 +121,7 @@
       var mine = p ? steps(k).filter(function (s) { return !q || nrm(L(s.t) + ' ' + L(s.d)).indexOf(q) >= 0; }) : [];
       if (mine.length) h += (q ? '<h4>' + esc(L(W.here)) + '</h4>' : '<div style="padding:8px 8px 4px"><button class="p" data-play>' + esc(L(W.show)) + '</button></div>') + mine.map(function (s) { return '<button class="i" data-i="' + s.i + '"><b>' + esc(L(s.t)) + '</b><span>' + esc(L(s.d)) + '</span></button>'; }).join('');
       var o = '';
-      for (var x in T) { if (x === k || (T[x].a && !isAdm())) continue; if (x === 'kabinet/stats' && !isAdm() && !document.querySelector('aside [data-view="stats"]')) continue; var S = steps(x); if (!S.length) continue;
+      for (var x in T) { if (x === k || (T[x].a && !isAdm()) || (/^kabinet\/(home|simple)$/.test(x) && (/^kabinet\/(home|simple)$/.test(k) || x === 'kabinet/simple'))) continue; if (x === 'kabinet/stats' && !isAdm() && !document.querySelector('aside [data-view="stats"]')) continue; var S = steps(x); if (!S.length) continue;
         if (!q) { o += '<a href="' + ROOT + T[x].u + '"><b>' + esc(L(T[x].t)) + '</b><span>' + esc(L(T[x].d)) + '</span></a>'; continue; }
         if (nrm(L(T[x].t) + ' ' + L(T[x].d)).indexOf(q) >= 0) o += '<a href="' + ROOT + T[x].u + '"><b>' + esc(L(T[x].t)) + '</b><span>' + esc(L(T[x].d)) + '</span></a>';
         S.forEach(function (s) { if (nrm(L(s.t) + ' ' + L(s.d)).indexOf(q) >= 0) o += '<a href="' + ROOT + T[x].u + '" data-k="' + x + '" data-i="' + s.i + '"><b>' + esc(L(s.t)) + '</b><span>' + esc(L(s.d)) + '</span><em>' + esc(L(T[x].t)) + ' →</em></a>'; }); }

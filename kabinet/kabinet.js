@@ -221,6 +221,24 @@ async function czApps(){
  const ago=d=>{try{return new Date(d).toLocaleString({uz:'ru-RU',ru:'ru-RU',en:'en-GB',zh:'zh-CN'}[CI.lang]||'ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(x){return ''}};
  box.innerHTML=`<h2>📋 ${t('apps')} <small>${Z('yangi','новые','new','新')}: ${L.length}</small></h2>`+(L.length?'<div class="cz-app-list">'+L.slice(0,12).map(a=>`<a href="../hisobot/?tab=apps&filter=new"><b>${e(a.name||'—')}</b><span>${e([a.course,a.level,a.time_pref].filter(Boolean).join(' · '))}</span><small>${e(ago(a.created_at))}</small></a>`).join('')+'</div>':`<p class="muted">${Z('Yangi ariza yo‘q','Новых заявок нет','No new applications','暂无新报名')}</p>`)+`<p><a class="cz-more" href="../hisobot/?tab=apps&filter=all">${Z('Barcha arizalar →','Все заявки →','All applications →','全部报名 →')}</a></p>`;
 }
+// 🪟 Oddiy rejim: oltita katta tugma (xitoychasi doim ko'rinadi), qolgan hamma bo'lim «Hammasi» ichida. Tanlov shu qurilmada, har xodimga alohida.
+// Hali tanlamagan bo'lsa: xitoy tilida ishlaydigan laoshiga oddiy, qolganlarga to'liq. Boshqaruvchi va adminga — to'liq.
+let allOpen=false;
+const simple=()=>{const v=CI.ls.get(key('mode'));return v?v==='simple':role==='teacher'&&actual==='teacher'&&CI.lang==='zh'};
+function modeSwitch(){const s=simple();return `<div class="mode-sw" role="group" aria-label="${Z('Ko‘rinish','Вид','View','显示模式')}">${[['simple',Z('Oddiy','Простой','Simple','简洁')],['full',Z('To‘liq','Полный','Full','完整')]].map(([k,l])=>`<button type="button" data-action="mode" data-id="${k}" aria-pressed="${(k==='simple')===s}">${l}</button>`).join('')}</div>`}
+function simpleHome(q){
+ if(q)return home(q);
+ const B=[['../davomat/','考勤','勤',['Davomat','Посещаемость','Attendance','点名、扫码签到'],'#00865a'],
+  ['#tasks','布置作业','作',['Vazifa berish','Задать задание','Give homework','把作业和测验发给班级'],'#a8471f'],
+  ['../ppt/','课件','课',['Slaydlar','Слайды','Slides','做课件、上课放映'],'#2f5750'],
+  ['../laoshi/#tests','测验','考',['Test','Тесты','Tests','出题、看成绩'],'#be3a2b'],
+  ['../laoshi/#groups','我的班级','班',['Guruhim','Моя группа','My class','学生名单和代码'],'#2f5f8a']];
+ const i=Math.max(0,['uz','ru','en','zh'].indexOf(CI.lang));
+ return `<nav class="sm-grid">${B.map(([u,zh,ic,l,c])=>`<a href="${u}" style="--c:${c}"><i aria-hidden="true">${ic}</i><b lang="zh">${zh}</b><span>${e(l[i])}</span></a>`).join('')}
+ <button type="button" data-action="simpleAll" aria-expanded="${allOpen}" style="--c:#8a6a1c"><i aria-hidden="true">${allOpen?'收':'全'}</i><b lang="zh">${allOpen?'收起':'全部功能'}</b><span>${allOpen?Z('Yopish','Свернуть','Close','只看常用功能'):Z('Hammasi','Все разделы','Everything','查看所有栏目')}</span></button></nav>
+ ${allOpen?`<div id="smAll">${home()}</div>`:''}`;
+}
+const homeBox=(q='')=>simple()?simpleHome(q):home(q);
 // 🎨 Bosh sahifa: salomlashish paneli va tezkor tugmalar
 function czNote(n){return n?`🔔 <a href="#alerts">${Z(n+' ta yangi bildirishnoma',n+' новых уведомлений',n+' new notifications','新通知 '+n+' 条')}</a>`:Z('✨ Yangi bildirishnoma yo‘q','✨ Новых уведомлений нет','✨ No new notifications','✨ 暂无新通知')}
 function czHero(){
@@ -230,8 +248,9 @@ function czHero(){
  else try{d=now.toLocaleDateString({ru:'ru-RU',en:'en-GB',zh:'zh-CN'}[CI.lang],{weekday:'long',day:'numeric',month:'long'})}catch(x){}
  const nm=(CI.myName()||'').trim();
  const q=[['../davomat/','✓',Z('Davomat','Посещаемость','Attendance','考勤')],['#tasks','📝',t('tasks')],['../ppt/','课','Make Easy PPT'],['../hsk-xotira/','记','HSK Xotira'],['../varaq/','🖨',Z('Tayyor vazifalar','Готовые задания','Worksheets','现成作业')],['../qollanma/','📘',Z('Qo‘llanma','Руководство','Guide','使用指南'),1]];
- return `<section class="hero2 cz-hero"><div><small>${e(d)} · ${t(role)}</small><h1>${e(g)}${nm?', '+e(nm):''}!</h1><p id="czN">${czNote(0)}</p><small id="badgeError" hidden>${t('unavailable')}</small></div>
- <nav class="cz-quick">${q.map(([u,i,l,nw])=>`<a href="${u}"${nw?' target="_blank" rel="noopener"':''}><span>${i}</span>${e(l)}</a>`).join('')}</nav>${window.LZ_CN?LZ_CN.lan():''}</section>${window.LZ_CN?LZ_CN.card():''}`;
+ const sm=simple();
+ return `<section class="hero2 cz-hero${sm?' sm-hero':''}"><div><small>${e(d)} · ${t(role)}</small><h1>${e(g)}${nm?', '+e(nm):''}!</h1><p id="czN">${czNote(0)}</p><small id="badgeError" hidden>${t('unavailable')}</small></div>
+ ${sm?'':`<nav class="cz-quick">${q.map(([u,i,l,nw])=>`<a href="${u}"${nw?' target="_blank" rel="noopener"':''}><span>${i}</span>${e(l)}</a>`).join('')}</nav>`}${window.LZ_CN?LZ_CN.lan():''}</section>${!sm&&window.LZ_CN?LZ_CN.card():''}`;
 }
 function count(){return entries(notices).filter(([,x])=>!x.state&&!x.removed).length}
 function error(){record('operation');if($('#status'))$('#status').textContent=t('error')}
@@ -342,8 +361,9 @@ function render(){
  if(role!=='admin'&&!gr('bot_view'))tgTab='mine';
  const hash='#'+view+(view==='settings'?'/'+sTab+(sTab==='bot'&&tgTab==='queue'?'/queue':sTab==='sys'?'/'+sysTab:''):'');
  if(location.hash!==hash)history.replaceState(null,'',hash);
- app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${nav.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='settings'?'⚙ '+t('sysSettings'):t(k)}${badge(k==='settings'?'routes':k)}</a>`).join('')}<a href="../laoshi/#qgen">🎲 ${t('qgenHub')}</a></aside>
- <main><header><a class="brand-m" href="#home" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}"><button data-view="alerts" id="bell" aria-label="${t('alerts')}">🔔${badge('alerts')}</button>${role==='admin'?'<button type="button" id="botSw" class="bot-sw" title="Avtomatik bot xabarlari">🤖 …</button>':''}${CI.mySettings?`<button type="button" onclick="CI.mySettings()" title="${e(t('mySettings'))}" aria-label="${e(t('mySettings'))}">⚙</button>`:button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
+ const sm=simple(),side=sm?nav.filter(k=>['home','alerts','tasks',view].includes(k)):nav;app.classList.toggle('sm',sm);
+ app.innerHTML=`<aside><img src="../shared/logo.svg" alt="Laoshi Zhuli"><b>老师助理<br>Laoshi Zhuli</b>${side.map(k=>`<a href="#${k}" class="${k===view?'on':''}" data-view="${k}">${k==='settings'?'⚙ '+t('sysSettings'):t(k)}${badge(k==='settings'?'routes':k)}</a>`).join('')}${sm?'':`<a href="../laoshi/#qgen">🎲 ${t('qgenHub')}</a>`}</aside>
+ <main><header><a class="brand-m" href="#home" title="Laoshi Zhuli"><img src="../shared/logo.svg" alt=""><b>Laoshi Zhuli</b></a><input type="search" id="find" placeholder="⌘ / Ctrl K · ${t('search')}">${modeSwitch()}<button data-view="alerts" id="bell" aria-label="${t('alerts')}">🔔${badge('alerts')}</button>${role==='admin'?'<button type="button" id="botSw" class="bot-sw" title="Avtomatik bot xabarlari">🤖 …</button>':''}${CI.mySettings?`<button type="button" onclick="CI.mySettings()" title="${e(t('mySettings'))}" aria-label="${e(t('mySettings'))}">⚙</button>`:button('theme','◐')}${CI.langSwitcher()}${button('exit',t('exit'))}</header>
  ${view==='home'?czHero():`<section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${view==='settings'?'⚙ '+t('sysSettings'):t(view)}</h1><small id="badgeError" hidden>${t('unavailable')}</small>
 </section>`}
  ${actual==='admin'&&role!==actual?`<div class="preview-bar">👁 ${e(t('previewNow').replace('{r}',t(role)))} ${button('backAdmin','↩ '+t('backAdmin'))}</div>`:''}
@@ -352,7 +372,7 @@ function render(){
  if(role==='admin'||gr('bot_manage'))botSwitch();
  { const on=app.querySelector('aside a.on'),as=app.querySelector('aside'); if(on&&as&&as.scrollWidth>as.clientWidth)as.scrollLeft=Math.max(0,on.offsetLeft-(as.clientWidth-on.offsetWidth)/2); }
  const box=$('#content');
- if(view==='home')box.innerHTML=home();
+ if(view==='home')box.innerHTML=homeBox();
 
  if(view==='alerts'){box.innerHTML='<div id="alertList"></div><section id="czApps" class="cz-apps" hidden></section>'+button('alertsRefresh',t('refresh'));czApps()}
  refreshCounters();
@@ -921,7 +941,9 @@ app.addEventListener('click',async ev=>{
  if(action==='backAdmin'&&actual==='admin'){role=actual;view='roles';gid=student='';historyRows=[];render();return}
  if(action==='theme'){CI.ls.set('darkPanel',document.body.classList.toggle('dark'));return}
  if(action==='retry')render();
- if(action==='fav'){const ids=get('fav');set('fav',ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]);$('#content').innerHTML=home($('#find').value.trim());paintCounters()}
+ if(action==='fav'){const ids=get('fav');set('fav',ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]);$('#content').innerHTML=homeBox($('#find').value.trim());paintCounters()}
+ if(action==='mode'){CI.ls.set(key('mode'),id==='simple'?'simple':'full');allOpen=false;view='home';render();scrollTo(0,0);return}
+ if(action==='simpleAll'){allOpen=!allOpen;$('#content').innerHTML=homeBox();paintCounters();if(allOpen)$('#smAll')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});else $('[data-action=simpleAll]')?.focus();return}
  if(action==='filterNotice'){noticeTab=id;noticeQuery='';$('#noticeFind').value='';inbox();return}
  if(['ack','done','edit','reply','approve','csv','remind','remove','restore'].includes(action))return manageNotice(action,id,el);
 });
@@ -938,7 +960,7 @@ app.addEventListener('input',ev=>{
  if(ev.target.id!=='find')return;
  const q=ev.target.value;
  if(view!=='home'){view='home';render();$('#find').value=q;$('#find').focus()}
- $('#content').innerHTML=home(q.trim());paintCounters();
+ $('#content').innerHTML=homeBox(q.trim());paintCounters();
 });
 document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'&&$('#find')){ev.preventDefault();$('#find').focus()}});
 window.addEventListener('hashchange',()=>{if(role){view=parseView();if(view==='board')noticeTab='mine';render()}});

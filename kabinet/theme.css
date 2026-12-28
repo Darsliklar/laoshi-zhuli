@@ -85,3 +85,21 @@ body.dark #app .directory .line em{box-shadow:0 0 0 1px #ffffff2e,0 4px 10px #00
 #app .hub-group h2::after{content:'';flex:1;min-width:24px;height:12px;opacity:.42;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' fill='none' stroke='%23c9a45c' stroke-width='1.3'%3E%3Cpath d='M0 11H22V1H4V8H16V4H9'/%3E%3C/svg%3E") repeat-x;-webkit-mask:linear-gradient(90deg,#000,transparent 85%);mask:linear-gradient(90deg,#000,transparent 85%)}
 #app .cz-hero:has(.cn-lan){padding-right:158px}#app .cz-hero .cn-lan{right:26px}
 @media(max-width:900px){#app .cz-hero:has(.cn-lan){padding-right:20px}#app .cz-hero:has(.cn-lan)>div:first-child{padding-right:86px}#app .cz-hero .cn-lan{right:12px;gap:6px}#app .cz-hero .cn-lan svg{width:36px}}
+/* 🪟 Oddiy rejim */
+#app .mode-sw{display:inline-flex;flex:none;padding:3px;border-radius:12px;background:var(--cz-g3);gap:2px}
+#app .mode-sw button{border:0!important;background:transparent!important;color:var(--cz-ink);box-shadow:none;margin:0;min-height:34px;padding:5px 12px;border-radius:9px;font:600 13px/1.2 inherit;font-family:inherit;white-space:nowrap;width:auto}
+#app .mode-sw button[aria-pressed=true]{background:var(--cz-g)!important;color:#fff}
+body.dark #app .mode-sw button[aria-pressed=true]{color:#08251c}
+#app .sm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#app .sm-grid>*{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:18px;align-content:center;align-items:center;text-align:left;min-height:148px;margin:0;padding:20px 24px;border:1px solid var(--cz-line)!important;border-radius:20px;background:var(--cz-card)!important;color:var(--cz-ink);box-shadow:var(--cz-shadow);font-family:inherit;cursor:pointer;transition:transform .16s,border-color .16s}
+#app .sm-grid>*:hover{transform:translateY(-3px);border-color:var(--c)!important}
+#app .sm-grid>*:focus-visible{outline:3px solid var(--cz-g);outline-offset:3px}
+#app .sm-grid i{grid-row:1/3;display:grid;place-items:center;width:68px;height:68px;border-radius:18px;background:var(--c);color:#fff;font:600 32px/1 "Noto Serif SC","Songti SC",serif}
+#app .sm-grid b{align-self:end;font:700 27px/1.25 "Noto Serif SC","Songti SC",Georgia,serif;color:var(--cz-ink)}
+#app .sm-grid span{align-self:start;font-size:16px;font-weight:500;line-height:1.35;color:var(--cz-soft)}
+#app #smAll{margin-top:22px;scroll-margin-top:12px}
+#app #smAll .jump.default{display:flex;margin-bottom:18px}
+#app .hero2.cz-hero.sm-hero{grid-template-columns:1fr}
+@media(max-width:1100px){#app .sm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#app .sm-grid{gap:10px}#app .sm-grid>*{grid-template-columns:1fr;grid-template-rows:auto;justify-items:center;text-align:center;row-gap:4px;min-height:142px;padding:14px 8px}#app .sm-grid i{grid-row:auto;width:54px;height:54px;font-size:26px;border-radius:15px;margin-bottom:4px}#app .sm-grid b{font-size:21px}#app .sm-grid span{font-size:14px}#app .mode-sw{order:9}#app header #find{order:8;flex:1 1 0;width:auto;min-width:0}#app header::before{content:'';order:7;flex:0 0 100%;height:0}#app .mode-sw button{padding:5px 9px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){#app .sm-grid>*{transition:none}#app .sm-grid>*:hover{transform:none}}

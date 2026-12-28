@@ -95,6 +95,10 @@ Keyin: repo → **Settings → Pages → Build and deployment → Source: Deploy
    (bitta guruhda ikki laoshi dars bersa, ikkalasi ham boshqaradi), arxivga olish, o'chirish.
 5. O'quvchi qatorida: ✏️ ismini o'zgartirish, 🔁 yangi kod (eski kod ishlamay qoladi), 🗑 guruhdan chiqarish (eski natijalari saqlanadi).
 
+**📄 Ma'lumotnoma (在读证明).** Guruhlar → guruh yonidagi «⋯» → «Ma'lumotnoma». O'quvchini tanlang, to'liq ismini lotincha yozing, qachondan beri o'qiyotganini tekshiring (tizimga qo'shilgan kun qo'yiladi) va muddatni tanlang. Hujjat uch tilda ochiladi, chop eting yoki PDF qilib saqlang, keyin imzo va muhr qo'ying. QR kod hujjat amalda, muddati o'tgan yoki bekor qilinganini ko'rsatadi. Huquq: admin yoki «🛡 Sertifikatlar» ruxsati borlar.
+
+**🪟 Oddiy va to'liq rejim.** Kabinet tepasidagi «Oddiy / To'liq». Oddiy rejimda oltita katta tugma: davomat, vazifa berish, slaydlar, test, guruhim va hammasi. Xitoy tilida ishlaydigan laoshida boshida oddiy rejim turadi, tanlov shu qurilmada saqlanadi.
+
 ## 6. Testlar va Hanzi
 
 Test va Hanzi endi **bitta tushuncha: "topshiriq"**. Bitta topshiriqda oddiy savollar va ieroglif savollari aralash bo'lishi mumkin.
