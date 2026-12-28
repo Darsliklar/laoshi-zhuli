@@ -1301,3 +1301,20 @@ html.embed body{padding-bottom:0!important}
 .daily-dog .bones{font-size:14px;padding:2px 10px}
 @media (max-width:420px){.daily{flex-direction:column;align-items:center}.daily>div:last-child{width:100%}}
 .dd-need{font-size:12px;font-weight:800;color:#c62828;margin-top:4px;animation:nlow 1.2s infinite}
+/* 👂 O'xshash tovushlar */
+.jf-h{color:var(--jf,#c0392b);font-weight:800}
+[data-theme=dark]{--jf:#ff9a86}
+.jf-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.jf-two .btn{min-height:52px;font-size:19px;font-weight:500;justify-content:center;gap:8px}
+.jf-two .btn .han{font-size:22px;font-weight:600}
+.jf-two .btn.jf-o{min-height:92px;font-size:34px}
+.jf-q{display:block!important;padding:18px}
+.jf-big{font-size:46px;text-align:center;margin:6px 0 14px}
+.jf-two .btn.right{border-color:var(--ok);background:var(--ok-soft);color:inherit;opacity:1}
+.jf-two .btn.wrong{border-color:var(--bad,#c0392b);background:rgba(192,57,43,.14);color:inherit;opacity:1}
+.jf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.jf-g{flex-direction:column;min-height:72px;gap:2px}
+.jf-g b{font-size:19px}
+.jf-ok{color:var(--ok)}.jf-no{color:var(--jf,#c0392b)}
+.jf-r{display:grid;grid-template-columns:96px 1fr 48px;gap:4px 10px;align-items:center;margin:8px 0}
+.jf-r small{grid-column:1/-1}

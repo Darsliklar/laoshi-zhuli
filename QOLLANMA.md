@@ -97,6 +97,8 @@ Keyin: repo → **Settings → Pages → Build and deployment → Source: Deploy
 
 **📊 Qachondan beri keladi va davomat.** Guruhlar → guruh yonidagi «⋯» → «Qachondan beri keladi, davomat %». Har o'quvchining boshlagan sanasi, qancha vaqt o'tgani va davomat foizi chiqadi. Sana avtomatik (tizimga qo'shilgan kun yoki birinchi kelgan dars). Oldinroq boshlagan bo'lsa, ✏️ bilan to'g'rilang.
 
+**👂 O'xshash tovushlar.** HSK Xotira → «O'xshash tovushlar» yoki pinyin darslari ichida. Laoshi shu sahifada guruhini tanlasa, qaysi juft qiyin ekanini va kim qiynalayotganini ko'radi.
+
 **🪟 Oddiy va to'liq rejim.** Kabinet tepasidagi «Oddiy / To'liq». Oddiy rejimda oltita katta tugma: davomat, vazifa berish, slaydlar, test, guruhim va hammasi. Xitoy tilida ishlaydigan laoshida boshida oddiy rejim turadi, tanlov shu qurilmada saqlanadi.
 
 ## 6. Testlar va Hanzi

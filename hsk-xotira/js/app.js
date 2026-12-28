@@ -398,7 +398,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron, cnname: vCnName, listen: vListen, lessons: vLessons, dars: vDars, pinyin: vPinyin }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron, cnname: vCnName, listen: vListen, lessons: vLessons, dars: vDars, pinyin: vPinyin, tovush: vTovush }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v); bindUiLang(v);
     window.scrollTo(0, 0);
   }
@@ -434,6 +434,7 @@
       '<a class="card-ui" href="https://umidjon-userbot.github.io/DoggyGames/" target="_blank" rel="opener"><div class="ic" style="font-size:22px">🏹</div><div><b>Doggy o\'yinlari</b><div class="muted small">Zerikdingizmi? Xitoy afsonalari asosida 10 ta o\'yin, HSK 1–5</div></div></a>' +
       '<div class="card-ui" data-q="read"><div class="ic" style="font-size:22px">📖</div><div><b>O\'qish va tinglash</b><div class="muted small">Qisqa hikoyalar va dialoglar, savollar bilan</div></div></div>' +
       ((window.HSK_PINYIN || []).length ? '<div class="card-ui" data-q="pinyin"><div class="ic" style="font-size:22px">🔤</div><div><b>Pinyin kursi</b><div class="muted small">' + (window.HSK_PINYIN || []).length + ' dars · tonlar, tovushlar, eshitish mashqlari</div></div></div>' : '') +
+      (jfAll().length ? '<div class="card-ui" data-q="tovush"><div class="ic" style="font-size:22px">👂</div><div><b>O\'xshash tovushlar</b><div class="muted small">zh/z, sh/s, n/ng: qulog\'ingizni sinang</div></div></div>' : '') +
       '<div class="card-ui" data-act="chengyu"><div class="ic" style="font-size:22px">🀄</div><div><b>Chengyu o\'yini</b><div class="muted small">' + (window.HSK_CHENGYU || []).length + ' ta mashhur ibora va ularning hikoyasi</div></div></div>' +
       '<div class="card-ui" data-q="ch"><div class="ic" style="font-size:22px">🤝</div><div><b>Do\'stga chaqiruv</b><div class="muted small">10 savol — havolani yuboring, kim ko\'p topadi?</div></div></div>' +
       (zlList().length ? '<div class="card-ui" data-q="zt"><div class="ic" style="font-size:22px">📝</div><div><b>Dars testlari</b><div class="muted small">Laoshi Zhuli · ' + zlList().length + ' ta mavzu testi (HSK ' + Array.from(new Set(zlList().map((x) => x.level))).join(', ') + ')</div></div></div>' : '') +
@@ -3421,15 +3422,18 @@
         '<p class="small muted">Xitoy tilini boshlaganlar uchun 6 ta dars: tovushlar, 4 ton, iyeroglif asoslari. Har darsda test, eshitish mashqi va so\'zlar bor. Darsliklar: Umidjon Narzullayev (吴敏俊).</p>' +
         '<div class="vlist" style="margin-top:12px">' + PY.map((x) => '<div class="vrow" data-l="' + x.n + '" style="cursor:pointer"><div class="h" style="font-size:22px">' + x.n + '</div><div class="m"><div class="u">' + esc(x.title) + '</div><div class="e"><span class="han">' + esc(x.zh) + '</span> · ' + esc(x.py) + '</div><div class="tags">' +
           (st[x.n + ':test'] != null ? '<span class="pill">📝 ' + st[x.n + ':test'] + '%</span>' : '') + (st[x.n + ':listen'] != null ? '<span class="pill">🎧 ' + st[x.n + ':listen'] + '%</span>' : '') + '</div></div><div class="acts">›</div></div>').join('') + '</div>' +
+        '<button class="btn lg" id="pyJf" style="width:100%;margin-top:14px">👂 O\'xshash tovushlar mashqi</button>' +
         '<button class="btn primary lg" id="pyFinal" style="width:100%;margin-top:14px">🏁 Yakuniy test (barcha darslar)' + (st['0:final'] != null ? ' · ' + st['0:final'] + '%' : '') + '</button>';
       $$('[data-l]', v).forEach((r) => (r.onclick = () => go('pinyin', r.dataset.l)));
       $('#pyFinal', v).onclick = () => go('pinyin', 'final');
+      $('#pyJf', v).onclick = () => go('tovush');
       return;
     }
     if (m[2]) { const t = { test: '📝 Test', listen: '🎧 Eshitish mashqi', words: '🀄 So\'zlar mashqi' }[m[2]]; pyQuiz(v, { title: L.n + '-dars · ' + t, back: String(L.n), n: L.n, mode: m[2], items: shuffle(pyItems(L, m[2])), again: () => vPinyin(v, arg) }); return; }
     const ex = (e) => '<button class="chip" data-say="' + esc(e[0]) + '" style="margin:3px"><span class="han" style="font-size:18px">' + esc(e[0]) + '</span> <b>' + esc(e[1]) + '</b> <span class="muted">' + esc(e[2]) + '</span></button>';
     v.innerHTML = '<div class="game-head"><button class="icon-btn" id="pyX">' + IC.back + '</button><div class="title"><b>' + L.n + '-dars · ' + esc(L.title) + '</b><span class="han">' + esc(L.zh) + ' · ' + esc(L.py) + '</span></div></div>' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0 14px"><button class="btn primary" data-go="test">📝 Test · ' + L.qs.length + badge(L.n, 'test') + '</button><button class="btn primary" data-go="listen">🎧 Eshitish' + badge(L.n, 'listen') + '</button><button class="btn" data-go="words">🀄 So\'zlar mashqi' + badge(L.n, 'words') + '</button></div>' +
+      (jfAll().some((x) => x.n === L.n) ? '<div class="card-ui" style="display:block;margin-bottom:10px"><b>👂 Shu darsdagi o\'xshash tovushlar</b><div style="margin-top:8px">' + jfAll().filter((x) => x.n === L.n).map((x) => '<button class="chip" data-jf="' + x.id + '" style="margin:3px">' + jfName(x) + '</button>').join('') + '</div></div>' : '') +
       L.pts.map((p) => '<div class="card-ui" style="display:block;margin-bottom:10px"><b style="font-size:16px">' + esc(p[0]) + '</b><p style="margin:6px 0">' + esc(p[1]) + '</p><div>' + p[2].map(ex).join('') + '</div></div>').join('') +
       (L.tw ? '<div class="card-ui" style="display:block;margin-bottom:10px"><b>👅 Tez aytish · 绕口令</b><p class="han" style="font-size:20px;margin:6px 0">' + esc(L.tw[0]) + '</p><p><b>' + esc(L.tw[1]) + '</b></p><p class="small muted">' + esc(L.tw[2]) + '</p><button class="btn" data-say="' + esc(L.tw[0]) + '">🔊 Tinglash</button></div>' : '') +
       '<div class="section-title"><h3>📚 Darsdagi so\'zlar</h3></div><div class="vlist">' + L.words.map((w) => '<div class="vrow" data-say="' + esc(w[0]) + '" style="cursor:pointer"><div class="h">' + esc(w[0]) + '</div><div class="m"><b>' + esc(w[1]) + '</b><div class="u">' + esc(w[2]) + '</div></div><div class="acts">🔊</div></div>').join('') + '</div>' +
@@ -3437,8 +3441,132 @@
     $('#pyX', v).onclick = () => go('pinyin');
     $$('[data-say]', v).forEach((b) => (b.onclick = () => pySay(b.dataset.say)));
     $$('[data-go]', v).forEach((b) => (b.onclick = () => go('pinyin', L.n + '-' + b.dataset.go)));
+    $$('[data-jf]', v).forEach((b) => (b.onclick = () => go('tovush', b.dataset.jf)));
     if ($('#pyPrev', v)) $('#pyPrev', v).onclick = () => go('pinyin', String(L.n - 1));
     if ($('#pyNext', v)) $('#pyNext', v).onclick = () => go('pinyin', String(L.n + 1));
+  }
+
+  /* ================= 👂 O'xshash tovushlar (js/juft.js) ================= */
+  const JQ_KEY = 'hskm_juftq';
+  const JK = { i: 'Boshidagi undosh', f: 'Oxirgi n / ng', v: 'Unli tovush' };
+  const jfAll = () => window.HSK_JUFT || [];
+  function jfPct(id) { const s = (ST.juft || {})[id]; return s && s[0] ? Math.round(s[1] / s[0] * 100) : null; }
+  // Farq qiladigan qism ajratib ko'rsatiladi: boshidagi undosh, oxirgi n/ng yoki ü/u
+  function jfHl(g, py, side) {
+    const x = side ? g.b : g.a; let i = 0, n = x.length;
+    if (g.k === 'f') { n = side ? 2 : 1; i = py.length - n; }
+    else if (g.k === 'v') { i = Math.max(0, py.search(/[ǖǘǚǜüūúǔùu]/)); n = 1; }
+    return '<span>' + esc(py.slice(0, i)) + '<b class="jf-h">' + esc(py.slice(i, i + n)) + '</b>' + esc(py.slice(i + n)) + '</span>';
+  }
+  const jfSay = (h, slow) => { try { HSKAudio.speak(h, slow ? { force: true, rate: 0.6 } : { force: true }); } catch (e) {} };
+  function jfSave(stat) {
+    ST.juft = ST.juft || {}; const out = [];
+    Object.keys(stat).forEach((g) => { const s = stat[g], o = ST.juft[g] || [0, 0], h = o[0] > 60; ST.juft[g] = [(h ? o[0] >> 1 : o[0]) + s[0], (h ? o[1] >> 1 : o[1]) + s[1]]; out.push({ g: g, n: s[0], ok: s[1] }); });
+    saveST();
+    const p = me(); if (!p || !p.group || !p.zcode || !out.length) return;
+    LS.set(JQ_KEY, LS.get(JQ_KEY, []).concat([{ pid: p.id, s: out }]).slice(-30)); jfFlush();
+  }
+  let jfBusy = false;
+  async function jfFlush() {
+    const p = me(); if (jfBusy || !p || !p.zcode || navigator.onLine === false) return;
+    const mine = LS.get(JQ_KEY, []).filter((x) => x.pid === p.id); if (!mine.length) return;
+    jfBusy = true;
+    try {
+      const send = (x) => sbRpc('juft_save', { p_tok: p.ztok || '', p_stats: x.s });
+      for (const x of mine) {
+        try { await send(x); } catch (e) {
+          if (/bad_session/.test(e.raw || '')) { const d = await studentAuth(p.zcode); if (d.sid !== p.sid) return; p.ztok = d.token; saveP(); await send(x); }
+          else if (!/invalid/.test(e.raw || '')) throw e;
+        }
+        const k = JSON.stringify(x), q = LS.get(JQ_KEY, []), i = q.findIndex((y) => JSON.stringify(y) === k); if (i >= 0) { q.splice(i, 1); LS.set(JQ_KEY, q); }
+      }
+    } catch (e) { console.warn('juft', e.message); } finally { jfBusy = false; }
+  }
+  // Savollar: har to'rtinchisi teskari — pinyin yozilgan, ikki ovozdan mosini topish kerak
+  function jfItems(gs, n) {
+    const out = []; let pool = [];
+    while (out.length < n) {
+      if (!pool.length) { pool = shuffle([].concat.apply([], gs.map((g) => g.p.map((p) => ({ g: g, p: p }))))); if (out.length && pool[0].p === out[out.length - 1].p && pool.length > 1) pool.push(pool.shift()); }
+      const x = pool.shift(); out.push({ g: x.g, p: x.p, ok: Math.random() < 0.5 ? 0 : 1, rev: out.length % 4 === 3, sw: Math.random() < 0.5 });
+    }
+    return out;
+  }
+  // Aralash mashq: avval eng qiyin va hali ishlanmagan juftlar
+  function jfMix() { return shuffle(jfAll()).sort((a, b) => { const x = jfPct(a.id), y = jfPct(b.id); return (x == null ? 70 : x) - (y == null ? 70 : y); }).slice(0, 5); }
+  function jfQuiz(v, o) {
+    const items = o.items, stat = {}, missed = []; let i = 0, good = 0;
+    const head = () => '<div class="game-head"><button class="icon-btn" id="jqX">' + IC.back + '</button><div class="title"><b>' + o.title + '</b><span>' + Math.min(i + 1, items.length) + ' / ' + items.length + ' · ✅ ' + good + '</span></div></div>' +
+      '<div class="xpbar-b" style="margin:6px 0 14px"><i style="width:' + Math.round(i / items.length * 100) + '%"></i></div>';
+    const two = (it) => '<div class="jf-two">' + [0, 1].map((s) => '<button class="btn" data-cmp="' + s + '">🔊 <span data-noi18n><b class="han">' + esc(it.p[s * 2]) + '</b> ' + jfHl(it.g, it.p[s * 2 + 1], s) + '</span></button>').join('') + '</div>';
+    const leave = () => { HSKAudio.stop(); if (i && i < items.length) jfSave(stat); go('tovush', o.back); };
+    const fin = () => {
+      const acc = Math.round(good / items.length * 100); jfSave(stat);
+      addActivity({ games: 1, xp: good * 3 + 5 });
+      report({ kind: 'juft', level: 0, lessons: [], score: good, acc: acc, pairs: good });
+      v.innerHTML = head() + '<div class="verdict ' + (acc >= 80 ? 'ok' : 'bad') + '">' + good + ' / ' + items.length + ' to\'g\'ri<small>' + (acc === 100 ? 'Quloq zo\'r! 太棒了！' : acc >= 80 ? 'Juda yaxshi! 加油！' : 'Juftlarni sekin tinglab, yana bir urinib ko\'ring') + '</small></div>' +
+        (missed.length ? '<div class="section-title"><h3>Adashganlaringiz: tinglab solishtiring</h3></div>' + missed.map((it, k) => '<div data-m="' + k + '">' + two(it) + '</div>').join('') : '') +
+        '<div class="row" style="gap:8px;margin-top:12px">' + (missed.length > 1 ? '<button class="btn primary lg" id="jqMiss" style="flex:1">🎯 Xatolarni qayta</button>' : '<button class="btn primary lg" id="jqAgain" style="flex:1">🔁 Qayta</button>') + '<button class="btn lg" id="jqBack" style="flex:1">← Ro\'yxatga</button></div>';
+      $$('[data-m]', v).forEach((d) => $$('[data-cmp]', d).forEach((b) => (b.onclick = () => jfSay(missed[+d.dataset.m].p[+b.dataset.cmp * 2]))));
+      $('#jqX', v).onclick = $('#jqBack', v).onclick = () => go('tovush');
+      if ($('#jqAgain', v)) $('#jqAgain', v).onclick = o.again;
+      if ($('#jqMiss', v)) $('#jqMiss', v).onclick = () => jfQuiz(v, { title: o.title, back: o.back, again: o.again, items: shuffle(missed.concat(missed)).map((it) => Object.assign({}, it, { ok: Math.random() < 0.5 ? 0 : 1, sw: Math.random() < 0.5 })) });
+    };
+    const draw = () => {
+      if (i >= items.length) return fin();
+      const it = items[i], ord = it.sw ? [1, 0] : [0, 1], say = (slow) => jfSay(it.p[it.ok * 2], slow); let busy = false, pick = null;
+      v.innerHTML = head() + '<div class="card-ui jf-q">' + (it.rev
+        ? '<p class="muted">Qaysi ovoz shu yozuvga mos?</p><div class="jf-big" data-noi18n>' + jfHl(it.g, it.p[it.ok * 2 + 1], it.ok) + '</div><div class="jf-two">' + ord.map((s, k) => '<button class="btn lg" data-p="' + s + '">🔊 ' + (k + 1) + '</button>').join('') + '</div><button class="btn primary lg" id="jqOk" style="width:100%;margin-top:12px" disabled>Tanladim</button>'
+        : '<div class="row" style="gap:8px"><button class="btn primary lg" id="jqSay" style="flex:1">🔊 Eshitish</button><button class="btn lg" id="jqSlow">🐢 Sekin</button></div><p class="muted" style="margin:14px 0 8px">Qaysi biri eshitildi?</p><div class="jf-two">' + [0, 1].map((s) => '<button class="btn jf-o" data-o="' + s + '" data-noi18n>' + jfHl(it.g, it.p[s * 2 + 1], s) + '</button>').join('') + '</div>') + '</div><div id="jqFb"></div>';
+      $('#jqX', v).onclick = leave;
+      const done = (s) => {
+        if (busy) return; busy = true; const right = s === it.ok, t = stat[it.g.id] = stat[it.g.id] || [0, 0]; t[0]++; if (right) { t[1]++; good++; } else if (missed.indexOf(it) < 0) missed.push(it);
+        $$('.jf-q [data-o],.jf-q [data-p]', v).forEach((b) => { const k = +(b.dataset.o || b.dataset.p); if (k === it.ok) b.classList.add('right'); else if (k === s) b.classList.add('wrong'); b.disabled = true; });
+        if ($('#jqOk', v)) $('#jqOk', v).remove();
+        $('#jqFb', v).innerHTML = '<div class="verdict ' + (right ? 'ok' : 'bad') + '" style="font-size:18px;padding:10px">' + (right ? '✅ To\'g\'ri!' : '❌ Adashdingiz. Ikkalasini tinglab solishtiring:') + '</div>' + (right ? '' : two(it)) + (right ? '' : '<button class="btn primary lg" id="jqNext" style="width:100%;margin-top:10px">Keyingisi →</button>');
+        const at = i, next = () => { if (i !== at || !v.isConnected) return; i++; draw(); };
+        if (right) setTimeout(next, 900); else { $('#jqNext', v).onclick = next; $$('#jqFb [data-cmp]', v).forEach((b) => (b.onclick = () => jfSay(it.p[+b.dataset.cmp * 2]))); }
+      };
+      if (it.rev) {
+        $$('[data-p]', v).forEach((b) => (b.onclick = () => { if (busy) return; pick = +b.dataset.p; $$('[data-p]', v).forEach((x) => x.classList.toggle('primary', x === b)); $('#jqOk', v).disabled = false; jfSay(it.p[pick * 2]); }));
+        $('#jqOk', v).onclick = () => done(pick);
+      } else {
+        $('#jqSay', v).onclick = () => say(); $('#jqSlow', v).onclick = () => say(true); const at = i; setTimeout(() => { if (i === at && v.isConnected && !busy) say(); }, 300);
+        $$('[data-o]', v).forEach((b) => (b.onclick = () => done(+b.dataset.o)));
+      }
+    };
+    draw();
+  }
+  const jfName = (g) => '<span data-noi18n>' + esc(g.a) + ' / ' + esc(g.b) + '</span>';
+  function vTovush(v, arg) {
+    jfFlush();
+    const A = jfAll(), play = /-play$/.test(arg || ''), id = String(arg || '').replace(/-play$/, ''), g = A.find((x) => x.id === id);
+    if (id === 'mix') return jfQuiz(v, { title: 'Aralash mashq', back: null, items: jfItems(jfMix(), 15), again: () => vTovush(v, 'mix') });
+    if (g && play) return jfQuiz(v, { title: jfName(g), back: g.id, items: jfItems([g], 12), again: () => vTovush(v, arg) });
+    if (g) {
+      v.innerHTML = '<div class="game-head"><button class="icon-btn" id="jfX">' + IC.back + '</button><div class="title"><b>' + jfName(g) + '</b><span>' + JK[g.k] + '</span></div></div>' +
+        '<div class="card-ui" style="display:block;margin:10px 0"><b>👄 Qanday aytiladi</b><p style="margin:6px 0 0">' + esc(g.tip) + '</p></div>' +
+        '<button class="btn primary lg" id="jfGo" style="width:100%">▶ Mashq · 12 savol</button>' +
+        '<div class="section-title"><h3>Avval tinglab solishtiring</h3></div>' + g.p.map((p) => '<div class="jf-two">' + [0, 1].map((s) => '<button class="btn" data-say="' + esc(p[s * 2]) + '" data-noi18n><b class="han">' + esc(p[s * 2]) + '</b> ' + jfHl(g, p[s * 2 + 1], s) + '</button>').join('') + '</div>').join('');
+      $('#jfX', v).onclick = () => go('tovush'); $('#jfGo', v).onclick = () => go('tovush', g.id + '-play');
+      $$('[data-say]', v).forEach((b) => (b.onclick = () => jfSay(b.dataset.say))); return;
+    }
+    const tch = !!TP.pin && !(isStudentAuth() && AUTH.v);
+    v.innerHTML = '<div class="section-title" style="margin-top:4px"><h2>👂 O\'xshash tovushlar · <span data-noi18n>听音辨音</span></h2></div>' +
+      '<p class="small muted">Bitta tovushi farq qiladigan juftlar. Tinglang va qaysi biri aytilganini toping.</p>' +
+      '<button class="btn primary lg" id="jfMix" style="width:100%;margin:12px 0 4px">🎯 Aralash mashq</button><p class="small muted" style="text-align:center;margin:0">Eng ko\'p adashgan juftlaringizdan 15 savol</p>' +
+      (tch ? '<div class="card-ui" style="display:block;margin-top:14px"><b>👩‍🏫 Guruhda qaysi juft qiyin?</b><select class="input" id="jfGr" style="margin-top:8px"><option value="">Guruhni tanlang</option></select><div id="jfRes"></div></div>' : '') +
+      ['i', 'f', 'v'].map((k) => '<div class="section-title"><h3>' + JK[k] + '</h3></div><div class="jf-grid">' + A.filter((x) => x.k === k).map((x) => { const p = jfPct(x.id); return '<button class="btn jf-g" data-g="' + x.id + '"><b>' + jfName(x) + '</b><small class="' + (p == null ? 'muted' : p >= 80 ? 'jf-ok' : 'jf-no') + '">' + (p == null ? x.p.length + ' juft' : p + '%') + '</small></button>'; }).join('') + '</div>').join('');
+    $('#jfMix', v).onclick = () => go('tovush', 'mix'); $$('[data-g]', v).forEach((b) => (b.onclick = () => go('tovush', b.dataset.g)));
+    if (!tch) return;
+    const sel = $('#jfGr', v), res = $('#jfRes', v);
+    sbRpc('t_groups', { p_pin: TP.pin }).then((L) => { (L || []).forEach((x) => { const o = document.createElement('option'); o.value = x.code; o.textContent = x.name; o.setAttribute('data-noi18n', ''); sel.appendChild(o); }); }).catch((e) => { res.innerHTML = '<p class="small muted">' + esc(e.message) + '</p>'; });
+    sel.onchange = async () => {
+      const c = sel.value; res.innerHTML = c ? '<p class="small muted">⏳</p>' : ''; if (!c) return;
+      let d; try { d = await sbRpc('t_juft', { p_pin: TP.pin, p_code: c }); } catch (e) { if (sel.value === c) res.innerHTML = '<p class="small muted">' + esc(e.message) + '</p>'; return; }
+      if (sel.value !== c) return;
+      res.innerHTML = '<p class="small muted"><span>Mashq qilganlar:</span> ' + d.did + ' / ' + d.all + '</p>' + (d.rows.length ? d.rows.map((r) => { const x = A.find((y) => y.id === r.g); return x ? '<div class="jf-r"><button class="btn sm" data-g2="' + x.id + '">' + jfName(x) + '</button><div class="xpbar-b"><i style="width:' + r.pct + '%"></i></div><b class="' + (r.pct >= 80 ? 'jf-ok' : 'jf-no') + '">' + r.pct + '%</b>' + (r.weak.length ? '<small class="muted" data-noi18n>' + r.weak.map((w) => esc(w.name) + ' ' + w.pct + '%').join(' · ') + '</small>' : '') + '</div>' : ''; }).join('') : '<p class="small muted">Hali hech kim mashq qilmagan</p>');
+      $$('[data-g2]', res).forEach((b) => (b.onclick = () => go('tovush', b.dataset.g2)));
+    };
   }
 
   function vRead(v, id) {
@@ -6384,7 +6512,7 @@
   }
   /* ▶ Hikoya: Spotify Wrapped uslubida — bir nechta katta slayd, bosib o'tiladi */
   const WDAY = ['', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba', 'yakshanba'];
-  const KINDN = { memory: 'Xotira kartalari', due: 'Takrorlash', write: 'Ieroglif yozish', tone: 'Ohanglar', speed: 'Tezlik', build: 'Gap tuzish', ztest: 'Dars testi', order: 'So\'z tartibi', speak: 'Talaffuz', fill: 'Bo\'sh joy', dict: 'Diktant', ch: 'Ieroglif', chain: 'Zanjir', family: 'So\'z oilasi', chengyu: 'Chengyu', pinyin: 'Pinyin kursi' };
+  const KINDN = { memory: 'Xotira kartalari', due: 'Takrorlash', write: 'Ieroglif yozish', tone: 'Ohanglar', juft: 'O\'xshash tovushlar', speed: 'Tezlik', build: 'Gap tuzish', ztest: 'Dars testi', order: 'So\'z tartibi', speak: 'Talaffuz', fill: 'Bo\'sh joy', dict: 'Diktant', ch: 'Ieroglif', chain: 'Zanjir', family: 'So\'z oilasi', chengyu: 'Chengyu', pinyin: 'Pinyin kursi' };
   function wrapStory(W) {
     const name = (me() && me().name) || '';
     const S0 = [
