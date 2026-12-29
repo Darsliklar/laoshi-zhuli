@@ -9,6 +9,9 @@
 | Talaba | `hsk-xotira/`, `mini/` | Mashqlar, Doggy, Telegram Mini App |
 | Bot | `tools/tg-notify.ts`, `tools/tg-laoshi.ts` | Telegram yangilanishlari, navbat va laoshi buyruqlari |
 | Guruhni o‘tkazish | `shared/transfer.js`, `tools/group-transfer.sql`, chinese-content-manager `worker/rest.js` (`/transfer`, `rs:gt`) | So‘rov va huquq Supabase’da (`group_transfers`, `groups_give`, `groups_transfer`), egasi Firebase `groups/{gid}/ownerUid` da worker orqali almashadi |
+| Guruhlarni birlashtirish | `shared/gmerge.js`, `tools/group-merge.sql` | `t_group_merge_start` (zaxira) → Firebase bitta yozuv → `t_group_merge_done` → `G.mergeStudents`; faqat admin |
+| Muammo xabarlari | `shared/bug.js`, `shared/tour.js`, `tools/bug-reports.sql`, chinese-content-manager `worker/rest.js` (`/bug`, `rs:bg`) | `bug_reports`; skrinshot faqat Telegramda, bazada saqlanmaydi |
+| O‘quvchini topish | `kabinet/find.js` | `groupStudents` xodim huquqi doirasida, xotirada 5 daqiqa |
 | O‘xshash tovushlar | `hsk-xotira/js/juft.js`, `app.js` (`vTovush`), `tools/juft.sql` | `juft_save` (o‘quvchi sessiyasi) → `juft_stats` → `t_juft` (laoshi) |
 | Doggy o‘yini | `tools/dgame.sql`, `umidjon-userbot/DoggyGames` | O‘yin sahifasi → worker `/dgame` → `dgame_*` funksiyalari (faqat service_role). Kirish: Telegram initData yoki `dgame_ticket_s` / `dgame_ticket_t` chiptasi. Natija brauzerdan keladi, shuning uchun faqat o‘yin reytingi |
 | Bot suhbatlari | `chat/`, `tools/tg-inbox.ts`, `tools/bot-inbox.sql` | Telegram → Cloudflare worker (`chinese-content-manager/worker/rest.js`) → `tg-notify` → `tg-laoshi`. Worker kelgan xabar nusxasini fonda `bot_msgs` ga yozadi, admin shu yerdan o‘qiydi va javob beradi |

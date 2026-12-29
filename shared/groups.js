@@ -152,6 +152,7 @@ async function visibleCodes(){
   }
   return set;
 }
+G.freeCode = (used, old) => freeCode(used, old);
 async function freeCode(used, old){
   const others = [...await visibleCodes(), ...used].map(c => String(c).toUpperCase()).filter(c => c !== String(old || '').toUpperCase());
   const oldU = String(old || '').toUpperCase();
@@ -289,9 +290,11 @@ let host = null, showArch = false, q = '';
 /* 🔁 Guruhni boshqa laoshiga o'tkazish — shared/transfer.js */
 let gtP = null;
 G.gt = () => CI.GT ? Promise.resolve() : (gtP = gtP || CI.loadScript(CI.root + 'shared/transfer.js?v=1').catch(e => { gtP = null; throw e; }));
+G.uiMergeGroup = gid => (CI.GM ? Promise.resolve() : CI.loadScript(CI.root + 'shared/gmerge.js?v=1')).then(() => CI.GM.open(gid)).catch(e => CI.toast(CI.errMsg(e), 'err'));
 G.uiTransfer = gid => G.gt().then(() => CI.GT.open(gid)).catch(e => CI.toast(CI.errMsg(e), 'err'));
 G.renderManager = el => {
   host = el;
+  try{ const o = sessionStorage.getItem('g.open'); if(o){ G.open = o; sessionStorage.removeItem('g.open'); } }catch(e){}   // Kabinet qidiruvidan kelganda guruh ochiq turadi
   G.listen(draw);
   if(!Object.keys(G.teachers).length) G.loadTeachers().then(draw).catch(() => {});
   draw();
@@ -343,6 +346,7 @@ function groupCard(gid, g){
           {label:'📝 '+t('g.note'), fn:`CI.G.uiNote('${gid}')`},
           g.ownerUid===CI.me()||CI.isAdmin() ? {label:'🤝 '+t('g.members'), fn:`CI.G.uiMembers('${gid}')`} : null,
           !g.archived && (g.ownerUid===CI.me()||CI.isAdmin()||(CI.granted&&CI.granted('groups_transfer'))) ? {label:Lz("🔁 Boshqa laoshiga o'tkazish",'🔁 Передать другому преподавателю','🔁 Transfer to another teacher','🔁 转给其他老师'), fn:`CI.G.uiTransfer('${gid}')`} : null,
+          !g.archived && CI.isAdmin() ? {label:Lz("🧬 Boshqa guruhga qo'shib yuborish",'🧬 Объединить с другой группой','🧬 Merge into another group','🧬 合并到其他班级'), fn:`CI.G.uiMergeGroup('${gid}')`} : null,
           {label:(g.archived?'📤 '+t('g.unarchive'):'📦 '+t('g.archive')), fn:`CI.G.setField('${gid}','archived',${g.archived?'null':'true'})`},
           g.ownerUid===CI.me()||CI.isAdmin() ? {label:'🗑 '+t('c.delete'), fn:`CI.G.uiDelete('${gid}')`, danger:true} : null
         ])}
@@ -529,17 +533,18 @@ G.uiCerts = async (gid, level) => {
 
 /* 📊 Kim qachondan beri keladi va davomati necha foiz. Sana: laoshi yozgan `since`, bo'lmasa tizimga qo'shilgan kun va birinchi kelgan darsning ertarog'i.
    Boshqa guruhdan o'tgan bo'lsa, o'sha guruhdagi davomati ham qo'shiladi. Foiz jurnaldagidek: (keldi + kechikdi) / (keldi + kechikdi + kelmadi), sababli hisobga kirmaydi. */
-G.sinceStats = async gid => {
+G.sinceStats = async (gid, only) => {
   await G.loadStudents(gid);
-  const list = G.sortedStudents(gid), ids = [...new Set([gid, ...list.map(([, s]) => s.movedFrom).filter(Boolean)])], att = {};
+  const list = G.sortedStudents(gid, !!only).filter(([id]) => !only || id === only), ids = [...new Set([gid, ...list.map(([, s]) => s.movedFrom).filter(Boolean)])], att = {};
   await Promise.all(ids.map(async g => { const r = CI.db.ref('attendance/' + g).once('value').then(x => x.val() || {}); att[g] = g === gid ? await r : await r.catch(() => ({})); }));
   return list.map(([sid, s]) => {
-    let came = 0, all = 0, first = s.addedAt ? CI.dayKey(new Date(s.addedAt)) : '';
+    const seen = new Set();   // birlashtirilgan guruhda bir kunlik davomat ikki jurnalda turishi mumkin — bir marta sanaladi
+    let came = 0, all = 0, last = '', first = s.addedAt ? CI.dayKey(new Date(s.addedAt)) : '';
     for(const g of new Set([gid, s.movedFrom].filter(Boolean))) for(const [k, v] of Object.entries(att[g] || {})){
-      const st = v && v.rec && v.rec[sid] && v.rec[sid].st; if(!st || st === 'e') continue;
-      all++; if(st === 'p' || st === 'l'){ came++; const d = k.slice(0, 10); if(!first || d < first) first = d; }
+      const st = v && v.rec && v.rec[sid] && v.rec[sid].st; if(!st || seen.has(k)) continue; seen.add(k); if(st === 'e') continue;
+      all++; if(st === 'p' || st === 'l'){ came++; const d = k.slice(0, 10); if(!first || d < first) first = d; if(d > last) last = d; }
     }
-    return { sid, name: s.name || '', frozen: !!s.frozen, manual: !!s.since, since: s.since || first, came, all, pct: all ? Math.round(came * 100 / all) : null };
+    return { sid, name: s.name || '', frozen: !!s.frozen, manual: !!s.since, since: s.since || first, last, came, all, pct: all ? Math.round(came * 100 / all) : null };
   });
 };
 G.howLong = (from, to) => {
@@ -574,20 +579,20 @@ G.uiSince = async gid => {
 
 /* Bir o'quvchining ikki yozuvini birlashtirish (keep qoladi, drop o'chadi). Natijalar results/{tid}/{sid}-n — qayta nomlanadi;
    sessions (urinish tarixi) Firebase qoidalari sababli ko'chmaydi — o'qituvchi hisobotlari natijalardan hisoblanadi. */
-G.mergeStudents = async (gid, keep, drop, onStep) => {
+G.mergeStudents = async (gid, keep, drop, onStep, cache) => {   // cache: ko'p juft ketma-ket birlashganda natijalar bir marta o'qiladi
   const S = G.students[gid] || {}; if(!S[keep] || !S[drop] || keep === drop) throw new Error('?');
   let nRes = 0, nAtt = 0;
-  const tests = (await CI.db.ref('tests').once('value')).val() || {};
+  const C = cache || {}, tests = C.tests || (C.tests = (await CI.db.ref('tests').once('value')).val() || {}); C.res = C.res || {};
   const tids = Object.keys(tests);
   for(let i = 0; i < tids.length; i++){
     const tid = tids[i]; onStep && onStep(i + 1, tids.length);
-    let res; try{ res = (await CI.db.ref('results/' + tid).once('value')).val(); }catch(e){ continue; }
+    let res; if(tid in C.res) res = C.res[tid]; else { try{ res = C.res[tid] = (await CI.db.ref('results/' + tid).once('value')).val(); }catch(e){ C.res[tid] = null; continue; } }
     if(!res) continue;
     const dk = Object.keys(res).filter(k => k.replace(/-\d+$/, '') === drop); if(!dk.length) continue;
     let n = Math.max(0, ...Object.keys(res).filter(k => k.replace(/-\d+$/, '') === keep).map(k => +(k.match(/-(\d+)$/) || [0, 0])[1]));
     const up = {};
     dk.sort().forEach(k => { n++; const v = Object.assign({}, res[k]); if('studentId' in v) v.studentId = keep; up[keep + '-' + n] = v; up[k] = null; nRes++; });
-    try{ await CI.db.ref('results/' + tid).update(up); }catch(e){ console.warn('merge results', tid, e.message); nRes -= dk.length; }
+    try{ await CI.db.ref('results/' + tid).update(up); for(const [k, v] of Object.entries(up)){ if(v == null) delete res[k]; else res[k] = v; } }catch(e){ console.warn('merge results', tid, e.message); nRes -= dk.length; }
   }
   try{
     const att = (await CI.db.ref('attendance/' + gid).once('value')).val() || {};

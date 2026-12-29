@@ -103,3 +103,14 @@ body.dark #app .mode-sw button[aria-pressed=true]{color:#08251c}
 @media(max-width:1100px){#app .sm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){#app .sm-grid{gap:10px}#app .sm-grid>*{grid-template-columns:1fr;grid-template-rows:auto;justify-items:center;text-align:center;row-gap:4px;min-height:142px;padding:14px 8px}#app .sm-grid i{grid-row:auto;width:54px;height:54px;font-size:26px;border-radius:15px;margin-bottom:4px}#app .sm-grid b{font-size:21px}#app .sm-grid span{font-size:14px}#app .mode-sw{order:9}#app header #find{order:8;flex:1 1 0;width:auto;min-width:0}#app header::before{content:'';order:7;flex:0 0 100%;height:0}#app .mode-sw button{padding:5px 9px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){#app .sm-grid>*{transition:none}#app .sm-grid>*:hover{transform:none}}
+/* 🔎 O'quvchini topish */
+#app #stuRes:not(:empty){margin-bottom:20px}#app.srch #content{padding-top:16px}
+#app #stuRes h2{margin:0 0 12px}#app #stuRes h2 small{font-weight:500;color:var(--cz-soft)}
+#app .fs-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+#app.srch .cz-hero,#app.srch .cz-hero+*:not(#gtBox):not(#status):not(#content){display:none}
+#app .fs-l button{display:grid;justify-content:start;justify-items:start;gap:2px;text-align:left;margin:0;width:100%;padding:13px 16px;border:1px solid var(--cz-line)!important;border-radius:15px;background:var(--cz-card)!important;color:var(--cz-ink);box-shadow:var(--cz-shadow);cursor:pointer;font-family:inherit;overflow-wrap:anywhere}
+#app .fs-l button:hover{border-color:var(--cz-g)!important}#app .fs-l button:focus-visible{outline:3px solid var(--cz-g);outline-offset:2px}
+#app .fs-l b{font-size:17px}#app .fs-l span{font-size:14.5px;font-weight:500}#app .fs-l small,#app .fs-w{font-size:13.5px;color:var(--cz-soft);font-weight:400}
+.fs-c .fs-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.fs-c .fs-g>div{display:grid;gap:2px;padding:12px;border-radius:12px;background:rgba(8,117,86,.09)}.fs-c .fs-g b{font-size:20px}.fs-c .fs-g small{opacity:.75}
+.fs-c .fs-b{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}

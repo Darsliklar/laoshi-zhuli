@@ -5,6 +5,9 @@
 (function () {
   'use strict';
   if (window.LZ_TOUR_ON) return; window.LZ_TOUR_ON = true;
+  // 🐞 «Muammo bor» uchun: shu sahifadagi oxirgi xatolar (faqat xodim o'zi yuborsa ketadi)
+  var ER = window.LZ_ERR = window.LZ_ERR || [], er = function (t) { ER.push(String(t).slice(0, 300)); if (ER.length > 6) ER.shift(); };
+  addEventListener('error', function (e) { if (e.message) er(e.message + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); }); addEventListener('unhandledrejection', function (e) { er((e.reason && e.reason.message) || e.reason); });
   var qs = location.search;
   // O'quvchi sahifalari va boshqa sahifa ichiga joylangan ko'rinish — yo'riqnoma yo'q
   if (/[?&](t|portal|embed|k|o)(=|&|$)/.test(qs)) return;
@@ -17,6 +20,7 @@
   function li() { var i = LG.indexOf((window.CI && CI.lang) || ls('ci.lang')); return i < 0 ? 0 : i; }
   function L(a) { return a[li()] || a[0]; }
   var W = {
+    bug: ['Muammo bor', 'Есть проблема', 'Report a problem', '反馈问题'],
     help: ['Yo‘riqnoma', 'Подсказки', 'Guide', '使用指南'], show: ['▶ Ko‘rsatib bering', '▶ Показать', '▶ Show me', '▶ 带我看'],
     no: ['Kerak emas', 'Не нужно', 'No thanks', '不用了'], hi: ['Bu sahifa bilan tanishasizmi?', 'Познакомиться с этой страницей?', 'New to this page?', '第一次使用这个页面？'],
     hi2: ['Nima qayerda ekanini 1 daqiqada ko‘rsataman.', 'За минуту покажу, что где находится.', 'A one-minute look at what is where.', '一分钟带您了解各功能的位置。'],
@@ -110,10 +114,12 @@
 
   /* ---- ro'yxat va qidiruv ---- */
   var nrm = function (s) { return String(s).toLowerCase().replace(/[‘’`ʻʼ']/g, '').replace(/ё/g, 'е'); };
+  function bug() { if (window.LZ_BUG) return LZ_BUG.open(); var s = document.createElement('script'); s.src = ROOT + 'shared/bug.js?v=' + VER; s.onload = function () { LZ_BUG.open(); }; document.head.appendChild(s); }
+  window.LZ_REPORT = bug;
   function panel() {
     var k = key(), p = window.LZ_TOUR[k]; hideInv();
     mk('<div class="lzt-dim" style="background:rgba(12,28,23,.4)"></div><aside class="lzt-p" role="dialog" aria-modal="true"><div class="lzt-top"><div><h2>' + esc(p ? L(p.t) : L(W.help)) + '</h2><button data-a="x" aria-label="' + esc(L(W.close)) + '">✕</button></div><p>' + esc(p ? L(p.d) : '') + '</p><input type="search" autocomplete="off" placeholder="' + esc(L(W.find)) + '" aria-label="' + esc(L(W.find)) + '"></div><div class="lzt-l"></div>' +
-      '<div class="lzt-f">' + (p && p.more ? '<a href="' + ROOT + p.more + '" target="_blank" rel="noopener">' + esc(L(W.more)) + '</a>' : '') + '<a href="' + ROOT + 'qollanma/" target="_blank" rel="noopener">' + esc(L(W.pdf)) + '</a><label><input type="checkbox"' + (ls('lz.tour.off') === '1' ? '' : ' checked') + '>' + esc(L(W.auto)) + '</label></div></aside>');
+      '<div class="lzt-f">' + (p && p.more ? '<a href="' + ROOT + p.more + '" target="_blank" rel="noopener">' + esc(L(W.more)) + '</a>' : '') + '<a href="' + ROOT + 'qollanma/" target="_blank" rel="noopener">' + esc(L(W.pdf)) + '</a><label><input type="checkbox"' + (ls('lz.tour.off') === '1' ? '' : ' checked') + '>' + esc(L(W.auto)) + '</label><button type="button" data-bug>🐞 ' + esc(L(W.bug)) + '</button></div></aside>');
     back = document.getElementById('lz-help');
     var list = box.querySelector('.lzt-l'), inp = box.querySelector('.lzt-top input'), T = window.LZ_TOUR;
     function draw() {
@@ -132,6 +138,7 @@
     box.querySelector('.lzt-f input').onchange = function (e) { ls('lz.tour.off', e.target.checked ? '0' : '1'); };
     box.onclick = function (ev) {
       if (ev.target.closest('[data-a="x"]') || ev.target.classList.contains('lzt-dim')) return shut();
+      if (ev.target.closest('[data-bug]')) { shut(); return bug(); }
       if (ev.target.closest('[data-play]')) return play(k, 0);
       var b = ev.target.closest('button[data-i]'); if (b) return play(k, +b.dataset.i, true);
       var a = ev.target.closest('.lzt-l a'); if (!a) return;

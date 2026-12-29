@@ -99,6 +99,12 @@ Keyin: repo → **Settings → Pages → Build and deployment → Source: Deploy
 
 **🔁 Guruhni boshqa laoshiga o'tkazish.** Guruhlar → guruh yonidagi «⋯» → «Boshqa laoshiga o'tkazish». Laoshi o'z guruhini taklif qiladi, yangi laoshiga Telegramda va Kabinetda «Qabul qilaman / Yo'q» so'rovi boradi. U tasdiqlagachgina guruh o'tadi, so'rov 7 kun amal qiladi. Admin istalgan guruhni darhol o'tkaza oladi (Kabinet → «Guruhni boshqa laoshiga o'tkazish»). Moderatorga ham shu huquqni berish: Sozlamalar → Xodimlar → xodim → «🛡 Admin bo'limlarini ochish» → «🛡 Guruhlar». Guruh, o'quvchilar, kodlar, davomat va guruh chati o'tadi, eski laoshining testlari o'zida qoladi.
 
+**🔎 O'quvchini topish.** Kabinet tepasidagi qidiruvga ism yozing (kamida 2 harf). Topilgan o'quvchini bossangiz, guruhi, davomati va qachondan beri kelishi chiqadi. Admin hamma guruhdan, laoshi o'z guruhlaridan topadi.
+
+**🧬 Guruhlarni birlashtirish (admin).** Guruhlar → eski guruh yonidagi «⋯» → «Boshqa guruhga qo'shib yuborish». Yangi guruhni tanlang va ro'yxatni tekshiring: ikkala guruhda bor o'quvchi «Shu odam» deb belgilanadi, bir ismli boshqa odam bo'lsa «Yangi o'quvchi»ni tanlang. Eski guruh o'chmaydi, arxivga tushadi. Takrorlar birlashgach qayta ajratib bo'lmaydi.
+
+**🐞 Muammo bor.** Istalgan sahifada «Yo'riqnoma» tugmasi → «Muammo bor». Nima ishlamaganini yozing, xohlasangiz skrinshot qo'shing. Adminga Telegramda boradi, hal bo'lgach sizga xabar keladi.
+
 **👂 O'xshash tovushlar.** HSK Xotira → «O'xshash tovushlar» yoki pinyin darslari ichida. Laoshi shu sahifada guruhini tanlasa, qaysi juft qiyin ekanini va kim qiynalayotganini ko'radi.
 
 **🪟 Oddiy va to'liq rejim.** Kabinet tepasidagi «Oddiy / To'liq». Oddiy rejimda oltita katta tugma: davomat, vazifa berish, slaydlar, test, guruhim va hammasi. Xitoy tilida ishlaydigan laoshida boshida oddiy rejim turadi, tanlov shu qurilmada saqlanadi.
