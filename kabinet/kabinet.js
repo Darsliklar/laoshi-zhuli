@@ -100,7 +100,7 @@ const options=(rows,v)=>rows.map(([k,n])=>`<option value="${e(k)}" ${k===v?'sele
 const button=(k,title,attr='')=>`<button type="button" data-action="${k}" ${attr}>${e(title)}</button>`;
 const entries=x=>Object.entries(x||{}), active=()=>entries(groups).filter(([,g])=>!g.archived);
 const bucketIds={
- training:['laoshi','qgen','groups','davomat','break','library','daraja'],
+ training:['laoshi','qgen','groups','transfer','davomat','break','library','daraja'],
  print:['exam','qogoz','varaq','wnote','cards','wdict','wcross','wsheet'],
  resources:['doska','jadval','ppt','hsk','tools','pult','pinyin','tovush','dgames','uzx','frame'],
  office:['chat','apps','hisobot','month','risk','pay','pause','dups','promo','kanal'],
@@ -127,11 +127,11 @@ function numbers(){
  const pending=entries(notices).filter(([,x])=>!x.removed&&x.state!=='done');
  const urgent=pending.some(([,x])=>x.important||(x.due&&x.due<CI.dayKey()));
  const d=role==='admin'?totals:{}, failed=Number(d.failed)||0,bad=Number(d.bad)||0;
- return {board:[pending.length,urgent],apps:[Number(d.apps)||0,false],routes:[failed,failed>0],health:[bad+(Number(d.warn)||0),bad>0]};
+ return {transfer:[CI.GT?CI.GT.count():0,true],board:[pending.length,urgent],apps:[Number(d.apps)||0,false],routes:[failed,failed>0],health:[bad+(Number(d.warn)||0),bad>0]};
 }
 function badge(id){return '<span data-counter="'+id+'" class="hub-count" hidden></span>'}
 function alertList(){
- const rows=numbers(),data={board:[t('board'),'#board'],apps:[t('apps'),'../hisobot/?tab=apps&filter=new'],routes:[t('failed'),'#routes/queue'],health:[t('health'),'../hisobot/?tab=health']};
+ const rows=numbers(),data={transfer:[Z('Sizga guruh topshirilmoqda','Вам передают группу','A group is being handed to you','有班级要交给您'),'#home'],board:[t('board'),'#board'],apps:[t('apps'),'../hisobot/?tab=apps&filter=new'],routes:[t('failed'),'#routes/queue'],health:[t('health'),'../hisobot/?tab=health']};
  const visible=entries(rows).filter(([,v])=>v[0]).sort((x,y)=>Number(y[1][1])-Number(x[1][1]));
  return '<div class="hub-alerts">'+visible.map(([k,[n,red]])=>`<a href="${data[k][1]}" class="${red?'severe':''}"><b>${data[k][0]}</b><span>${red?'! '+t('urgent'):t('normal')} · ${n}</span></a>`).join('')+
  (badgesError&&role==='admin'?'<small>'+t('unavailable')+'</small>':visible.length?'':'<p>'+t('emptyAlerts')+'</p>')+'</div>';
@@ -173,7 +173,7 @@ function parseView(){
 function links(){
  const all=CI_MODULES.filter(m=>!m.admin||role==='admin').map(m=>[m.id,CI.t('mod.'+m.id+'.t'),m.id==='kanal'?'kabinet/#kanal':m.path,m.icon]);
  return [...all,['qgen',t('qgenHub'),'laoshi/#qgen','复'],['library',t('libraryHub'),'laoshi/#library','典'],['month',t('monthHub'),'hisobot/?tab=month','月'],['risk',t('riskHub'),'hisobot/?tab=risk','!'],
- ...(role==='admin'?[['chat',Z('Suhbatlar: botga kelgan xabarlar','Чаты: сообщения боту','Chats: messages to the bot','聊天：发给机器人的消息'),'chat/','聊'],['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['pay',t('paymentHub'),'davomat/?tab=pay','费']]:[...(gr('channel_view')?[['promo',t('promoHub'),'hisobot/?tab=promo','券']]:[]),...(gr('students_admin')?[['dups',t('duplicatesHub'),'hisobot/?tab=dups','双']]:[]),...(gr('apps_view')?[['apps',t('apps'),'hisobot/?tab=apps&filter=all','申']]:[]),...(CI.canPay&&CI.canPay()?[['pay',t('paymentHub'),'davomat/?tab=pay','费']]:[])]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['pult',Z('Telefon pult: slayd, taymer, lazer','Телефон-пульт: слайды, таймер, лазер','Phone remote: slides, timer, laser','手机遥控：翻页、计时、激光'),'pult/','控'],['exam',Z('Mashq HSK imtihoni: kod, raqam, natija','Пробный HSK: код, номер, результат','HSK mock exam: code, number, result','HSK 模拟考试：代码、序号、成绩'),'qogoz/#exam','考'],['qogoz',Z('Qog‘oz testni kamera bilan tekshirish','Проверка бумажных тестов камерой','Check paper tests with the camera','用摄像头批改纸质试卷'),'qogoz/','阅'],['cards',Z('So‘z kartochkalari','Карточки слов','Word cards','词卡'),'kartochka/?t=cards','卡'],['varaq',Z('Tayyor vazifalar: eshitish, o‘qish, yozish','Готовые задания: слушание, чтение, письмо','Ready worksheets: listening, reading, writing','现成作业：听、读、写'),'varaq/','卷'],['wnote',Z('Ieroglif yozish daftari 田字格','Прописи иероглифов 田字格','Character writing sheets 田字格','田字格练习本'),'kartochka/?t=write','田'],['wdict',Z('Diktant varag‘i','Лист диктанта','Dictation sheet','听写纸'),'kartochka/?t=dict','听'],['wcross',Z('Krossvord','Кроссворд','Crossword','填字游戏'),'krossvord/','字'],['wsheet',Z('Chizish tartibi varag‘i','Лист порядка черт','Stroke order sheet','笔顺练习纸'),'hsk-xotira/#sheet','笔'],['pinyin',Z('Pinyin kursi (6 dars)','Курс пиньинь (6 уроков)','Pinyin course (6 lessons)','拼音入门（6课）'),'hsk-xotira/#pinyin','拼'],['tovush',Z('O‘xshash tovushlar: zh/z, sh/s, n/ng','Похожие звуки: zh/z, sh/s, n/ng','Similar sounds: zh/z, sh/s, n/ng','听音辨音：zh/z、sh/s、n/ng'),'hsk-xotira/#tovush','音'],['uzx',Z('O‘zbekcha Xotira','Узбекская Память','Uzbek Memory','乌兹别克语记忆'),'uz/','乌'],['frame',Z('Rasm ramkasi','Фоторамка','Photo frame','照片相框'),'ramka/','框'],['dgames',Z('Doggy o‘yinlari: afsonalar bilan so‘z o‘rganish','Игры Doggy: слова через легенды','Doggy games: words through legends','Doggy 小游戏：在神话中学词语'),'https://umidjon-userbot.github.io/DoggyGames/','戏'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
+ ...(role==='admin'?[['chat',Z('Suhbatlar: botga kelgan xabarlar','Чаты: сообщения боту','Chats: messages to the bot','聊天：发给机器人的消息'),'chat/','聊'],['promo',t('promoHub'),'hisobot/?tab=promo','券'],['dups',t('duplicatesHub'),'hisobot/?tab=dups','双'],['apps',t('apps'),'hisobot/?tab=apps&filter=all','申'],['pay',t('paymentHub'),'davomat/?tab=pay','费']]:[...(gr('channel_view')?[['promo',t('promoHub'),'hisobot/?tab=promo','券']]:[]),...(gr('students_admin')?[['dups',t('duplicatesHub'),'hisobot/?tab=dups','双']]:[]),...(gr('apps_view')?[['apps',t('apps'),'hisobot/?tab=apps&filter=all','申']]:[]),...(CI.canPay&&CI.canPay()?[['pay',t('paymentHub'),'davomat/?tab=pay','费']]:[])]),['break',t('leave'),'davomat/?tab=off','📅'],['groups',t('groups'),'laoshi/#groups','班'],['tools',t('tools'),'asboblar/','具'],['pult',Z('Telefon pult: slayd, taymer, lazer','Телефон-пульт: слайды, таймер, лазер','Phone remote: slides, timer, laser','手机遥控：翻页、计时、激光'),'pult/','控'],['exam',Z('Mashq HSK imtihoni: kod, raqam, natija','Пробный HSK: код, номер, результат','HSK mock exam: code, number, result','HSK 模拟考试：代码、序号、成绩'),'qogoz/#exam','考'],['qogoz',Z('Qog‘oz testni kamera bilan tekshirish','Проверка бумажных тестов камерой','Check paper tests with the camera','用摄像头批改纸质试卷'),'qogoz/','阅'],['cards',Z('So‘z kartochkalari','Карточки слов','Word cards','词卡'),'kartochka/?t=cards','卡'],['varaq',Z('Tayyor vazifalar: eshitish, o‘qish, yozish','Готовые задания: слушание, чтение, письмо','Ready worksheets: listening, reading, writing','现成作业：听、读、写'),'varaq/','卷'],['wnote',Z('Ieroglif yozish daftari 田字格','Прописи иероглифов 田字格','Character writing sheets 田字格','田字格练习本'),'kartochka/?t=write','田'],['wdict',Z('Diktant varag‘i','Лист диктанта','Dictation sheet','听写纸'),'kartochka/?t=dict','听'],['wcross',Z('Krossvord','Кроссворд','Crossword','填字游戏'),'krossvord/','字'],['wsheet',Z('Chizish tartibi varag‘i','Лист порядка черт','Stroke order sheet','笔顺练习纸'),'hsk-xotira/#sheet','笔'],['pinyin',Z('Pinyin kursi (6 dars)','Курс пиньинь (6 уроков)','Pinyin course (6 lessons)','拼音入门（6课）'),'hsk-xotira/#pinyin','拼'],['tovush',Z('O‘xshash tovushlar: zh/z, sh/s, n/ng','Похожие звуки: zh/z, sh/s, n/ng','Similar sounds: zh/z, sh/s, n/ng','听音辨音：zh/z、sh/s、n/ng'),'hsk-xotira/#tovush','音'],...(role==='admin'||gr('groups_transfer')?[['transfer',Z('Guruhni boshqa laoshiga o‘tkazish','Передать группу другому преподавателю','Transfer a group to another teacher','把班级转给其他老师'),'kabinet/#transfer','转']]:[]),['uzx',Z('O‘zbekcha Xotira','Узбекская Память','Uzbek Memory','乌兹别克语记忆'),'uz/','乌'],['frame',Z('Rasm ramkasi','Фоторамка','Photo frame','照片相框'),'ramka/','框'],['dgames',Z('Doggy o‘yinlari: afsonalar bilan so‘z o‘rganish','Игры Doggy: слова через легенды','Doggy games: words through legends','Doggy 小游戏：在神话中学词语'),'https://umidjon-userbot.github.io/DoggyGames/','戏'],['archive',t('archiveHub'),'laoshi/#trash','↺'],...(role==='admin'?[['cert',t('cert'),'sertifikat/','证']]:[])];
 }
 function tiles(items){
  return '<div class="tiles">'+items.map(([id,name,path,icon])=>`<article class="line"><em style="background:${CI_MODULES.find(m=>m.id===id)?.color||'#00865a'}">${icon}</em><a ${`${linkTo(path)} data-link="${id}"`}>${e(name)}${['apps','health'].includes(id)?badge(id):''}${CI_MODULES.some(m=>m.id===id)?'<small>'+e(CI.t('mod.'+id+'.d'))+'</small>':''}</a>${button('fav',get('fav').includes(id)?'★':'☆',`data-id="${id}" aria-label="${t('fav')}"`)}</article>`).join('')+'</div>';
@@ -356,6 +356,7 @@ function render(){
  unwatch();unwatch=()=>{};
  if(uid!==CI.user?.uid||!CI.profile||!role||CI.profile.active===false)return;
  const tick=++epoch,nav=['home','alerts',...(can('diary',true)?['diary']:[]),'board','tasks',...(role==='teacher'?[]:['stats']),...(role==='admin'?['kanal','settings']:[...(gr('channel_view')?['kanal']:[]),...(SETG.some(gr)?['settings']:[])])];
+ if(view==='transfer'){view='home';if(CI.GT)setTimeout(()=>CI.GT.open(),50)}
  if(view==='roles'){view='settings';sTab='staff'} if(view==='routes'){if(role==='admin'||gr('bot_view')){view='settings';sTab='bot'}else{view='home';setTimeout(()=>CI.mySettings&&CI.mySettings(),50)}}
  if(view==='login'||view==='welcome'||view==='hub'||!nav.includes(view))view='home';
  if(role!=='admin'&&!gr('bot_view'))tgTab='mine';
@@ -367,12 +368,12 @@ function render(){
  ${view==='home'?czHero():`<section class="hero2"><small>${e(CI.myName())} · ${CI.dayKey()} · ${t(role)}</small><h1>${view==='settings'?'⚙ '+t('sysSettings'):t(view)}</h1><small id="badgeError" hidden>${t('unavailable')}</small>
 </section>`}
  ${actual==='admin'&&role!==actual?`<div class="preview-bar">👁 ${e(t('previewNow').replace('{r}',t(role)))} ${button('backAdmin','↩ '+t('backAdmin'))}</div>`:''}
- <div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
+ ${view==='home'?'<div id="gtBox"></div>':''}<div id="status" role="status">${navigator.onLine?'':t('offline')}</div><section id="content" class="stack"></section></main>`;
  window.dispatchEvent(new Event('ci:visit'));
  if(role==='admin'||gr('bot_manage'))botSwitch();
  { const on=app.querySelector('aside a.on'),as=app.querySelector('aside'); if(on&&as&&as.scrollWidth>as.clientWidth)as.scrollLeft=Math.max(0,on.offsetLeft-(as.clientWidth-on.offsetWidth)/2); }
  const box=$('#content');
- if(view==='home')box.innerHTML=homeBox();
+ if(view==='home'){box.innerHTML=homeBox();if(CI.GT)CI.GT.banner($('#gtBox')).then(paintCounters)}
 
  if(view==='alerts'){box.innerHTML='<div id="alertList"></div><section id="czApps" class="cz-apps" hidden></section>'+button('alertsRefresh',t('refresh'));czApps()}
  refreshCounters();
@@ -963,6 +964,7 @@ app.addEventListener('input',ev=>{
  $('#content').innerHTML=homeBox(q.trim());paintCounters();
 });
 document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'&&$('#find')){ev.preventDefault();$('#find').focus()}});
+window.addEventListener('ci:transfer',()=>{if(role&&CI.GT)CI.GT.load(true).then(paintCounters,()=>{})});
 window.addEventListener('hashchange',()=>{if(role){view=parseView();if(view==='board')noticeTab='mine';render()}});
 document.addEventListener('ci:lang',render);
 document.body.classList.toggle('dark',CI.ls.get('darkPanel')==='true');

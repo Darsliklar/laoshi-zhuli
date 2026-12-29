@@ -97,6 +97,8 @@ Keyin: repo → **Settings → Pages → Build and deployment → Source: Deploy
 
 **📊 Qachondan beri keladi va davomat.** Guruhlar → guruh yonidagi «⋯» → «Qachondan beri keladi, davomat %». Har o'quvchining boshlagan sanasi, qancha vaqt o'tgani va davomat foizi chiqadi. Sana avtomatik (tizimga qo'shilgan kun yoki birinchi kelgan dars). Oldinroq boshlagan bo'lsa, ✏️ bilan to'g'rilang.
 
+**🔁 Guruhni boshqa laoshiga o'tkazish.** Guruhlar → guruh yonidagi «⋯» → «Boshqa laoshiga o'tkazish». Laoshi o'z guruhini taklif qiladi, yangi laoshiga Telegramda va Kabinetda «Qabul qilaman / Yo'q» so'rovi boradi. U tasdiqlagachgina guruh o'tadi, so'rov 7 kun amal qiladi. Admin istalgan guruhni darhol o'tkaza oladi (Kabinet → «Guruhni boshqa laoshiga o'tkazish»). Moderatorga ham shu huquqni berish: Sozlamalar → Xodimlar → xodim → «🛡 Admin bo'limlarini ochish» → «🛡 Guruhlar». Guruh, o'quvchilar, kodlar, davomat va guruh chati o'tadi, eski laoshining testlari o'zida qoladi.
+
 **👂 O'xshash tovushlar.** HSK Xotira → «O'xshash tovushlar» yoki pinyin darslari ichida. Laoshi shu sahifada guruhini tanlasa, qaysi juft qiyin ekanini va kim qiynalayotganini ko'radi.
 
 **🪟 Oddiy va to'liq rejim.** Kabinet tepasidagi «Oddiy / To'liq». Oddiy rejimda oltita katta tugma: davomat, vazifa berish, slaydlar, test, guruhim va hammasi. Xitoy tilida ishlaydigan laoshida boshida oddiy rejim turadi, tanlov shu qurilmada saqlanadi.

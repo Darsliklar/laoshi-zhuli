@@ -8,6 +8,7 @@
 | Qabul va hisobot | `ariza/`, `hisobot/` | Arizalar, qabul va tahlil |
 | Talaba | `hsk-xotira/`, `mini/` | Mashqlar, Doggy, Telegram Mini App |
 | Bot | `tools/tg-notify.ts`, `tools/tg-laoshi.ts` | Telegram yangilanishlari, navbat va laoshi buyruqlari |
+| Guruhni o‘tkazish | `shared/transfer.js`, `tools/group-transfer.sql`, chinese-content-manager `worker/rest.js` (`/transfer`, `rs:gt`) | So‘rov va huquq Supabase’da (`group_transfers`, `groups_give`, `groups_transfer`), egasi Firebase `groups/{gid}/ownerUid` da worker orqali almashadi |
 | O‘xshash tovushlar | `hsk-xotira/js/juft.js`, `app.js` (`vTovush`), `tools/juft.sql` | `juft_save` (o‘quvchi sessiyasi) → `juft_stats` → `t_juft` (laoshi) |
 | Doggy o‘yini | `tools/dgame.sql`, `umidjon-userbot/DoggyGames` | O‘yin sahifasi → worker `/dgame` → `dgame_*` funksiyalari (faqat service_role). Kirish: Telegram initData yoki `dgame_ticket_s` / `dgame_ticket_t` chiptasi. Natija brauzerdan keladi, shuning uchun faqat o‘yin reytingi |
 | Bot suhbatlari | `chat/`, `tools/tg-inbox.ts`, `tools/bot-inbox.sql` | Telegram → Cloudflare worker (`chinese-content-manager/worker/rest.js`) → `tg-notify` → `tg-laoshi`. Worker kelgan xabar nusxasini fonda `bot_msgs` ga yozadi, admin shu yerdan o‘qiydi va javob beradi |

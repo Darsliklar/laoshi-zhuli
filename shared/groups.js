@@ -286,6 +286,10 @@ G.exportCodes = async gid => {
 /* ---------------------------------------------------------------- boshqaruv UI */
 /* G.renderManager(el) — guruhlar sahifasini chizadi (Laoshi va Davomat ichida bir xil) */
 let host = null, showArch = false, q = '';
+/* 🔁 Guruhni boshqa laoshiga o'tkazish — shared/transfer.js */
+let gtP = null;
+G.gt = () => CI.GT ? Promise.resolve() : (gtP = gtP || CI.loadScript(CI.root + 'shared/transfer.js?v=1').catch(e => { gtP = null; throw e; }));
+G.uiTransfer = gid => G.gt().then(() => CI.GT.open(gid)).catch(e => CI.toast(CI.errMsg(e), 'err'));
 G.renderManager = el => {
   host = el;
   G.listen(draw);
@@ -299,7 +303,7 @@ function draw(){
   const focused = document.activeElement && document.activeElement.id;
   const list = G.mine(showArch).filter(([id,g]) => !q || String(g.name).toLowerCase().includes(q) ||
     Object.values(G.students[id]||{}).some(s => String(s.name).toLowerCase().includes(q)));
-  host.innerHTML = `
+  host.innerHTML = `<div id="gt-in"></div>
     <div class="card"><h2>👥 ${t('g.title')}</h2>
       <div class="row"><div style="flex:3"><label>${t('g.new')}</label><input id="g-name" placeholder="${esc(t('g.namePh'))}"></div>
       <div style="flex:0 0 auto"><label>&nbsp;</label><button class="btn-brand" onclick="CI.G.uiCreate()">➕ ${t('g.create')}</button></div></div>
@@ -310,6 +314,7 @@ function draw(){
       !list.length ? `<div class="card"><div class="empty"><span class="ico">👥</span>${t('g.none')}</div></div>` :
       list.map(([gid,g]) => groupCard(gid, g)).join('')}`;
   Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if(el) el.value = v; });
+  { const bx = host.querySelector('#gt-in'); if(bx && G.loaded) G.gt().then(() => CI.GT.banner(bx)).catch(() => {}); }   // 🔁 menga taklif qilingan guruhlar
   if(focused && keep[focused] != null){ const el = document.getElementById(focused); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
   const nameIn = CI.$('#g-name'); if(nameIn) nameIn.addEventListener('keydown', e => { if(e.key === 'Enter') G.uiCreate(); });
   if(G.open && G.groups[G.open]) G.listenStudents(G.open, draw);
@@ -337,6 +342,7 @@ function groupCard(gid, g){
           {label:Lz('📊 Qachondan beri keladi, davomat %','📊 С какого дня ходит, посещаемость %','📊 Since when, attendance %','📊 学习时长与出勤率'), fn:`CI.G.uiSince('${gid}')`},
           {label:'📝 '+t('g.note'), fn:`CI.G.uiNote('${gid}')`},
           g.ownerUid===CI.me()||CI.isAdmin() ? {label:'🤝 '+t('g.members'), fn:`CI.G.uiMembers('${gid}')`} : null,
+          !g.archived && (g.ownerUid===CI.me()||CI.isAdmin()||(CI.granted&&CI.granted('groups_transfer'))) ? {label:Lz("🔁 Boshqa laoshiga o'tkazish",'🔁 Передать другому преподавателю','🔁 Transfer to another teacher','🔁 转给其他老师'), fn:`CI.G.uiTransfer('${gid}')`} : null,
           {label:(g.archived?'📤 '+t('g.unarchive'):'📦 '+t('g.archive')), fn:`CI.G.setField('${gid}','archived',${g.archived?'null':'true'})`},
           g.ownerUid===CI.me()||CI.isAdmin() ? {label:'🗑 '+t('c.delete'), fn:`CI.G.uiDelete('${gid}')`, danger:true} : null
         ])}
