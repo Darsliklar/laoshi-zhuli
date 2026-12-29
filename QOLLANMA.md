@@ -335,6 +335,7 @@ erkin yozish rejimiga o'tadi va uni laoshi baholaydi.
    Ro'yxatda «Mening testlarim» va «🏫 Kutubxona» bor, HSK darajasi bo'yicha dars tartibida turadi.
 3. O'quvchilar kataklarni 2B qalam bilan to'liq bo'yaydi.
 4. Telefonda «📷 Tekshirish»: varaqni to'liq kadrga oling. Signal chiqsa, ball Natijalar jadvaliga yozilgan bo'ladi. Aniq ko'rinmagan katakni sahifa so'raydi. Yozma savollarni surat bo'yicha o'zingiz baholaysiz.
+   Suratga olib qo'yganingiz bo'lsa: «🖼 Rasmdan tekshirish», bir nechta suratni birdan tanlasangiz bo'ladi. Varaq to'liq, 6 ta qora kvadrati bilan ko'rinsin.
 
 Varaq surati bazaga yozilmaydi. Mashq imtihonida ikki narsa skanerlagan qurilmaning o'zida vaqtincha turadi: yozma javob qatorlari (natija e'lon qilinganda yoki 30 kunda o'chadi) va varaq nusxasi (ustida to'g'ri/xato belgilangan; «📤 Nusxalarni Telegramimga» bosilganda zip bo'lib o'zingizning Telegramingizga boradi va qurilmadan o'chadi, yuborilmasa 30 kunda). Varaq chop etilgandan keyin testga savol qo'shilsa yoki olib tashlansa, eski varaq mos kelmaydi. HSK varag'i mashq uchun, rasmiy blank emas.
 
