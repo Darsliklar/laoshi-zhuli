@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const CI = window.CI, esc = CI.esc, C = window.QZ, Q = window.QSheet, { P, HF } = Q, { S, Z, $, app, fail } = C;
-const FN = 'https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/varaq-send';
+const FN = 'https://tpxxsijbrgmtjjynzkqs.supabase.co/functions/v1/varaq-send', INBOX = FN.replace('varaq-send', 'tg-inbox');
 
 /* ---------- chizish: yarim varaq o'z koordinatasida (210×148.5) ---------- */
 function half(I, st) {
@@ -43,7 +43,10 @@ async function send(to, b) {
   if (to === 'group' && !await CI.confirm(Z('Guruh chatiga ismsiz javob varag‘i (PDF) yuboriladi: ', 'В чат группы уйдёт бланк без имени (PDF): ', 'A blank answer sheet (PDF) will be sent to the group chat: ', '将向班级群发送空白答题卡（PDF）：') + '<b>' + esc(C.gname(gid)) + '</b>', { ok: '📤 ' + Z('Yuborish', 'Отправить', 'Send', '发送') })) return;
   const was = b.innerHTML, all = [...app.querySelectorAll('#yr-snd button')]; all.forEach(q => q.disabled = true); try {
     const u = await pdf(L, i => { b.textContent = `⏳ ${i} / ${L.length}`; }), f = new FormData(); b.textContent = '⏳'; f.set('pin', await CI.sbSession()); f.set('to', to); if (to === 'group') f.set('gid', gid); f.set('caption', `📝 ${nm}\n${Z('Javob varag‘i. A4, 100% masshtabda chop eting.', 'Бланк ответов. Печатайте на A4, масштаб 100%.', 'Answer sheet. Print on A4 at 100% scale.', '答题卡，请用 A4 纸按 100% 比例打印。')}${L.length > 1 ? ` · ${L.length} ${Z('bet', 'стр.', 'pages', '页')}` : ''}`.slice(0, 400)); f.set('file', new Blob([u], { type: 'application/pdf' }), (nm.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 44) || 'varaq') + '_javob_varagi.pdf');
-    const r = await fetch(FN, { method: 'POST', body: f, signal: AbortSignal.timeout(120000) }), j = await r.json().catch(() => ({})); if (!j.ok) throw Error((WHY[j.reason] || (() => Z('Yuborilmadi. Qayta urinib ko‘ring.', 'Не отправлено. Попробуйте снова.', 'Not sent. Try again.', '发送失败，请重试。')))());
+    let r = await fetch(FN, { method: 'POST', body: f, signal: AbortSignal.timeout(120000) }).catch(e => { if (e.name === 'TimeoutError') throw e; return null; });
+    /* varaq-send serverda bo'lmasa: o'ziga — ishlab turgan zip yo'li (tg-inbox), boshqa manzillar kutadi */
+    if (!r || r.status === 404) { if (to !== 'me') throw Error(Z('Bu manzilga yuborish hali yoqilmagan. «O‘zimga» yuborib, o‘zingiz uzating.', 'Отправка этому получателю ещё не включена. Отправьте «Себе» и перешлите.', 'Sending to this recipient is not switched on yet. Send it to yourself and forward it.', '尚未开通发送给该收件方，请先发给自己再转发。')); const n = f.get('file').name, g = new FormData(); g.set('pin', f.get('pin')); g.set('caption', f.get('caption').slice(0, 300)); g.set('file', window.QN.zip([{ name: n, data: u }]), n.replace(/\.pdf$/, '').slice(0, 60) + '.zip'); r = await fetch(INBOX, { method: 'POST', body: g, signal: AbortSignal.timeout(120000) }); }
+    const j = await r.json().catch(() => ({})); if (!j.ok) throw Error((WHY[j.reason] || (() => Z('Yuborilmadi. Qayta urinib ko‘ring.', 'Не отправлено. Попробуйте снова.', 'Not sent. Try again.', '发送失败，请重试。')))());
     CI.log('test.sheet', { targetName: x.title, testId: tid, note: to }); CI.toast('📤 ' + Z('Yuborildi', 'Отправлено', 'Sent', '已发送'), 'ok');
   } catch (e) { fail(e); } finally { all.forEach(q => { q.disabled = false; }); b.innerHTML = was; }
 }
