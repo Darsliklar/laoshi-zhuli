@@ -345,6 +345,17 @@ Varaq surati bazaga yozilmaydi. Mashq imtihonida ikki narsa skanerlagan qurilman
 5. Yozma javoblarni «✍️» bilan baholang (skanerlagan qurilmada javobning surati ham chiqadi) va «📢 E'lon qilish»ni bosing. O'quvchi `natija/` sahifasida kod, raqam va parol bilan faqat o'z natijasini ko'radi. O'tish chegarasi 60%, imtihon sozlamasida o'zgaradi.
 6. «📊 Savollar tahlili»: eng qiyin savollar, ko'p tanlangan xato javob, guruhlar taqqosi. «🧾 Natija varag'i»: telefoni yo'qlarga qog'ozda.
 
+### HSK ro'yxati (批量报名表)
+
+Kabinet → «HSK ro'yxati (报名表)». Rasmiy ro'yxat fayli bilan ishlaydi.
+
+1. Ro'yxat uch yo'l bilan yig'iladi: «📥 Fayldan» (.xls, .xlsx), «👥 Bazadan» (guruh yoki alohida o'quvchi, HSK darajasi bo'yicha), «✍️ Qo'lda». Har daraja alohida ro'yxat.
+2. ⚠️ belgisi yetishmagan yoki noto'g'ri maydonni ko'rsatadi. «🪄 Bo'shlarini birdan to'ldirish» fuqarolik, ona tili va turini hammaga qo'yadi (O'zbekiston 545, o'zbek tili 495).
+3. «⬇️ .xls yuklab olish»: rasmiy shablonning o'zi to'ldiriladi, varaq nomlari, sarlavha va tanlov ro'yxatlari o'zgarmaydi.
+4. «🎓 Shu ro'yxatga mashq imtihoni» yoki imtihon formasidagi «📥 报名表 dan olish» / «👥 Bazadan tanlash»: qatnashchilar tanlanadi. Ismi bazadagi bitta o'quvchiga mos kelsa, unga bog'lanadi, qolganlari mehmon bo'ladi.
+
+Hujjat raqami, tug'ilgan sana va telefon serverga yuborilmaydi va brauzerda saqlanmaydi: oynani yopishdan oldin faylni yuklab oling.
+
 ### Tayyor mock testlar
 
 Kabinet → «Tayyor mock testlar» (yoki Qog'oz test sahifasida «📚»). Hozircha faqat adminga ochiq.

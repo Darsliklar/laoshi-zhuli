@@ -13,12 +13,13 @@ function form(E) {
    <label>${Z('Xonalar (vergul bilan)', 'Аудитории (через запятую)', 'Rooms (comma separated)', '考场（用逗号分隔）')}</label><input id="qz-xr" maxlength="120" value="${esc(x.rooms)}" placeholder="201, 202">
    ${E.st === 'of' ? `<div class="qz-x2" style="grid-template-columns:1fr 1fr"><div><label>考点代码 <small class="muted">${Z('7 raqam, ixtiyoriy', '7 цифр, необязательно', '7 digits, optional', '7 位，可不填')}</small></label><input id="qz-xk" inputmode="numeric" maxlength="7" value="${esc(x.kd || '')}"></div><div><label>国籍 <small class="muted">${Z('3 raqam, ixtiyoriy', '3 цифры, необязательно', '3 digits, optional', '3 位，可不填')}</small></label><input id="qz-xn" inputmode="numeric" maxlength="3" value="${esc(x.gj || '')}"></div></div>` : ''}
    <label>${Z('Qaysi guruhlar qatnashadi', 'Какие группы участвуют', 'Which groups take part', '参加的班级')}</label><div class="qz-st" id="qz-xgr">${G.mine().map(([id, g]) => `<label><input type="checkbox" data-xg="${id}" ${x.gids.includes(id) ? 'checked' : ''}>${esc(g.name)}</label>`).join('') || '—'}</div>
+   ${window.QB ? QB.form(E) : ''}
    <label>${Z('Tashqaridan kelganlar (har qatorda bitta ism)', 'Участники со стороны (по одному имени в строке)', 'Guests (one name per line)', '外来考生（每行一个姓名）')}</label><textarea id="qz-xg" rows="2" maxlength="4000">${esc(x.guests)}</textarea>
    ${E.id ? '' : `<label class="flex" style="gap:8px;margin-top:10px;font-weight:500"><input type="checkbox" id="qz-xm" ${x.mix ? 'checked' : ''} style="width:18px;height:18px;margin:0"> ${Z('O‘rinlarni aralashtirish (tanishlar yonma-yon tushmaydi)', 'Перемешать места (знакомые не сядут рядом)', 'Mix the seats (friends will not sit together)', '随机安排座位')}</label>`}`;
 }
 const guestsOf = E => [...new Set(E.exam.guests.split('\n').map(s => s.trim().replace(/\s+/g, ' ').slice(0, 80)).filter(Boolean))];
 async function check(E) {
-  if (!E.exam.gids.length && !guestsOf(E).length) { CI.toast(Z('Kamida bitta guruh tanlang.', 'Выберите хотя бы одну группу.', 'Choose at least one group.', '请至少选择一个班级。'), 'err'); return false; }
+  if (!E.exam.gids.length && !(E.exam.picks || []).length && !guestsOf(E).length) { CI.toast(Z('Guruh yoki qatnashchi tanlang.', 'Выберите группу или участников.', 'Choose a group or participants.', '请选择班级或考生。'), 'err'); return false; }
   if (!E.exam.date) { CI.toast(Z('Imtihon sanasini tanlang.', 'Укажите дату экзамена.', 'Choose the exam date.', '请选择考试日期。'), 'err'); return false; } return true;
 }
 const roomsOf = s => s.split(/[,;，；\n]+/).map(r => r.trim()).filter(Boolean).slice(0, 20);
@@ -28,13 +29,14 @@ function seat(list, rooms) { const L = Object.values(list).sort((a, b) => a.no -
 async function make(E, old) {
   const x = E.exam, o = (E.id && old && old.list) || {}, list = {}, add = [], rooms = roomsOf(x.rooms);
   for (const g of x.gids) { if (!G.students[g]) await G.loadStudents(g); G.sortedStudents(g).forEach(([sid, s]) => { if (o[sid]) list[sid] = { ...o[sid], name: s.name, gid: g }; else if (!list[sid] && !add.some(a => a[0] === sid)) add.push([sid, { name: s.name, gid: g }]); }); }
+  (x.picks || []).forEach(p => { if (list[p.sid] || add.some(a => a[0] === p.sid)) return; if (o[p.sid]) list[p.sid] = { ...o[p.sid] }; else add.push([p.sid, { name: p.name, gid: p.gid }]); });   // bazadan alohida tanlanganlar
   const gs = Object.entries(o).filter(([, c]) => !c.gid); guestsOf(E).forEach(n => { const e = gs.find(([, c]) => c.name === n); if (e) list[e[0]] = e[1]; else add.push(['mehmon' + CI.rid(8), { name: n, gid: null }]); });
   if (E.id) { const ses = (await CI.db.ref('sessions/' + E.id).once('value')).val() || {}; Object.values(ses).forEach(s => { if (o[s.studentId] && !list[s.studentId]) list[s.studentId] = o[s.studentId]; }); }   // natijasi bor odam o'chmaydi
   if (x.mix && !E.id) shuffle(add); let no = Math.max(0, ...Object.values(o).map(c => c.no)); add.forEach(([sid, c]) => { list[sid] = { ...c, no: ++no, pw: K.newPw() }; });
   if (!E.id || roomsOf(old.rooms || '').join() !== rooms.join()) seat(list, rooms);
   else add.forEach(([sid]) => { const n = {}; (rooms.length ? rooms : ['']).forEach(r => n[r] = 0); let top = {}; Object.values(list).forEach(c => { if (c.seat) { n[c.room] = (n[c.room] || 0) + 1; top[c.room] = Math.max(top[c.room] || 0, c.seat); } }); const r = Object.keys(n).sort((a, b) => n[a] - n[b])[0]; Object.assign(list[sid], { room: r, seat: (top[r] || 0) + 1 }); });
   let code = E.id && old ? old.code : ''; while (!code) { const c = 'M' + E.lv + '-' + (1e4 + crypto.getRandomValues(new Uint32Array(1))[0] % 9e4); if (!(await CI.db.ref('tests/' + K.tidOf(c) + '/title').once('value')).exists()) code = c; }
-  return { code, date: x.date, time: x.time || '', rooms: x.rooms.trim(), kd: /^\d{7}$/.test(x.kd || '') ? x.kd : null, gj: /^\d{3}$/.test(x.gj || '') ? x.gj : null, pass: Math.max(30, Math.min(95, +x.pass || 60)), gids: x.gids, list, at: (E.id && old && old.at) || null, pr: (E.id && old && old.pr) || null };
+  return { code, date: x.date, time: x.time || '', rooms: x.rooms.trim(), kd: /^\d{7}$/.test(x.kd || '') ? x.kd : null, gj: /^\d{3}$/.test(x.gj || '') ? x.gj : null, pass: Math.max(30, Math.min(95, +x.pass || 60)), gids: x.gids, picks: (x.picks || []).length ? x.picks.map(p => ({ sid: p.sid, gid: p.gid, name: p.name })) : null, list, at: (E.id && old && old.at) || null, pr: (E.id && old && old.pr) || null };
 }
 
 /* ---------- imtihon sahifasi ---------- */
