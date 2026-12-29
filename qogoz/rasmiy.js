@@ -53,7 +53,7 @@ const NM = { l: '听力', r: '阅读', w: '书写' }, W0 = 161.75, up = v => Mat
 /* st — qator qadami, g — bloklar orasi, bar — sarlavha, pad — ramka osti, sep — ramkalar orasi, wide — ustunlar rasmiydagidek bir xil (4 variantli) */
 const TIER = [{ st: 2, g: 2, bar: 1.9, pad: 1.7, sep: .8, wide: 1 }, { st: 2, g: 1, bar: 1.9, pad: 1.3, sep: .8, wide: 1 }, { st: 1, g: 2, bar: 1.9, pad: 1.3, sep: .8, wide: 1 }, { st: 1, g: 1, bar: 1.9, pad: 1.3, sep: .8, wide: 1 }, { st: 1, g: 1, bar: 1.5, pad: .5, sep: 0, wide: 1 }, { st: 1, g: 1, bar: 1.5, pad: .5, sep: 0 }, { st: 1, g: 1, bar: 1.3, pad: .2, sep: 0 }];
 const wOf = (s, wide) => s.k === 'ord' ? 7.2 + 3 * 15.9 + 2 * 2.6 + 3.9 : 7.2 + P.bw + (Math.max(s.o, wide ? 4 : 2) - 1) * 5.3 + 1.95;
-const ty = s => s.k === 'man' ? (s.gz ? 'gz' : s.abc ? 'abc' : 'line') : s.k + s.o;
+const ty = s => s.k === 'man' ? (s.gz ? 'gz' + (s.gz > 1 ? s.gz : '') : s.hz ? 'hz' : s.abc ? 'abc' : 'line') : s.k + s.o;
 /* Bir betga ketma-ket terish. dx — orqa bet surilishi (mm) */
 function put(items, T, top, bot, dx, tl) {
   const o = { cells: [], man: [], rows: [], fr: [] }; let c = top, i = 0, f = null, sec = null, fresh = true;
@@ -72,6 +72,8 @@ function put(items, T, top, bot, dx, tl) {
     } else {
       if (!fresh) c += .4; const L = X(18) + dx, y = r2(24 + RH * (c + .1));
       if (t === 'abc') { let n = 0; while (n < 10 && items[i + n] && items[i + n].sec === sec && ty(items[i + n]) === 'abc') n++; const two = n > 5; for (let e = 0; e < n; e++) o.man.push({ id: items[i + e].id, n: items[i + e].n, abc: 1, x: r2(L + (two ? e >> 1 : e) * 32.2), y: r2(y + (two && e % 2 ? 4 * RH : 0)), w: 29, h: 13.4 }); j = i + n; c += two ? 7.4 : 3.4; }
+      else if (t === 'hz') { let n = 0; while (n < 7 && items[i + n] && items[i + n].sec === sec && ty(items[i + n]) === 'hz') n++; for (let e = 0; e < n; e++) o.man.push({ id: items[i + e].id, n: items[i + e].n, box: 1, x: r2(L + e * 23), y, w: 21, h: r2(4.4 * RH) }); j = i + n; c += 4.5; }
+      else if (s.gz > 1) { const h = 4.8 + 9.4 * s.gz; o.man.push({ id: s.id, n: s.n, grid: [20, s.gz, 8.05, 8, 9.4], cnt: { ...(s.gz === 8 ? { 3: 80 } : {}), 4: 100, 9: 200, 14: 300, 19: 400 }, top: 1, x: r2(X(14) + dx), y, gx: r2(X(20) + dx), w: r2(X(480) - X(14)), h: r2(h) }); j = i + 1; c += h / RH + .1; }
       else if (t === 'gz') { o.man.push({ id: s.id, n: s.n, grid: [20, 5, 8.05, 8, 9.4], cnt: { 4: 100 }, top: 1, x: r2(X(14) + dx), y, gx: r2(X(20) + dx), w: r2(X(480) - X(14)), h: r2(13.1 * RH) }); j = i + 1; c += 13.2; }
       else { o.man.push({ id: s.id, n: s.n, line: 1, x: L, y, w: r2(X(470) - X(18)), h: r2(3.1 * RH) }); j = i + 1; c += 3.1; }
       c += .1;
@@ -80,8 +82,8 @@ function put(items, T, top, bot, dx, tl) {
   }
   close(); if (f) o.fr[o.fr.length - 1][3] = r2(Math.min(f[3], bot + .3)); o.end = f ? c - T.sep : top; o.ok = o.end <= bot + .3; return o;
 }
-function flow(lv, spec) {
-  const h = lv === 1 || lv === 2 ? 1 : 0, top = h ? 24.2 : 20.2, bot = h ? 60.4 : 62.5, tl = { q: '答题区' }; let z = 0; spec.forEach(s => { if (!tl[s.sec]) tl[s.sec] = CN[z++] + '、' + NM[s.sec]; });
+function flow(lv, spec, wn) {
+  const h = lv === 1 || lv === 2 ? 1 : 0, top = h ? 24.2 : 20.2, bot = h ? 60.4 : 62.5, tl = { q: '答题区' }; let z = 0; spec.forEach(s => { if (!tl[s.sec]) tl[s.sec] = CN[z++] + '、' + (s.sec === 'w' && wn || NM[s.sec]); });
   const M = spec.filter(s => s.k === 'man'), cut = M.map((s, i) => i).filter(i => !i || ty(M[i]) !== ty(M[i - 1]) || M[i].sec !== M[i - 1].sec), seen = new Set(), ms = [M.length, ...cut.reverse(), ...M.map((s, i) => M.length - 1 - i)].filter(m => !seen.has(m) && seen.add(m));
   let A = null, B = null;
   // avval bir betga; bo'lmasa yozma ishlar turkumi bilan orqaga; so'ng bittalab

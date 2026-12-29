@@ -36,10 +36,10 @@ const S = require(path.join(ROOT, 'qogoz/sheet.js')), O = require(path.join(ROOT
     create function _teacher(p_pin text) returns uuid language plpgsql as $$begin if p_pin not in ('1','2') then raise exception 'bad_session'; end if; return ('00000000-0000-0000-0000-00000000000' || p_pin)::uuid; end$$;`);
   await db.exec(fs.readFileSync(path.join(ROOT, 'tools/paper-tpl.sql'), 'utf8')); const q = async (x, y) => Object.values((await db.query(x, y)).rows[0])[0];
   const B = rows => JSON.stringify({ lv: 4, rows }), save = (p, id, n, body, sh) => q('select t_paper_tpl_save($1,$2,$3,$4::jsonb,$5)', [p, id, n, body, sh]);
-  const id = await save('1', null, ' Mening ', B([['l', 10, 'tf'], ['r', 5, 'dc'], ['r', 5, 'ord'], ['r', 5, 'm4'], ['w', 3, 'line']]), false);
+  const id = await save('1', null, ' Mening ', B([['l', 10, 'tf'], ['r', 5, 'dc'], ['r', 5, 'ord'], ['r', 5, 'm4'], ['w', 3, 'line'], ['w', 5, 'hz'], ['w', 1, 'gz16']]), false);
   assert.equal((await q("select t_paper_tpl_list('2')")).length, 0); await save('1', id, 'Mening', B([['l', 9, '3']]), true); const L = await q("select t_paper_tpl_list('2')"); assert.equal(L[0].by, 'A'); assert.equal(L[0].mine, false); assert.equal(L[0].body.rows[0][1], 9);
   await assert.rejects(save('2', id, 'x', B([['l', 9, '3']]), true), /no_access/); assert.equal(await q('select t_paper_tpl_del($1,$2)', ['2', id]), false);
-  for (const bad of [B([]), B([['z', 5, '3']]), B([['l', 0, '3']]), B([['l', 5, '11']]), B([['l', 5]]), '{"lv":4}', '{"lv":4,"rows":7}', '[]', B('x')]) await assert.rejects(save('1', null, 'x', bad, false), /invalid/, bad);
+  for (const bad of [B([]), B([['z', 5, '3']]), B([['l', 0, '3']]), B([['l', 5, '11']]), B([['w', 1, 'gz9']]), B([['l', 5]]), '{"lv":4}', '{"lv":4,"rows":7}', '[]', B('x')]) await assert.rejects(save('1', null, 'x', bad, false), /invalid/, bad);
   assert.equal(await q('select t_paper_tpl_del($1,$2)', ['1', id]), true); await assert.rejects(q("select t_paper_tpl_list('9')"), /bad_session/);
   await db.exec('set role anon'); await assert.rejects(db.query('select * from paper_tpl'));
   console.log('PASS mock exam: number bubbles, sealed results, sheet templates');

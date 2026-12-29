@@ -345,6 +345,17 @@ Varaq surati bazaga yozilmaydi. Mashq imtihonida ikki narsa skanerlagan qurilman
 5. Yozma javoblarni «✍️» bilan baholang (skanerlagan qurilmada javobning surati ham chiqadi) va «📢 E'lon qilish»ni bosing. O'quvchi `natija/` sahifasida kod, raqam va parol bilan faqat o'z natijasini ko'radi. O'tish chegarasi 60%, imtihon sozlamasida o'zgaradi.
 6. «📊 Savollar tahlili»: eng qiyin savollar, ko'p tanlangan xato javob, guruhlar taqqosi. «🧾 Natija varag'i»: telefoni yo'qlarga qog'ozda.
 
+### Tayyor mock testlar
+
+Kabinet → «Tayyor mock testlar» (yoki Qog'oz test sahifasida «📚»). Hozircha faqat adminga ochiq.
+
+1. «＋ Test yuklash»: savollar PDFini tanlang (15 MB gacha), kerak bo'lsa audio matni va javoblar PDFini ham. Keyin tanlanadi: imtihon HSK 2.0 yoki 3.0, daraja, javob varag'i eski, yangi namuna yoki qo'lda, nomi, bo'lim vaqtlari, to'g'ri javoblar. Yozma savollarga namuna javob yozsangiz, baholashda surat yonida chiqadi. PDF tuzilishi tanish bo'lsa, daraja, vaqt va javoblar o'zi to'ladi, saqlashdan oldin ko'zdan kechiring.
+2. PDF oxiridagi eski javob varag'i olib tashlanadi: «Savollar nechanchi betgacha». O'rniga kamera o'qiydigan varaq qo'yiladi.
+3. «🎓 Imtihon ochish»: tuzilish va kalit tayyor, sana va guruh tanlanadi. Imtihon sahifasida «📑 Savollar + javob varag'i» bitta PDF bo'lib yuklanadi (ikki tomonlama chopga mos).
+4. Boshqalarga ochish: har testda «Kimga ochiq» → «Hamma laoshilar». Bitta laoshiga: Huquqlar → «Mock testlar» (ko'rish) yoki «Mock test yuklash» (o'zinikini yuklash, 20 tagacha).
+
+HSK 5 (3.0) varag'ida insho kataklari 160 va 320 ta: ikkalasi bitta orqa betga sig'ishi uchun.
+
 HSK 4 dagi 排列 savollarini kamera tekshirishi uchun muharrirda «Katakli qilish»ni bosing.
 
 Ballni e'londan keyin o'zgartirsangiz, «Qayta e'lon qilish»ni bosing. Ruxsatnoma va natija mashq uchun, rasmiy HSK hujjati emas.

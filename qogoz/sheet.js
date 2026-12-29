@@ -19,6 +19,14 @@ const HSK = {
   5: [['l', 45, 4], ['r', 45, 4], ['w', 10, 'line']],
   6: [['l', 50, 4], ['r', 20, 4], ['r', 10, 5], ['r', 20, 4], ['w', 1, 'line']]
 };
+/* Yangi HSK (3.0) 1–5: rows ko'rinishida. hz — bitta ieroglif katagi, gz8/gz16 — 20 ustunli 格子, 8/16 qator. tm — daqiqalar, wn — yozma bo'lim nomi */
+const NEW = {
+  1: { rows: [['l', 5, '3'], ['l', 5, '3'], ['l', 5, '6'], ['l', 5, '3'], ['r', 5, '6'], ['r', 5, '6'], ['r', 5, '6'], ['r', 5, '3']], tm: { l: 12, f: 3, r: 20 } },
+  2: { rows: [['l', 5, '3'], ['l', 5, '6'], ['l', 5, '5'], ['l', 10, '3'], ['r', 5, '6'], ['r', 5, '6'], ['r', 5, '6'], ['r', 5, '5'], ['r', 5, '3'], ['w', 5, '6'], ['w', 5, 'hz']], tm: { l: 17, f: 3, r: 25, w: 10 } },
+  3: { rows: [['l', 5, '6'], ['l', 5, '5'], ['l', 10, '3'], ['l', 10, '3'], ['r', 5, '6'], ['r', 5, '5'], ['r', 5, '6'], ['r', 5, '6'], ['r', 10, '3'], ['w', 5, 'hz'], ['w', 5, 'line']], tm: { l: 23, f: 5, r: 30, w: 20 } },
+  4: { rows: [['l', 14, '4'], ['l', 18, '4'], ['r', 5, '6'], ['r', 5, '6'], ['r', 15, '4'], ['r', 3, '3'], ['r', 4, '4'], ['w', 5, 'line'], ['w', 1, 'gz8']], tm: { l: 20, f: 5, r: 30, w: 25 }, wn: '写作' },
+  5: { rows: [['l', 19, '4'], ['l', 16, '4'], ['r', 10, '4'], ['r', 10, '5'], ['r', 15, '4'], ['w', 1, 'gz8'], ['w', 1, 'gz16']], tm: { l: 25, f: 5, r: 35, w: 40 }, wn: '写作' }
+};
 /* Zhuli testi → varaqdagi savollar [{id,n,k:'tf'|'one'|'many'|'ord'|'man',o:variantlar soni,sec}] */
 function specOf(test, order) {
   const S = (test.paper && test.paper.sec) || null;
@@ -26,23 +34,25 @@ function specOf(test, order) {
     if (q.type === 'tf') return { id, n, k: 'tf', o: 2, sec };
     if (q.type === 'single' || q.type === 'multi') { const o = (q.options || []).length; if (o >= 2 && o <= 10) return { id, n, k: q.type === 'single' ? 'one' : 'many', o, sec }; }
     if (q.ord) return { id, n, k: 'ord', o: 3, sec };
-    return { id, n, k: 'man', o: 0, sec, abc: !!q.abc, ...(q.gz ? { gz: 1 } : {}) };
+    return { id, n, k: 'man', o: 0, sec, abc: !!q.abc, ...(q.gz ? { gz: q.gz > 5 ? q.gz : 1 } : {}), ...(q.hz ? { hz: 1 } : {}) };
   });
 }
 /* Joylashuv: { cells:[{id,n,k,b:[[x,y],…] (katak markazi)}], man:[{id,n,x,y,w,h}], bars:[{y,sec}], nums, rows:[y…], over:[sig'magan qo'lda savollar] } */
 function layout(spec) {
   const G = []; let g = null;
-  spec.forEach(s => { const t = s.k === 'man' ? (s.gz ? 'gz' : s.abc ? 'abc' : 'line') : s.o + (s.k === 'many' ? 'm' : s.k === 'ord' ? 'x' : ''); if (!g || g.t !== t || g.sec !== s.sec || g.it.length >= (t === 'abc' ? 2 : t === 'line' || t === 'gz' ? 1 : 5)) G.push(g = { t, sec: s.sec, it: [] }); g.it.push(s); });
-  const W = P.R - P.L, wOf = q => q.t === 'line' || q.t === 'gz' ? W : q.t === 'abc' ? 31 : q.it[0].k === 'ord' ? P.num + 9 * P.px + 2 * P.og + P.gap : P.num + q.it[0].o * P.px + P.gap;
+  spec.forEach(s => { const t = s.k === 'man' ? (s.gz > 1 ? 'big' : s.gz ? 'gz' : s.hz ? 'hz' : s.abc ? 'abc' : 'line') : s.o + (s.k === 'many' ? 'm' : s.k === 'ord' ? 'x' : ''); if (!g || g.t !== t || g.sec !== s.sec || g.it.length >= (t === 'abc' ? 2 : t === 'line' || t === 'gz' || t === 'big' ? 1 : t === 'hz' ? 7 : 5)) G.push(g = { t, sec: s.sec, it: [] }); g.it.push(s); });
+  const W = P.R - P.L, wOf = q => q.t === 'line' || q.t === 'gz' || q.t === 'big' || q.t === 'hz' ? W : q.t === 'abc' ? 31 : q.it[0].k === 'ord' ? P.num + 9 * P.px + 2 * P.og + P.gap : P.num + q.it[0].o * P.px + P.gap;
   const out = { cells: [], man: [], bars: [], rows: [], over: [] };
   let y = 76, x = P.L, h = 0, sec = null; const bottom = 279;
   const nl = () => { if (h) { y += h; h = 0; } x = P.L; };
   G.forEach(q => {
+    if (q.t === 'big') { q.it.forEach(s => out.over.push(s)); return; }   // katta insho — varaq orqasiga
     if (q.sec !== sec) { nl(); if (sec) y += 1; sec = q.sec; out.bars.push({ y, sec }); y += 8.4; }
-    const w = wOf(q), man = q.t === 'line' || q.t === 'abc' || q.t === 'gz', hh = q.t === 'gz' ? 48.5 : q.t === 'line' ? 7.4 : q.t === 'abc' ? 15.5 : q.it.length * P.row + 3.4;
+    const w = wOf(q), man = q.t === 'line' || q.t === 'abc' || q.t === 'gz' || q.t === 'hz', hh = q.t === 'gz' ? 48.5 : q.t === 'hz' ? 17.5 : q.t === 'line' ? 7.4 : q.t === 'abc' ? 15.5 : q.it.length * P.row + 3.4;
     if (x > P.L && (x + w - P.gap > P.R + .5)) nl();
     if (y + hh > bottom + 3) { if (man) { q.it.forEach(s => out.over.push(s)); return; } out.full = true; }
     q.it.forEach((s, i) => {
+      if (q.t === 'hz') return out.man.push({ id: s.id, n: s.n, box: 1, x: x + i * 23, y: y, w: 21, h: 16.6 });
       if (man) return out.man.push({ id: s.id, n: s.n, abc: s.abc, x, y: y + (q.t === 'abc' ? i * 7.2 : 0), w: q.t === 'abc' ? 28 : W, h: q.t === 'gz' ? 47 : q.t === 'line' ? 6.8 : 6.6, ...(q.t === 'gz' ? { gz: 1 } : {}) });
       const cy = y + P.row / 2 + i * P.row; if (!out.rows.includes(cy)) out.rows.push(cy);
       // tartiblash (排列): bitta savol = 3 ta kichik katak guruhi, id_0..id_2
@@ -69,6 +79,6 @@ function unbits(o) { const get = (s, n) => { let v = 0; for (let i = 0; i < n; i
 const BY = [P.bitY, 280.6];   // kod belgisi: 0 — ixcham varaqda yuqorida, 1 — rasmiy ko'rinishda pastda
 const bitPos = (i, v = 0) => [P.bitX + (i % P.bitN) * P.bit + P.bit / 2, BY[v] + Math.floor(i / P.bitN) * P.bit + P.bit / 2];
 
-root.QSheet = { P, BY, pack, NUM, no5, numOf, HSK, LET, hash, specOf, layout, tag, stag, bits, unbits, bitPos };
+root.QSheet = { P, BY, pack, NUM, no5, numOf, HSK, NEW, LET, hash, specOf, layout, tag, stag, bits, unbits, bitPos };
 if (typeof module !== 'undefined') module.exports = root.QSheet;
 })(typeof window !== 'undefined' ? window : globalThis);
