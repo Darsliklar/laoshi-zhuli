@@ -10,6 +10,9 @@ class No extends Error { reason: string; s: number; constructor(reason: string, 
 const past = new Map<string, number[]>();
 // deno-lint-ignore no-explicit-any
 type A = any;
+/* Xabar ostidagi tugma: faqat o'z saytimizning qogoz/ va natija/ sahifalariga */
+const LINK = /^https:\/\/darsliklar\.github\.io\/laoshi-zhuli\/(qogoz|natija)\/(#[\w=&-]{1,120})?$/;
+const kb = (u: unknown, text: unknown) => typeof u === 'string' && LINK.test(u) && String(text ?? '').trim() ? { inline_keyboard: [[{ text: String(text).trim().slice(0, 40), url: u }]] } : null;
 const MODES = ['', 'now', 'silent', 'at'];
 
 export async function handler(req: Request, sb: A, token: string): Promise<Response> {
@@ -49,9 +52,9 @@ async function chatsOf(sb: A, t: string, to: string, gid: string): Promise<numbe
   }
   if (!out.length) throw new No('unlinked', 409); return out;
 }
-async function sendDoc(sb: A, token: string, t: string, to: string, chats: number[], file: Blob, name: string, caption: string, silent: boolean) {
+async function sendDoc(sb: A, token: string, t: string, to: string, chats: number[], file: Blob, name: string, caption: string, silent: boolean, key: A = null) {
   let text = caption, sent = 0, blocked = false; if (to === 'admin') { const { data: n } = await sb.from('teachers').select('name').eq('id', t).limit(1).maybeSingle(); text = `👩‍🏫 ${n?.name ?? ''}\n${caption}`; }
-  for (const c of chats) { const o = new FormData(); o.set('chat_id', String(c)); o.set('caption', text); if (silent) o.set('disable_notification', 'true'); o.set('document', file, name); const r = await (await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: 'POST', body: o })).json().catch(() => null); if (r?.ok) sent++; else if (r?.error_code === 403) blocked = true; }
+  for (const c of chats) { const o = new FormData(); o.set('chat_id', String(c)); o.set('caption', text); if (silent) o.set('disable_notification', 'true'); if (key) o.set('reply_markup', JSON.stringify(key)); o.set('document', file, name); const r = await (await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: 'POST', body: o })).json().catch(() => null); if (r?.ok) sent++; else if (r?.error_code === 403) blocked = true; }
   if (!sent) throw new No(blocked ? 'unlinked' : 'telegram', 502); return sent;
 }
 
@@ -64,13 +67,13 @@ async function sheet(req: Request, sb: A, token: string) {
   if (!(z instanceof File) || !/^[\w-]{1,70}\.pdf$/.test(z.name) || z.size < 200) throw new No('invalid');
   if (z.size > MAX) throw new No('big', 413);
   if (new TextDecoder().decode(await z.slice(0, 5).arrayBuffer()) !== '%PDF-') throw new No('invalid');
-  const at = when(mode, f.get('at')), chats = await chatsOf(sb, t, to, gid);
+  const at = when(mode, f.get('at')), chats = await chatsOf(sb, t, to, gid), key = to === 'group' ? null : kb(f.get('link'), f.get('btn'));   // tekshirish sahifasi laoshi hisobini so'raydi, guruhga qo'yilmaydi
   if (at) {
     await room(sb, t); limit(t); const path = `${crypto.randomUUID()}.pdf`, { error } = await sb.storage.from('tg-sends').upload(path, new Uint8Array(await z.arrayBuffer()), { contentType: 'application/pdf' }); if (error) throw new Error('upload');
-    const { error: e } = await sb.from('tg_sends').insert({ teacher_id: t, kind: 'sheet', title: label(f.get('title'), z.name), target: { to, gid }, caption, path, fname: z.name, send_at: at }); if (e) { await sb.storage.from('tg-sends').remove([path]); throw new Error('insert'); } return { at };
+    const { error: e } = await sb.from('tg_sends').insert({ teacher_id: t, kind: 'sheet', title: label(f.get('title'), z.name), target: { to, gid, ...(key ? { key } : {}) }, caption, path, fname: z.name, send_at: at }); if (e) { await sb.storage.from('tg-sends').remove([path]); throw new Error('insert'); } return { at };
   }
   if (to === 'group' && mode !== 'silent' && (await rpc(sb, '_bot_group', { p_chat: chats[0] }))?.quiet && !(mode === 'now' && await rpc(sb, '_is_admin', { t }) === true)) throw new No('quiet', 409);
-  limit(t); return { sent: await sendDoc(sb, token, t, to, chats, z, z.name, caption, mode === 'silent') };
+  limit(t); return { sent: await sendDoc(sb, token, t, to, chats, z, z.name, caption, mode === 'silent', key) };
 }
 
 /* O'quvchilarga shaxsiy xabar: har kimga faqat o'ziniki, Zhuli IDsi bo'yicha. Qaytadi: yetib borgan sid lar */
@@ -79,8 +82,8 @@ async function sendExam(sb: A, token: string, L: A[], silent: boolean) {
   const to = new Map<string, { chat: number; lang: string }>(); for (const x of st ?? []) { const g = [].concat(x.student_tg ?? [])[0] as A; if (g?.chat_id && !g.blocked_at) to.set(x.zhuli_sid, { chat: Number(g.chat_id), lang: ([].concat(x.groups ?? [])[0] as A)?.lang || 'uz' }); }
   const sent: string[] = [];
   for (const x of L) {
-    const a = to.get(x.sid), text = String(a ? x.t[a.lang] || x.t.uz || '' : '').trim(); if (!a || !text || text.length > 900) continue;
-    const go = async () => await (await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: a.chat, text, link_preview_options: { is_disabled: true }, protect_content: true, ...(silent ? { disable_notification: true } : {}) }) })).json().catch(() => null);
+    const a = to.get(x.sid), text = String(a ? x.t[a.lang] || x.t.uz || '' : '').trim(); if (!a || !text || text.length > 900) continue; const key = kb(x.u, x.b?.[a.lang] ?? x.b?.uz);
+    const go = async () => await (await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: a.chat, text, link_preview_options: { is_disabled: true }, protect_content: true, ...(key ? { reply_markup: key } : {}), ...(silent ? { disable_notification: true } : {}) }) })).json().catch(() => null);
     let r = await go(); if (r?.error_code === 429) { await new Promise((f) => setTimeout(f, Math.min(10, r.parameters?.retry_after ?? 3) * 1000)); r = await go(); } if (r?.ok) sent.push(x.sid); await new Promise((f) => setTimeout(f, 60));
   }
   return sent;
@@ -98,7 +101,7 @@ async function jsonOp(req: Request, sb: A, token: string) {
   if (b.op === 'exam') {
     if (await rpc(sb, '_is_admin', { t }) !== true) throw new No('no_access', 403); const mode = String(b.mode ?? ''), at = when(mode, b.at), L = b.items;
     if (!Array.isArray(L) || !L.length || L.length > (at ? 400 : 25) || !L.every((x: A) => typeof x?.sid === 'string' && /^[\w-]{1,60}$/.test(x.sid) && x.t && typeof x.t === 'object')) throw new No('invalid');
-    if (at) { await room(sb, t); const { error } = await sb.from('tg_sends').insert({ teacher_id: t, kind: 'exam', title: label(b.title, 'HSK'), items: L.map((x: A) => ({ sid: x.sid, t: x.t })), send_at: at }); if (error) throw new Error('insert'); return { at }; }
+    if (at) { await room(sb, t); const { error } = await sb.from('tg_sends').insert({ teacher_id: t, kind: 'exam', title: label(b.title, 'HSK'), items: L.map((x: A) => ({ sid: x.sid, t: x.t, u: x.u, b: x.b })), send_at: at }); if (error) throw new Error('insert'); return { at }; }
     const h = new Date(Date.now() + 5 * 3600e3).getUTCHours(); if (!mode && (h >= 22 || h < 7)) throw new No('quiet', 409); return { sent: await sendExam(sb, token, L, mode === 'silent') };
   }
   throw new No('op');
@@ -110,7 +113,7 @@ async function tick(sb: A, token: string) {
     let status = 'sent', sent = 0, result = '';
     try {
       if (x.kind === 'exam') { if (await rpc(sb, '_is_admin', { t: x.teacher_id }) !== true) throw new No('no_access'); sent = (await sendExam(sb, token, x.items ?? [], x.silent)).length; result = `${sent}/${(x.items ?? []).length}`; if (!sent) status = 'failed'; }
-      else { const { data: f, error } = await sb.storage.from('tg-sends').download(x.path); if (error || !f) throw new Error('file'); sent = await sendDoc(sb, token, x.teacher_id, x.target.to, await chatsOf(sb, x.teacher_id, x.target.to, x.target.gid), f, x.fname, x.caption ?? '', x.silent); }
+      else { const { data: f, error } = await sb.storage.from('tg-sends').download(x.path); if (error || !f) throw new Error('file'); sent = await sendDoc(sb, token, x.teacher_id, x.target.to, await chatsOf(sb, x.teacher_id, x.target.to, x.target.gid), f, x.fname, x.caption ?? '', x.silent, x.target.key ?? null); }
     } catch (e) { status = 'failed'; result = e instanceof No ? e.reason : 'server'; }
     await sb.from('tg_sends').update({ status, sent, result, done_at: new Date().toISOString(), items: null, caption: null }).eq('id', x.id); if (x.path) await sb.storage.from('tg-sends').remove([x.path]); if (status === 'sent') n++;
     const { data: me } = await sb.from('tg_links').select('chat_id').eq('teacher_id', x.teacher_id).gt('chat_id', 0).limit(1).maybeSingle();   // laoshiga hisobot

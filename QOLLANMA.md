@@ -333,6 +333,7 @@ erkin yozish rejimiga o'tadi va uni laoshi baholaydi.
    Qisqa testga «½ · 1 qog'ozda 2 ta»: bitta A4 ikki o'quvchiga bo'linadi. «Shu qog'ozga ikkinchi test» tanlansa, bitta o'quvchiga ikkala test bitta qog'ozda chiqadi va kesilmaydi: kamera ikkalasini bir kadrda o'qib, har birini o'z jadvaliga yozadi (75 tagacha savol sig'adi).
    «📤 Telegram»: varaq PDF bo'lib o'zingizga, adminga yoki guruh chatiga boradi. Guruhga doim ismsiz varaq ketadi.
    Adminga, guruhga va o'quvchilarga (ruxsatnoma, natija) yuborishda uch tanlov bor: 🔔 hozir, 🔕 ovozsiz, ⏰ rejalashtirish (Toshkent vaqti). Jim vaqtda (22:00–07:00) rejalashtirish ertalab 08:00 ga tayyor turadi. Rejani shu oynada bekor qilasiz.
+   Xabar ostida tugma boradi: varaq bilan «📷 Tekshirish» (telefonda bossangiz, kamera ochiladi), ruxsatnoma va natijada «📊 Natijani ko'rish». Guruhga ketgan varaqda tekshirish tugmasi yo'q, chunki u laoshi hisobini so'raydi.
    Ro'yxatda «Mening testlarim» va «🏫 Kutubxona» bor, HSK darajasi bo'yicha dars tartibida turadi.
 3. O'quvchilar kataklarni 2B qalam bilan to'liq bo'yaydi.
 4. Telefonda «📷 Tekshirish»: varaqni to'liq kadrga oling. Signal chiqsa, ball Natijalar jadvaliga yozilgan bo'ladi. Aniq ko'rinmagan katakni sahifa so'raydi. Yozma savollarni surat bo'yicha o'zingiz baholaysiz.

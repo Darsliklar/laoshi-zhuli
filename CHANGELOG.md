@@ -4,6 +4,7 @@ Yangi yozuvlar tepaga qo‘shiladi. Aniq vaqt, Git muallifi va diff [commitlar t
 
 | Muallif | O‘zgarish | Tekshiruv |
 |---|---|---|
+| Claude | 🔗 Bot xabarlariga tugma: varaq bilan «📷 Tekshirish» (laoshi va adminga), ruxsatnoma va natijada «📊 Natijani ko‘rish». Faqat o‘z saytimiz havolasi qabul qilinadi. | `varaq-send.cjs`, Playwright |
 | Claude | 🔔🔕⏰ Imtihon xabarlari va varaqni yuborishda uch tanlov: hozir, ovozsiz, rejalashtirish. Jim vaqtda taqiq o‘rniga shu oyna chiqadi; rejalar ro‘yxati va bekor qilish. Server: `tools/varaq-send.ts`, `tools/tg-sends.sql` (hali joylanmagan; ungacha kunduzi eski yo‘l ishlaydi). | `varaq-send.cjs` (ruxsat, jim vaqt, reja bir marta ketishi, PGlite), Playwright |
 | Claude | 🖼 «Rasmdan tekshirish» alohida tugma: ro‘yxat, chop etish va imtihon sahifalarida. Kamerani so‘ramaydi, bir nechta suratni birdan oladi. | Playwright: 2 ta yarim varaqli surat, imtihon varag‘i |
 | Claude | 📤 Varaqni «O‘zimga» yuborish `varaq-send` joylanmaguncha mavjud `tg-inbox` zip yo‘li bilan ishlaydi; admin va guruh uchun aniq xabar chiqadi. | Playwright: 404 da zip, guruhda xabar |
