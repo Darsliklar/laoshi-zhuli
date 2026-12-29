@@ -3462,16 +3462,7 @@
       },
       create: (g, title, task, due) => sbRpc('t_create_homework', { p_pin: TP.pin, p_code: g.code, p_title: title, p_level: g.level || 1, p_lessons: [], p_tasks: [task], p_due: due }),
       groupOf: async (c) => (await sbRpc('get_homework', { p_hw: c }) || {}).group,
-      tests: async (code) => {
-        const st = await sbRpc('t_group_stats', { p_pin: TP.pin, p_code: code });
-        return st.homework.filter((h) => (h.tasks[0] || {}).k === 'jadval').map((h) => ({ code: h.code, title: h.title, due: h.due, at: h.created, task: h.tasks[0], st: st.students.map((s) => ({ id: s.id, name: s.name, did: h.done.some((d) => d.sid === s.id) })) }));
-      },
-      // Birinchi natija hisobga olinadi, eng yaxshisi va urinishlar soni yonida turadi
-      scores: async (t) => {
-        const Q = t.st.filter((s) => s.did);
-        const work = async () => { for (let s; (s = Q.shift());) { const R = (await sbRpc('t_student_detail', { p_pin: TP.pin, p_sid: s.id })).filter((r) => r.hw_code === t.code).reverse(); if (!R.length) continue; s.ok = R[0].score; s.pct = R[0].acc; s.best = Math.max(...R.map((r) => r.score)); s.tr = R.length; s.late = !!t.due && dayKey(new Date(R[0].created_at)) > t.due; } };
-        await Promise.all([work(), work(), work(), work()]);
-      },
+      tests: (code) => sbRpc('t_jadval_results', { p_pin: TP.pin, p_code: code }),
       preview: (t, title) => { jdPrev = { t, title }; go('jadval', 'hw-sinov'); } };
   }
   let jdPrev = null;
@@ -3493,7 +3484,7 @@
           const T = HSKJadval.T;
           if (trial) return T('Sinov: natija saqlanmadi.', 'Проба: результат не сохранён.', 'Trial run: the result was not saved.', '试做：成绩未保存。');
           addActivity({ games: 1, xp: r.ok * 3 + 5, secs: Math.min(3600, Math.round((Date.now() - r.t0) / 1000)) });
-          report({ kind: 'jadval', level: h.level, lessons: [], score: r.ok, acc: Math.round(r.ok / n * 100), pairs: r.ok, secs: Math.min(36000, Math.round((Date.now() - r.t0) / 1000)), hw: h.code, task: i });
+          report({ kind: 'jadval', level: h.level, lessons: [], score: r.ok, acc: Math.round(r.ok / n * 100), pairs: r.ok, secs: Math.min(36000, Math.round((Date.now() - r.t0) / 1000)), hw: h.code, task: i, extra: { n, t: +t.tn || 0, b: r.b } });
           return inG ? (navigator.onLine === false ? T('Internet yo\'q. Ulanishi bilan natija laoshingizga yuboriladi.', 'Нет интернета. Результат отправится учителю при подключении.', 'You are offline. The result will be sent when you reconnect.', '没有网络，联网后成绩会自动发给老师。') : T('Natija laoshingizga yuborildi.', 'Результат отправлен учителю.', 'Your teacher has received the result.', '成绩已发给老师。')) : T('Siz bu guruhda emassiz, natija laoshiga bormaydi.', 'Вы не в этой группе, результат учителю не отправлен.', 'You are not in this group, so the teacher will not get the result.', '你不在这个班级，成绩不会发给老师。');
         } } }));
   }

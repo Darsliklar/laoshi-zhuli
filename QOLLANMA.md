@@ -107,7 +107,7 @@ Keyin: repo → **Settings → Pages → Build and deployment → Source: Deploy
 
 **🗂 Pinyin jadvali.** Kabinet → «Pinyin jadvali» (o'quvchida: HSK Xotira bosh sahifasi). Bo'g'inni bossangiz, 4 ohangda o'qiladi. Chapdagi undosh yoki tepadagi unlini bossangiz, butun qator yoki ustun o'qiladi; «Pauza bilan» tanlansa, sinf ortidan takrorlaydi. Darsda «Katta ekran» va «🎲 Tasodifiy»: o'quvchi avval o'qiydi, keyin «Tekshirish» bosiladi. «🎙 O'zim aytaman» o'quvchining ohang chizig'ini namuna bilan yonma-yon ko'rsatadi. «Chop etish» ikki betli A4 jadval beradi.
 
-**📤 Pinyin testi yuborish.** Pinyin jadvali → «Test yuborish» (yoki Kabinet → Vazifalar → «Pinyin testi yuborish»). Guruh, bo'lim, savollar soni va muddatni tanlang, «Sinab ko'rish»da o'zingiz ko'ring, keyin yuboring. Guruh Telegramga ulangan bo'lsa, havola o'sha yerga boradi, ulanmagan bo'lsa «Havola»ni o'zingiz yuborasiz. «📊 Natijalar»da har kimning birinchi natijasi, eng yaxshisi va necha marta topshirgani ko'rinadi.
+**📤 Pinyin testi yuborish.** Pinyin jadvali → «Test yuborish» (yoki Kabinet → Vazifalar → «Pinyin testi yuborish»). Guruh, bo'lim, savollar soni va muddatni tanlang, «Sinab ko'rish»da o'zingiz ko'ring, keyin yuboring. Guruh Telegramga ulangan bo'lsa, havola o'sha yerga boradi, ulanmagan bo'lsa «Havola»ni o'zingiz yuborasiz. «📊 Natijalar»da har kimning birinchi natijasi, eng yaxshisi va necha marta topshirgani, pastida esa guruh eng ko'p adashgan bo'g'inlar ko'rinadi.
 
 **👂 O'xshash tovushlar.** HSK Xotira → «O'xshash tovushlar» yoki pinyin darslari ichida. Laoshi shu sahifada guruhini tanlasa, qaysi juft qiyin ekanini va kim qiynalayotganini ko'radi.
 
