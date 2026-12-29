@@ -105,6 +105,8 @@ Keyin: repo → **Settings → Pages → Build and deployment → Source: Deploy
 
 **🐞 Muammo bor.** Istalgan sahifada «Yo'riqnoma» tugmasi → «Muammo bor». Nima ishlamaganini yozing, xohlasangiz skrinshot qo'shing. Adminga Telegramda boradi, hal bo'lgach sizga xabar keladi.
 
+**🗂 Pinyin jadvali.** Kabinet → «Pinyin jadvali» (o'quvchida: HSK Xotira bosh sahifasi). Bo'g'inni bossangiz, 4 ohangda o'qiladi. Chapdagi undosh yoki tepadagi unlini bossangiz, butun qator yoki ustun o'qiladi; «Pauza bilan» tanlansa, sinf ortidan takrorlaydi. Darsda «Katta ekran» va «🎲 Tasodifiy»: o'quvchi avval o'qiydi, keyin «Tekshirish» bosiladi. «🎙 O'zim aytaman» o'quvchining ohang chizig'ini namuna bilan yonma-yon ko'rsatadi. «Chop etish» ikki betli A4 jadval beradi.
+
 **👂 O'xshash tovushlar.** HSK Xotira → «O'xshash tovushlar» yoki pinyin darslari ichida. Laoshi shu sahifada guruhini tanlasa, qaysi juft qiyin ekanini va kim qiynalayotganini ko'radi.
 
 **🪟 Oddiy va to'liq rejim.** Kabinet tepasidagi «Oddiy / To'liq». Oddiy rejimda oltita katta tugma: davomat, vazifa berish, slaydlar, test, guruhim va hammasi. Xitoy tilida ishlaydigan laoshida boshida oddiy rejim turadi, tanlov shu qurilmada saqlanadi.

@@ -398,7 +398,7 @@
     const app = $('#app');
     app.innerHTML = '';
     const v = document.createElement('div'); v.className = 'view'; app.appendChild(v);
-    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron, cnname: vCnName, listen: vListen, lessons: vLessons, dars: vDars, pinyin: vPinyin, tovush: vTovush }[r.name] || vHome;
+    const fn = { home: vHome, setup: vSetup, game: vGame, vocab: vVocab, review: vReview, data: vData, settings: vSettings, profile: vProfile, drill: vDrill, online: vOnline, teacher: vTeacher, join: vJoin, hw: vHw, cert: vCert, dog: vDog, ch: vCh, read: vRead, gifts: vGifts, house: vHouse, friends: vFriends, parent: vParent, voice: vVoice, map: vMap, qd: vQd, zt: vZt, ztr: vZtr, ztm: vZtm, dc: vDc, td: vTd, sheet: vSheet, wrap: vWrap, pron: vPron, cnname: vCnName, listen: vListen, lessons: vLessons, dars: vDars, pinyin: vPinyin, tovush: vTovush, jadval: vJadval }[r.name] || vHome;
     fn(v, r.arg); bindAccount(v); bindUiLang(v);
     window.scrollTo(0, 0);
   }
@@ -434,6 +434,7 @@
       '<a class="card-ui" href="https://umidjon-userbot.github.io/DoggyGames/" target="_blank" rel="opener"><div class="ic" style="font-size:22px">🏹</div><div><b>Doggy o\'yinlari</b><div class="muted small">Zerikdingizmi? Xitoy afsonalari asosida 10 ta o\'yin, HSK 1–5</div></div></a>' +
       '<div class="card-ui" data-q="read"><div class="ic" style="font-size:22px">📖</div><div><b>O\'qish va tinglash</b><div class="muted small">Qisqa hikoyalar va dialoglar, savollar bilan</div></div></div>' +
       ((window.HSK_PINYIN || []).length ? '<div class="card-ui" data-q="pinyin"><div class="ic" style="font-size:22px">🔤</div><div><b>Pinyin kursi</b><div class="muted small">' + (window.HSK_PINYIN || []).length + ' dars · tonlar, tovushlar, eshitish mashqlari</div></div></div>' : '') +
+      (window.HSKJadval ? '<div class="card-ui" data-q="jadval"><div class="ic" style="font-size:22px">🗂</div><div><b>Pinyin jadvali</b><div class="muted small">Barcha bo\'g\'inlar 4 ohangda, o\'yin va ovoz solishtirish bilan</div></div></div>' : '') +
       (jfAll().length ? '<div class="card-ui" data-q="tovush"><div class="ic" style="font-size:22px">👂</div><div><b>O\'xshash tovushlar</b><div class="muted small">zh/z, sh/s, n/ng: qulog\'ingizni sinang</div></div></div>' : '') +
       '<div class="card-ui" data-act="chengyu"><div class="ic" style="font-size:22px">🀄</div><div><b>Chengyu o\'yini</b><div class="muted small">' + (window.HSK_CHENGYU || []).length + ' ta mashhur ibora va ularning hikoyasi</div></div></div>' +
       '<div class="card-ui" data-q="ch"><div class="ic" style="font-size:22px">🤝</div><div><b>Do\'stga chaqiruv</b><div class="muted small">10 savol — havolani yuboring, kim ko\'p topadi?</div></div></div>' +
@@ -3422,11 +3423,13 @@
         '<p class="small muted">Xitoy tilini boshlaganlar uchun 6 ta dars: tovushlar, 4 ton, iyeroglif asoslari. Har darsda test, eshitish mashqi va so\'zlar bor. Darsliklar: Umidjon Narzullayev (吴敏俊).</p>' +
         '<div class="vlist" style="margin-top:12px">' + PY.map((x) => '<div class="vrow" data-l="' + x.n + '" style="cursor:pointer"><div class="h" style="font-size:22px">' + x.n + '</div><div class="m"><div class="u">' + esc(x.title) + '</div><div class="e"><span class="han">' + esc(x.zh) + '</span> · ' + esc(x.py) + '</div><div class="tags">' +
           (st[x.n + ':test'] != null ? '<span class="pill">📝 ' + st[x.n + ':test'] + '%</span>' : '') + (st[x.n + ':listen'] != null ? '<span class="pill">🎧 ' + st[x.n + ':listen'] + '%</span>' : '') + '</div></div><div class="acts">›</div></div>').join('') + '</div>' +
-        '<button class="btn lg" id="pyJf" style="width:100%;margin-top:14px">👂 O\'xshash tovushlar mashqi</button>' +
+        '<button class="btn lg" id="pyJd" style="width:100%;margin-top:14px">🗂 Pinyin jadvali</button>' +
+        '<button class="btn lg" id="pyJf" style="width:100%;margin-top:10px">👂 O\'xshash tovushlar mashqi</button>' +
         '<button class="btn primary lg" id="pyFinal" style="width:100%;margin-top:14px">🏁 Yakuniy test (barcha darslar)' + (st['0:final'] != null ? ' · ' + st['0:final'] + '%' : '') + '</button>';
       $$('[data-l]', v).forEach((r) => (r.onclick = () => go('pinyin', r.dataset.l)));
       $('#pyFinal', v).onclick = () => go('pinyin', 'final');
       $('#pyJf', v).onclick = () => go('tovush');
+      $('#pyJd', v).onclick = () => go('jadval');
       return;
     }
     if (m[2]) { const t = { test: '📝 Test', listen: '🎧 Eshitish mashqi', words: '🀄 So\'zlar mashqi' }[m[2]]; pyQuiz(v, { title: L.n + '-dars · ' + t, back: String(L.n), n: L.n, mode: m[2], items: shuffle(pyItems(L, m[2])), again: () => vPinyin(v, arg) }); return; }
@@ -3444,6 +3447,19 @@
     $$('[data-jf]', v).forEach((b) => (b.onclick = () => go('tovush', b.dataset.jf)));
     if ($('#pyPrev', v)) $('#pyPrev', v).onclick = () => go('pinyin', String(L.n - 1));
     if ($('#pyNext', v)) $('#pyNext', v).onclick = () => go('pinyin', String(L.n + 1));
+  }
+
+  /* ================= 🗂 Pinyin jadvali (js/jadval.js) ================= */
+  function vJadval(v, arg) {
+    if (!window.HSKJadval) return go('pinyin');
+    const low = (x) => String(x || '').trim().toLowerCase().replace(/[\s']/g, '');
+    HSKJadval.view(v, arg, {
+      esc, IC, toast, ST, saveST, go, recorder: (n) => recorder(n), print: printSheet, back: () => (history.length > 1 ? history.back() : go('home')),
+      word: (h, py) => { const w = words.find((x) => x.hanzi === h && low(x.pinyin) === py); return w ? MN(w) : ''; },
+      find: (h) => { const w = words.find((x) => x.hanzi === h); return w ? { h, p: w.pinyin, m: MN(w) } : null; },
+      juft: (c) => jfAll().filter((g) => (g.k === 'i' ? [g.a, g.b].indexOf(c.i) >= 0 : g.k === 'f' ? [g.a, g.b].indexOf(c.f) >= 0 : c.g === 'v' && c.f === 'v')).slice(0, 3),
+      done: (ok, n) => { addActivity({ games: 1, xp: ok * 3 + 5 }); report({ kind: 'jadval', level: 0, lessons: [], score: ok, acc: Math.round(ok / n * 100), pairs: ok }); }
+    });
   }
 
   /* ================= 👂 O'xshash tovushlar (js/juft.js) ================= */
@@ -6512,7 +6528,7 @@
   }
   /* ▶ Hikoya: Spotify Wrapped uslubida — bir nechta katta slayd, bosib o'tiladi */
   const WDAY = ['', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba', 'yakshanba'];
-  const KINDN = { memory: 'Xotira kartalari', due: 'Takrorlash', write: 'Ieroglif yozish', tone: 'Ohanglar', juft: 'O\'xshash tovushlar', speed: 'Tezlik', build: 'Gap tuzish', ztest: 'Dars testi', order: 'So\'z tartibi', speak: 'Talaffuz', fill: 'Bo\'sh joy', dict: 'Diktant', ch: 'Ieroglif', chain: 'Zanjir', family: 'So\'z oilasi', chengyu: 'Chengyu', pinyin: 'Pinyin kursi' };
+  const KINDN = { memory: 'Xotira kartalari', due: 'Takrorlash', write: 'Ieroglif yozish', tone: 'Ohanglar', juft: 'O\'xshash tovushlar', jadval: 'Pinyin jadvali', speed: 'Tezlik', build: 'Gap tuzish', ztest: 'Dars testi', order: 'So\'z tartibi', speak: 'Talaffuz', fill: 'Bo\'sh joy', dict: 'Diktant', ch: 'Ieroglif', chain: 'Zanjir', family: 'So\'z oilasi', chengyu: 'Chengyu', pinyin: 'Pinyin kursi' };
   function wrapStory(W) {
     const name = (me() && me().name) || '';
     const S0 = [
