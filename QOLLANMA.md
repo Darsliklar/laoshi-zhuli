@@ -330,6 +330,9 @@ erkin yozish rejimiga o'tadi va uni laoshi baholaydi.
    Ikki betli varaqni chop etish: «1. Oldi betlari», keyin qog'ozlarni toza tomoni bilan qayta qo'yib «2. Orqa betlari». Orqa betlar hammaga bir xil, tartibi muhim emas. Printer o'zi ikki tomonlama bo'lsa, «duplex» tugmasi bor.
    Har mashq imtihoni — alohida sessiya: o'z kodi, raqamlari va varaqlari. Imtihondan ochilgan kamera boshqa sessiya varag'ini olmaydi. Varaq chop etilgach tuzilishini o'zgartirsangiz, yangi sessiya ochiladi, eskisi qoladi. «🔁 Shu varaqdan yangi sessiya» varaq va javoblarni ko'chiradi; «🔒 Sessiyani yakunlash» kamera va tahrirlashni yopadi (qayta ochsa bo'ladi).
 2. «🖨 Varaq»: har bir o'quvchiga ismi yozilgan varaq. Printerda A4, 100% masshtab.
+   Qisqa testga «½ · 1 qog'ozda 2 ta»: bitta A4 ikki o'quvchiga bo'linadi. «Shu qog'ozga ikkinchi test» tanlansa, bitta o'quvchiga ikkala test bitta qog'ozda chiqadi va kesilmaydi: kamera ikkalasini bir kadrda o'qib, har birini o'z jadvaliga yozadi (75 tagacha savol sig'adi).
+   «📤 Telegram»: varaq PDF bo'lib o'zingizga, adminga yoki guruh chatiga boradi. Guruhga doim ismsiz varaq ketadi, jim vaqtda yuborilmaydi.
+   Ro'yxatda «Mening testlarim» va «🏫 Kutubxona» bor, HSK darajasi bo'yicha dars tartibida turadi.
 3. O'quvchilar kataklarni 2B qalam bilan to'liq bo'yaydi.
 4. Telefonda «📷 Tekshirish»: varaqni to'liq kadrga oling. Signal chiqsa, ball Natijalar jadvaliga yozilgan bo'ladi. Aniq ko'rinmagan katakni sahifa so'raydi. Yozma savollarni surat bo'yicha o'zingiz baholaysiz.
 

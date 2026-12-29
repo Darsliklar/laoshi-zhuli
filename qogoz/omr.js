@@ -40,9 +40,32 @@ const at = (H, x, y) => { const z = H[6] * x + H[7] * y + 1; return [(H[0] * x +
 function mean(g, M, x, y, w, h, nx, ny) { let s = 0, n = 0; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const [u, v] = M(x - w / 2 + (i + .5) * w / nx, y - h / 2 + (j + .5) * h / ny), a = u | 0, b = v | 0; if (a < 0 || b < 0 || a >= g.w || b >= g.h) continue; s += g.d[b * g.w + a]; n++; } return n ? s / n : 255; }
 const med = a => { const b = [...a].sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
 
-/* Varaqni topish: {M: (mm)→px, id:{t,s}} yoki null */
+/* Yarim varaqlar (ver 2): kadrdagi hammasi, yuqoridan pastga */
+function halves(g, sm, B) {
+  const G = S.HF, mk = G.mk.slice(0, 4), Wmm = mk[1][0] - mk[0][0], Hmm = mk[2][1] - mk[1][1], want = Wmm / Hmm, C = [], out = [], used = new Set(), f = sm.f;
+  for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) for (let k = j + 1; k < B.length; k++) for (let l = k + 1; l < B.length; l++) {
+    const q = [B[i], B[j], B[k], B[l]], ss = q.map(p => p.s), mx = Math.max(...ss); if (Math.min(...ss) < mx * .5) continue;
+    const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4, cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4; q.sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+    const e = q.map((p, z) => Math.hypot(q[(z + 1) % 4].x - p.x, q[(z + 1) % 4].y - p.y)), a = (e[0] + e[2]) / 2, b = (e[1] + e[3]) / 2, lg = Math.max(a, b), sh = Math.min(a, b);
+    if (lg < Math.max(sm.w, sm.h) * .3 || Math.min(e[0], e[2]) < Math.max(e[0], e[2]) * .55 || Math.min(e[1], e[3]) < Math.max(e[1], e[3]) * .55) continue;
+    const asp = lg / sh, avg = (ss[0] + ss[1] + ss[2] + ss[3]) / 4, exp = G.m * lg / Wmm; if (asp < want * .72 || asp > want * 1.38 || avg < exp * .7 || avg > exp * 1.45) continue;
+    C.push({ q, e: Math.abs(Math.log(asp / want)) + Math.abs(Math.log(avg / exp)) });
+  }
+  C.sort((x, y) => x.e - y.e);
+  for (const { q } of C.slice(0, 160)) { if (q.some(p => used.has(p))) continue; for (let r = 0; r < 4; r++) {
+    const P4 = q.map((_, i) => q[(i + r) % 4]), pts = P4.map(p => [p.x, p.y]), H = homography(mk, pts); if (!H) continue;
+    const mid = G.mk.slice(4).map(([x, y]) => { const [u, v] = at(H, x, y); let best = null; B.forEach(p => { const dd = Math.hypot(p.x - u, p.y - v); if (!P4.includes(p) && dd < p.s * 1.1 && (!best || dd < best[1])) best = [p, dd]; }); return best && best[0]; }); if (!mid[0] || !mid[1]) continue;
+    const m = mid.map(p => [p.x, p.y]), lf = homography([mk[0], G.mk[4], G.mk[5], mk[3]], [pts[0], m[0], m[1], pts[3]]), rt = homography([G.mk[4], mk[1], mk[2], G.mk[5]], [m[0], pts[1], pts[2], m[1]]); if (!lf || !rt) continue;
+    const M = (x, y) => { const a = at(x < G.mk[4][0] ? lf : rt, x, y); return [a[0] * f, a[1] * f]; }, v = []; for (let i = 0; i < 48; i++) { const [x, y] = S.bitPos(i, 2); v.push(mean(g, M, x, y, 1.5, 1.5, 4, 4)); }
+    const wh = mean(g, M, G.bitX + 36, G.bitY + 7.6, 60, 1, 20, 2), bl = med(mk.map(([x, y]) => mean(g, M, x, y, 3.4, 3.4, 5, 5))), th = (wh + bl) / 2; if (wh - bl < 45) continue;
+    const id = S.unbits(v.map(z => z < th ? 1 : 0)); if (!id) continue; [...P4, ...mid].forEach(p => used.add(p)); out.push({ M, id, ver: 2, white: wh, black: bl, corners: pts.map(p => [p[0] * f, p[1] * f]) }); break;
+  } if (out.length === 2) break; }
+  const c = F => F.corners.reduce((a, p) => [a[0] + p[0], a[1] + p[1]], [0, 0]); return out.sort((a, b) => { const x = c(a), y = c(b); return Math.abs(x[1] - y[1]) > Math.abs(x[0] - y[0]) ? x[1] - y[1] : x[0] - y[0]; });
+}
+/* Varaqni topish: {M: (mm)→px, id:{t,s}} yoki null. Yarim varaqlar bo'lsa, hammasi .all da */
 function find(g) {
   const sm = shrink(g, 1100), B = blobs(sm).sort((a, b) => b.n - a.n).slice(0, 26); if (B.length < 4) return null;
+  const hs = B.length < 6 ? [] : halves(g, sm, B); if (hs.length) return { ...hs[0], all: hs };
   const C = [], mk = P.mk.slice(0, 4), Wmm = mk[1][0] - mk[0][0], Hmm = mk[2][1] - mk[1][1];
   for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) for (let k = j + 1; k < B.length; k++) for (let l = k + 1; l < B.length; l++) {
     const q = [B[i], B[j], B[k], B[l]], ss = q.map(p => p.s), mx = Math.max(...ss); if (Math.min(...ss) < mx * .5) continue;
@@ -70,7 +93,7 @@ function find(g) {
   return null;
 }
 /* Yon chiziqlar bo'yicha aniqlik: qatorlar joyida bo'lsa 1 ga yaqin */
-function quality(g, F, L) { let ok = 0; const R = L.rows; R.forEach(y => { const a = mean(g, F.M, P.track, y, 2.6, 1, 5, 2), b = mean(g, F.M, P.track, y + (L.rh || P.row) / 2, 2.6, .8, 5, 2); if (b - a > (F.white - F.black) * .3) ok++; }); return R.length ? ok / R.length : 1; }
+function quality(g, F, L) { let ok = 0; const R = L.rows, tr = L.track || P.track; R.forEach(y => { const a = mean(g, F.M, tr, y, 2.6, 1, 5, 2), b = mean(g, F.M, tr, y + (L.rh || P.row) / 2, 2.6, .8, 5, 2); if (b - a > (F.white - F.black) * .3) ok++; }); return R.length ? ok / R.length : 1; }
 
 /* Kataklar → javoblar: {ans:{id:idx|bool|[idx]}, doubt:[id], blank:[id], dark:{id:[…]}} */
 function read(g, F, L) {

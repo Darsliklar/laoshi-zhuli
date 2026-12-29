@@ -87,3 +87,4 @@ img.nx{display:block;width:100%;height:auto;border:1px solid #dcd8cc;border-radi
 .bm-ch{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}.bm-ch span{display:inline-flex;gap:6px;align-items:center;background:#eef4f0;border-radius:9px;padding:3px 4px 3px 10px;font-size:14px}.bm-ch small{color:#5d6a65}.bm-ch button{border:0;background:none;box-shadow:none;color:#5d6a65;padding:4px 7px;font-size:13px}
 body.dark .bm-f label small,body.dark .bm-p small,body.dark .bm-ch small,body.dark .bm-ch button{color:#a9b5af}body.dark .bm-g,body.dark .bm-c{border-color:#333c3a}body.dark .bm-ch span{background:#232b2f}body.dark .bm-w{color:#e8b264}body.dark .bm-c .m{color:#7fd6b8}body.dark .bm-f .bad input,body.dark .bm-f .bad select{background:#33291a}
 .qz .lead.mt{margin-top:12px}
+.yr-l{margin-top:-4px}.yr-l button{padding:6px 11px;min-width:0;font-size:14px}#yr-snd{padding-top:12px;border-top:1px solid #ece8dd}body.dark #yr-snd{border-color:#333c3a}

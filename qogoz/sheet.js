@@ -38,18 +38,22 @@ function specOf(test, order) {
   });
 }
 /* Joylashuv: { cells:[{id,n,k,b:[[x,y],…] (katak markazi)}], man:[{id,n,x,y,w,h}], bars:[{y,sec}], nums, rows:[y…], over:[sig'magan qo'lda savollar] } */
-function layout(spec) {
+/* Yarim varaq (A4 ning yarmi, 210×148.5): o'z kvadratlari bor, o'rtadagi ikkitasi uzun tomonlarda. Bitta A4 da ikkita */
+const HF = { w: 210, h: 148.5, m: 6, mk: [[11, 10], [199, 10], [199, 138], [11, 138], [105, 10], [105, 138]], L: 18, R: 186, y0: 33.5, bottom: 131, bar: 6.6, track: 190.5, bitX: 113, bitY: 7 };
+const layoutH = spec => ({ ...layout(spec, HF), v: 2, track: HF.track });
+function layout(spec, g0) {
+  const GL = g0 ? g0.L : P.L, GR = g0 ? g0.R : P.R, BAR = g0 ? g0.bar : 8.4;
   const G = []; let g = null;
   spec.forEach(s => { const t = s.k === 'man' ? (s.gz > 1 ? 'big' : s.gz ? 'gz' : s.hz ? 'hz' : s.abc ? 'abc' : 'line') : s.o + (s.k === 'many' ? 'm' : s.k === 'ord' ? 'x' : ''); if (!g || g.t !== t || g.sec !== s.sec || g.it.length >= (t === 'abc' ? 2 : t === 'line' || t === 'gz' || t === 'big' ? 1 : t === 'hz' ? 7 : 5)) G.push(g = { t, sec: s.sec, it: [] }); g.it.push(s); });
-  const W = P.R - P.L, wOf = q => q.t === 'line' || q.t === 'gz' || q.t === 'big' || q.t === 'hz' ? W : q.t === 'abc' ? 31 : q.it[0].k === 'ord' ? P.num + 9 * P.px + 2 * P.og + P.gap : P.num + q.it[0].o * P.px + P.gap;
+  const W = GR - GL, wOf = q => q.t === 'line' || q.t === 'gz' || q.t === 'big' || q.t === 'hz' ? W : q.t === 'abc' ? 31 : q.it[0].k === 'ord' ? P.num + 9 * P.px + 2 * P.og + P.gap : P.num + q.it[0].o * P.px + P.gap;
   const out = { cells: [], man: [], bars: [], rows: [], over: [] };
-  let y = 76, x = P.L, h = 0, sec = null; const bottom = 279;
-  const nl = () => { if (h) { y += h; h = 0; } x = P.L; };
+  let y = g0 ? g0.y0 : 76, x = GL, h = 0, sec = null; const bottom = g0 ? g0.bottom : 279;
+  const nl = () => { if (h) { y += h; h = 0; } x = GL; };
   G.forEach(q => {
     if (q.t === 'big') { q.it.forEach(s => out.over.push(s)); return; }   // katta insho — varaq orqasiga
-    if (q.sec !== sec) { nl(); if (sec) y += 1; sec = q.sec; out.bars.push({ y, sec }); y += 8.4; }
+    if (q.sec !== sec) { nl(); if (sec) y += 1; sec = q.sec; out.bars.push({ y, sec }); y += BAR; }
     const w = wOf(q), man = q.t === 'line' || q.t === 'abc' || q.t === 'gz' || q.t === 'hz', hh = q.t === 'gz' ? 48.5 : q.t === 'hz' ? 17.5 : q.t === 'line' ? 7.4 : q.t === 'abc' ? 15.5 : q.it.length * P.row + 3.4;
-    if (x > P.L && (x + w - P.gap > P.R + .5)) nl();
+    if (x > GL && (x + w - P.gap > GR + .5)) nl();
     if (y + hh > bottom + 3) { if (man) { q.it.forEach(s => out.over.push(s)); return; } out.full = true; }
     q.it.forEach((s, i) => {
       if (q.t === 'hz') return out.man.push({ id: s.id, n: s.n, box: 1, x: x + i * 23, y: y, w: 21, h: 16.6 });
@@ -77,8 +81,8 @@ const chk = (a, b) => (hash(a + '.' + b + '#lz') >>> 5) & 0xff;
 const bits = (a, b) => { const o = []; const put = (v, n) => { for (let i = n - 1; i >= 0; i--) o.push(v >>> i & 1); }; put(a, 20); put(b, 20); put(chk(a, b), 8); return o; };
 function unbits(o) { const get = (s, n) => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + o[s + i]; return v; }; const a = get(0, 20), b = get(20, 20); return get(40, 8) === chk(a, b) && a ? { t: a, s: b } : null; }
 const BY = [P.bitY, 280.6];   // kod belgisi: 0 — ixcham varaqda yuqorida, 1 — rasmiy ko'rinishda pastda
-const bitPos = (i, v = 0) => [P.bitX + (i % P.bitN) * P.bit + P.bit / 2, BY[v] + Math.floor(i / P.bitN) * P.bit + P.bit / 2];
+const bitPos = (i, v = 0) => v === 2 ? [HF.bitX + (i % P.bitN) * P.bit + P.bit / 2, HF.bitY + Math.floor(i / P.bitN) * P.bit + P.bit / 2] : [P.bitX + (i % P.bitN) * P.bit + P.bit / 2, BY[v] + Math.floor(i / P.bitN) * P.bit + P.bit / 2];
 
-root.QSheet = { P, BY, pack, NUM, no5, numOf, HSK, NEW, LET, hash, specOf, layout, tag, stag, bits, unbits, bitPos };
+root.QSheet = { P, HF, layoutH, BY, pack, NUM, no5, numOf, HSK, NEW, LET, hash, specOf, layout, tag, stag, bits, unbits, bitPos };
 if (typeof module !== 'undefined') module.exports = root.QSheet;
 })(typeof window !== 'undefined' ? window : globalThis);
