@@ -89,3 +89,5 @@ body.dark .bm-f label small,body.dark .bm-p small,body.dark .bm-ch small,body.da
 .qz .lead.mt{margin-top:12px}
 .yr-l{margin-top:-4px}.yr-l button{padding:6px 11px;min-width:0;font-size:14px}#yr-snd{padding-top:12px;border-top:1px solid #ece8dd}body.dark #yr-snd{border-color:#333c3a}
 .qz-cam .card>.mk-b{margin-top:14px}
+.yr-w{display:flex;gap:11px;align-items:flex-start;border:1px solid #dcd8cc;border-radius:12px;padding:10px 13px;margin:8px 0 0;cursor:pointer;font-weight:500}.yr-w input{width:18px;height:18px;margin:2px 0 0;flex:none}.yr-w small{display:block;color:#5d6a65}.yr-w:has(:checked){border-color:#06634f;background:#eef6f1}#yr-at{margin-top:10px}.yr-p{display:flex;gap:10px;justify-content:space-between;align-items:center;border-top:1px solid #ece8dd;padding:7px 0;font-size:14px}.yr-p button{flex:none}
+body.dark .yr-w{border-color:#3b4340}body.dark .yr-w small{color:#a9b5af}body.dark .yr-w:has(:checked){background:#1d332b;border-color:#3f9c7d}body.dark .yr-p{border-color:#333c3a}
