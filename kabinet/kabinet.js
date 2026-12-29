@@ -515,12 +515,13 @@ async function tasksView(box,tick){
    <label>${t('tPart')}<select id="tk-p"><option value="">${t('tAll')}</option>${[1,2,3,4].map(i=>`<option value="${i}">${i}</option>`).join('')}</select></label>
    <button type="button" id="tk-zy" ${chat?'':'disabled'}>${t('tSend')}</button></div></details>
   <details class="tk-card"><summary>${t('tTest')}</summary><div id="tk-tests" class="line" style="gap:6px;margin-top:8px">…</div></details>
+  <a class="tk-card" href="../hsk-xotira/#jadval/yubor-${encodeURIComponent(info.code)}">🗂 ${Z('Pinyin testi yuborish','Отправить тест по пиньиню','Send a pinyin test','发送拼音测试')} ↗</a>
   <a class="tk-card" href="../laoshi/#tests">${t('tLaoshi')} ↗</a>
   <a class="tk-card" href="../daraja-test/natijalar.html">${t('tLevelUp')} ↗</a>
  </div>
  <p class="muted small">🤖 ${t('tBot')}</p>
  <h2>${t('tList')}</h2>
- ${hw.length?hw.map(h=>{const full=(h.done||[]).filter(d=>d.tasks>=(h.tasks||[]).length).length;return `<article class="line" style="justify-content:space-between;gap:8px"><div><b>${e(h.title)}</b><br><small class="muted">${h.due?t('tDue')+' '+due(h.due)+' · ':''}${full}/${n||'?'} ${t('tDone')}</small></div><a href="../hsk-xotira/#hw/${e(h.code)}" target="_blank" rel="noopener">↗</a></article>`}).join(''):`<p class="muted">${t('tEmpty')}</p>`}
+ ${hw.length?hw.map(h=>{const full=(h.done||[]).filter(d=>d.tasks>=(h.tasks||[]).length).length;return `<article class="line" style="justify-content:space-between;gap:8px"><div><b>${e(h.title)}</b><br><small class="muted">${h.due?t('tDue')+' '+due(h.due)+' · ':''}${full}/${n||'?'} ${t('tDone')}</small></div><span>${h.tasks?.[0]?.k==='jadval'?`<a href="../hsk-xotira/#jadval/natija-${e(h.code)}">📊 ${Z('Natijalar','Результаты','Results','成绩')}</a> · `:''}<a href="../hsk-xotira/#hw/${e(h.code)}" target="_blank" rel="noopener">↗</a></span></article>`}).join(''):`<p class="muted">${t('tEmpty')}</p>`}
  <details class="tk-hsk" id="tk-hsk"><summary><h2 style="display:inline">${t('tHsk')}</h2></summary><iframe title="HSK Xotira" style="width:100%;height:80vh;border:1px solid var(--line);border-radius:14px;background:#fff" data-src="../hsk-xotira/?embed=1#teacher/${encodeURIComponent(info.code)}"></iframe></details>`;
  const hk=$('#tk-hsk');hk.addEventListener('toggle',()=>{const f=hk.querySelector('iframe');if(hk.open&&!f.src)f.src=f.dataset.src});
  const zy=$('#tk-zy');if(zy)zy.onclick=async()=>{zy.disabled=true;try{await CI.sbRpc('t_zy_send',{p_gid:tGid,p_level:+$('#tk-l').value,p_lesson:+$('#tk-n').value,p_part:$('#tk-p').value?+$('#tk-p').value:null});$('#status').textContent=t('tSent');setTimeout(()=>tasksView(box,tick),1200)}catch(err){alert(err.message)}zy.disabled=false};

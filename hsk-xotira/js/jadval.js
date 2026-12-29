@@ -427,6 +427,7 @@ function spell(i, f) {
   return s && S[s] ? s : null;
 }
 var MK = { a:'āáǎà', o:'ōóǒò', e:'ēéěè', i:'īíǐì', u:'ūúǔù', v:'ǖǘǚǜ' };
+var SP = spell;
 function mark(s, t) {
   t = +t; var i = -1, c;
   if (t >= 1 && t <= 4) { i = s.search(/[ae]/); if (i < 0) i = s.indexOf('ou'); if (i < 0) for (c = s.length - 1; c >= 0; c--) if (MK[s.charAt(c)]) { i = c; break; } }
@@ -522,6 +523,18 @@ function fit(p, t) {
   return o.map(function (v) { return Math.max(1, Math.min(5, v + d)); });
 }
 
+/* ---- O'yin va test bo'limlari ---- */
+var SC = [
+  { k: 'a', n: ['a, o, e bilan', 'С a, o, e', 'With a, o, e', 'a、o、e 开头'], g: 'a', r: ['b','p','m','f','d','t','n','l','g','k','h'] },
+  { k: 'z', n: ['zh ch sh r · z c s', 'zh ch sh r · z c s', 'zh ch sh r · z c s', 'zh ch sh r · z c s'], g: 'au', r: ['zh','ch','sh','r','z','c','s'] },
+  { k: 'j', n: ['j q x', 'j q x', 'j q x', 'j q x'], g: 'iv', r: ['j','q','x'] },
+  { k: 'n', n: ['n yoki ng', 'n или ng', 'n or ng', '前后鼻音'], f: ['an','ang','en','eng','ian','iang','in','ing','uan','uang'] },
+  { k: 'all', n: ['Butun jadval', 'Вся таблица', 'Whole chart', '整张表'] }
+];
+function cells(ks) { var o = {}; SC.forEach(function (x) { if (ks.indexOf(x.k) >= 0) ALL.forEach(function (c) { if ((!x.g || x.g.indexOf(c.g) >= 0) && (!x.r || x.r.indexOf(c.i) >= 0) && (!x.f || x.f.indexOf(c.f) >= 0)) o[c.s] = 1; }); }); return o; }
+var ptones = function (s) { return [1, 2, 3, 4].filter(function (t) { return S[s][t]; }); };
+// Test savollari: bo'g'inlar takrorlanmaydi
+function deal(ks, n) { var L = Object.keys(cells(ks)).filter(function (s) { return ptones(s).length; }), o = []; while (o.length < n && L.length) { var s = L.splice(Math.random() * L.length | 0, 1)[0], t = ptones(s); o.push([s, t[Math.random() * t.length | 0]]); } return o; }
 var U = { g: null, t: 0, full: false }, stopAll = null;
 function view(v, arg, A) {
   var esc = A.esc, wide = innerWidth >= 1000;
@@ -535,7 +548,7 @@ function view(v, arg, A) {
   function halt() { run++; window.HSKAudio.stop(); $$('.jd-now').forEach(function (e) { e.classList.remove('jd-now'); }); var b = $('#jdStop'); if (b) b.hidden = true; }
   function quit() { if (dead) return; halt(); dead = true; if (rec && rec.on) rec.stop(); if (dirty) A.saveST(); document.removeEventListener('keydown', onKey); window.removeEventListener('ci:lang', redraw); window.removeEventListener('hashchange', gone); document.removeEventListener('fullscreenchange', fsch); document.body.classList.remove('jd-full'); if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); if (stopAll === quit) stopAll = null; }
   function gone() { if (!/^#jadval/.test(location.hash)) quit(); }
-  function redraw() { if (!alive()) return quit(); if (rec && rec.on) rec.stop(); var s = sel, t = selT; q = null; draw(); if (s) open(s, t, true); }
+  function redraw() { if (!alive()) return quit(); if (rec && rec.on) rec.stop(); var s = sel, t = selT; q = null; if (A.test) return test(); draw(); if (s) open(s, t, true); }
   function fsch() { if (!document.fullscreenElement && U.full) { U.full = false; size(); } }
   stopAll = quit;
   document.addEventListener('keydown', onKey); window.addEventListener('ci:lang', redraw); window.addEventListener('hashchange', gone); document.addEventListener('fullscreenchange', fsch);
@@ -567,14 +580,11 @@ function view(v, arg, A) {
   var first = function (s) { return U.t && S[s][U.t] ? U.t : 0; };
 
   /* ---- Jadval ---- */
-  function scope() {
-    if (q) return q.sc;
-    return { g: U.g === 'all' ? FIN : FIN.filter(function (g) { return g.k === U.g; }), r: null };
-  }
+  function scope() { var o = {}; ALL.forEach(function (c) { if (U.g === 'all' || c.g === U.g) o[c.s] = 1; }); return o; }
   function table() {
-    var sc = scope(), F = []; sc.g.forEach(function (g) { g.f.forEach(function (f, n) { if (!sc.f || sc.f.indexOf(f) >= 0) F.push([f, g.k, n]); }); });
-    var R = ROWS.filter(function (i) { return (!sc.r || sc.r.indexOf(i) >= 0) && F.some(function (f) { return spell(i, f[0]); }); });
-    F = F.filter(function (f) { return R.some(function (i) { return spell(i, f[0]); }); });
+    var on = q ? q.set : scope(), F = [], spell = function (i, f) { var s = SP(i, f); return s && on[s] ? s : null; };
+    FIN.forEach(function (g) { g.f.forEach(function (f, n) { if (ROWS.some(function (i) { return spell(i, f); })) F.push([f, g.k, n]); }); });
+    var R = ROWS.filter(function (i) { return F.some(function (f) { return spell(i, f[0]); }); });
     return { F: F, R: R, h: '<table class="jd-tb"><thead><tr><th class="jd-x"></th>' + F.map(function (f, n) { return '<th class="f-' + f[1] + (n && F[n - 1][1] !== f[1] ? ' br' : '') + '"><button data-f="' + f[0] + '">' + show(f[0]) + '</button></th>'; }).join('') + '</tr></thead><tbody>' +
       R.map(function (i, k) { return '<tr class="g' + GI[i] + (k && GI[R[k - 1]] !== GI[i] ? ' tp' : '') + '"><th><button data-i="' + i + '">' + (i || '∅') + '</button></th>' + F.map(function (f, n) { var s = spell(i, f[0]); return '<td' + (n && F[n - 1][1] !== f[1] ? ' class="br"' : '') + '>' + (s ? '<button data-s="' + s + '" class="' + (!q && J.h[s] ? 'hd' : '') + '">' + show(s) + '</button>' : '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' };
   }
@@ -584,7 +594,7 @@ function view(v, arg, A) {
       '<div class="jd-hd"><button class="icon-btn" id="jdX" aria-label="' + T('Orqaga', 'Назад', 'Back', '返回') + '">' + A.IC.back + '</button><h2>' + T('Pinyin jadvali', 'Таблица пиньинь', 'Pinyin chart', '拼音表') + (lang() === 'zh' ? '' : ' <small class="han">拼音表</small>') + '</h2>' +
       '<span class="jd-sp"></span><button class="btn sm" id="jdFs">⛶ <span>' + T('Katta ekran', 'Весь экран', 'Full screen', '全屏') + '</span></button><button class="btn sm" id="jdPr1">🖨 <span>' + T('Chop etish', 'Печать', 'Print', '打印') + '</span></button></div>' +
       '<div class="jd-bar" id="jdBar"></div><div id="jdQ"></div><div class="jd-wrap" id="jdW"></div><div id="jdP"></div></div>';
-    $('#jdX').onclick = function () { if (q) { q = null; draw(); } else if (U.full) full(false); else { quit(); A.back(); } };
+    $('#jdX').onclick = function () { if (A.hw) { quit(); A.back(); } else if (q) { q = null; draw(); } else if (U.full) full(false); else { quit(); A.back(); } };
     $('#jdFs').onclick = function () { full(!U.full); };
     $('#jdPr1').onclick = print;
     bar(); grid();
@@ -595,12 +605,13 @@ function view(v, arg, A) {
       '<div class="seg jd-tn" aria-label="' + T('Bosilganda qaysi ohang o\'qilsin', 'Какой тон читать', 'Which tone to play', '点击时读哪个声调') + '">' + [0, 1, 2, 3, 4].map(function (t) { return '<button data-tn="' + t + '" class="' + (U.t === t ? 'active' : '') + '">' + (t ? mark('a', t) : T('4 ohang', '4 тона', '4 tones', '四声')) + '</button>'; }).join('') + '</div>' +
       '<input class="input jd-s" id="jdS" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + T('Qidirish: zhuang, 妈', 'Поиск: zhuang, 妈', 'Search: zhuang, 妈', '查找：zhuang、妈') + '">' +
       '<button class="btn sm" id="jdRnd">🎲 ' + T('Tasodifiy', 'Случайный', 'Random', '随机') + '</button><button class="btn sm primary" id="jdGo">🎯 ' + T("Topish o'yini", 'Игра «Найди»', 'Find it game', '听音找拼音') + '</button>' +
+      (A.staff ? '<button class="btn sm" id="jdSd">📤 ' + T('Test yuborish', 'Отправить тест', 'Send a test', '发测试') + '</button><button class="btn sm" id="jdRs">📊 ' + T('Natijalar', 'Результаты', 'Results', '成绩') + '</button>' : '') +
       '<button class="btn sm danger" id="jdStop" hidden>⏹ ' + T("To'xtatish", 'Стоп', 'Stop', '停止') + '</button><span class="small muted jd-pr">👂 <b id="jdPr"></b></span>';
     $$('[data-g]', b).forEach(function (x) { x.onclick = function () { U.g = x.dataset.g; var s = sel; close(); bar(); grid(); if (s && BY[s] && (U.g === 'all' || BY[s].g === U.g)) open(s, 0, true); }; });
     $$('[data-tn]', b).forEach(function (x) { x.onclick = function () { U.t = +x.dataset.tn; $$('[data-tn]', b).forEach(function (y) { y.classList.toggle('active', y === x); }); }; });
     $('#jdS').oninput = function () { find(this.value, false); };
     $('#jdS').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); find(this.value, true); } };
-    $('#jdRnd').onclick = random; $('#jdGo').onclick = setup; $('#jdStop').onclick = halt; prog();
+    $('#jdRnd').onclick = random; $('#jdGo').onclick = setup; if (A.staff) { $('#jdSd').onclick = function () { A.send(); }; $('#jdRs').onclick = function () { A.results(); }; } $('#jdStop').onclick = halt; prog();
   }
   function find(x, go) {
     x = x.trim().toLowerCase(); $$('.jd-hit').forEach(function (e) { e.classList.remove('jd-hit'); }); $('#jdW').classList.remove('srch'); if (!x) return;
@@ -742,20 +753,14 @@ function view(v, arg, A) {
   }
 
   /* ---- 🎯 Topish o'yini ---- */
-  var SC = [
-    { k: 'a', n: ['a, o, e bilan', 'С a, o, e', 'With a, o, e', 'a、o、e 开头'], g: [FIN[0]], r: ['b','p','m','f','d','t','n','l','g','k','h'] },
-    { k: 'z', n: ['zh ch sh r · z c s', 'zh ch sh r · z c s', 'zh ch sh r · z c s', 'zh ch sh r · z c s'], g: [FIN[0], FIN[2]], r: ['zh','ch','sh','r','z','c','s'] },
-    { k: 'j', n: ['j q x', 'j q x', 'j q x', 'j q x'], g: [FIN[1], FIN[3]], r: ['j','q','x'] },
-    { k: 'n', n: ['n yoki ng', 'n или ng', 'n or ng', '前后鼻音'], g: FIN, f: ['an','ang','en','eng','ian','iang','in','ing','uan','uang'], r: null },
-    { k: 'all', n: ['Butun jadval', 'Вся таблица', 'Whole chart', '整张表'], g: FIN, r: null }
-  ];
   function setup() {
     close(); var B = J.b || {};
-    panel('<h3>🎯 ' + T("Topish o'yini", 'Игра «Найди»', 'Find it game', '听音找拼音') + '</h3><p class="muted">' + T("Bo'g'inni eshiting va jadvaldan toping. 10 ta savol.", 'Послушайте слог и найдите его в таблице. 10 вопросов.', 'Listen and find the syllable in the chart. 10 questions.', '听音节，在表中找到它。共10题。') + '</p><div class="jd-sc">' + SC.map(function (x) { return '<button class="btn" data-sc="' + x.k + '"><b>' + tip(x.n) + '</b>' + (B[x.k] != null ? '<small>' + T('Eng yaxshi', 'Рекорд', 'Best', '最佳') + ': ' + B[x.k] + '/10</small>' : '') + '</button>'; }).join('') + '</div>');
+    panel('<h3>🎯 ' + T("Topish o'yini", 'Игра «Найди»', 'Find it game', '听音找拼音') + '</h3><p class="muted">' + T("Bo'g'inni eshiting va jadvaldan toping. 10 ta savol.", 'Послушайте слог и найдите его в таблице. 10 вопросов.', 'Listen and find the syllable in the chart. 10 questions.', '听音节，在表中找到它。共10题。') + '</p><div class="jd-sc">' + SC.map(function (x) { return '<button class="btn" data-sc="' + x.k + '"><b>' + tip(x.n) + '</b>' + (B[x.k] != null ? '<small>' + T('Eng yaxshi', 'Рекорд', 'Best', '最佳') + ': ' + B[x.k] + '/10</small>' : '') + '</button>'; }).join('') + '</div>' + (A.staff ? '<div class="jd-act"><button class="btn primary" id="jdSnd">📤 ' + T('Guruhga test qilib yuborish', 'Отправить группе как тест', 'Send to a group as a test', '发给班级做测试') + '</button></div>' : ''));
+    if ($('#jdSnd')) $('#jdSnd').onclick = function () { A.send(); };
     $$('[data-sc]').forEach(function (b) { b.onclick = function () { game(SC.filter(function (x) { return x.k === b.dataset.sc; })[0]); }; });
   }
   function game(sc) {
-    q = { sc: sc, n: 0, ok: 0, bad: [] }; var N = 10, me = q; draw();
+    q = { sc: sc, set: cells([sc.k]), n: 0, ok: 0, bad: [] }; var N = 10, me = q; draw();
     var L = $$('#jdW [data-s]').map(function (b) { return b.dataset.s; }).filter(function (s) { return tones(s)[0] < 5; }), K = [], busy = true, cur = null, tries = 0;
     while (K.length < N) { var s = L[Math.random() * L.length | 0]; if (K.indexOf(s) < 0) K.push(s); }
     var top = function (msg) { $('#jdQ').innerHTML = '<div class="jd-qb"><b>' + Math.min(me.n + 1, N) + ' / ' + N + '</b><button class="btn primary" id="jdQs">🔊 ' + T('Eshitish', 'Слушать', 'Listen', '听') + '</button><button class="btn" id="jdQl">🐢</button><span id="jdQm">' + (msg || T('Eshitilganini jadvaldan bosing', 'Нажмите услышанное в таблице', 'Tap what you hear', '点出你听到的音节')) + '</span><b class="jd-sp2">✅ ' + me.ok + '</b></div>'; $('#jdQs').onclick = function () { say(cur.s, cur.t); }; $('#jdQl').onclick = function () { say(cur.s, cur.t, true); }; };
@@ -782,6 +787,39 @@ function view(v, arg, A) {
     next();
   }
 
+  /* ---- 📤 Laoshi yuborgan test: har savolga bitta javob, yarmida chiqsa o'sha joydan davom etadi ---- */
+  function test() {
+    var X = A.test, P = X.load() || { K: deal(X.sc, X.n), n: 0, ok: 0, b: [], t0: Date.now() }, N = P.K.length, busy = true, cur = null, got = null;
+    var me = q = { set: cells(X.sc) }; draw(); $('#jdPr1').hidden = true; X.save(P); $('.jd-hd h2').textContent = X.title;
+    var bar = function (msg, tn) {
+      $('#jdQ').innerHTML = '<div class="jd-qb"><b>' + Math.min(P.n + 1, N) + ' / ' + N + '</b><button class="btn primary" id="jdQs">🔊 ' + T('Eshitish', 'Слушать', 'Listen', '听') + '</button><button class="btn" id="jdQl">🐢</button><span id="jdQm">' + (msg || (X.tn ? T("Bo'g'inni bosing, keyin ohangini tanlang", 'Нажмите слог, затем выберите тон', 'Tap the syllable, then its tone', '先点音节，再选声调') : T('Eshitilganini jadvaldan bosing', 'Нажмите услышанное в таблице', 'Tap what you hear', '点出你听到的音节'))) + '</span></div>' +
+        (tn ? '<div class="jd-tq">' + [1, 2, 3, 4].map(function (t) { return '<button class="btn" data-q="' + t + '">' + curve(t, 54, 30) + '<b>' + mark(tn, t) + '</b></button>'; }).join('') + '</div>' : '') + '<div class="xpbar-b jd-pg0"><i style="width:' + Math.round(P.n / N * 100) + '%"></i></div>';
+      $('#jdQs').onclick = function () { say(cur[0], cur[1]); }; $('#jdQl').onclick = function () { say(cur[0], cur[1], true); };
+      $$('[data-q]').forEach(function (b) { b.onclick = function () { answer(got, +b.dataset.q); }; });
+    };
+    var next = function () {
+      if (q !== me || !alive()) return; $$('.jd-r,.jd-w,.jd-sel').forEach(function (e) { e.classList.remove('jd-r', 'jd-w', 'jd-sel'); });
+      if (P.n >= N) return fin(); cur = P.K[P.n]; got = null; busy = false; bar(); say(cur[0], cur[1]);
+    };
+    me.pick = function (s) {
+      if (busy) return; if (!X.tn) return answer(s, 0);
+      got = s; $$('.jd-sel').forEach(function (e) { e.classList.remove('jd-sel'); }); $('[data-s="' + s + '"]').classList.add('jd-sel'); bar(T('Endi ohangini tanlang', 'Теперь выберите тон', 'Now choose the tone', '现在选声调'), s);
+    };
+    var answer = function (s, t) {
+      if (busy || !s) return; busy = true; var a = s === cur[0], ok = a && (!t || t === cur[1]); if (ok) P.ok++; else P.b.push([cur[0], cur[1], s, t]); P.n++; X.save(P);
+      $$('.jd-sel').forEach(function (e) { e.classList.remove('jd-sel'); }); if (!a) $('[data-s="' + s + '"]').classList.add('jd-w'); var r = $('[data-s="' + cur[0] + '"]'); r.classList.add('jd-r'); r.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      P.n--; bar((ok ? '✅ ' : '❌ ' + (a ? T("Bo'g'in to'g'ri, ohang boshqa", 'Слог верный, тон другой', 'Right syllable, wrong tone', '音节对了，声调不对') : T("To'g'risi", 'Правильно', 'Answer', '正确答案')) + ': ') + '<b>' + mark(cur[0], cur[1]) + '</b> <span class="han">' + item(cur[0], cur[1]).c + '</span>'); P.n++;
+      if (!ok) say(cur[0], cur[1]); setTimeout(next, ok ? 900 : 2300);
+    };
+    var fin = function () {
+      var bad = P.b, note = X.done(P, N); q = me; $('#jdW').innerHTML = ''; $('#jdW').hidden = true;
+      $('#jdQ').innerHTML = '<div class="card-ui jd-fin"><h3>' + (P.ok / N >= 0.8 ? '🎉 ' : '') + P.ok + ' / ' + N + ' · ' + Math.round(P.ok / N * 100) + '%</h3><p class="muted">' + esc(note) + '</p>' + (bad.length ? '<p>' + T('Adashganlaringizni tinglab solishtiring:', 'Послушайте и сравните ошибки:', 'Listen and compare your mistakes:', '错题，听一听，比一比：') + '</p>' : '') + '<div class="jd-ls">' + bad.map(function (x) { var t2 = x[3] || (S[x[2]][x[1]] ? x[1] : ptones(x[2])[0]); return '<span class="jd-pair"><button class="chip" data-b="' + x[0] + '" data-bt="' + x[1] + '">✅ ' + mark(x[0], x[1]) + '</button><button class="chip" ' + (S[x[2]][t2] ? 'data-b="' + x[2] + '" data-bt="' + t2 + '"' : 'disabled') + '>❌ ' + mark(x[2], t2) + '</button></span>'; }).join('') + '</div><div class="jd-act"><button class="btn primary" id="jdFn">' + T('Tayyor', 'Готово', 'Done', '完成') + '</button></div></div>';
+      $$('[data-b]').forEach(function (b) { b.onclick = function () { say(b.dataset.b, +b.dataset.bt); }; });
+      $('#jdFn').onclick = $('#jdX').onclick; X.clear(); A.test = null; q = me;
+    };
+    next();
+  }
+
   /* ---- 🖨 A4, yotiq, ikki bet ---- */
   function print() {
     halt(); var q0 = q; q = null; var pg = function (gs) {
@@ -793,8 +831,88 @@ function view(v, arg, A) {
     if (U.full) full(false); A.print(h, T('Pinyin jadvali', 'Таблица пиньинь', 'Pinyin chart', '拼音表'));
   }
 
+  if (A.test) return test();
   draw();
   if (arg && BY[arg]) { if (U.g !== 'all' && BY[arg].g !== U.g) { U.g = BY[arg].g; draw(); } open(arg, 0, true); }
 }
-window.HSKJadval = { view: view, S: S, ALL: ALL, BY: BY, spell: spell, mark: mark, item: item, pitch: pitch, fit: fit, TI: TI, TF: TF };
+/* ---- 📤 Guruhga test yuborish va 📊 natijalar (laoshi) ---- */
+function cap(x) { return tipL((SC.filter(function (y) { return y.k === x; })[0] || SC[4]).n); }
+function tipL(a) { return a[{ uz: 0, ru: 1, en: 2, zh: 3 }[lang()] || 0]; }
+function about(t) { return (t.sc || ['all']).map(cap).join(', ') + ' · ' + t.n + ' ' + T('savol', 'вопр.', 'questions', '题') + (t.tn ? ' · ' + T('ohang bilan', 'с тонами', 'with tones', '含声调') : '') + ' · ' + (t.once ? T('1 marta', '1 попытка', 'one attempt', '限1次') : T('qayta topshirsa bo\'ladi', 'можно пересдавать', 'retakes allowed', '可重做')); }
+function day(n) { var d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+var dm = function (d) { return d ? String(d).slice(8, 10) + '.' + String(d).slice(5, 7) : ''; };
+function wrap(h) { return '<div class="jd-m notr" data-noi18n>' + h + '</div>'; }
+async function send(A, code) {
+  var m = A.modal(wrap('<h2>📤 ' + T('Pinyin testi yuborish', 'Отправить тест по пиньиню', 'Send a pinyin test', '发送拼音测试') + '</h2><div id="jsB" class="empty">⏳</div>'), { sticky: true }), e = m.el, $ = function (s) { return e.querySelector(s); }, D;
+  try { D = { groups: await A.groups() }; } catch (x) { $('#jsB').innerHTML = A.esc(x.message) + '<div class="actions"><button class="btn" id="jsN">' + T('Yopish', 'Закрыть', 'Close', '关闭') + '</button></div>'; $('#jsN').onclick = function () { m.close(); }; return; }
+  var f = { g: code ? [code] : D.groups.length === 1 ? [D.groups[0].code] : [], sc: ['a'], n: 20, tn: 0, once: 1 };
+  var seg = function (k, L) { return '<div class="seg" data-k="' + k + '">' + L.map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
+  $('#jsB').className = ''; $('#jsB').innerHTML =
+    '<p class="small muted">' + T("O'quvchi bo'g'inni eshitadi va jadvaldan topadi. Har kimga savollar har xil tushadi.", 'Ученик слышит слог и находит его в таблице. Вопросы у всех разные.', 'Students hear a syllable and find it in the chart. Everyone gets different questions.', '学生听音节，在表中找到它。每人的题目不同。') + '</p>' +
+    '<h3>' + T('Kimga', 'Кому', 'To', '发给') + '</h3><div class="chips" id="jsG">' + (D.groups.length ? D.groups.map(function (g) { return '<button type="button" class="chip" data-g="' + g.code + '">' + A.esc(g.name) + ' <small>' + g.n + '</small>' + (g.chat ? '' : ' ⚠️') + '</button>'; }).join('') : T("Guruh yo'q", 'Нет групп', 'No groups', '没有班级')) + '</div>' + (D.groups.some(function (g) { return !g.chat; }) ? '<p class="small muted">⚠️ ' + T('Telegramga ulanmagan: havolani o\'zingiz yuborasiz', 'Не подключена к Telegram: ссылку отправите сами', 'Not linked to Telegram: share the link yourself', '未连接 Telegram：请自行发送链接') + '</p>' : '') +
+    '<h3>' + T("Bo'limlar", 'Разделы', 'Sections', '范围') + '</h3><div class="chips" id="jsS">' + SC.map(function (x) { return '<button type="button" class="chip" data-s="' + x.k + '">' + tipL(x.n) + '</button>'; }).join('') + '</div>' +
+    '<div class="jd-2"><div><h3>' + T('Savollar', 'Вопросов', 'Questions', '题数') + '</h3>' + seg('n', [[10, 10], [20, 20], [30, 30]]) + '</div><div><h3>' + T('Ohangini ham topsinmi?', 'Определять тон?', 'Ask for the tone?', '也选声调？') + '</h3>' + seg('tn', [[0, T("Yo'q", 'Нет', 'No', '否')], [1, T('Ha', 'Да', 'Yes', '是')]]) + '</div>' +
+    '<div><h3>' + T('Topshirish', 'Попытки', 'Attempts', '次数') + '</h3>' + seg('once', [[1, T('1 marta', '1 раз', 'Once', '1次')], [0, T('Cheksiz', 'Без лимита', 'Unlimited', '不限')]]) + '</div><div><h3>' + T('Muddat', 'Срок', 'Due', '截止') + '</h3><input class="input" type="date" id="jsD" min="' + day(0) + '" value="' + day(3) + '"></div></div>' +
+    '<h3>' + T('Nomi', 'Название', 'Title', '名称') + '</h3><input class="input" id="jsT" maxlength="80">' +
+    '<div class="actions"><button class="btn" id="jsN">' + T('Bekor', 'Отмена', 'Cancel', '取消') + '</button><button class="btn" id="jsP">👁 ' + T("Sinab ko'rish", 'Попробовать', 'Try it', '试做') + '</button><button class="btn primary" id="jsO">📤 ' + T('Yuborish', 'Отправить', 'Send', '发送') + '</button></div>';
+  var sync = function () {
+    [].forEach.call(e.querySelectorAll('[data-g]'), function (b) { b.classList.toggle('active', f.g.indexOf(b.dataset.g) >= 0); });
+    [].forEach.call(e.querySelectorAll('#jsS [data-s]'), function (b) { b.classList.toggle('active', f.sc.indexOf(b.dataset.s) >= 0); });
+    [].forEach.call(e.querySelectorAll('.seg button'), function (b) { b.classList.toggle('active', f[b.parentNode.dataset.k] === +b.dataset.v); });
+    $('#jsT').placeholder = name(); $('#jsO').disabled = !f.g.length;
+  };
+  var name = function () { return T('Pinyin testi', 'Тест по пиньиню', 'Pinyin test', '拼音测试') + ': ' + f.sc.map(cap).join(', '); };
+  var tog = function (L, x) { var i = L.indexOf(x); if (i >= 0) L.splice(i, 1); else L.push(x); };
+  e.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.g) tog(f.g, b.dataset.g);
+    else if (b.dataset.s) { if (b.dataset.s === 'all') f.sc = ['all']; else { f.sc = f.sc.filter(function (x) { return x !== 'all'; }); tog(f.sc, b.dataset.s); if (!f.sc.length) f.sc = [b.dataset.s]; } }
+    else if (b.dataset.v) f[b.parentNode.dataset.k] = +b.dataset.v; else return; sync();
+  });
+  sync(); $('#jsN').onclick = function () { m.close(); };
+  var task = function () { return { k: 'jadval', sc: f.sc, n: f.n, tn: f.tn, once: f.once }; };
+  $('#jsP').onclick = function () { m.close(); A.preview(task(), $('#jsT').value.trim() || name()); };
+  $('#jsO').onclick = async function () {
+    var ti = $('#jsT').value.trim() || name(), G = D.groups.filter(function (g) { return f.g.indexOf(g.code) >= 0; }), due = $('#jsD').value || null, b = $('#jsO');
+    if (due && due < day(0)) return A.toast(T("Muddat o'tib ketgan", 'Срок уже прошёл', 'The due date has passed', '截止日期已过'), 'warn');
+    if (!(await A.confirm(T('Testni yuboraymi?', 'Отправить тест?', 'Send the test?', '发送测试？'), A.esc(ti) + '<br>' + A.esc(about(task())) + '<br><b>' + G.map(function (g) { return A.esc(g.name); }).join(', ') + '</b>' + (due ? '<br>⏰ ' + dm(due) : ''), T('Yuborish', 'Отправить', 'Send', '发送')))) return;
+    b.disabled = true; var r = [];
+    for (var i = 0; i < G.length; i++) try { r.push({ name: G[i].name, tg: G[i].chat, code: (await A.create(G[i], ti, task(), due)).code }); } catch (x) { r.push({ name: G[i].name, err: x.message }); }
+    if (r.every(function (x) { return x.err; })) { b.disabled = false; return A.toast(r[0].err, 'bad'); }
+    $('#jsB').innerHTML = '<div class="result-top"><div style="font-size:42px">✅</div><h3>' + T('Test yaratildi', 'Тест создан', 'Test created', '测试已创建') + '</h3></div>' + r.map(function (x) { return '<div class="jd-sr"><div><b>' + A.esc(x.name) + '</b><small>' + (x.err ? '❌ ' + A.esc(x.err) : x.tg ? '✈️ ' + T('Telegram guruhiga yuborildi', 'Отправлено в группу Telegram', 'Sent to the Telegram group', '已发送到 Telegram 群') : '⚠️ ' + T("Telegram ulanmagan, havolani o'zingiz yuboring", 'Telegram не подключён, отправьте ссылку сами', 'Telegram is not linked, share the link yourself', '未连接 Telegram，请自行发送链接')) + '</small></div>' + (x.err ? '' : '<button class="btn sm" data-u="' + x.code + '">🔗 ' + T('Havola', 'Ссылка', 'Link', '链接') + '</button>') + '</div>'; }).join('') + '<div class="actions"><button class="btn" id="jsR">📊 ' + T('Natijalar', 'Результаты', 'Results', '成绩') + '</button><button class="btn primary" id="jsF">' + T('Tayyor', 'Готово', 'Done', '完成') + '</button></div>';
+    [].forEach.call(e.querySelectorAll('[data-u]'), function (y) { y.onclick = function () { A.share('🗂 ' + ti, y.dataset.u); }; });
+    $('#jsF').onclick = function () { m.close(); }; $('#jsR').onclick = function () { m.close(); results(A, null, G[0].code); };
+  };
+}
+// g: guruh kodi, code: test kodi (Kabinetdan kelganda guruhi testdan aniqlanadi)
+async function results(A, code, g) {
+  var m = A.modal(wrap('<h2>📊 ' + T('Pinyin testi natijalari', 'Результаты теста по пиньиню', 'Pinyin test results', '拼音测试成绩') + '</h2><select class="input" id="jrG" style="margin:10px 0" hidden></select><div id="jrB" class="empty">⏳</div><div class="actions"><button class="btn primary" id="jrN">' + T('Yopish', 'Закрыть', 'Close', '关闭') + '</button></div>')), e = m.el, Q = function (s) { return e.querySelector(s); }, box = Q('#jrB'), D = [], my = 0;
+  Q('#jrN').onclick = function () { m.close(); };
+  var fail = function (x) { box.className = 'empty'; box.textContent = x.message; };
+  var load = async function () { var k = ++my; box.className = 'empty'; box.textContent = '⏳'; try { var d = await A.tests(g); if (k !== my) return; D = d; return true; } catch (x) { if (k === my) fail(x); } };
+  var list = function () {
+    box.className = ''; box.innerHTML = D.length ? D.map(function (t) { return '<button class="jd-sr" data-c="' + t.code + '"><div><b>' + A.esc(t.title) + '</b><small>' + dm(t.at) + (t.due ? ' → ' + dm(t.due) : '') + ' · ' + A.esc(about(t.task)) + '</small></div><span>✅ ' + t.st.filter(function (s) { return s.did; }).length + '/' + t.st.length + '</span></button>'; }).join('') : '<p class="muted">' + T('Bu guruhga hali test yuborilmagan', 'Этой группе тесты ещё не отправляли', 'No tests sent to this group yet', '还没有给这个班级发过测试') + '</p>';
+    [].forEach.call(e.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { one(b.dataset.c); }; });
+  };
+  var one = async function (c) {
+    var t = D.filter(function (x) { return x.code === c; })[0]; if (!t) return list();
+    var k = ++my; box.className = 'empty'; box.textContent = '⏳'; try { await A.scores(t); } catch (x) { if (k === my) fail(x); return; } if (k !== my) return;
+    var N = t.task.n, d = t.st.filter(function (s) { return s.ok != null; }), av = d.length ? Math.round(d.reduce(function (a, s) { return a + s.pct; }, 0) / d.length) : null;
+    t.st.sort(function (a, b) { return (b.did ? 1 : 0) - (a.did ? 1 : 0) || (b.pct || 0) - (a.pct || 0) || (a.name < b.name ? -1 : 1); });
+    box.className = ''; box.innerHTML = '<button class="btn sm" id="jrL">← ' + T('Barcha testlar', 'Все тесты', 'All tests', '全部测试') + '</button><h3 style="margin-top:12px">' + A.esc(t.title) + '</h3><p class="small muted">' + A.esc(about(t.task)) + (t.due ? ' · ⏰ ' + dm(t.due) : '') + (av != null ? '<br><b>' + T("O'rtacha", 'Среднее', 'Average', '平均') + ': ' + av + '%</b>' : '') + '</p>' +
+      t.st.map(function (s) { return '<div class="jd-rr' + (s.did ? '' : ' no') + '"><span>' + (s.did ? '✅' : '❌') + '</span><b>' + A.esc(s.name) + '</b><span>' + (s.ok != null ? '<b class="' + (s.pct >= 80 ? 'jf-ok' : s.pct < 60 ? 'jf-no' : '') + '">' + s.ok + '/' + N + ' · ' + s.pct + '%</b>' + (s.tr > 1 ? '<small>' + T('eng yaxshi', 'лучший', 'best', '最好') + ' ' + s.best + '/' + N + ' · ' + s.tr + '×</small>' : '') + (s.late ? '<small>⏰ ' + T('kech', 'поздно', 'late', '迟交') + '</small>' : '') : '<small>' + (s.did ? T('topshirgan', 'сдал', 'done', '已完成') : T('topshirmagan', 'не сдал', 'not done', '未完成')) + '</small>') + '</span></div>'; }).join('') +
+      '<div class="jd-act"><button class="btn sm" id="jrU">🔗 ' + T('Havola', 'Ссылка', 'Link', '链接') + '</button><button class="btn sm" id="jrC">📋 ' + T('Nusxalash', 'Копировать', 'Copy', '复制') + '</button><button class="btn sm danger" id="jrX">🗑 ' + T("O'chirish", 'Удалить', 'Delete', '删除') + '</button></div>';
+    Q('#jrL').onclick = list; Q('#jrU').onclick = function () { A.share('🗂 ' + t.title, t.code); };
+    Q('#jrC').onclick = function () { A.copy(t.title + '\n' + t.st.map(function (s, i) { return (i + 1) + '. ' + s.name + ': ' + (s.ok != null ? s.ok + '/' + N : s.did ? '+' : '—'); }).join('\n')); };
+    Q('#jrX').onclick = async function () { if (!(await A.confirm(T("Testni o'chirish", 'Удалить тест', 'Delete test', '删除测试'), T("Test o'quvchilarga ko'rinmaydi va bu yerdan o'chadi.", 'Тест исчезнет у учеников и отсюда.', 'The test disappears for students and from here.', '学生将看不到该测试，此处也会删除。'), T("O'chirish", 'Удалить', 'Delete', '删除'), true))) return; try { await A.rpc('t_delete_homework', { p_hw: t.code }); if (await load()) list(); } catch (x) { A.toast(x.message, 'bad'); } };
+  };
+  try {
+    var G = await A.groups(); if (code) g = await A.groupOf(code); if (!G.length) return fail(new Error(T("Guruh yo'q", 'Нет групп', 'No groups', '没有班级')));
+    if (!G.some(function (x) { return x.code === g; })) g = G[0].code;
+    var sel = Q('#jrG'); sel.innerHTML = G.map(function (x) { return '<option value="' + x.code + '">' + A.esc(x.name) + '</option>'; }).join(''); sel.value = g; sel.hidden = false;
+    sel.onchange = async function () { g = sel.value; if (await load()) list(); };
+    if (await load()) code ? one(code) : list();
+  } catch (x) { fail(x); }
+}
+window.HSKJadval = { send: send, results: results, about: about, view: view, S: S, ALL: ALL, BY: BY, spell: spell, mark: mark, item: item, pitch: pitch, fit: fit, SC: SC, cells: cells, deal: deal, T: T, TI: TI, TF: TF };
 })();

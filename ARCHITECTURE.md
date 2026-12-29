@@ -13,7 +13,7 @@
 | Muammo xabarlari | `shared/bug.js`, `shared/tour.js`, `tools/bug-reports.sql`, chinese-content-manager `worker/rest.js` (`/bug`, `rs:bg`) | `bug_reports`; skrinshot faqat Telegramda, bazada saqlanmaydi |
 | O‘quvchini topish | `kabinet/find.js` | `groupStudents` xodim huquqi doirasida, xotirada 5 daqiqa |
 | O‘xshash tovushlar | `hsk-xotira/js/juft.js`, `app.js` (`vTovush`), `tools/juft.sql` | `juft_save` (o‘quvchi sessiyasi) → `juft_stats` → `t_juft` (laoshi) |
-| Pinyin jadvali | `hsk-xotira/js/jadval.js` (ma’lumot va ko‘rinish), `app.js` → `vJadval` | Natija `ST.jdv` da; ovoz yozuvi faqat brauzer xotirasida |
+| Pinyin jadvali va testi | `hsk-xotira/js/jadval.js` (ma’lumot va ko‘rinish), `app.js` → `vJadval`, `jdApi`, `jdTest` | Mashq natijasi `ST.jdv` da; ovoz yozuvi faqat brauzer xotirasida. Test: `homework.tasks[0]={k:'jadval',sc,n,tn,once}`, `#jadval/yubor`, `#jadval/natija-KOD`, `#jadval/hw-KOD-0` |
 | Doggy o‘yini | `tools/dgame.sql`, `umidjon-userbot/DoggyGames` | O‘yin sahifasi → worker `/dgame` → `dgame_*` funksiyalari (faqat service_role). Kirish: Telegram initData yoki `dgame_ticket_s` / `dgame_ticket_t` chiptasi. Natija brauzerdan keladi, shuning uchun faqat o‘yin reytingi |
 | Bot suhbatlari | `chat/`, `tools/tg-inbox.ts`, `tools/bot-inbox.sql` | Telegram → Cloudflare worker (`chinese-content-manager/worker/rest.js`) → `tg-notify` → `tg-laoshi`. Worker kelgan xabar nusxasini fonda `bot_msgs` ga yozadi, admin shu yerdan o‘qiydi va javob beradi |
 | Kanal | `kanal/`, `.github/workflows/kanal-publish.yml` | Kanal postlari uchun alohida rejalashtiruvchi |

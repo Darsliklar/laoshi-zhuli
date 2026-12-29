@@ -246,6 +246,8 @@ label.field .input{font-weight:400;color:var(--text);font-size:16px}
 .vrow .acts button{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
 .vrow .acts button:hover{background:var(--surface2);color:var(--primary)}
 .vrow .acts svg{width:18px;height:18px}
+.vrow .acts .btn{width:auto;border:1px solid var(--line);padding:7px 13px;color:var(--text)}
+.vrow .acts .btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:var(--on-primary);border-color:transparent}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
 
 /* ---------- Review ---------- */
@@ -1408,3 +1410,9 @@ body:has(.jd-p) .bottomnav{visibility:hidden}
 .jd-pg th{background:#eee;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}.jd-pg .tp>*{border-top:.8mm solid #333}
 .jd-pg+.jd-pg table{font-size:9.5pt}
 @page jdv{size:A4 landscape;margin:8mm}
+.jd-m h3{margin:16px 0 8px}.jd-m .chip small{opacity:.7}.jd-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}.jd-2 .seg{display:flex}.jd-2 .seg button{flex:1}
+.jd-sr{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 14px;margin-top:8px}
+button.jd-sr{cursor:pointer}button.jd-sr:hover{background:var(--surface2)}.jd-sr small{display:block;color:var(--muted);font-weight:500}.jd-sr>span{text-align:right;white-space:nowrap;font-weight:700}
+.jd-rr{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}.jd-rr>b{font-weight:600}.jd-rr>span:last-child{text-align:right}.jd-rr small{display:block;color:var(--muted)}.jd-rr.no{color:var(--muted)}
+.jd-tq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;max-width:560px}.jd-tq .btn svg{width:54px;height:30px}.jd-tq .btn{flex-direction:column;gap:2px;padding:7px 4px;font-size:19px}.jd-pg0{margin-bottom:12px}
+.jd-fin{max-width:640px;margin:0 auto}.jd-fin h3{font-size:30px}
