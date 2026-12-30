@@ -375,7 +375,7 @@ Kabinet → «Tayyor mock testlar» (yoki Qog'oz test sahifasida «📚»). Hozi
 
 Bitta imtihonda ba'zilar qog'ozda, ba'zilar onlayn topshiradi, natijalar bitta jadvalga tushadi. Savollar PDFini faqat admin va testga ruxsati bor laoshi oladi.
 
-1. **Fayllar (har testga bir marta).** «Tayyor mock testlar» → testda «🌐 Onlayn fayllar» → «Tayyorlash». Betlar suratga aylanadi, har bet ostida undagi birinchi savol raqami turadi: ko'zdan kechirib, «Shifrlab yuklash»ni bosing. Keyin MP3 ni tanlang: bitta fayl, boshidan oxirigacha, takror va pauzalari bilan, 24 MB gacha (mono, 64 kbps).
+1. **Fayllar (har testga bir marta).** «Tayyor mock testlar» → testda «🌐 Onlayn fayllar» → «Tayyorlash». Betlar suratga aylanadi, har bet ostida undagi birinchi savol raqami turadi: ko'zdan kechirib, «Shifrlab yuklash»ni bosing. Keyin MP3 ni tanlang: bitta fayl, boshidan oxirigacha, takror va pauzalari bilan, 80 MB gacha. Bir nechta test uchun: «🎧 Audiolar (MP3)» tugmasi, fayllarni birdan tanlaysiz, testini nomidan o'zi topadi (`HSK1_…`, `HSK3_02`). Audio yuklashda o'zi kichrayadi.
 2. **Kim onlayn.** Imtihon sahifasi → «🌐 Onlayn»: o'quvchilarni belgilang, tartibni tanlang va saqlang. **Birga** — siz «Boshlash»ni bosasiz, hammada 15 soniyadan keyin bir vaqtda ochiladi. **Erkin** — muddat ichida har kim o'zi boshlaydi, bir marta (audio shart).
 3. **Ruxsatnoma.** «🎫 Ruxsatnoma» (chop etish), «📤 Ruxsatnomani botdan» yoki har qatordagi 🔗 (matn va havolani nusxalash). Havolada parol bor: faqat o'sha o'quvchining o'ziga yuboring.
 4. **O'quvchi.** Kod, raqam va parol bilan kiradi, vaqt va qoidalarga rozilik beradi, fayllarni yuklaydi, ovozni sinaydi va «Tayyorman»ni bosadi. Roziliksiz savollar ham, fayllar ham ochilmaydi.
