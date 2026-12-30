@@ -1,0 +1,9 @@
+// 🌐 Onlayn imtihon betlari: savol raqamlari, bo'limlar, shifrlash
+const assert = require('node:assert/strict'), path = require('path'), ROOT = path.join(__dirname, '../..'), B = require(ROOT + '/qogoz/bet.js'), S = require(ROOT + '/qogoz/sheet.js');
+(async () => {
+  const R = S.NEW[3].rows, T = ['HSK（三级）\n一、考试共 70 题：', '听力 · 第一部分\n第 1–5 题 听对话\n1.\n2.', '第 6–10 题\n6.', '第 11–20 题\n11. A B C', '第 21–30 题\n21. A', '第 31–35 题\n31.', '第 36–40 题', '第 41–45 题', '46. A：我的电脑', '阅读 · 第三部分\n第 51–60 题\n51–52.\n我', '57–58.\n我以前 20 岁', '接上文，没有题号', '第 61–65 题\n61.', '第 66–70 题\n66.'];
+  const f = B.firsts(T, 70); assert.deepEqual(f, [0, 1, 6, 11, 21, 31, 36, 41, 46, 51, 57, 57, 61, 66]); assert.deepEqual(B.missing(f, R), []); const s = B.sections(f, R); assert.deepEqual(s.l.map(p => [p.p, p.a, p.b]), [[2, 1, 5], [3, 6, 10], [4, 11, 20], [5, 21, 30]]); assert.deepEqual(s.r.slice(-2).map(p => [p.p, p.a, p.b]), [[11, 57, 60], [12, 57, 60]]); assert.deepEqual(s.w.map(p => p.p), [13, 14]);
+  assert.deepEqual(B.sections([25], R).r, [{ p: 1, a: 31, b: 60 }]); assert.deepEqual(B.missing([0, 3], R).slice(0, 3), [1, 2]); assert.deepEqual(B.firsts(['salom', '12. x'], 70), [0, 0]);
+  const L = [{ p: 2, a: 1, b: 5, w: 10, h: 20, u8: new Uint8Array([1, 2, 3]) }, { p: 3, a: 6, b: 10, w: 1, h: 2, u8: new Uint8Array(5000).fill(9) }], k = B.newKey(), e = await B.enc(k, B.pack(L)); assert.equal(k.length, 43); const o = B.unpack(await B.dec(k, e)); assert.deepEqual(o.map(x => [x.p, x.a, x.b, x.w, x.h, x.u8.length]), [[2, 1, 5, 10, 20, 3], [3, 6, 10, 1, 2, 5000]]); assert.deepEqual([...o[0].u8], [1, 2, 3]); await assert.rejects(B.dec(B.newKey(), e)); e[40] ^= 1; await assert.rejects(B.dec(k, e));
+  console.log('PASS exam pages: question ranges, sections, encryption');
+})().catch(e => { console.error(e); process.exit(1); });

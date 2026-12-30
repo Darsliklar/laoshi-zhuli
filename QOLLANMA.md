@@ -371,6 +371,19 @@ Kabinet → «Tayyor mock testlar» (yoki Qog'oz test sahifasida «📚»). Hozi
 3. «🎓 Imtihon ochish»: tuzilish va kalit tayyor, sana va guruh tanlanadi. Imtihon sahifasida «📑 Savollar + javob varag'i» bitta PDF bo'lib yuklanadi (ikki tomonlama chopga mos).
 4. Boshqalarga ochish: har testda «Kimga ochiq» → «Hamma laoshilar». Bitta laoshiga: Huquqlar → «Mock testlar» (ko'rish) yoki «Mock test yuklash» (o'zinikini yuklash, 20 tagacha).
 
+### Onlayn topshirish (`imtihon/`)
+
+Bitta imtihonda ba'zilar qog'ozda, ba'zilar onlayn topshiradi, natijalar bitta jadvalga tushadi. Savollar PDFini faqat admin va testga ruxsati bor laoshi oladi.
+
+1. **Fayllar (har testga bir marta).** «Tayyor mock testlar» → testda «🌐 Onlayn fayllar» → «Tayyorlash». Betlar suratga aylanadi, har bet ostida undagi birinchi savol raqami turadi: ko'zdan kechirib, «Shifrlab yuklash»ni bosing. Keyin MP3 ni tanlang: bitta fayl, boshidan oxirigacha, takror va pauzalari bilan, 24 MB gacha (mono, 64 kbps).
+2. **Kim onlayn.** Imtihon sahifasi → «🌐 Onlayn»: o'quvchilarni belgilang, tartibni tanlang va saqlang. **Birga** — siz «Boshlash»ni bosasiz, hammada 15 soniyadan keyin bir vaqtda ochiladi. **Erkin** — muddat ichida har kim o'zi boshlaydi, bir marta (audio shart).
+3. **Ruxsatnoma.** «🎫 Ruxsatnoma» (chop etish), «📤 Ruxsatnomani botdan» yoki har qatordagi 🔗 (matn va havolani nusxalash). Havolada parol bor: faqat o'sha o'quvchining o'ziga yuboring.
+4. **O'quvchi.** Kod, raqam va parol bilan kiradi, vaqt va qoidalarga rozilik beradi, fayllarni yuklaydi, ovozni sinaydi va «Tayyorman»ni bosadi. Roziliksiz savollar ham, fayllar ham ochilmaydi.
+5. **Imtihon paytida.** Vaqtni server sanaydi. Internet uzilsa javoblar telefonda turadi va ulangach o'zi yuboriladi. Sizda jonli holat ko'rinadi: 👁 oynadan chiqishlar, 📱 necha marta kirgani, 🕓 kech kelgan javoblar. «+5′», «Tugatish», «↺ boshidan» tugmalari bor, eski javoblar arxivda qoladi.
+6. **Tekshirish.** Topshirilganlar imtihon yoki onlayn sahifasi ochiq turganda jadvalga o'zi tushadi. Bitta ieroglif va tartib savollari namunaga qarab tekshiriladi, gap va insholarni «✍️» da o'zingiz baholaysiz.
+
+Audio bo'lmasa, «Birga» tartibda uni o'zingiz qo'yib berasiz (masalan, ovozli chatda). Skrinshotni sayt to'xtata olmaydi: betda o'quvchining ismi va raqami xira turadi. Natijada «onlayn topshirilgan» deb yoziladi.
+
 HSK 5 (3.0) varag'ida insho kataklari 160 va 320 ta: ikkalasi bitta orqa betga sig'ishi uchun.
 
 HSK 4 dagi 排列 savollarini kamera tekshirishi uchun muharrirda «Katakli qilish»ni bosing.

@@ -15,8 +15,13 @@ async function derive(code, no, pw) {
   const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('lz-mock|' + normCode(code)), iterations: IT }, k, 384));
   return { id: b64(b.slice(0, 16)), key: await crypto.subtle.importKey('raw', b.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']) };
 }
+/* Onlayn kirish tamg'asi: serverga parol emas, shu boradi. Tuzi boshqa, natija yozuvining ochiq id sidan chiqarib bo'lmaydi */
+async function pass(code, no, pw) {
+  const k = await crypto.subtle.importKey('raw', te.encode(+no + '|' + normPw(pw)), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('lz-onl|' + normCode(code)), iterations: IT }, k, 256));
+}
 async function seal(d, o) { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64(iv) + '.' + b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, d.key, te.encode(JSON.stringify(o)))); }
 async function open(d, s) { const [a, c] = String(s).split('.'); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(a) }, d.key, un(c)))); }
-root.QSir = { normCode, normPw, tidOf, newPw, derive, seal, open };
+root.QSir = { normCode, normPw, tidOf, newPw, derive, pass, b64, un, seal, open };
 if (typeof module !== 'undefined') module.exports = root.QSir;
 })(typeof window !== 'undefined' ? window : globalThis);
