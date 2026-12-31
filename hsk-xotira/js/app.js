@@ -376,7 +376,9 @@
   function render() {
     const r = route();
     if (HW_TEST && ['hw', 'game', 'drill'].indexOf(r.name) < 0 && !(r.name === 'jadval' && /^hw-/.test(r.arg || ''))) { hwTestRestore(); HW_TEST = null; }
-    if (!authed() && OPEN_ROUTES.indexOf(r.name) < 0) {
+    const guestJd = !authed() && jdOpen(r);
+    if (guestJd && staffAuto()) return;
+    if (!authed() && OPEN_ROUTES.indexOf(r.name) < 0 && !guestJd) {
       if (r.name !== 'home') { try { sessionStorage.setItem('hskm_after', location.hash); } catch (e) {} }
       if (staffAuto()) return;
       openModals.slice().forEach((m) => { try { m.close(); } catch (e) {} });
@@ -384,7 +386,7 @@
       const app0 = $('#app'); app0.innerHTML = ''; const v0 = document.createElement('div'); v0.className = 'view'; app0.appendChild(v0); vLogin(v0); window.scrollTo(0, 0); return;
     }
     document.body.classList.toggle('parent-mode', r.name === 'parent');
-    if (!P.active && !(TP.pin && ['pinyin', 'sheet'].indexOf(r.name) >= 0) && r.name !== 'teacher' && r.name !== 'cert' && r.name !== 'parent' && r.name !== 'dc' && r.name !== 'dars') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
+    if (!P.active && !guestJd && !(TP.pin && ['pinyin', 'sheet'].indexOf(r.name) >= 0) && r.name !== 'teacher' && r.name !== 'cert' && r.name !== 'parent' && r.name !== 'dc' && r.name !== 'dars') { if (!npBusy) { npBusy = true; setTimeout(async () => { await newProfile(true); npBusy = false; render(); }, 0); } }
     // Majburiy talaffuz mashqi: tugamaguncha boshqa bo'limlar yopiq (faqat mashq, sozlamalar, o'qituvchi paneli)
     { const gt = prGate(); if (gt && ['pron', 'settings', 'teacher', 'parent', 'cert', 'dars'].indexOf(r.name) < 0) { if (!prGate.warned || Date.now() - prGate.warned > 4000) { toast('🎤 Avval ustoz bergan majburiy talaffuz mashqini bajaring', 'warn'); prGate.warned = Date.now(); } go('pron', gt.code); return; } }
     if (r.name !== 'qd' && typeof QD !== 'undefined' && QD && QD.phase !== 'wait') qdLeave();
@@ -3495,10 +3497,18 @@
       esc, IC, toast, ST, saveST, go, recorder: (n) => recorder(n), print: printSheet, back: () => (history.length > 1 ? history.back() : go('home')),
       word: (h, py) => { const w = words.find((x) => x.hanzi === h && low(x.pinyin) === py); return w ? MN(w) : ''; },
       find: (h) => { const w = words.find((x) => x.hanzi === h); return w ? { h, p: w.pinyin, m: MN(w) } : null; },
-      juft: (c) => jfAll().filter((g) => (g.k === 'i' ? [g.a, g.b].indexOf(c.i) >= 0 : g.k === 'f' ? [g.a, g.b].indexOf(c.f) >= 0 : c.g === 'v' && c.f === 'v')).slice(0, 3),
+      juft: (c) => !authed() ? [] : jfAll().filter((g) => (g.k === 'i' ? [g.a, g.b].indexOf(c.i) >= 0 : g.k === 'f' ? [g.a, g.b].indexOf(c.f) >= 0 : c.g === 'v' && c.f === 'v')).slice(0, 3),
       done: (ok, n) => { addActivity({ games: 1, xp: ok * 3 + 5 }); report({ kind: 'jadval', level: 0, lessons: [], score: ok, acc: Math.round(ok / n * 100), pairs: ok }); }
     });
     if (/^hw-/.test(arg || '')) return jdTest(v, arg, base);
+    if (!authed()) {
+      const box = document.createElement('div'); v.appendChild(box);
+      base.back = () => { try { sessionStorage.removeItem('hskm_after'); } catch (e) {} go('home'); };
+      HSKJadval.view(box, arg, base);
+      v.insertAdjacentHTML('beforeend', '<div class="install" style="margin-top:14px"><div class="ic">📱</div><div><b>HSK Xotira: xitoycha so\'zlarni o\'ynab yodlang</b><div class="small muted">Konfutsiy instituti o\'quvchilari Laoshi Zhuli kodi bilan kiradi.</div></div><button class="btn sm" id="jdIn">Kirish</button></div>' + tgLine());
+      $('#jdIn', v).onclick = () => { try { sessionStorage.setItem('hskm_after', '#jadval'); } catch (e) {} go('home'); };
+      return;
+    }
     HSKJadval.view(v, arg, base);
     const x = /^(yubor|natija)(?:-([A-Za-z0-9]+))?$/.exec(arg || ''); if (!x) return;
     if (!base.staff) return toast('Bu bo\'lim laoshi uchun: avval Kabinetga kiring', 'warn');
@@ -4282,6 +4292,8 @@
     return false;
   }
   const OPEN_ROUTES = ['teacher', 'cert', 'parent', 'dc', 'dars'];
+  // Pinyin jadvali kanal obunachilariga kodsiz ochiq; guruh testlari va laoshi bo'limlari yopiq qoladi
+  function jdOpen(r) { return r.name === 'jadval' && !/^(hw-|yubor|natija)/.test(r.arg || ''); }
   async function sbInit() {
     await loadScript('js/vendor/supabase.js');
     if (!sbClient) sbClient = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, realtime: { params: { eventsPerSecond: 30 } } });
